@@ -64,8 +64,27 @@ function KpiCell({ label, value, hint, tone = "neutral" }: { label: string; valu
 
 const PROGRESS_TONE: Record<ProgressTone, string> = { normal: "text-ink-1", gold: "text-gold", muted: "text-ink-3" }
 
-/** One Progress line: its parts joined by a quiet dot, clamped to one line with the full text as its title. */
-export function ProgressLineView({ line, className }: { line: ProgressLine; className?: string }) {
+/**
+ * One Progress line: its parts joined by a quiet dot, with the full text as
+ * its title. Clamped to one line, or with `wrap` (the report, SMOKEB-06) free
+ * to wrap between parts but never inside one ("Division title +400" stays whole).
+ */
+export function ProgressLineView({ line, className, wrap = false }: { line: ProgressLine; className?: string; wrap?: boolean }) {
+    if (wrap) {
+        return (
+            <li className={cn("tabular-nums", className)} title={progressLineText(line)}>
+                {line.parts.map((p, k) => (
+                    <span key={k}>
+                        {k > 0 && " "}
+                        <span className="whitespace-nowrap">
+                            {k > 0 && <span className="text-ink-3">· </span>}
+                            <span className={PROGRESS_TONE[p.tone]}>{p.text}</span>
+                        </span>
+                    </span>
+                ))}
+            </li>
+        )
+    }
     return (
         <li className={cn("truncate tabular-nums", className)} title={progressLineText(line)}>
             {line.parts.map((p, k) => (
@@ -88,7 +107,7 @@ export function WeekReportProgress({ report }: { report: WeekReport }) {
             <SectionTitle>{t("wr.prog.title")}</SectionTitle>
             {/* Two columns read top to bottom, so a player list stays together. */}
             <ul className="gap-x-6 px-4 py-2.5 text-[13px] md:columns-2">
-                {lines.map(line => <ProgressLineView key={line.id} line={line} className="break-inside-avoid py-0.5" />)}
+                {lines.map(line => <ProgressLineView key={line.id} line={line} wrap className="break-inside-avoid py-0.5" />)}
             </ul>
         </section>
     )

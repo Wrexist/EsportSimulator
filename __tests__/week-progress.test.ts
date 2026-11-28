@@ -312,3 +312,22 @@ describe("store: the report keeps its Progress block through a save and a load",
         expect(typeof reloaded.tracker!.baseline.players[0].ovr).toBe("number")
     })
 })
+
+describe("SMOKEB-06: the report's Progress line wraps between sources, never inside one", () => {
+    test("each source is one unbreakable piece; the full text stays the title; Home keeps its one clamped line", () => {
+        const { createElement } = jest.requireActual("react")
+        const { renderToStaticMarkup } = jest.requireActual("react-dom/server")
+        const { ProgressLineView } = jest.requireActual("@/components/report/WeekReportView")
+        const [line] = progressLines({ progress: { xp: { gained: 1_100, level: 4, toNext: 600, sources: { promotion: 300, divisionTitle: 400, clubChapter: 150 } } } as ReportProgress, names: {} })
+        const full = progressLineText(line)
+        expect(full).toContain("Division title +400")
+        const html: string = renderToStaticMarkup(createElement(ProgressLineView, { line, wrap: true }))
+        expect(html).not.toContain("truncate")
+        expect(html).toContain(`title="${full}"`)
+        const pieces = [...html.matchAll(/<span class="whitespace-nowrap">(.*?)<\/span><\/span>/g)].map(m => m[1].replace(/<[^>]+>/g, ""))
+        expect(pieces.map(p => p.replace(/^· /, ""))).toEqual(line.parts.map(p => p.text))
+        expect(renderToStaticMarkup(createElement(ProgressLineView, { line }))).toContain("truncate")
+        const src: string = jest.requireActual("node:fs").readFileSync(jest.requireActual("node:path").join(process.cwd(), "components/report/WeekReportView.tsx"), "utf8")
+        expect(src).toContain("<ProgressLineView key={line.id} line={line} wrap ")
+    })
+})
