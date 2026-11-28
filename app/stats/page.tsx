@@ -96,9 +96,12 @@ export default function StatsPage() {
         .map(({ m }) => m),
     [completedMatches, playerTeamId])
 
-    // Official matches only: scrims never count toward a record, as on Home (SMOKE-A-08).
+    // Official matches of this season only, as on Home (SMOKE-A-08, COMP-12):
+    // the match list keeps about a year, so a record over all of it had no
+    // clear window.
     const record = useMemo(() => {
-        const official = teamMatches.filter(m => !m.isScrim)
+        const season = seasonOfWeek(currentWeek)
+        const official = teamMatches.filter(m => !m.isScrim && seasonOfWeek(m.week) === season)
         let w = 0, mapW = 0, mapL = 0
         for (const m of official) {
             if (won(m, playerTeamId)) w++
@@ -110,7 +113,7 @@ export default function StatsPage() {
             }
         }
         return { w, l: official.length - w, mapW, mapL, rate: official.length ? Math.round((w / official.length) * 100) : 0 }
-    }, [teamMatches, playerTeamId])
+    }, [teamMatches, playerTeamId, currentWeek])
 
     // Per-player lines from this club's matches only (oldest → newest for the trend).
     const lines = useMemo(() => {
@@ -173,7 +176,7 @@ export default function StatsPage() {
                     subtitle={t("sx.subtitle")}
                     aside={
                         <KpiStrip>
-                            <Kpi label={t("sx.kpi.record")} value={`${record.w}–${record.l}`} hint={t("sx.kpi.won", { n: record.rate })} />
+                            <Kpi label={t("home.seasonRecord")} value={`${record.w}–${record.l}`} hint={t("sx.kpi.won", { n: record.rate })} />
                             <Kpi label={t("sx.kpi.maps")} value={`${record.mapW}–${record.mapL}`} />
                             <Kpi label={t("sx.kpi.rank")} value={team.worldRanking ? `#${team.worldRanking}` : "—"} />
                             <Kpi label="Elo" value={Math.round(team.elo || 1000)} />
