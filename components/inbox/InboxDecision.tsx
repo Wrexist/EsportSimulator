@@ -31,7 +31,8 @@ type AnyData = Record<string, any>
 
 const MIN_WEEKS_BETWEEN_JOBS = 12
 
-function Chips({ chips }: { chips: EffectChip[] }) {
+/** Effect chips of a choice; Home's Decisions panel shows the same ones (HOME-12). */
+export function Chips({ chips }: { chips: EffectChip[] }) {
     return (
         <span className="flex flex-wrap justify-end gap-x-2.5 gap-y-0.5">
             {chips.map((c, i) => (
