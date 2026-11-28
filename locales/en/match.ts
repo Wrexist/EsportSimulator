@@ -770,4 +770,5 @@ export const MATCH = {
     "veto.comfortThem": "Them: {{label}}",
     "result.cupNoRanking": "This run has no ranking points or prize money: the run score counts.",
     "coach.blocked.noSite": "No site under attack yet",
+    "prep.cupNoPrep": "Paid preparation is not part of this run. It is about the five you drafted.",
 } as const

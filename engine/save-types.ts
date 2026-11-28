@@ -557,6 +557,8 @@ export interface TeamSaveData {
     fanbase: number
     chemistry: number
     lastRosterChangeWeek?: number // Week when roster last changed (for chemistry growth)
+    /** Owner decision B6 (SQUAD-67): week a morale drill last ran (one a week). Optional: older saves have none. */
+    moraleDrillWeek?: number
     facilitiesLevel: number
 
     // Phase 55: Training Limits

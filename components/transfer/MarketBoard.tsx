@@ -26,6 +26,7 @@ import { getBoardSanctionedFee } from "@/engine/board-expectations"
 import { ALL_REGIONS } from "@/engine/scouting-helpers"
 import type { PlayerSaveData, TeamSaveData } from "@/engine/save-types"
 import { SENIOR_ROSTER_MAX, strategicRefusalWeek } from "@/engine/roster-rules"
+import { freeAgentRefusal } from "@/engine/free-agent-level"
 import { cn } from "@/lib/utils"
 import { formatCurrency, formatRole } from "@/lib/utils-extended"
 import { ScoutedRating } from "./ScoutedRating"
@@ -232,6 +233,7 @@ export function MarketBoard({ mode }: { mode: Mode }) {
         toggleMarketSearchAlerts: state.toggleMarketSearchAlerts,
         scheduledMatches: state.scheduledMatches,
     })))
+    const league = useGameStore(state => state.league)
 
     // The server renders without a career; match it on the first client render.
     const [isMounted, setIsMounted] = useState(false)
@@ -319,7 +321,15 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const marquee = useMemo<MarqueeTarget[]>(() => {
         if (mode !== "transfers" || !myTeam) return []
         const maxFee = getBoardSanctionedFee(boardState, myTeam.budget).maxFee
-        const reachable = (p: Omit<MarqueeTarget, "rivalCount">) => p.reason === "free" || p.value <= maxFee * 1.1
+        // B8 (MARKET-12): a free agent who won't join a club this far below his level is out of reach too.
+        const levelSave = { league, teams, players, currentWeek }
+        const refuses = new Map<string, boolean>()
+        const refusesUs = (p: PlayerSaveData) => {
+            let v = refuses.get(p.id)
+            if (v === undefined) { v = !!freeAgentRefusal(levelSave, p, myTeam); refuses.set(p.id, v) }
+            return v
+        }
+        const reachable = (p: Omit<MarqueeTarget, "rivalCount">) => p.reason === "free" ? !refusesUs(p.player) : p.value <= maxFee * 1.1
         const picks: Omit<MarqueeTarget, "rivalCount">[] = []
         for (const r of market) {
             const standing = standings.get(r.player.id)
@@ -335,7 +345,7 @@ export function MarketBoard({ mode }: { mode: Mode }) {
             outOfReach: !reachable(p),
             rivalCount: rivalInterest(p.player, { teams, players, currentWeek, playerTeamId, saveId, standing: p.standing }).length,
         }))
-    }, [mode, myTeam, boardState, market, standings, contractWeeks, teams, players, currentWeek, playerTeamId, saveId])
+    }, [mode, myTeam, boardState, market, standings, contractWeeks, teams, players, currentWeek, playerTeamId, saveId, league])
 
     // NEWPLAYER-03 (2026-11-17): a fee the club can't get near (the marquee's MARKET-24 rule).
     const feeCap = myTeam ? getBoardSanctionedFee(boardState, myTeam.budget).maxFee : 0

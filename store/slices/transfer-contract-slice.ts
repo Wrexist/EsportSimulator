@@ -57,6 +57,7 @@ import { releaseSettlement, SENIOR_ROSTER_MAX, SENIOR_ROSTER_MIN, squadFullMessa
 import { newsText } from "@/lib/news-ref"
 import { proRunsNoClub, proStaffRunRefusal } from "@/store/utils/pro-guard"
 import { syncClubGoals } from "@/store/utils/club-goals-sync"
+import { freeAgentRefusal } from "@/engine/free-agent-level"
 const MAX_ROSTER_SIZE = SENIOR_ROSTER_MAX
 const RENEWAL_RUNWAY_WEEKS = 26
 const RENEWAL_EXTENSION_WEEKS = 52
@@ -207,6 +208,13 @@ export const createTransferContractSlice: SliceCreator<TransferContractActions> 
                 const currentOwner = state.teams.find(t => t.rosterIds.includes(playerId))
                 if (currentOwner) {
                     result = { success: false, message: liveText({ key: "lv.ownedBy", params: { club: currentOwner.name } }) }
+                    return
+                }
+                // B8 (MARKET-12): a free agent won't join a club far below his level
+                // (engine/free-agent-level.ts; the deal panel says so before any offer).
+                const levelRefusal = freeAgentRefusal(state, transferPlayerRecord, toTeam)
+                if (levelRefusal) {
+                    result = { success: false, message: liveText({ key: "terms.levelRefusal", params: { name: transferPlayerRecord.nickname, level: levelRefusal.level, club: levelRefusal.clubLevel } }) }
                     return
                 }
             } else {

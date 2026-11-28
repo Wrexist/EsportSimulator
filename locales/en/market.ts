@@ -414,4 +414,5 @@ export const MARKET = {
     "deal.scoutShort": "A report costs {{fee}}; your funds are {{funds}}.",
     "marquee.titleNone": "The most wanted players on the market",
     "terms.runwayLong": "2+ years",
+    "terms.levelRefusal": "{{name}} wants to play at a higher level: he is good enough for Division {{level}} and turns down clubs more than two divisions below that. You play in Division {{club}}.",
 } as const

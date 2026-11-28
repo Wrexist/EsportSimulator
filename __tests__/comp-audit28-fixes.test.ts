@@ -265,6 +265,37 @@ describe("COMP-04: the 40-place rule for job offers counts world-ranking places"
     })
 })
 
+describe("Owner decision B9 (COMP-04): at most one job offer every eight weeks", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { JobOfferGenerator, JOB_OFFER_MIN_GAP_WEEKS } = require("../engine/job-offer-generator") as typeof import("../engine/job-offer-generator")
+    const always = { next: () => 0, getState: () => 1 } as never
+    const world = (pastOffers: { week: number; afterDismissal?: boolean }[]) => {
+        const teams = Array.from({ length: 6 }, (_, i) => ({ id: `c${i + 1}`, name: `C${i + 1}`, worldRanking: i + 1, elo: 2000 - i * 10, reputation: 30, budget: 100_000, rosterIds: [] }))
+        return {
+            teams, playerTeamId: "c3", currentWeek: 40, tournaments: [], completedMatches: [], managerDetails: { level: 1 },
+            eventsLog: pastOffers.map((o, i) => ({ id: `old_${i}`, type: "JOB_OFFER", week: o.week, acknowledged: true, selectedChoiceId: "DECLINE", data: { deadlineWeek: o.week + 1, afterDismissal: o.afterDismissal } })),
+        } as unknown as GameSave
+    }
+    const newOffers = (save: GameSave) => save.eventsLog.filter(e => e.type === "JOB_OFFER" && e.week === save.currentWeek).length
+
+    test("an offer seven weeks ago holds the next one back; eight weeks ago lets it come", () => {
+        expect(JOB_OFFER_MIN_GAP_WEEKS).toBe(8)
+        const soon = world([{ week: 33 }])
+        JobOfferGenerator.processWeeklyJobOffers(soon, always)
+        expect(newOffers(soon)).toBe(0)
+        const later = world([{ week: 32 }])
+        JobOfferGenerator.processWeeklyJobOffers(later, always)
+        expect(newOffers(later)).toBe(1)
+    })
+
+    test("no earlier offer, or only offers from a spell between clubs, does not hold one back", () => {
+        for (const save of [world([]), world([{ week: 38, afterDismissal: true }])]) {
+            JobOfferGenerator.processWeeklyJobOffers(save, always)
+            expect(newOffers(save)).toBe(1)
+        }
+    })
+})
+
 describe("COMP-06: one rule says when the club is out of a running event", () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { clubEliminated } = require("../engine/tournament/club-elimination") as typeof import("../engine/tournament/club-elimination")

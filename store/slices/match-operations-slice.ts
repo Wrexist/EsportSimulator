@@ -130,6 +130,8 @@ export const createMatchOperationsSlice: SliceCreator<MatchOperationsActions> = 
     performVODReview: (matchId) => {
         // Audit 28 MODES-09: paid prep spends the club's money, which the staff run in a pro career.
         if (proRunsNoClub(get())) return
+        // Owner decision B4 (MODES-01): no paid prep in a Draft Cup or Weekly Challenge run.
+        if (get().draftCup) return
         set((state) => {
             const match = state.scheduledMatches.find(m => m.id === matchId)
             if (!match || !canPrepare(state, match)) return
@@ -174,6 +176,7 @@ export const createMatchOperationsSlice: SliceCreator<MatchOperationsActions> = 
 
     performMentalReset: (matchId?: string) => {
         if (proRunsNoClub(get())) return
+        if (get().draftCup) return
         set((state) => {
             const team = state.teams.find(t => t.id === state.playerTeamId)
             if (!team || team.budget < MENTAL_RESET_COST) return

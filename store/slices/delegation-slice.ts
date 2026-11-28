@@ -24,6 +24,7 @@ import {
     type DelegationArea, type DelegationSettings,
 } from "@/engine/delegation"
 import { DrillManager } from "@/engine/drill-manager"
+import { isMoraleDrill, moraleDrillUsed } from "@/engine/drill-gains"
 import { employedScout } from "@/engine/recruitment"
 import type { PlayerSaveData } from "@/engine/save-types"
 import { formatCurrency } from "@/lib/utils-extended"
@@ -96,7 +97,9 @@ export const createDelegationSlice: SliceCreator<DelegationActions> = (set, get)
                 // the drills' fatigue carries into next week's match.
                 const matchWeek = now.scheduledMatches.some(m => (m.week === week || m.week === week + 1) && (m.homeTeamId === teamId || m.awayTeamId === teamId) && !now.completedMatches.some(c => c.id === m.id))
                 const ran: TextRef[] = []
-                for (const drill of planDrills(squad, DrillManager.getDrills(), slotsLeft, matchWeek)) {
+                // B6: a morale drill that already ran this week is not on offer.
+                const offered = DrillManager.getDrills().filter(d => !(isMoraleDrill(d) && moraleDrillUsed(t, now.currentWeek)))
+                for (const drill of planDrills(squad, offered, slotsLeft, matchWeek)) {
                     const res = get().runTeamDrill(drill.id, drill.rewards.map(r => ({ stat: r.stat, amount: r.value })), drill.fatigueCost)
                     if (!res.success) break
                     ran.push({ key: `tr.drill.${drill.id}` })

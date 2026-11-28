@@ -344,3 +344,30 @@ describe("runTeamDrill — weapon mastery", () => {
         expect((h.state().players[0] as any).weaponMastery).toBeUndefined()
     })
 })
+
+describe("Owner decision B6 (SQUAD-67): one morale drill a week", () => {
+    test("a second morale drill in the same week is refused and changes nothing; next week it runs again", () => {
+        const h = makeHarness(makeBaseState({ players: [makePlayer("p1", { morale: 20 }), makePlayer("p2", { morale: 30 })] }))
+        const slice = createTeamDrillsSlice(h.set, h.get)
+        expect(slice.runTeamDrill("mental_reset", [], 0).success).toBe(true)
+        expect(h.state().players.map(p => p.morale)).toEqual([25, 35])
+        expect(h.state().teams[0].moraleDrillWeek).toBe(5)
+        const before = JSON.stringify(h.state())
+        for (const id of ["mental_reset", "team_dinner", "sleep_protocol"]) {
+            const res = slice.runTeamDrill(id, [], 0)
+            expect(res.success).toBe(false)
+            expect(res.message).toMatch(/morale drill/)
+        }
+        expect(JSON.stringify(h.state())).toBe(before)
+        // Other drills still run this week.
+        expect(slice.runTeamDrill("igl_drill", [], 0).success).toBe(true)
+        h.set(s => { s.currentWeek = 6 })
+        expect(slice.runTeamDrill("team_dinner", [], 0).success).toBe(true)
+    })
+
+    test("an older save without the field runs its first morale drill", () => {
+        const h = makeHarness(makeBaseState())
+        expect(h.state().teams[0].moraleDrillWeek).toBeUndefined()
+        expect(createTeamDrillsSlice(h.set, h.get).runTeamDrill("sleep_protocol", [], 0).success).toBe(true)
+    })
+})

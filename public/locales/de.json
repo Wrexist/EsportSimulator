@@ -7519,5 +7519,8 @@
  "sr.ns.levelOpens": "Stufe {{level}} schaltet {{list}} frei",
  "sr.ns.levelXp": "Jetzt Stufe {{level}} · noch {{xp}} XP",
  "terms.runwayLong": "2+ Jahre",
- "history.showingLatest": "Angezeigt werden die letzten {{shown}} von {{total}} erfassten Spielen."
+ "history.showingLatest": "Angezeigt werden die letzten {{shown}} von {{total}} erfassten Spielen.",
+ "prep.cupNoPrep": "Bezahlte Vorbereitung ist nicht Teil dieses Laufs. Es geht um die fünf, die du gedraftet hast.",
+ "tr.block.moraleWeek": "Der Moral-Drill dieser Woche ist schon gelaufen: einer pro Spieler und Woche",
+ "terms.levelRefusal": "{{name}} will auf höherem Niveau spielen: Er ist gut genug für Division {{level}} und lehnt Vereine ab, die mehr als zwei Divisionen darunter spielen. Ihr spielt in Division {{club}}."
 }

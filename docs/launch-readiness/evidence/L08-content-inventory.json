@@ -7106,8 +7106,8 @@
     },
     {
       "path": "data/tournaments.json",
-      "sha256": "19897605b24d1355eb1b5552787a2cf24abbed23b334f207a043fd06afbc15aa",
-      "bytes": 30241,
+      "sha256": "6a7ac8cff714827a54ca7c66db5f83b726c74d2db71dce63127b1f82f718c078",
+      "bytes": 30262,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -7156,6 +7156,11 @@
           "date": "2026-11-18",
           "previousSha256": "ba9620946d28204ebc2573abcc735e28687fe3ba1e70e3859bdb21a5180e5916",
           "change": "Audit 2026-11-17 final fixes: calendar retiming of seven one-week B/C events and the two Showdowns out of the Major and RMR weeks (start weeks only; competition owner decision 2a). Data only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "19897605b24d1355eb1b5552787a2cf24abbed23b334f207a043fd06afbc15aa",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
@@ -90780,8 +90785,8 @@
     },
     {
       "path": "public/data/snapshot/tournaments.json",
-      "sha256": "94e05ffc11e1e6b17340f273bebebc1deee7700a4f825875dccf8dcd2d7c8938",
-      "bytes": 16876,
+      "sha256": "081e5fb4d3d01fe7789b4bdc4a8d265530cd6cb2065f22216250f4eb622559ac",
+      "bytes": 16875,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -90791,7 +90796,14 @@
       "allowedUse": "Include these exact reviewed project bytes in the game.",
       "releaseDisposition": "include",
       "basis": "project implementation and game-data review",
-      "reviewBasis": "project implementation and game-data review"
+      "reviewBasis": "project implementation and game-data review",
+      "reviewHistory": [
+        {
+          "date": "2026-11-28",
+          "previousSha256": "94e05ffc11e1e6b17340f273bebebc1deee7700a4f825875dccf8dcd2d7c8938",
+          "change": "Owner decisions 2026-11-28"
+        }
+      ]
     },
     {
       "path": "public/esport-ui-assets/backgrounds/club-campus-dusk.png",
@@ -92008,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "72e2e0710c36e5a19406f0995ec5b1c896368858bf31e23ee6e82fda07958c96",
-      "bytes": 460608,
+      "sha256": "a41498d521b722fcb7da44ee2e4c8a1062d9ef604f774577aa4d6f30bd3b77cc",
+      "bytes": 461042,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92218,14 +92230,19 @@
         {
           "date": "2026-11-28",
           "previousSha256": "844a82294125728abbb50432faeb58f6293c0f4849287b1e7958b2f54664bb4d",
-          "change": "Progression update: level unlocks, club goals, Up next, progress report (merged with fifth audit)"
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
+          "change": "Progression update merged with fifth audit owner decisions"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "37521c8fc8eaabe8d1df311cda1b70b6b49491c52c90245a2711932dea521479",
-      "bytes": 484790,
+      "sha256": "039813f7f42af59613b2ae9f823db12cbb8d71c8e5a7296e30052a773887c0a6",
+      "bytes": 485231,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92429,14 +92446,19 @@
         {
           "date": "2026-11-28",
           "previousSha256": "3ac8857d541907ee4bd8ddcf693eb3765fe040f391b6b8e82e69522575aa2e7e",
-          "change": "Progression update: level unlocks, club goals, Up next, progress report (merged with fifth audit)"
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
+          "change": "Progression update merged with fifth audit owner decisions"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "2838673c0b517ed8bbe96713e450118938608da3250a89a314f384cc8c6a7a68",
-      "bytes": 494768,
+      "sha256": "1679dc6bbea04c2d904e0eb5bf341897620ee8d54bd35bc4d9c101cba749e33a",
+      "bytes": 495227,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92640,14 +92662,19 @@
         {
           "date": "2026-11-28",
           "previousSha256": "921f4a29d358994483c12fbf4f0caceaf96608cf8ea9dcc2a75c57c698b08d1d",
-          "change": "Progression update: level unlocks, club goals, Up next, progress report (merged with fifth audit)"
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
+          "change": "Progression update merged with fifth audit owner decisions"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "96410195e46935bdf4fdea6a07fd9623f0a1e1c49dca6781c0dc2628d9386016",
-      "bytes": 493180,
+      "sha256": "a5289a6ee439b03df38a08875262bc60dc1e3f5836b9cf3f3ffa531e64f3be33",
+      "bytes": 493597,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92846,14 +92873,19 @@
         {
           "date": "2026-11-28",
           "previousSha256": "bdcf5376146622c0252ca01d655b28669e84d47da7bd679ec9fd94ebe143bb3d",
-          "change": "Progression update: level unlocks, club goals, Up next, progress report (merged with fifth audit)"
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
+          "change": "Progression update merged with fifth audit owner decisions"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "6adfc487db291e2404538e927e5a06fc813c6444011a51f3d16ff211760dfe93",
-      "bytes": 478238,
+      "sha256": "ed46e30a3b7d397f8280c93f7f72f259cb2a099cda475739c1fbfae1b3b2f6a1",
+      "bytes": 478656,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93052,14 +93084,19 @@
         {
           "date": "2026-11-28",
           "previousSha256": "3265d6474e58eebead1167ba49d77b44c0aa6cff71e2ed8e7731ebfc944753ce",
-          "change": "Progression update: level unlocks, club goals, Up next, progress report (merged with fifth audit)"
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
+          "change": "Progression update merged with fifth audit owner decisions"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "fc66594250c040db7e64d60500e0c2a99324a2c3caa0b199e0298738001e7eff",
-      "bytes": 675034,
+      "sha256": "0ce416692403cac647d826dae131dee56b5f2b3ebeb9be8433341cab6d641967",
+      "bytes": 675721,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93258,7 +93295,12 @@
         {
           "date": "2026-11-28",
           "previousSha256": "c0a436680da50c8fedda9bc882a948c2f6570c2ecc27a73a6e32af2f83a535a4",
-          "change": "Progression update: level unlocks, club goals, Up next, progress report (merged with fifth audit)"
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
+          "change": "Progression update merged with fifth audit owner decisions"
         }
       ]
     },

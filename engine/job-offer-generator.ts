@@ -27,6 +27,8 @@ const MAJOR_WIN_BONUS = 0.30       // +30% chance after winning a major
 const TOURNAMENT_WIN_BONUS = 0.15  // +15% chance after any tournament win
 const GOOD_RECORD_BONUS = 0.10     // +10% chance if positive win ratio
 const MAX_RANKS_BELOW_CURRENT = 40 // offering clubs are at most this many places below yours
+/** Owner decision B9 (COMP-04): at most one job offer every this many weeks. */
+export const JOB_OFFER_MIN_GAP_WEEKS = 8
 
 // ===== JOB OFFER GENERATOR =====
 
@@ -57,6 +59,14 @@ export class JobOfferGenerator {
             return
         }
 
+        // B9: the last offer is read from the inbox (compaction keeps the
+        // newest weeks). Checked after the roll so the random stream only
+        // changes in a week an offer would have come.
+        if (this.weeksSinceLastOffer(save) < JOB_OFFER_MIN_GAP_WEEKS) {
+            if (!rng) save.lastRngSeed = activeRng.getState()
+            return
+        }
+
         // Find eligible teams that might make an offer
         const eligibleTeams = this.getEligibleOfferingTeams(save, currentTeam)
         if (eligibleTeams.length === 0) return
@@ -67,6 +77,13 @@ export class JobOfferGenerator {
         // Generate the job offer event
         this.createJobOffer(save, offeringTeam, activeRng)
         if (!rng) save.lastRngSeed = activeRng.getState()
+    }
+
+    /** Weeks since the last job offer while in a job (offers between clubs not counted); Infinity when none. */
+    static weeksSinceLastOffer(save: GameSave): number {
+        let last = -Infinity
+        for (const e of save.eventsLog) if (e.type === "JOB_OFFER" && !e.data?.afterDismissal && e.week > last) last = e.week
+        return save.currentWeek - last
     }
 
     /**
