@@ -119,7 +119,7 @@ describe("START-42 / START-40: Back never leaves the app", () => {
     })
     test("Credits and the Draft Cup setup use it", () => {
         expect(src("app/credits/page.tsx")).toContain('goBackOr(router, "/main-menu")')
-        const dc = src("app/new-game/draft-cup/page.tsx")
+        const dc = src("components/draft-cup/DraftCupScreen.tsx")
         expect(dc).toContain('goBackOr(router, "/main-menu")')
         expect(dc).toContain('t("dc.namesShort")')
         expect(dc).not.toContain("dc.newGame")

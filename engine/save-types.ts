@@ -928,6 +928,8 @@ export interface PlayerPersonality {
     lastPromise?: { kind: PromiseKind; outcome: "KEPT" | "BROKEN"; week: number }
     /** Phase 5.3: season in which the manager persuaded him to play on (retirement chance × STORY_TUNING.PERSUADE_RETIREMENT_FACTOR). */
     persuadedSeason?: number
+    /** One-to-one talks he remembers, oldest first (engine/player-talks.ts). */
+    talks?: import("./player-talks").TalkMemory[]
 }
 
 /** Phase 5.2: the managed club's captain and mentors (AI clubs use the default captain). */
@@ -1372,7 +1374,7 @@ export interface SaveSlotMetadata {
     /** The career has no club right now (job market open); teamName holds a label. */
     betweenClubs?: boolean
     /** G7: a Draft Cup run (its difficulty, and the finish and score once settled). */
-    draftCup?: { difficulty: string; finish?: string; score?: number; round?: "quarter" | "semi" | "final" }
+    draftCup?: { difficulty: string; finish?: string; score?: number; round?: "quarter" | "semi" | "final"; /** A Weekly Challenge run. */ weekly?: boolean }
     /** C9: the sandbox editor is on for this save (no achievements). */
     sandbox?: boolean
     /** C10: a pro career; the pro's nickname. */

@@ -51,10 +51,10 @@ function readNoBackupIds(): Set<string> {
 }
 
 /** G7: "Draft Cup · Pro · Semi-finalists · 455" (or "in progress"). */
-function draftCupSlotLabel(cup: { difficulty: string; finish?: string; score?: number }): string {
+function draftCupSlotLabel(cup: { difficulty: string; finish?: string; score?: number; weekly?: boolean }): string {
     const difficulty = DRAFT_CUP_DIFFICULTIES.includes(cup.difficulty as DraftCupDifficulty) ? t(`dc.diff.${cup.difficulty}`) : cup.difficulty
     const finish = cup.finish && ["champion", "final", "semi", "quarter"].includes(cup.finish) ? t(`dc.finish.${cup.finish}`) : undefined
-    return [t("dc.title"), difficulty, finish ?? t("lg.inProgress"), cup.score != null ? t("lg.pts", { n: cup.score }) : null].filter(Boolean).join(" · ")
+    return [cup.weekly ? t("wch.title") : t("dc.title"), difficulty, finish ?? t("lg.inProgress"), cup.score != null ? t("lg.pts", { n: cup.score }) : null].filter(Boolean).join(" · ")
 }
 
 /** Audit 17 MODES-17: the career's difficulty, in the names the new-career pickers use. */

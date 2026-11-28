@@ -522,6 +522,7 @@ interface GameStoreActions extends PhysicalPreviewActions, AdvanceActions, Momen
   setCaptain: (playerId: string | null) => { success: boolean; message: string }
   assignMentor: (mentorId: string, menteeId: string) => { success: boolean; message: string }
   endMentorship: (menteeId: string) => void
+  talkToPlayer: import("@/store/slices/dressing-room-slice").DressingRoomActions["talkToPlayer"]
 
   // Multi-slot Save System
   listSaves: () => Promise<SaveSlotMetadata[]>

@@ -92003,8 +92003,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "528dd10d8bdfd084144a0e1dc2cb436b2843df9908f3bd4aa7613bf9f050d8e3",
-      "bytes": 430403,
+      "sha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
+      "bytes": 435622,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92189,13 +92189,18 @@
           "date": "2026-11-18",
           "previousSha256": "c740fd97ddfebe821d412ecdf284818eeddeaf1de964fdb6b13a47d8120c358b",
           "change": "Audit 2026-11-17 final fixes: the Home season record and the league card record labels name what they count (\"Season, all matches\" / \"League record\"). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "528dd10d8bdfd084144a0e1dc2cb436b2843df9908f3bd4aa7613bf9f050d8e3",
+          "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "057096bcccd5b7dd6d1496a02e6cc686d2623f6b2a77711cd12def8bbd091251",
-      "bytes": 453566,
+      "sha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
+      "bytes": 458668,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92375,13 +92380,18 @@
           "date": "2026-11-18",
           "previousSha256": "cd7c1d57f8e3c0742f9d24f4576f8c89c6f5d9d05f41025134fae61cc86e4540",
           "change": "Audit 2026-11-17 final fixes: the Home season record and the league card record labels name what they count (\"Season, all matches\" / \"League record\"). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "057096bcccd5b7dd6d1496a02e6cc686d2623f6b2a77711cd12def8bbd091251",
+          "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "2b4f0cd7e86839b9df8287e4f5c9670ee898c47a6cfc917011505931cdd4da57",
-      "bytes": 462559,
+      "sha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
+      "bytes": 467952,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92561,13 +92571,18 @@
           "date": "2026-11-18",
           "previousSha256": "25f0cff6527cabc1d99462888a7dd0ce8b729695fdfc1fb6431b99648032e7f9",
           "change": "Audit 2026-11-17 final fixes: the Home season record and the league card record labels name what they count (\"Season, all matches\" / \"League record\"). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "2b4f0cd7e86839b9df8287e4f5c9670ee898c47a6cfc917011505931cdd4da57",
+          "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "f92725b6974d15cf350cf81af8b3696f1ee42b89f7f6dbf30aa9b0336730fba5",
-      "bytes": 462190,
+      "sha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
+      "bytes": 467226,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92742,13 +92757,18 @@
           "date": "2026-11-18",
           "previousSha256": "44ddd63f597883d25c29a3ee1095522c3635bbc660836badbce45b1ec38d1cb6",
           "change": "Audit 2026-11-17 final fixes: the Home season record and the league card record labels name what they count (\"Season, all matches\" / \"League record\"). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "f92725b6974d15cf350cf81af8b3696f1ee42b89f7f6dbf30aa9b0336730fba5",
+          "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "fa1f676821377ba8af2345e107c0f003275ebb78e6a91bfca0e31aecfaadb73a",
-      "bytes": 447165,
+      "sha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
+      "bytes": 452311,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92923,13 +92943,18 @@
           "date": "2026-11-18",
           "previousSha256": "1fa5ca1ba975d0cda46e902ee1098d453eda2a1dab2a7b296e83ad4e9030cbc0",
           "change": "Audit 2026-11-17 final fixes: the Home season record and the league card record labels name what they count (\"Season, all matches\" / \"League record\"). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "fa1f676821377ba8af2345e107c0f003275ebb78e6a91bfca0e31aecfaadb73a",
+          "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "dd9846137872bc22202ed3bd9055c5038236dac708337e090840f743a1e6e4e9",
-      "bytes": 631939,
+      "sha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
+      "bytes": 638855,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93104,6 +93129,11 @@
           "date": "2026-11-18",
           "previousSha256": "80c85997e52ae314716f4f5ff49ef7bb68b0b2e2c7bdcf2219234dd40a94bc1e",
           "change": "Audit 2026-11-17 final fixes: the Home season record and the league card record labels name what they count (\"Season, all matches\" / \"League record\"). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "dd9846137872bc22202ed3bd9055c5038236dac708337e090840f743a1e6e4e9",
+          "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },

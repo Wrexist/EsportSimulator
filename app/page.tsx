@@ -396,7 +396,10 @@ export default function Page() {
       )}
       {draftCup ? (
       <ScreenHeader
-        eyebrow={timeMode === "HYBRID_DAILY"
+        eyebrow={draftCup.weekly
+          // Weekly Challenge: the mode and this run's rule instead of the Draft Cup label.
+          ? `${t("wch.title")} · ${t(`wch.rule.${draftCup.weekly.rule}`)}${timeMode === "HYBRID_DAILY" ? ` · ${t("wch.day", { day: currentDay + 1 })}` : ""}`
+          : timeMode === "HYBRID_DAILY"
           ? t("home.cupEyebrowDay", { difficulty: t(`dc.diff.${draftCup.difficulty}`), day: currentDay + 1 })
           : t("home.cupEyebrow", { difficulty: t(`dc.diff.${draftCup.difficulty}`) })}
         title={playerTeam?.name ?? "Draft Cup"}

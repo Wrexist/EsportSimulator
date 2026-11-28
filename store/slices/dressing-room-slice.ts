@@ -10,6 +10,8 @@
  *     Professional) mentors one player aged ≤ MENTEE_MAX_AGE: extra
  *     training gain through the weekly training processor.
  *   - endMentorship — ends a pairing.
+ *   - talkToPlayer — a one-to-one talk (engine/player-talks.ts): praise,
+ *     a push, a check-in or a starting-place promise.
  *
  * Only the managed club can be changed through these actions.
  */
@@ -17,11 +19,14 @@
 import { liveText } from "@/lib/i18n"
 import type { SliceCreator } from "@/store/types"
 import { canBeMentored, canMentor } from "@/engine/personality"
+import { holdTalk, talkBlock, type TalkBlock, type TalkKind, type TalkOutcome } from "@/engine/player-talks"
 
 export interface DressingRoomActions {
     setCaptain: (playerId: string | null) => { success: boolean; message: string }
     assignMentor: (mentorId: string, menteeId: string) => { success: boolean; message: string }
     endMentorship: (menteeId: string) => void
+    /** Holds the talk; `outcome` is how he took it, `block` why it could not happen. */
+    talkToPlayer: (playerId: string, kind: TalkKind) => { success: boolean; outcome?: TalkOutcome; block?: TalkBlock | "NO_CLUB" }
 }
 
 export const createDressingRoomSlice: SliceCreator<DressingRoomActions> = (set, get) => ({
@@ -80,5 +85,18 @@ export const createDressingRoomSlice: SliceCreator<DressingRoomActions> = (set, 
             if (!team?.dressingRoom?.mentorships) return
             team.dressingRoom.mentorships = team.dressingRoom.mentorships.filter(m => m.menteeId !== menteeId)
         })
+    },
+
+    talkToPlayer: (playerId, kind) => {
+        let result: ReturnType<DressingRoomActions["talkToPlayer"]> = { success: false, block: "NO_CLUB" }
+        set((state) => {
+            const team = state.teams.find(t => t.id === state.playerTeamId)
+            const player = state.players.find(p => p.id === playerId)
+            if (!team || !player) return
+            const block = talkBlock(player, kind, team.id, team.rosterIds, state.currentWeek)
+            if (block) { result = { success: false, block }; return }
+            result = { success: true, outcome: holdTalk(state as never, player, kind, team.id) }
+        })
+        return result
     },
 })

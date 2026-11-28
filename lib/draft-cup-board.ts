@@ -12,6 +12,9 @@
 import { DRAFT_CUP_DIFFICULTIES, DRAFT_REROLLS, DRAFT_ROLES, type DraftCupDifficulty, type DraftOption, type DraftPool, type DraftRole } from "@/engine/draft-cup"
 
 const KEY = "esim_draft_cup_board_v1"
+/** The Weekly Challenge keeps its own board: its deal is fixed, a normal run's board is not touched. */
+const WEEKLY_KEY = "esim_weekly_board_v1"
+const keyOf = (weekly?: boolean) => weekly ? WEEKLY_KEY : KEY
 
 export interface DraftCupBoard {
     version: 1
@@ -74,23 +77,24 @@ function normalizeDeal(d: Partial<DraftCupDeal> | undefined): DraftCupDeal | nul
 }
 
 /** Device storage (it survives a restart); a board from the older per-tab storage is read once and moved over. */
-export function loadDraftCupBoard(): DraftCupBoard | null {
+export function loadDraftCupBoard(weekly?: boolean): DraftCupBoard | null {
     try {
-        const stored = window.localStorage.getItem(KEY)
+        const stored = window.localStorage.getItem(keyOf(weekly))
         if (stored) return normalizeDraftCupBoard(JSON.parse(stored))
+        if (weekly) return null
         const legacy = window.sessionStorage.getItem(KEY)
         if (legacy) window.sessionStorage.removeItem(KEY)
         return legacy ? normalizeDraftCupBoard(JSON.parse(legacy)) : null
     } catch { return null }
 }
 
-export function saveDraftCupBoard(board: DraftCupBoard): void {
-    try { window.localStorage.setItem(KEY, JSON.stringify(board)) } catch { /* storage denied: the board lasts until reload */ }
+export function saveDraftCupBoard(board: DraftCupBoard, weekly?: boolean): void {
+    try { window.localStorage.setItem(keyOf(weekly), JSON.stringify(board)) } catch { /* storage denied: the board lasts until reload */ }
 }
 
 /** Only when the cup starts: a new run then gets a new deal. */
-export function clearDraftCupBoard(): void {
-    try { window.localStorage.removeItem(KEY); window.sessionStorage.removeItem(KEY) } catch { /* nothing kept */ }
+export function clearDraftCupBoard(weekly?: boolean): void {
+    try { window.localStorage.removeItem(keyOf(weekly)); if (!weekly) window.sessionStorage.removeItem(KEY) } catch { /* nothing kept */ }
 }
 
 /** True when every option and opponent of a stored deal exists in the rebuilt world. */

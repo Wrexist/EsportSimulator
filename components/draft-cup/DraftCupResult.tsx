@@ -14,6 +14,10 @@ import { useGameStore } from "@/store/game-store"
 import { draftCupOutcome } from "@/engine/draft-cup"
 import { stageName } from "@/lib/display-names"
 import { loadDraftCupRuns, type DraftCupRunRecord } from "@/lib/draft-cup-runs"
+import { weeklyRunsFor } from "@/lib/weekly-runs"
+import { weeklyChallengeForKey } from "@/engine/weekly-challenge"
+import { weeklyLabel, weeklyRuleName } from "@/lib/weekly-text"
+import { toast } from "@/lib/toast"
 import { Button } from "@/components/ui/button"
 import { TeamLogoDisplay } from "@/components/ui/TeamLogoDisplay"
 import { Panel } from "@/src/components/ui/Panel"
@@ -25,11 +29,12 @@ export function DraftCupResult() {
         completedMatches: s.completedMatches, saveId: s.saveId, settleDraftCup: s.settleDraftCup,
     })))
     const outcome = useMemo(() => draftCupOutcome({ draftCup: draftCup ?? undefined, tournaments, completedMatches }), [draftCup, tournaments, completedMatches])
-    const [runs, setRuns] = useState<DraftCupRunRecord[]>([])
+    const [runs, setRuns] = useState<Array<DraftCupRunRecord | (Omit<DraftCupRunRecord, "difficulty"> & { difficulty?: undefined })>>([])
+    const weeklyKey = draftCup?.weekly?.key
     useEffect(() => {
         if (!outcome) return
-        void settleDraftCup().then(() => setRuns(loadDraftCupRuns()))
-    }, [outcome, settleDraftCup])
+        void settleDraftCup().then(() => setRuns(weeklyKey ? weeklyRunsFor(weeklyKey).slice(0, 10) : loadDraftCupRuns()))
+    }, [outcome, settleDraftCup, weeklyKey])
 
     if (!draftCup || !outcome) return null
     const team = teams.find(tm => tm.id === draftCup.teamId)
@@ -38,6 +43,18 @@ export function DraftCupResult() {
         .filter(m => m.tournamentId === draftCup.tournamentId && (m.homeTeamId === draftCup.teamId || m.awayTeamId === draftCup.teamId))
         .sort((a, b) => a.week - b.week || (a.day ?? 0) - (b.day ?? 0))
     const champion = outcome.finish === "champion"
+    const challenge = weeklyKey ? weeklyChallengeForKey(weeklyKey) : null
+    const ruleName = challenge ? weeklyRuleName(challenge.rule) : ""
+    const copyResult = async () => {
+        if (!challenge) return
+        const text = t("wch.share", { week: weeklyLabel(challenge), rule: ruleName, finish: t(`dc.finish.${outcome.finish}`), score: outcome.score, team: team?.name ?? "" })
+        try {
+            await navigator.clipboard.writeText(text)
+            toast.success(t("wch.res.copied"))
+        } catch {
+            toast.error(t("wch.res.copyFailed"))
+        }
+    }
 
     return (
         <div className="mx-auto w-full max-w-[1040px] space-y-4">
@@ -47,7 +64,9 @@ export function DraftCupResult() {
                         {champion ? <Trophy size={32} aria-hidden="true" /> : <TeamLogoDisplay team={team} size={48} />}
                     </span>
                     <div className="min-w-0 flex-1">
-                        <p className="premium-eyebrow">{t("dc.title")} · {t(`dc.diff.${draftCup.difficulty}`)} · {team?.name}</p>
+                        <p className="premium-eyebrow">{challenge
+                            ? `${t("wch.title")} · ${weeklyLabel(challenge)} · ${ruleName}`
+                            : `${t("dc.title")} · ${t(`dc.diff.${draftCup.difficulty}`)}`} · {team?.name}</p>
                         <h1 className="page-title">{t(`dc.finish.${outcome.finish}`)}</h1>
                         <p className="mt-1 text-sm text-ink-3">
                             {t("dc.res.summary", { series: outcome.seriesWon, won: outcome.mapsWon, lost: outcome.mapsLost, diff: `${outcome.roundDiff >= 0 ? "+" : ""}${outcome.roundDiff}` })}
@@ -104,7 +123,7 @@ export function DraftCupResult() {
             </div>
 
             {runs.length > 0 && (
-                <Panel title={t("dc.res.best")} padded={false}>
+                <Panel title={challenge ? t("wch.res.best") : t("dc.res.best")} padded={false}>
                     <ol>
                         {runs.map((r, i) => (
                             <li key={`${r.saveId}-${r.at}`} className={cn("flex h-10 items-center gap-3 border-b border-line px-4 text-sm last:border-b-0", r.saveId === saveId && "bg-raised")}>
@@ -113,7 +132,7 @@ export function DraftCupResult() {
                                     {r.teamName}
                                     {r.sandbox && <span className="ml-2 rounded-sm bg-caution/15 px-1.5 py-0.5 text-[11px] font-semibold text-caution">{t("ng.sandbox")}</span>}
                                 </span>
-                                <span className="text-xs text-ink-3">{t(`dc.diff.${r.difficulty}`)} · {t(`dc.finish.${r.finish}`)}</span>
+                                <span className="text-xs text-ink-3">{r.difficulty ? `${t(`dc.diff.${r.difficulty}`)} · ` : ""}{t(`dc.finish.${r.finish}`)}</span>
                                 <span className="w-14 text-right font-semibold tabular-nums text-ink-1">{r.score}</span>
                             </li>
                         ))}
@@ -124,7 +143,8 @@ export function DraftCupResult() {
             <div className="flex flex-wrap items-center justify-end gap-2">
                 <p className="mr-auto text-xs text-ink-3">{t("dc.res.stays")}</p>
                 <Button asChild variant="outline"><Link href="/main-menu">{t("ng.mainMenu")}</Link></Button>
-                <Button asChild><Link href="/new-game/draft-cup">{t("dc.res.again")}</Link></Button>
+                {challenge && <Button variant="outline" onClick={copyResult}>{t("wch.res.copy")}</Button>}
+                <Button asChild><Link href={challenge ? "/new-game/weekly-challenge" : "/new-game/draft-cup"}>{challenge ? t("wch.res.again") : t("dc.res.again")}</Link></Button>
             </div>
         </div>
     )
