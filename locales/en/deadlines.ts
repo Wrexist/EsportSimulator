@@ -23,7 +23,7 @@ export const DEADLINES = {
     "dl.c.workload": "plays {{name}} at the stated injury risk",
     "dl.c.knock": "rests {{name}} for the stated weeks",
     "dl.c.win_streak": "tells the squad to stay focused",
-    "dl.c.losing_run": "issues the standard roster shakeup warning",
+    "dl.c.losing_run": "issues the standard squad shake-up warning",
     "dl.c.legend_coach": "declines the coaching offer",
     "dl.c.transfer_request": "refuses {{name}}'s transfer request (his morale and loyalty drop)",
     "dl.c.press": "sends no one to the press conference: no effect",

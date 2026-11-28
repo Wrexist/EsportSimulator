@@ -1017,21 +1017,36 @@
     animation: notification-bounce 0.5s ease-out;
   }
 
-  /* ========== Accessibility: Colorblind Modes ========== */
-
-  /* Deuteranopia (red-green, most common) */
-  html.colorblind-deuteranopia {
-    filter: url('#deuteranopia-filter');
+  /* ========== Accessibility: colour-vision modes ==========
+     The modes swap the colours that carry good/bad meaning for ones the player
+     can tell apart; they do not simulate colour blindness (CROSSCUT-01).
+     `positive`/`negative` (tailwind.config.ts) read these variables; the green
+     and red palette steps the UI uses are swapped along with them. */
+  :root {
+    --status-positive: #3dd68c;
+    --status-negative: #ff5468;
   }
 
-  /* Protanopia (red-blind) */
+  /* Red-green (deuteranopia, protanopia): good is blue, bad is orange, the pair the CT/T sides use. */
+  html.colorblind-deuteranopia,
   html.colorblind-protanopia {
-    filter: url('#protanopia-filter');
+    --status-positive: #5aa9ff;
+    --status-negative: #ff8a3d;
+    --color-emerald-300: #93c5fd;
+    --color-emerald-400: #60a5fa;
+    --color-emerald-500: #3b82f6;
+    --color-red-300: #fdba74;
+    --color-red-400: #fb923c;
+    --color-red-500: #f97316;
+    --color-red-700: #c2410c;
   }
 
-  /* Tritanopia (blue-yellow) */
+  /* Blue-yellow (tritanopia): red stays; good moves to teal, away from the gold accent. */
   html.colorblind-tritanopia {
-    filter: url('#tritanopia-filter');
+    --status-positive: #00c2a8;
+    --color-emerald-300: #5eead4;
+    --color-emerald-400: #2dd4bf;
+    --color-emerald-500: #14b8a6;
   }
 
   /* High contrast mode */

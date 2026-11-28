@@ -22,11 +22,11 @@ export const HELP = {
     "help.stats.p5": "Cash is the club's available money. Market value is an estimate, not an agreed fee. A free agent has no transfer fee but still needs a paid contract.",
 
     "help.chem.title": "Team chemistry",
-    "help.chem.desc": "How a settled roster plays better",
+    "help.chem.desc": "How a settled squad plays better",
     "help.chem.p1": "Team chemistry measures how well your players work together.",
     "help.chem.h1": "What changes it",
-    "help.chem.l1": "It grows while the same roster keeps playing together.",
-    "help.chem.l2": "Every signing costs some chemistry, which grows back once the roster settles.",
+    "help.chem.l1": "It grows while the same squad keeps playing together.",
+    "help.chem.l2": "Every signing costs some chemistry, which grows back once the squad settles.",
     "help.chem.l3": "Team bonding in the week plan raises it.",
     "help.chem.h2": "What it does",
     "help.chem.l4": "Higher chemistry means better coordination in matches.",
@@ -71,7 +71,7 @@ export const HELP = {
     "help.rank.desc": "How your global position is decided",
     "help.rank.p1": "The <b>world ranking</b> orders teams by <b>ranking points</b> (an Elo rating), with tie-breakers when they match. <b>Circuit points</b> are separate; check the tournament page for entry rules.",
     "help.rank.l1": "Win and you gain ranking points; beating a <i>stronger</i> team gains more.",
-    "help.rank.l2": "Opponent strength matters, but roster condition, preparation and tactics also affect matches.",
+    "help.rank.l2": "Opponent strength matters, but squad condition, preparation and tactics also affect matches.",
     "help.rank.l3": "The ranking moves week to week as every team's results come in, so judge progress over a season, not a single week.",
 
     "help.circuit.title": "Circuit points and Majors",
@@ -115,7 +115,7 @@ export const HELP = {
     "help.focus.streaming": "<b>{{name}}</b>: earns cash but adds fatigue and dents morale.",
     "help.focus.bonding": "<b>{{name}}</b>: spends cash for morale and chemistry.",
     "help.focus.media": "<b>{{name}}</b>: spends cash for reputation and fans.",
-    "help.focus.bootcamp": "<b>{{name}}</b>: +{{xp}} XP per roster player, with a cash cost and fatigue and morale penalties.",
+    "help.focus.bootcamp": "<b>{{name}}</b>: +{{xp}} XP per squad player, with a cash cost and fatigue and morale penalties.",
     "help.focus.note": "Set it in the week plan (Week, then Week plan). It resets after the weekly settlement, not after each day.",
 
     "help.career.title": "Manager career and unlocks",

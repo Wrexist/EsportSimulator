@@ -71,7 +71,7 @@ test('equipment re-clicks do not charge; cheaper replacement reduces upkeep with
     expect(h.org.purchaseEquipment('mouse_t3').success).toBe(false)
     expect(h.get().teams[0].budget).toBe(paid)
     expect(h.org.purchaseEquipment('mouse_t1').success).toBe(true)
-    expect(h.get().teams[0].equipment.filter(e => e.type === 'MOUSE')).toHaveLength(1)
+    expect(h.get().teams[0].equipment!.filter(e => e.type === 'MOUSE')).toHaveLength(1)
     expect(forecast(h.get()).expenses.equipment).toBeLessThan(expensive)
     // Revamp Phase 0: gear is scaled so a full elite set (45 points) is +8%, not 1/80 per point (+56%).
     expect(EquipmentManager.strengthBonus(h.get().teams[0])).toBeCloseTo(2 * 0.08 / 45)
@@ -82,7 +82,7 @@ test('equipment re-clicks do not charge; cheaper replacement reduces upkeep with
 test('legacy duplicate gear slots and corrupt ratings cannot stack unbounded strength', () => {
     const h = harness(); h.org.purchaseEquipment('mouse_t3')
     const team = structuredClone(h.get().teams[0])
-    team.equipment = Array.from({ length: 20 }, () => ({ ...team.equipment[0], bonus: { stat: 'reaction', value: 1e9 } }))
+    team.equipment = Array.from({ length: 20 }, () => ({ ...team.equipment![0], bonus: { stat: 'reaction', value: 1e9 } }))
     // SQUAD-56: an elite non-PC item is +1.3% (by tier, whatever its stored rating).
     expect(EquipmentManager.strengthBonus(team)).toBeCloseTo(0.013)
     expect(EquipmentManager.calculateWeeklyCost(team)).toBe(EquipmentManager.getCatalogItem('mouse_t3')!.weeklyCost)

@@ -47,7 +47,8 @@ test('the shared display action treats borderless consistently with the full set
     const setFullscreen = jest.fn()
     ;(global as { window?: unknown }).window = { electron: { window: { setFullscreen } } }
     try {
-        useSettingsStore.getState().setWindowMode('borderless')
+        // An older settings file can still hold "borderless".
+        useSettingsStore.getState().setWindowMode('borderless' as never)
         useSettingsStore.getState().applyWindowSettings()
         expect(setFullscreen).toHaveBeenCalledWith(true)
     } finally { (global as { window?: unknown }).window = before }

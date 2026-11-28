@@ -274,7 +274,7 @@ describe("staff and youth leaving an AI club (ENGINE-08)", () => {
         save.staff.push({ id: "st_a", teamId: team.id, name: "A", role: "coach", salaryPerWeek: 2_000 } as never,
             { id: "st_b", teamId: team.id, name: "B", role: "analyst", salaryPerWeek: 1_000 } as never)
         team.staffIds = ["st_a", "st_b"]
-        team.academyFacility = { level: 2, builtWeek: 1 } as never
+        team.academyFacility = { level: 2, builtWeek: 1 } as unknown as NonNullable<typeof team.academyFacility>
         save.players.push(player("yth_1", 45, 17), player("yth_2", 44, 16))
         team.youthAcademyIds = ["yth_1", "yth_2"]
         processAIAdministration(save, save.playerTeamId)

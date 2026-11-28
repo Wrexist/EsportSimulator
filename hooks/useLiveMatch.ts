@@ -1048,7 +1048,7 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
         })
 
         lastProcessedTime.current = currentTime
-    }, [simState, originalHomePlayers, originalAwayPlayers, queueRoundStart, playerTeam, id])
+    }, [simState, originalHomePlayers, originalAwayPlayers, queueRoundStart, playerTeam])
 
     // --- GAME LOOP ---
     // The round plays on a continuous clock (lib/live-clock): key moments at
@@ -1290,7 +1290,7 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
             silentPlaybackRef.current = false
             isSimulatingRef.current = false
         }
-    }, [processNextEvent, customTactics, playerTeam, setRoundScript, setRoundView, liveClock, id])
+    }, [processNextEvent, customTactics, playerTeam, setRoundScript, setRoundView, liveClock])
 
     const callTimeout = useCallback(() => {
         const next = spendTimeout({ remaining: timeoutsRemainingRef.current, rounds: timeoutBoostRoundsRef.current }, isWaitingForStrategy, latestGameStateRef.current?.status || '')

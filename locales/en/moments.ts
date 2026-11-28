@@ -159,7 +159,7 @@ export const MOMENTS = {
     "trophyArt.award": "Season award medal",
     "lp.kicker": "S-tier champion reward",
     "lp.title": "Choose your legend",
-    "lp.subtitle": "{{event}}: pick a legend to join your roster",
+    "lp.subtitle": "{{event}}: pick a legend to join your squad",
     "lp.skill": "Skill {{n}}",
     "lp.majors": "{{n}}× Major",
     "lp.matches": "Matches",

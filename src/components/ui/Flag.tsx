@@ -5,6 +5,7 @@ import { useState } from "react"
 import { cn } from "@/lib/utils"
 import { FLAGS_WITHOUT_SVG } from "@/lib/asset-utils"
 import { resolveCountryCode as resolveCode, countryName } from "@/lib/country"
+import { eventRegionName } from "@/lib/display-names"
 
 /**
  * Regional / aggregate codes that have no corresponding country flag SVG
@@ -21,6 +22,18 @@ const REGION_LABEL: Record<string, string> = {
   oce: "OC",
   mena: "ME",
   cis: "CIS",
+}
+
+/** Region codes events and clubs carry, by the event region they name. */
+const REGION_CODE: Record<string, string> = {
+  INTERNATIONAL: "INTERNATIONAL", INT: "INTERNATIONAL", WORLD: "INTERNATIONAL", UN: "INTERNATIONAL",
+  EU: "EU", NA: "NA", SA: "SA", ASIA: "ASIA", CIS: "CIS", OCE: "OCEANIA", OCEANIA: "OCEANIA", MENA: "MENA",
+}
+
+/** The tooltip and name: a region code reads as the region in the active language ("Asien", not "ASIA"; I18N-12). */
+function flagName(code: string): string {
+  const region = REGION_CODE[code.trim().toUpperCase()]
+  return region ? eventRegionName(region) : countryName(code)
 }
 
 export interface FlagProps {
@@ -74,9 +87,9 @@ export function Flag({ code, size = 20, showName = false, className }: FlagProps
   const regionLabel = REGION_LABEL[iso2]
   if (regionLabel || imgError || FLAGS_WITHOUT_SVG.has(iso2)) {
     return (
-      <div className={cn("flex items-center gap-2", className)} title={countryName(code)}>
+      <div className={cn("flex items-center gap-2", className)} title={flagName(code)}>
         <RegionGlyph label={regionLabel ?? iso2.toUpperCase()} size={safeSize} />
-        {showName && <span className="text-xs font-semibold text-ink-1">{countryName(code)}</span>}
+        {showName && <span className="text-xs font-semibold text-ink-1">{flagName(code)}</span>}
       </div>
     )
   }

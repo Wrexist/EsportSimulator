@@ -19,7 +19,7 @@ function fixture() {
     const save = createLaunchFixture("first-week")
     save.scheduledMatches = []
     save.staff = [{ id: "l16_scout", name: "QA Scout", teamId: save.playerTeamId, role: "scout", level: 4,
-        contractEndWeek: 104, salaryPerWeek: 1000, stats: { accuracy: 90 } } as StaffSaveData]
+        contractEndWeek: 104, salaryPerWeek: 1000, stats: { accuracy: 90 } } as unknown as StaffSaveData]
     save.teams[0].staffIds = ["l16_scout"]
     return save
 }

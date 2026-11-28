@@ -48,3 +48,70 @@ test('actual mod asset route blocks traversal/junctions and serves SVG with iner
     fs.rmSync(directory,{recursive:true,force:true})
   }
 })
+// CROSSCUT-10: the window opens "localhost", which may resolve to ::1 first.
+const listenOn=(s:http.Server,port:number,host:string)=>new Promise<void>((resolve,reject)=>{s.once('error',reject);s.listen(port,host,()=>{s.removeListener('error',reject);resolve()})})
+const closeAll=(servers:http.Server[])=>Promise.all(servers.map(s=>new Promise<void>(r=>s.listening?s.close(()=>r()):r())))
+test('a port held on the IPv6 loopback only is skipped',async()=>{
+  const ipv6=http.createServer(),server=http.createServer()
+  try {
+    try { await listenOn(ipv6,0,'::1') } catch { return } // no IPv6 loopback here: nothing to collide with
+    const port=(ipv6.address() as {port:number}).port
+    await listenLoopback(server,port,port+10)
+    expect(server.address()).toMatchObject({address:'127.0.0.1'})
+    expect((server.address() as {port:number}).port).toBeGreaterThan(port)
+    expect(server.listenerCount('error')).toBe(0)
+  } finally { await closeAll([ipv6,server]) }
+})
+test('the last port busy on ::1 rejects with EADDRINUSE',async()=>{
+  const ipv6=http.createServer(),server=http.createServer()
+  try {
+    try { await listenOn(ipv6,0,'::1') } catch { return }
+    const port=(ipv6.address() as {port:number}).port
+    await expect(listenLoopback(server,port,port)).rejects.toMatchObject({code:'EADDRINUSE'})
+    expect(server.listening).toBe(false)
+  } finally { await closeAll([ipv6,server]) }
+})
+test('a free port is used as before (127.0.0.1, same port)',async()=>{
+  const finder=http.createServer(),server=http.createServer()
+  await listenOn(finder,0,'127.0.0.1')
+  const port=(finder.address() as {port:number}).port
+  await closeAll([finder])
+  try {
+    await listenLoopback(server,port,port)
+    expect(server.address()).toMatchObject({address:'127.0.0.1',port})
+  } finally { await closeAll([server]) }
+})
+// The probe's outcomes with a stand-in for node's net (this machine may have no IPv6).
+function withProbe(outcome:(port:number)=>string|null){
+  let api:{listenLoopback:typeof listenLoopback}|undefined
+  jest.isolateModules(()=>{
+    jest.doMock('net',()=>({createServer:()=>{
+      const {EventEmitter}=require('node:events')
+      const probe=new EventEmitter()
+      probe.listen=(port:number,host:string,cb:()=>void)=>{expect(host).toBe('::1');const code=outcome(port);setImmediate(()=>code?probe.emit('error',Object.assign(new Error(code),{code})):cb())}
+      probe.close=(cb:()=>void)=>setImmediate(cb)
+      return probe
+    }}))
+    api=require('../electron/local-server')
+  })
+  jest.dontMock('net')
+  return api!
+}
+test('probe: EADDRINUSE on ::1 moves on, no IPv6 (EAFNOSUPPORT/EADDRNOTAVAIL) changes nothing',async()=>{
+  const finder=http.createServer()
+  await listenOn(finder,0,'127.0.0.1')
+  const port=(finder.address() as {port:number}).port
+  await closeAll([finder])
+  for(const code of ['EAFNOSUPPORT','EADDRNOTAVAIL']){
+    const server=http.createServer()
+    try { await withProbe(()=>code).listenLoopback(server,port,port+5); expect(server.address()).toMatchObject({address:'127.0.0.1',port}) }
+    finally { await closeAll([server]) }
+  }
+  const tried:number[]=[]
+  const server=http.createServer()
+  try {
+    await withProbe(p=>{tried.push(p);return p===port?'EADDRINUSE':null}).listenLoopback(server,port,port+5)
+    expect(tried.slice(0,2)).toEqual([port,port+1])
+    expect((server.address() as {port:number}).port).toBeGreaterThan(port)
+  } finally { await closeAll([server]) }
+})

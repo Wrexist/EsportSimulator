@@ -4,7 +4,7 @@ import path from 'node:path'
 import { parseModContent, validateModContent, validateModReferences, STATS, MAX_MOD_BYTES } from '../electron/mod-content'
 import { validateModPayload, loadModSnapshot } from '../engine/mod-loader'
 const { loadHandlers } = require('../scripts/launch/electron-handler-harness.cjs')
-const { installDatabase, readDatabase } = require('../electron/mod-storage')
+const { installDatabase, readDatabase, restoreDatabase, clearDatabase } = require('../electron/mod-storage')
 const player = (id = 'mod-player') => ({ id, name: 'Example', nickname: 'example', nationality: 'Sweden', age: 21, role: 'RIFLER', tier: 'PRO', portraitPath: 'assets/example.png', ...Object.fromEntries(STATS.map(k => [k, 50])) })
 let dir: string
 beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'esim-l29-')) })
@@ -75,4 +75,24 @@ test('malformed supplied section rejects the whole runtime overlay', async () =>
 test('a hand-edited wrong section type rejects the whole runtime overlay', async () => {
     ;(globalThis as any).window = { electron: { mods: { exists: async () => true, read: async (name: string) => name === 'players.json' ? '{}' : name === 'teams.json' ? '[]' : null } } }
     expect(await loadModSnapshot()).toBeNull()
+})
+// CODE-07: a damaged database.json no longer blocks install or remove.
+test('a damaged database is set aside; install, clear and restore still work', () => {
+    fs.writeFileSync(path.join(dir, 'database.json'), '{"players": [ broken')
+    expect(() => readDatabase(dir)).toThrow()
+    expect(installDatabase(dir, JSON.stringify({ players: [player()] }))).toBe(true)
+    expect(readDatabase(dir).players[0].id).toBe('mod-player')
+    expect(fs.readFileSync(path.join(dir, 'database.corrupt.json'), 'utf8')).toBe('{"players": [ broken')
+    expect(JSON.parse(fs.readFileSync(path.join(dir, 'database.previous.json'), 'utf8'))).toEqual({})
+    fs.writeFileSync(path.join(dir, 'database.json'), 'not json')
+    expect(clearDatabase(dir)).toBe(true)
+    expect(readDatabase(dir)).toEqual({})
+})
+test('restore without a usable backup returns false instead of throwing', () => {
+    expect(restoreDatabase(dir)).toBe(false)
+    fs.writeFileSync(path.join(dir, 'database.previous.json'), 'not json')
+    expect(restoreDatabase(dir)).toBe(false)
+    fs.writeFileSync(path.join(dir, 'database.previous.json'), 'null')
+    expect(restoreDatabase(dir)).toBe(false)
+    expect(fs.existsSync(path.join(dir, 'database.json'))).toBe(false)
 })

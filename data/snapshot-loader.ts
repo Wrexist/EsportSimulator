@@ -677,7 +677,7 @@ export class SnapshotLoader {
      */
     private generateInitialSchedule(
         tournaments: TournamentSaveData[],
-        startWeek: number
+        _startWeek: number
     ): MatchSaveData[] {
         const matches: MatchSaveData[] = []
         let matchId = 1

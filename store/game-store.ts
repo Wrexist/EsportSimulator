@@ -686,7 +686,7 @@ function achievementToast(get: () => { addToast: (toast: { message: string; type
   return (achievement: { id: string; name: string }) => {
     // One toast when a career milestone marks the same thing (HOME-17).
     if (!claimAchievementToast(achievement.id)) return
-    get().addToast({ message: liveText({ key: "lv.achievement", params: { name: { key: STORED_REF, params: { text: achievement.name } } } }), type: "achievement" })
+    get().addToast({ message: liveText({ key: "lv.achievement", params: { name: { key: `ach.${achievement.id}.name` } } }), type: "achievement" })
   }
 }
 

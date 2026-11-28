@@ -1,7 +1,7 @@
 "use client"
 import { eventFormatName, eventRegionName, stageName } from "@/lib/display-names"
 import { Trans } from "@/lib/trans"
-import { ordinalLabel, t, tn } from "@/lib/i18n"
+import { formatPercent, ordinalLabel, t, tn } from "@/lib/i18n"
 
 import React, { useState, useMemo, useEffect, type ReactNode } from "react"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
@@ -513,7 +513,7 @@ export default function TournamentDetailPage() {
                                     {splitRows(split).map(row => (
                                         <tr key={row.label} className="h-9 border-b border-line last:border-b-0">
                                             <td className="pl-4 text-sm text-ink-2">{row.label}</td>
-                                            <td className="text-right text-xs tabular-nums text-ink-3">{row.count > 1 ? t("tm.pctEach", { pct: Math.round(row.pct * 100) }) : `${Math.round(row.pct * 100)}%`}</td>
+                                            <td className="text-right text-xs tabular-nums text-ink-3">{row.count > 1 ? t("tm.pctEach", { pct: Math.round(row.pct * 100) }) : formatPercent(Math.round(row.pct * 100))}</td>
                                             <td className="pr-4 text-right font-display text-lg font-bold tabular-nums text-ink-1">{formatCurrency(placeAmounts.get(row.from) ?? Math.round(prizePool * row.pct), "$", false)}</td>
                                         </tr>
                                     ))}

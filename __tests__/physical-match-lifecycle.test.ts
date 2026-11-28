@@ -23,7 +23,7 @@ function round(j:Journal,home:boolean) {
     j.series!.phase='ready'
     const number=j.settlement.nextRound++
     j.settlement[home?'homeScore':'awayScore']++
-    advancePhysicalSeries(j,{replaySha256:`${j.mapIndex}:${number}`,round:{roundNumber:number,winningTeamId:home?'home':'away'},players:[]} as Parameters<typeof advancePhysicalSeries>[1])
+    advancePhysicalSeries(j,{replaySha256:`${j.mapIndex}:${number}`,round:{roundNumber:number,winningTeamId:home?'home':'away'},players:[]} as unknown as Parameters<typeof advancePhysicalSeries>[1])
 }
 function winMap(j:Journal,home:boolean){for(let i=0;i<13;i++)round(j,home)}
 

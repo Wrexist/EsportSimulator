@@ -1,6 +1,6 @@
 "use client"
 import { stageName } from "@/lib/display-names"
-import { intlLocale, t, tn } from "@/lib/i18n"
+import { formatPercent, intlLocale, t, tn } from "@/lib/i18n"
 
 import React, { Fragment, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -272,7 +272,7 @@ export default function StatsPage() {
                                                 <XAxis type="number" domain={[0, 100]} unit="%" {...AXIS} />
                                                 <YAxis type="category" dataKey="map" width={84} {...AXIS} tick={{ fill: "var(--text)", fontSize: 12 }} />
                                                 <ReferenceLine x={50} stroke="var(--border-strong)" strokeDasharray="3 3" />
-                                                <Tooltip {...TOOLTIP} formatter={(v: number, _n, item) => [`${v}% (${item?.payload?.wins}/${item?.payload?.played})`, t("sx.wonLabel")]} />
+                                                <Tooltip {...TOOLTIP} formatter={(v: number, _n, item) => [`${formatPercent(v)} (${item?.payload?.wins}/${item?.payload?.played})`, t("sx.wonLabel")]} />
                                                 <Bar dataKey="rate" name={t("sx.winRate")} fill="var(--text)" fillOpacity={0.55} radius={[0, 3, 3, 0]} barSize={14} isAnimationActive={false}>
                                                     <LabelList dataKey="record" position="right" fill="var(--text-muted)" fontSize={11} />
                                                 </Bar>
@@ -399,7 +399,7 @@ export default function StatsPage() {
                                                 <td className="px-3 text-sm text-ink-2">{t(`rivalry.intensity.${r.intensity}`)}</td>
                                                 <td className="px-3 text-right text-sm tabular-nums text-ink-2">{r.matchesPlayed}</td>
                                                 <td className="px-3 text-right text-sm tabular-nums text-ink-1">{r.wins}–{r.losses}</td>
-                                                <td className="px-3 text-right text-sm tabular-nums text-ink-1">{r.matchesPlayed ? Math.round((r.wins / r.matchesPlayed) * 100) : 0}%</td>
+                                                <td className="px-3 text-right text-sm tabular-nums text-ink-1">{formatPercent(r.matchesPlayed ? Math.round((r.wins / r.matchesPlayed) * 100) : 0)}</td>
                                                 <td className="pr-4 text-right text-sm tabular-nums text-ink-3">{t("sx.weekShort", { n: r.lastPlayed })}</td>
                                             </tr>
                                         ))}

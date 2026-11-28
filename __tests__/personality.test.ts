@@ -434,7 +434,7 @@ describe("transfer requests", () => {
         expect(e.data.deadlineWeek).toBe(e.week + 2)
         expect(String(e.data.ifUnanswered)).toContain("refuses p0's transfer request")
         const morale = byId("p0").morale
-        save.currentWeek = e.data.deadlineWeek + 1
+        save.currentWeek = e.data.deadlineWeek! + 1
         expireDecisions(save)
         expect(e.selectedChoiceId).toBe("refuse")
         expect(byId("p0").morale).toBe(Math.max(0, morale + T.REQUEST_REFUSE_MORALE))

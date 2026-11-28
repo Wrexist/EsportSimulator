@@ -40,7 +40,7 @@ export const DEMO_TOUR: readonly DemoTourItem[] = [
     },
     {
         id: "market", label: "Scout and sign a player",
-        detail: "Hunt the market for the piece your roster is missing.",
+        detail: "Hunt the market for the piece your squad is missing.",
         href: "/transfers", routes: [/^\/transfers(\/|$)/, /^\/scouting\/?$/],
     },
     {

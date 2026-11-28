@@ -123,7 +123,7 @@ describe("FinanceProcessor.processFinance", () => {
         // value, reading $1000 too high; now it's exactly its upkeep lower.
         // Phase 4.4 gear parity: an AI club without gear pays for the implicit
         // gear it plays with, so owned gear replaces that upkeep.
-        expect(baselineTeam.weeklyNet - equipTeam.weeklyNet).toBe(1000 - EquipmentManager.implicitWeeklyCost(baselineTeam))
+        expect(baselineTeam.weeklyNet! - equipTeam.weeklyNet!).toBe(1000 - EquipmentManager.implicitWeeklyCost(baselineTeam))
     })
 
     test("AI team equipment cost is deducted but NOT logged to ledger", () => {

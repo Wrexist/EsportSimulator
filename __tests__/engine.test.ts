@@ -426,7 +426,7 @@ describe('Release Readiness Fixes (Feb 2026)', () => {
         })
 
         it('should need 2 map wins for BO3 series', () => {
-            const format = "BO3"
+            const format: string = "BO3"
             const bestOf = format === "BO5" ? 3 : format === "BO3" ? 2 : 1
             expect(bestOf).toBe(2)
         })

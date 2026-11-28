@@ -11,6 +11,7 @@ import { FIRST_JOB_MAX_REPUTATION, JobOfferGenerator } from "@/engine/job-offer-
 import { SeededRNG } from "@/engine/rng"
 import { TrainingFocus } from "@/types"
 import { buildSaveSnapshot } from "@/store/utils/build-save-snapshot"
+import type { GameSave } from "@/engine/save-types"
 
 jest.mock("@/engine/worker/week-processor-bridge", () => {
     const { WeekProcessorBridge } = require("@/engine/worker/week-processor-client")

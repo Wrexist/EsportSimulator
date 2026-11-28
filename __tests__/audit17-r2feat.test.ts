@@ -334,7 +334,7 @@ describe("Competition owner decision 3: an invite that clashes with another even
                 }],
             } as never as import("../store/types").StoreState
             const set = (fn: (d: typeof state) => void) => { state = produce(state, fn) }
-            const slice = createEventsSlice(set as never, (() => state) as never, undefined as never)
+            const slice = createEventsSlice(set as never, (() => state) as never)
             return { slice, state: () => state }
         }
         const skip = make()

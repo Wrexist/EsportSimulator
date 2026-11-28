@@ -25,7 +25,7 @@ import { Kpi, KpiStrip } from "@/src/components/ui/Kpi"
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { IS_DEMO } from "@/lib/edition"
 import { AccessibilitySettings, AudioSettings, ControlsSettings, DisplaySettings, GameplaySettings, LanguageSettings, SettingRow } from "@/components/settings/SettingsSections"
-import { t } from "@/lib/i18n"
+import { formatPercent, t } from "@/lib/i18n"
 import { Trans } from "@/lib/trans"
 
 type SettingsTab = "SETTINGS" | "ACHIEVEMENTS" | "DEV_TOOLS"
@@ -195,8 +195,8 @@ export default function SettingsPage() {
           <Icon size={17} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("block truncate text-sm font-semibold", achievement.unlocked ? "text-ink-1" : "text-ink-2")}>{secret ? t("achievements.secret") : achievement.name}</span>
-          <span className="block text-xs leading-snug text-ink-3">{secret ? t("achievements.secretHint") : achievement.description}</span>
+          <span className={cn("block truncate text-sm font-semibold", achievement.unlocked ? "text-ink-1" : "text-ink-2")}>{secret ? t("achievements.secret") : t(`ach.${achievement.id}.name`)}</span>
+          <span className="block text-xs leading-snug text-ink-3">{secret ? t("achievements.secretHint") : t(`ach.${achievement.id}.desc`)}</span>
         </span>
       </li>
     )
@@ -317,7 +317,7 @@ export default function SettingsPage() {
             <div className="flex flex-wrap items-end justify-between gap-4">
               <KpiStrip>
                 <Kpi label={t("achievements.unlocked")} value={`${achievementsProgress.unlocked} / ${achievementsProgress.total}`} />
-                <Kpi label={t("achievements.complete")} value={`${achievementsProgress.percentage}%`} />
+                <Kpi label={t("achievements.complete")} value={formatPercent(achievementsProgress.percentage)} />
               </KpiStrip>
               <div className="flex items-center gap-2">
                 <Button variant="ghost" size="sm" onClick={() => setShowHidden(!showHidden)} className="gap-1.5">

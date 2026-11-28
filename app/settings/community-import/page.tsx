@@ -170,6 +170,9 @@ export default function CommunityImportPage() {
             } else {
                 setStatus({ kind: "err", msg: t("ci.removeFailed") })
             }
+        } catch {
+            // The desktop side threw (CODE-07): say so instead of an unhandled rejection.
+            setStatus({ kind: "err", msg: t("ci.removeFailed") })
         } finally {
             setBusy(false)
         }
