@@ -140,7 +140,7 @@ export const MARKET = {
     "standing.STAR.title": "Star: among the 5% most valuable players in the world",
     "standing.WONDERKID.title": "Wonderkid: 20 or younger and among the 20% most valuable players",
     "marquee.eyebrow": "Marquee targets",
-    "marquee.title": "The most wanted players you can move for now",
+    "marquee.title": "Players you can move for now",
     "marquee.actions": "Free, listed or in their last {{weeks}} weeks",
     "marquee.listed": "Listed · {{club}}",
     "marquee.weeksLeft.one": "{{count}} wk left · {{club}}",
