@@ -322,7 +322,7 @@ test('recorded career identities and seek checkpoints survive save recovery with
     expect(h.actions.savePhysicalReplayPosition('career','old-session',result.replay.sha256,10)).toBe(false)
     expect(h.actions.savePhysicalReplayPosition('career','owned','wrong-replay',10)).toBe(false)
     expect(h.actions.savePhysicalReplayPosition('career','owned',result.replay.sha256,10)).toBe(true)
-    const snapshot=buildSaveSnapshot({saveId:'career',physicalMatchPreview:h.get().physicalMatchPreview} as SaveSnapshot)
+    const snapshot=buildSaveSnapshot({saveId:'career',physicalMatchPreview:h.get().physicalMatchPreview} as SaveSnapshotState)
     const restored=JSON.parse(JSON.stringify(snapshot)).physicalMatchPreview
     expect(restoreRoundPosition(restored.latest.replay,restored.playback).tick).toBe(10)
     expect(restored.settlement).toEqual(before)

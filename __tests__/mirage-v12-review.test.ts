@@ -42,7 +42,7 @@ test('the v12 attachment remains exact and all owner markings survive in the sep
     expect(bundle.sourceSha256).toBe(sha(original))
     expect(bundle.referenceSha256).toBe(sha(readFileSync('public/map-studio/spatial/Mirage.json')))
 })
-test.each(bundle.routes.map((r: { id: string }) => [r.id]))('generated %s keeps a portable height-aware lab fixture', (id: string) => {
+test.each(bundle.routes.map((r: { id: string }) => r.id) as string[])('generated %s keeps a portable height-aware lab fixture', (id: string) => {
     const entry = bundle.routes.find((r: { id: string }) => r.id === id)
     const lab = parseLabProject(readFileSync('public' + entry.lab, 'utf8'), reference)
     expect(entry.route.points[0]).toEqual(lab.a!.point)

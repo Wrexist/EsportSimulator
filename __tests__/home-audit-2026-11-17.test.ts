@@ -107,8 +107,8 @@ describe("weekly report", () => {
         kpis: { budget: [0, 0], rank: [10, 10], elo: [0, 0], board: [50, 50], chemistry: [0, 0], morale: [50, 50], reputation: [0, 0] },
         changes: changes as ChangeEntry[], ...over,
     }) as never
-    const gain = (delta: number) => ({ kind: "attribute", subjectId: "p1", label: "Pistol", delta, cause: { type: "training", label: "Aim training" } })
-    const settle = (delta: number, type = "finance") => ({ kind: "money", subjectId: "t", label: "Weekly settlement", delta, cause: { type, label: "Weekly settlement" } })
+    const gain = (delta: number) => ({ kind: "attribute", subjectId: "p1", label: "Pistol", delta, cause: { type: "training", label: "Aim training" } }) as Partial<ChangeEntry>
+    const settle = (delta: number, type = "finance") => ({ kind: "money", subjectId: "t", label: "Weekly settlement", delta, cause: { type, label: "Weekly settlement" } }) as Partial<ChangeEntry>
 
     test("HOME-09: a +0.2 training gain and the usual settlement are not headline news", () => {
         expect(weekHeadline(report([gain(0.2), settle(862)]))).toBe("A quiet week: nothing on your club changed.")

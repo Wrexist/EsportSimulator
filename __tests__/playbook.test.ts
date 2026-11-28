@@ -93,7 +93,7 @@ test("a match simulated from the save (weekly auto-sim) plays the manager's call
     const book: Playbook = {}
     for (const map of Object.values(MapId)) book[map] = { t: { full: { strategy: "split", site: "B" } } }
     mine.playbook = book
-    const match = { id: "pb-save", homeTeamId: mine.id, awayTeamId: other.id, format: "BO1", maps: [MapId.MIRAGE], week: 1, seed: 7 } as unknown as Parameters<MatchEngine["simulateMatch"]>[0]
+    const match = { id: "pb-save", homeTeamId: mine.id, awayTeamId: other.id, format: "BO1", maps: [MapId.MIRAGE], week: 1, seed: 7 } as unknown as Parameters<InstanceType<typeof MatchEngine>["simulateMatch"]>[0]
     const players = (t: typeof mine) => save.players.filter(p => t.rosterIds.includes(p.id)).slice(0, 5)
     const result = new MatchEngine().simulateMatch(match, mine, other, players(mine), players(other), new SeededRNG(3), 0, 0, [], [], mine.id)
     const all = result.maps.flatMap(m => m.rounds as RoundResult[])

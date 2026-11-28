@@ -27,7 +27,7 @@ describe("market values", () => {
         expect(mid).toBeLessThan(star)
         expect(star).toBeLessThan(2_000_000)
         for (const v of [weak, mid, star]) expect(v % 1000).toBe(0)
-        expect(calculateMarketValue(evaluatePlayer(base({ skill: 1, rifle: 1 })), 1)).toBeGreaterThanOrEqual(Math.round(MARKET_VALUE_FLOOR * 0.5 / 1000) * 1000)
+        expect(calculateMarketValue(evaluatePlayer(base({ skill: 1, rifle: 1 })), {} as PlayerSaveData)).toBeGreaterThanOrEqual(Math.round(MARKET_VALUE_FLOOR * 0.5 / 1000) * 1000)
     })
 
     test("a club in trouble lists a player below his value", () => {

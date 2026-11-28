@@ -199,7 +199,7 @@ describe("the field when an event starts", () => {
                 const winner = m.homeTeamId!, loser = m.awayTeamId!
                 save.completedMatches.push({ ...m, homeTeamId: winner, awayTeamId: loser, result: { winnerId: winner, homeScore: 2, awayScore: 0, maps: [] } } as unknown as CompletedMatchSaveData)
                 save.scheduledMatches = save.scheduledMatches.filter(x => x.id !== m.id)
-                TournamentManager.processMatchResult(save, m.id, winner, loser)
+                TournamentManager.processMatchResult(save, rmr.id, m.id, winner, loser)
             }
             TournamentManager.repairTournamentProgression(save, rmr.id)
         }
@@ -225,7 +225,7 @@ describe("a qualifier is not a title (COMP-12)", () => {
                 const m = q.playoffBracket!.find(b => b.id === scheduled.id) as BracketMatchSaveData
                 save.completedMatches.push({ ...m, result: { winnerId: m.homeTeamId, homeScore: 2, awayScore: 0, maps: [] } } as unknown as CompletedMatchSaveData)
                 save.scheduledMatches = save.scheduledMatches.filter(x => x.id !== m.id)
-                TournamentManager.processMatchResult(save, m.id, m.homeTeamId!, m.awayTeamId!)
+                TournamentManager.processMatchResult(save, q.id, m.id, m.homeTeamId!, m.awayTeamId!)
             }
             TournamentManager.repairTournamentProgression(save, q.id)
         }
@@ -243,6 +243,6 @@ describe("a qualifier is not a title (COMP-12)", () => {
             { tournamentId: "iem_katowice_s1", tournamentName: "Winter Open Katova 2027", week: 12, tier: "S_TIER" },
         ] as never
         const loaded = runMigrationLadder(JSON.parse(JSON.stringify(save)))
-        expect(loaded.teams[0].trophies.map(t => t.tournamentId)).toEqual(["iem_katowice_s1"])
+        expect(loaded.teams[0].trophies?.map(t => t.tournamentId)).toEqual(["iem_katowice_s1"])
     })
 })

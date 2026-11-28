@@ -12,7 +12,7 @@
  */
 
 import { IntegrityChecker } from "@/engine/integrity-checker"
-import type { GameSave, PlayerSaveData, TeamSaveData, FinanceLedgerEntrySaveData, CompletedMatchSaveData, MatchSaveData } from "@/engine/save-types"
+import type { GameSave, PlayerSaveData, TeamSaveData, FinanceLedgerEntry, CompletedMatchSaveData, MatchSaveData } from "@/engine/save-types"
 
 function makePlayer(id: string, overrides: Partial<PlayerSaveData> = {}): PlayerSaveData {
     return {
@@ -159,7 +159,7 @@ describe("IntegrityChecker — FINANCE", () => {
                 // Should be 100_000 - 5_000 = 105_000 but we set 999_000 to trigger mismatch
                 { id: "e2", week: 2, teamId: "player", type: "EXPENSE", category: "WAGES_PLAYER", amount: 5_000, description: "wages", balance: 999_000 },
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            ] as any as FinanceLedgerEntrySaveData[],
+            ] as any as FinanceLedgerEntry[],
         })
         const issue = IntegrityChecker.check(save).find(i => i.type === "FINANCE" && i.message.includes("Ledger mismatch"))
         expect(issue).toBeDefined()
@@ -172,7 +172,7 @@ describe("IntegrityChecker — FINANCE", () => {
             financeLedger: [
                 { id: "e1", week: 1, teamId: "player", type: "INCOME", category: "PRIZE", amount: 10_000, description: "x", balance: 999_000 }, // ledger says 999k
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            ] as any as FinanceLedgerEntrySaveData[],
+            ] as any as FinanceLedgerEntry[],
         })
         const issue = IntegrityChecker.check(save).find(i => i.message.includes("Budget desync"))
         expect(issue).toBeDefined()
@@ -220,7 +220,7 @@ describe("IntegrityChecker — clean save", () => {
             financeLedger: [
                 { id: "e1", week: 1, teamId: "player", type: "INCOME", category: "PRIZE", amount: 10_000, description: "x", balance: 100_000 },
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            ] as any as FinanceLedgerEntrySaveData[],
+            ] as any as FinanceLedgerEntry[],
             teams: [makeTeam("player", { budget: 100_000 })],
         })
         expect(IntegrityChecker.check(save).length).toBe(0)

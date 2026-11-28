@@ -134,7 +134,7 @@ describe("COMP-07: why Register is locked", () => {
 
     test("its own region's RMR with no other entry is open", () => {
         const save = world()
-        const eu = save.teams.find(t => t.region === "EU" && t.worldRanking > 30)!
+        const eu = save.teams.find(t => t.region === "EU" && (t.worldRanking ?? 0) > 30)!
         expect(registerBlockText(save, eu, def("copenhagen_rmr_eu"), 1, d => d.name)).toBeNull()
     })
 })

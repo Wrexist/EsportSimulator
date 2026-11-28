@@ -19,7 +19,7 @@ enableMapSet()
 function matchHarness() {
     const save = createLaunchFixture('first-week')
     save.scheduledMatches[0].maps = ['Nuke']
-    let state = { ...save, saveId: save.id, managerDetails: save.managerDetails, newsFeed: [] } as unknown as StoreState
+    let state = { ...save, saveId: save.saveId, managerDetails: save.managerDetails, newsFeed: [] } as unknown as StoreState
     const set = (fn: Partial<StoreState> | ((s: StoreState) => void)) => { state = typeof fn === 'function' ? produce(state, fn) : { ...state, ...fn } }
     const slice = createMatchSimulationSlice(set, () => state)
     const match = state.scheduledMatches[0]
@@ -94,7 +94,7 @@ test('a league created in-career (empty standings, as the week processor creates
         save.completedMatches.push({ ...row, homeTeamId: row.homeTeamId!, awayTeamId: row.awayTeamId!, day: 5,
             result: { winnerId: row.homeTeamId, homeScore: 1, awayScore: 0, maps: [] } } as unknown as CompletedMatchSaveData)
         save.scheduledMatches = save.scheduledMatches.filter(m => m.id !== row.id)
-        TournamentManager.processMatchResult(save, row.id, row.homeTeamId!, row.awayTeamId!)
+        TournamentManager.processMatchResult(save, tournament.id, row.id, row.homeTeamId!, row.awayTeamId!)
     }
     updateStandings(save)
     expect(tournament.standings.map(s => s.teamId).sort()).toEqual([...tournament.teamIds].sort())

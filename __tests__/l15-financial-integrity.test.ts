@@ -56,7 +56,7 @@ describe("L15 financial integrity", () => {
     test("forecast honors final sponsor payment and player expiry; no conditional goals are booked", () => {
         const save = createLaunchFixture("season-boundary")
         const team = save.teams.find(t => t.id === save.playerTeamId)!
-        team.sponsors = [{ id: "s", name: "Test", tier: "STANDARD", weeklyPayout: 80000, remainingWeeks: 1,
+        team.sponsors = [{ id: "s", name: "Test", tier: "STANDARD", weeklyPayout: 80000, remainingWeeks: 1, requirements: "",
             goals: [{ id: "g", description: "Win Matches", current: 0, target: 5, bonusPayout: 999999, isCompleted: false }] }]
         save.contracts.forEach(c => { if (c.teamId === team.id) c.endWeek = save.currentWeek + 2 })
         const before = clone(save)

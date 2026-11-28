@@ -687,7 +687,7 @@ describe("store save state over the real saveManager + storage adapter", () => {
             next.currentWeek++
             next.lastCommittedWeekTick = next.currentWeek
             next.teams.find(t => t.id === team)!.budget += 1000
-            next.financeLedger.push({ id: ledgerId(next.currentWeek), teamId: team, week: next.currentWeek, amount: 1000, type: "INCOME", category: "PRIZE_MONEY", description: "fault injection" } as GameSave["financeLedger"][number])
+            next.financeLedger.push({ id: ledgerId(next.currentWeek), teamId: team, week: next.currentWeek, amount: 1000, type: "INCOME", category: "PRIZE_MONEY", description: "fault injection" } as unknown as GameSave["financeLedger"][number])
             return { save: next, rngState: 77, result: { success: true } as ComputedWeek["result"] }
         })
 
@@ -820,7 +820,7 @@ function sentinelCareer(): GameSave {
         delegation: { drills: true, veto: true },
         draftCup: { tournamentId: "rt-cup", teamId: team, difficulty: "pro", budget: 100, picks: [{ playerId: "rt-p", role: "IGL", price: 20 }], startWeek: 1, result: { finish: "semi", seriesWon: 1, mapsWon: 3, mapsLost: 2, roundDiff: 4, budgetLeft: 2, score: 600, breakdown: [{ label: "x", points: 600 }], finishedWeek: 2 } },
         socialFeed: [{ id: "rt-post", week: 8, user: { name: "n", handle: "h", avatar: "a" }, content: "rt", timestamp: "now", likes: 1, retweets: 0, replies: 0 }],
-    } as Partial<GameSave>)
+    } as unknown as Partial<GameSave>)
 }
 
 const snapshotJson = () => JSON.parse(JSON.stringify(buildSaveSnapshot(useGameStore.getState()))) as Record<string, unknown>

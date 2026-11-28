@@ -82,7 +82,7 @@ describe('L20 careers', () => {
         save.currentWeek = 20
         expect(JobOfferGenerator.acceptJobOffer(save, offer(save)).success).toBe(true)
         expect(mergeCareerProgress(createEmptyCareerProfile(), save).bestCareerTrophies).toBe(0)
-        save.teams[1].trophies.push({ tournamentId: 'managed', tournamentName: 'Managed title', week: 21, tier: 'S_TIER' } as any)
+        save.teams[1].trophies!.push({ tournamentId: 'managed', tournamentName: 'Managed title', week: 21, tier: 'S_TIER' } as any)
         expect(mergeCareerProgress(createEmptyCareerProfile(), save).bestCareerMajors).toBe(1)
     })
 

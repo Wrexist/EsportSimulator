@@ -198,7 +198,7 @@ describe("signSponsor", () => {
             })],
         }))
         const slice = createTeamFacilitiesSlice(h.set, h.get)
-        const res = slice.signSponsor("player", makeSponsor("S4", "BASIC", { tier: "BASIC" }))
+        const res = slice.signSponsor("player", makeSponsor("S4", "BASIC"))
         expect(res.success).toBe(false)
         expect(res.message).toContain("slots are full")
     })

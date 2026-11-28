@@ -70,7 +70,7 @@ describe("I18N-12: smaller hard-coded English", () => {
         // A country keeps its country name.
         expect(renderToStaticMarkup(React.createElement(Flag, { code: "Sweden" }))).toContain('title="Schweden"')
         setLocale("en")
-        expect(renderToStaticMarkup(React.createElement(Flag, { code: "ASIA" }))).toContain(`title="${EN["tm.region.ASIA"]}"`)
+        expect(renderToStaticMarkup(React.createElement(Flag, { code: "ASIA" }))).toContain(`title="${(EN as Record<string, string>)["tm.region.ASIA"]}"`)
     })
 })
 

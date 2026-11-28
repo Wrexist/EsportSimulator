@@ -60,7 +60,8 @@ beforeAll(async () => {
     if (!loaded.success) throw Error(loaded.error)
     const snap = loader.getSnapshot()!
     // Manage the world #5 club: good enough for the Majors, not invited everywhere.
-    const club = [...snap.teams].sort((a, b) => (a.worldRanking ?? 999) - (b.worldRanking ?? 999))[4]
+    const rank = (t: unknown) => (t as { worldRanking?: number }).worldRanking ?? 999
+    const club = [...snap.teams].sort((a, b) => rank(a) - rank(b))[4]
     save = loader.createCareerFromSnapshot("comp-season", club.id, 1, simSeed)! as GameSave
     AIManager.initializeTeamData(save)
     save.lastRngSeed = 4242
@@ -267,7 +268,7 @@ describe("a headless season of the qualification path", () => {
         for (const d of mainEvents()) {
             const t = s1(d.id)
             const winner = save.teams.find(c => c.id === t.winnerId)!
-            expect([d.id, winner.trophies.some(x => x.tournamentId === t.id)]).toEqual([d.id, true])
+            expect([d.id, winner.trophies?.some(x => x.tournamentId === t.id)]).toEqual([d.id, true])
         }
     })
 })
@@ -277,7 +278,7 @@ describe("season 1 to season 2", () => {
         expect(s1("iem_katowice").name).toBe("Winter Open Katova 2027")
         expect(s1("major_copenhagen").name).toMatch(/2027$/)
         const champion = save.teams.find(c => c.id === s1("iem_katowice").winnerId)!
-        expect(champion.trophies.find(x => x.tournamentId === "iem_katowice_s1")?.tournamentName).toBe("Winter Open Katova 2027")
+        expect(champion.trophies?.find(x => x.tournamentId === "iem_katowice_s1")?.tournamentName).toBe("Winter Open Katova 2027")
         expect(save.careerStats?.seasons?.[0]?.seasonNumber).toBe(1)
     })
 
