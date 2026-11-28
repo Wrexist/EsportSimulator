@@ -43,6 +43,7 @@ import { recordTitle } from "../official-stats"
 import { divisionRef, eventText, newsText } from "@/lib/news-ref"
 import { ORDINAL_REF, type TextRef } from "@/lib/i18n"
 import { formatCurrency } from "@/lib/utils-extended"
+import { weekOfSeason } from "@/lib/season-week"
 
 export const LEAGUE_ID_PREFIX = "league_"
 const BYE = "__bye__"
@@ -320,8 +321,9 @@ function drawSplit(save: GameSave, season: number, cfg: typeof LEAGUE_TUNING.SPL
                         key: "ev.draw.m",
                         params: {
                             season, split: cfg.split, clubs: mine.teamIds.length, format: { key: mine.format === "DOUBLE" ? "ev.draw.double" : "ev.draw.single" },
-                            from: firstWeek, to: lastWeek, moved,
-                            first: first && opp ? { key: "ev.draw.first", params: { opp, week: first.week } } : "",
+                            // Weeks of the season, as the League page and every calendar count them (COMP-11).
+                            from: weekOfSeason(firstWeek), to: weekOfSeason(lastWeek), moved,
+                            first: first && opp ? { key: "ev.draw.first", params: { opp, week: weekOfSeason(first.week) } } : "",
                             // The club's own zones, as the League page words them
                             // (zoneRules): Division 1 plays for the title, the
                             // lowest division has no relegation.

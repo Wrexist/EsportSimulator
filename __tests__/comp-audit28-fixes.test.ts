@@ -292,3 +292,21 @@ describe("COMP-06: one rule says when the club is out of a running event", () =>
         expect(clubEliminated(ev("league", [lost("l_1")]), "me")).toBe(false)
     })
 })
+
+describe("COMP-11: the league draw news counts weeks of the season", () => {
+    test("season 2's draw says weeks 2-24 and the first fixture's season week", () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { makeWorld } = require("./league-fixtures") as typeof import("./league-fixtures")
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { drawDueLeagueSplit } = require("../engine/season/regional-league") as typeof import("../engine/season/regional-league")
+        const save = makeWorld({ EU: 25, CIS: 10 })
+        save.currentWeek = 53
+        const split = drawDueLeagueSplit(save)!
+        expect(split.firstWeek).toBe(54)
+        const news = save.eventsLog.find(e => e.id.startsWith("league_draw_"))!
+        const params = (news.data as { messageRef: { params: { from: number; to: number; first: { params: { week: number } } } } }).messageRef.params
+        expect([params.from, params.to]).toEqual([2, 24])
+        expect(params.first.params.week).toBeGreaterThanOrEqual(2)
+        expect(params.first.params.week).toBeLessThanOrEqual(24)
+    })
+})

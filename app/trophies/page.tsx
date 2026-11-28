@@ -221,7 +221,7 @@ export default function TrophyRoomPage() {
                                             </span>
                                         </td>
                                         <td className="px-3 text-xs text-ink-2">{t.tierLabel}</td>
-                                        <td className="px-3 text-right text-sm tabular-nums text-ink-2">{t.week}</td>
+                                        <td className="whitespace-nowrap px-3 text-right text-sm tabular-nums text-ink-2">{t.week > 0 ? weekLabel(t.week) : "—"}</td>
                                         <td className="pl-3 pr-4 text-sm text-ink-1">{t.mvp ? <Link href={`/player/${t.mvp.id}`} className="hover:text-gold">{t.mvp.nickname}</Link> : <span className="text-ink-3">—</span>}</td>
                                     </tr>
                                 ))}
