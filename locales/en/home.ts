@@ -150,7 +150,7 @@ export const HOME = {
     "firstSession.decision.short.one": "You are {{count}} player short. Signing one counts as your decision. You can also pick a weekly focus or a player's training focus.",
     "firstSession.decision.short.other": "You are {{count}} players short. Signing one counts as your decision. You can also pick a weekly focus or a player's training focus.",
     "firstSession.decision.full": "Pick a weekly focus or a player's training focus in the week plan, or sign a player. This step completes when you make the choice.",
-    "firstSession.decision.help": "Regular training is free and is a valid choice. Paid weekly plans are charged when the week is processed, and only offered when you have the cash.",
+    "firstSession.decision.help": "Regular training is free and is a valid choice. Paid weekly plans are charged when the week is processed, and only offered when you have the cash. Hiring a coach on the Staff screen counts too: a coach adds match strength in every match, for a weekly wage.",
     "firstSession.match.help": "You can watch the match live or simulate it. Tactics are optional. Your choices and pending rounds are saved if you leave mid-match.",
     "firstSession.match.inProgress": "You have a match in progress. Continue it before starting another.",
     "firstSession.resumeMatch": "Resume match",

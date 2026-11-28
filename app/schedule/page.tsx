@@ -72,6 +72,8 @@ export default function SchedulePage() {
     tournaments: state.tournaments,
     hydrated: state._hasHydrated,
   })))
+  // Audit 28 MODES-15: in a pro career only scrims can be booked (the store refuses the rest).
+  const proActive = useGameStore(state => !!state.proCareer && state.proCareer.retiredWeek == null)
   const router = useRouter()
   const [viewOffset, setViewOffset] = useState(() => defaultOffset(currentWeek))
 
@@ -465,6 +467,7 @@ export default function SchedulePage() {
         week={selectedWeek}
         dayLabel={dayLabel(selectedWeek, selectedDay)}
         onSelectType={handleActivitySelect}
+        scrimOnly={proActive}
       />
 
       <BookScrimModal

@@ -25,6 +25,8 @@ interface WeekForecastProps {
     /** Projected weekly settlement (wages, sponsors, upkeep…), same engine as the tick. */
     settlementNet: number | null
     restDayLabels: string[]
+    /** Audit 28 MODES-15: false in a pro career, where the club's money is the staff's. */
+    showCash?: boolean
 }
 
 /**
@@ -32,7 +34,7 @@ interface WeekForecastProps {
  * Uses the processors' own numbers (week-preview.ts); anything that depends
  * on a result or a dice roll is named as excluded instead of guessed.
  */
-export function WeekForecast({ preview, settlementNet, restDayLabels }: WeekForecastProps) {
+export function WeekForecast({ preview, settlementNet, restDayLabels, showCash = true }: WeekForecastProps) {
     const { cash } = preview
     const planCash = cash.focusIncome - cash.focusCost - cash.retraining
     const total = (settlementNet ?? 0) + planCash
@@ -44,6 +46,7 @@ export function WeekForecast({ preview, settlementNet, restDayLabels }: WeekFore
 
     return (
         <Panel title={t("wk.fc.title")} eyebrow={t("wk.fc.eyebrow")} padded={false}>
+            {showCash && <>
             <div className="px-4 pb-1 pt-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("wk.fc.cash")}</p>
                 <p className={cn("mt-1 font-display text-[28px] font-bold leading-none tabular-nums", total < 0 ? "text-negative" : "text-ink-1")}>{formatSignedCurrency(total, "$", false)}</p>
@@ -56,8 +59,9 @@ export function WeekForecast({ preview, settlementNet, restDayLabels }: WeekFore
                 {cash.focusSkipped && <p className="px-4 py-1 text-xs text-caution">{t("wk.fc.focusSkipped")}</p>}
                 {preview.bookingsPaid > 0 && <Row label={t("wk.fc.bookingsPaid")} value={formatCurrency(preview.bookingsPaid, "$", false)} />}
             </dl>
+            </>}
 
-            <div className="border-t border-line px-4 pb-1 pt-3">
+            <div className={cn("px-4 pb-1 pt-3", showCash && "border-t border-line")}>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("wk.fc.squadAvg")}</p>
             </div>
             <dl className="pb-2">
@@ -90,7 +94,7 @@ export function WeekForecast({ preview, settlementNet, restDayLabels }: WeekFore
             </ul>
             <p className="flex items-start justify-between gap-3 border-t border-line px-4 py-3 text-xs leading-relaxed text-ink-3">
                 <span>{t("wk.fc.notIncluded")}</span>
-                <Link href="/finances" className="inline-flex shrink-0 items-center gap-1 font-semibold text-ink-3 hover:text-ink-1">{t("wk.fc.finances")} <ArrowUpRight size={12} /></Link>
+                {showCash && <Link href="/finances" className="inline-flex shrink-0 items-center gap-1 font-semibold text-ink-3 hover:text-ink-1">{t("wk.fc.finances")} <ArrowUpRight size={12} /></Link>}
             </p>
         </Panel>
     )

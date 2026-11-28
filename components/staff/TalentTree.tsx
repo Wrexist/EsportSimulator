@@ -214,7 +214,11 @@ export function TalentTree({ nodes, unlockedIds = [], availablePoints, onUnlock,
                                     </TooltipContent>
                                 </Tooltip>
                             </TooltipProvider>
-                            <span className={cn("mt-3 text-center text-xs leading-tight", isUnlocked ? "font-semibold text-ink-1" : "text-ink-3")}>
+                            {/* SQUAD-77 (audit 28): the name opens the same confirm as the icon (the button stays the keyboard target). */}
+                            <span
+                                onClick={() => canUnlock && setConfirming(node)}
+                                className={cn("mt-3 text-center text-xs leading-tight", isUnlocked ? "font-semibold text-ink-1" : "text-ink-3", canUnlock && "cursor-pointer hover:text-ink-1")}
+                            >
                                 {name}
                             </span>
                         </div>

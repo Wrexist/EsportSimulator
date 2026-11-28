@@ -563,7 +563,8 @@ export default function CreateTeamPage() {
                         <div className="mt-4 flex items-center gap-4">
                             <CrestPreview team={teamData} size={88} />
                             <div className="min-w-0">
-                                <p className="line-clamp-2 break-words font-display text-3xl font-bold uppercase leading-none text-ink-1">{teamData.name || t("ct.yourClub")}</p>
+                                {/* MODES-13 (audit 28): a long name (up to CLUB_NAME_MAX) steps down a size and may take three lines, so the narrow column at 1024 never cuts it. */}
+                                <p className={cn("line-clamp-3 break-words font-display font-bold uppercase leading-none text-ink-1", teamData.name.length > 18 ? "text-2xl" : "text-3xl")} title={teamData.name || undefined}>{teamData.name || t("ct.yourClub")}</p>
                                 <p className="mt-1.5 text-sm text-ink-3">{teamData.shortName || t("ct.tagFallback")} · {t(`ct.region.${teamData.region}`)}</p>
                             </div>
                         </div>

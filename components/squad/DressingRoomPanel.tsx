@@ -28,12 +28,14 @@ const minus = (v: number) => (v < 0 ? `−${Math.abs(v)}` : String(v))
  * the effect the engine applies (engine/personality.ts).
  */
 export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
-    const { players, currentWeek, setCaptain, assignMentor, endMentorship } = useGameStore(useShallow(s => ({
+    const { players, currentWeek, setCaptain, assignMentor, endMentorship, proActive } = useGameStore(useShallow(s => ({
         players: s.players,
         currentWeek: s.currentWeek,
         setCaptain: s.setCaptain,
         assignMentor: s.assignMentor,
         endMentorship: s.endMentorship,
+        // Audit 28 MODES-11: in a pro career the staff pick the captain and the mentors.
+        proActive: !!s.proCareer && s.proCareer.retiredWeek == null,
     })))
     const roster = useMemo(() => {
         const byId = new Map(players.map(p => [p.id, p]))
@@ -60,7 +62,7 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
             <section className="space-y-2 px-4 py-3">
                 <div className="flex items-center justify-between gap-3">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">{t("dressing.captain")}</h3>
-                    <Select value={picked} onValueChange={v => {
+                    {!proActive && <Select value={picked} onValueChange={v => {
                         const r = setCaptain(v === AUTO ? null : v)
                         if (r.success) toast.success(storedText(r.message))
                         else toast.error(storedText(r.message))
@@ -74,7 +76,7 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
                                 <SelectItem key={p.id} value={p.id}>{t("dressing.option", { name: p.nickname, leader: Math.round(p.leader ?? 0), archetype: ARCHETYPE_INFO[getArchetype(p)].label })}</SelectItem>
                             ))}
                         </SelectContent>
-                    </Select>
+                    </Select>}
                 </div>
                 <p className="text-xs leading-relaxed text-ink-3">
                     {captainPlayer
@@ -83,7 +85,7 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
                 </p>
             </section>
 
-            <section className="space-y-2 border-t border-line px-4 py-3">
+            {!proActive && <section className="space-y-2 border-t border-line px-4 py-3">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">{t("dressing.mentors")}</h3>
                 <p className="text-xs leading-relaxed text-ink-3">
                     {t("dressing.mentorsBody", { minAge: PERSONALITY_TUNING.MENTOR_MIN_AGE, maxAge: PERSONALITY_TUNING.MENTEE_MAX_AGE, bonus: formatPercent(mentorBonus), endAge: PERSONALITY_TUNING.MENTEE_MAX_AGE + 1 })}
@@ -117,7 +119,7 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
                 ) : (
                     <p className="text-xs text-ink-3">{mentors.length === 0 ? t("dressing.noMentor") : t("dressing.noMentee")}</p>
                 )}
-            </section>
+            </section>}
 
             {promises.length > 0 && (
                 <section className="space-y-1.5 border-t border-line px-4 py-3">

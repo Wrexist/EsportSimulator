@@ -812,7 +812,8 @@ export default function TacticalHQPage() {
                     </Panel>
 
                     {/* R3: their habits (shown by the VOD review) and the counters for this match */}
-                    {!isCompleted && (
+                    {/* MODES-09 (audit 28): a pro can't buy the VOD review this panel needs. */}
+                    {!isCompleted && !(coachPicksLineup && !vodReviewed) && (
                         <Panel title={t("prep.antiStratPrep")} actions={<span className="text-xs text-ink-3">{vodReviewed ? t("prep.fromVod") : t("prep.needsVod")}</span>}>
                             {!vodReviewed ? (
                                 <p className="text-sm text-ink-3">{t("prep.needsVodBody")}</p>
@@ -1001,6 +1002,12 @@ export default function TacticalHQPage() {
                     </Panel>
 
                     {/* Preparation: one-off paid sessions for this match */}
+                    {/* MODES-09 (audit 28): in a pro career the club's money is the staff's. */}
+                    {coachPicksLineup ? (
+                        <Panel title={t("prep.preparation")}>
+                            <p className="text-sm text-ink-2" data-testid="prep-pro-staff">{t("lv.proStaffRun")}</p>
+                        </Panel>
+                    ) : (
                     <Panel title={t("prep.preparation")} actions={<span className="text-xs text-ink-3">{t("prep.paidOnce")}</span>}>
                         <div className="space-y-2">
                             <ActionCard
@@ -1026,6 +1033,7 @@ export default function TacticalHQPage() {
                             />
                         </div>
                     </Panel>
+                    )}
                 </aside>
             </div>
         </div>

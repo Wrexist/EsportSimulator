@@ -266,7 +266,9 @@ export function startProCareer(save: GameSave, input: ProStartInput): PlayerSave
     save.players.push(player)
     team.rosterIds.push(player.id)
     save.contracts.push({ playerId: player.id, teamId: team.id, salaryPerWeek: proWage(ovrOf(player, save.currentWeek)), startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
-    save.delegation = Object.fromEntries(DELEGATION_AREAS.map(a => [a, true]))
+    // Audit 28 MODES-08: the staff run every chore but the league matches:
+    // those are the pro's to play (the switch sits on /staff, which he can't open).
+    save.delegation = Object.fromEntries(DELEGATION_AREAS.filter(a => a !== "matches").map(a => [a, true]))
     save.proCareer = { playerId: player.id, startWeek: save.currentWeek, clubs: [{ teamId: team.id, fromWeek: save.currentWeek }] }
     coachLineup(save, team)
     save.eventsLog.unshift({

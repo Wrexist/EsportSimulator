@@ -128,6 +128,19 @@ function SortHead({ field, label, sort, dir, onSort, className }: { field: SortF
     )
 }
 
+/**
+ * NEWPLAYER-17 (audit 28): the picked player the deal panel keeps showing:
+ * still on the market, and either picked under the current filters (a marquee
+ * card may sit outside the list) or still in the filtered list. Else null.
+ */
+export function keptMarketSelection(
+    selection: { id: string; filters: string } | null, filters: string,
+    onMarket: (id: string) => boolean, inList: (id: string) => boolean,
+): string | null {
+    if (!selection || !onMarket(selection.id)) return null
+    return selection.filters === filters || inList(selection.id) ? selection.id : null
+}
+
 const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting, standing, onSelect }: {
     row: Row; selected: boolean; watchlisted: boolean; scouting: boolean; standing?: MarketStanding; onSelect: (id: string) => void
 }) {
@@ -237,7 +250,12 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const [dir, setDir] = useRouteViewState<"asc" | "desc">(saveId, `${prefix}:dir`, "desc")
     const [page, setPage] = useRouteViewState(saveId, `${prefix}:page`, 0)
     const [showFilters, setShowFilters] = useState(false)
-    const [selectedId, setSelectedId] = useState<string | null>(null)
+    // NEWPLAYER-17 (audit 28): a pick is kept with the filters it was made under,
+    // so the deal panel drops a player the new filters leave out of the list.
+    const [selection, setSelection] = useState<{ id: string; filters: string } | null>(null)
+    const selectedId = selection?.id ?? null
+    const filterKey = [debouncedSearch, role, status, age, maxFee, contractMax, region].join("|")
+    const setSelectedId = useCallback((id: string) => setSelection({ id, filters: filterKey }), [filterKey])
     const [naming, setNaming] = useState(false)
     const [searchName, setSearchName] = useState("")
 
@@ -352,8 +370,8 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const refusingClubs = useMemo(() => new Set(playerTeamId
         ? teams.filter(tm => tm.id !== playerTeamId && strategicRefusalWeek(scheduledMatches, currentWeek, tm.id, playerTeamId) !== null).map(tm => tm.id)
         : []), [teams, scheduledMatches, currentWeek, playerTeamId])
-    const activeId = (selectedId && market.some(r => r.player.id === selectedId)) ? selectedId
-        : (pageRows.find(r => withinReach(r) && !(r.team && refusingClubs.has(r.team.id))) ?? pageRows.find(withinReach))?.player.id ?? null
+    const activeId = keptMarketSelection(selection, filterKey, id => market.some(r => r.player.id === id), id => filtered.some(r => r.player.id === id))
+        ?? (pageRows.find(r => withinReach(r) && !(r.team && refusingClubs.has(r.team.id))) ?? pageRows.find(withinReach))?.player.id ?? null
 
     // MARKET-20: below xl the deal panel sits under the table; bring it into
     // view when a player is picked, so the click visibly does something.

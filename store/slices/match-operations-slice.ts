@@ -29,6 +29,7 @@ import {
     VOD_REVIEW_COST,
     MENTAL_RESET_COST,
 } from "@/store/utils/helpers"
+import { proRunsNoClub } from "@/store/utils/pro-guard"
 
 export interface MatchOperationsActions {
     updateScheduledMatch: (matchId: string, updates: Partial<MatchSaveData>) => void
@@ -127,6 +128,8 @@ export const createMatchOperationsSlice: SliceCreator<MatchOperationsActions> = 
     },
 
     performVODReview: (matchId) => {
+        // Audit 28 MODES-09: paid prep spends the club's money, which the staff run in a pro career.
+        if (proRunsNoClub(get())) return
         set((state) => {
             const match = state.scheduledMatches.find(m => m.id === matchId)
             if (!match || !canPrepare(state, match)) return
@@ -170,6 +173,7 @@ export const createMatchOperationsSlice: SliceCreator<MatchOperationsActions> = 
     },
 
     performMentalReset: (matchId?: string) => {
+        if (proRunsNoClub(get())) return
         set((state) => {
             const team = state.teams.find(t => t.id === state.playerTeamId)
             if (!team || team.budget < MENTAL_RESET_COST) return

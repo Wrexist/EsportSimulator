@@ -164,8 +164,18 @@ const RosterRow = memo(function RosterRow({
       </td>
       <td className="px-2 text-right text-sm tabular-nums text-ink-2">{formatCurrency(salary, "$", false)}</td>
       {/* SQUAD-01: the actions stay in view when the table scrolls sideways. */}
-      <td className={cn(STICKY_ACTIONS, "pr-4 text-right")} onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-end gap-2">
+      {/* SQUAD-78 (audit 28): the opaque sticky cell carries the row's tint on top (swap target, injury), so the row doesn't end in a dark block. */}
+      <td
+        className={cn(
+          STICKY_ACTIONS, "pr-4 text-right",
+          (isSwapTarget || player.injury) && "before:pointer-events-none before:absolute before:inset-0",
+          // Same precedence as the row's own classes: the injury tint wins, the swap hover still shows.
+          player.injury ? "before:bg-negative/5" : isSwapTarget && "before:bg-gold/5",
+          isSwapTarget && "group-hover:before:bg-gold/10",
+        )}
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="relative flex items-center justify-end gap-2">
           {player.injury && player.injury.weeksRemaining > 0 && (
             <ConfirmDialog
               title={t("squad.treat.title")}
@@ -433,12 +443,13 @@ function SquadPageInner() {
 
           {/* SQUAD-23: profile and academy sit under the table, so the left
               column doesn't end ~700px before the sidebar at 1920. */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className={cn("grid grid-cols-1 gap-4", !proActive && "md:grid-cols-2")}>
             <Panel title={t("squad.panel.profile")}>
               <SynergyChart players={activeRoster as any} />
             </Panel>
 
-            <Panel
+            {/* MODES-11 (audit 28): a pro career leaves the academy to the club's staff; /academy is closed to the pro. */}
+            {!proActive && <Panel
               title={t("squad.panel.academy")}
               actions={<Link href="/academy" className="inline-flex items-center gap-1 text-xs font-semibold text-ink-3 hover:text-gold">{t("squad.academy.manage")} <ArrowUpRight size={12} /></Link>}
               padded={false}
@@ -473,7 +484,7 @@ function SquadPageInner() {
               ) : (
                 <div className="p-4"><EmptyState title={t("squad.academy.empty")} action={{ label: t("squad.academy.open"), href: "/academy" }} /></div>
               )}
-            </Panel>
+            </Panel>}
           </div>
         </div>
 

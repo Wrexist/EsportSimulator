@@ -63,6 +63,8 @@ export default function TrainingPage() {
         updateCustomTactic: state.updateCustomTactic,
         activeMatchId: state.activeMatchId,
     })))
+    // Audit 28 MODES-15: in a pro career the staff run the team drills; the pro runs only his own programme.
+    const proPlayerId = useGameStore(state => state.proCareer && state.proCareer.retiredWeek == null ? state.proCareer.playerId : null)
     const team = useCurrentTeam()
     const router = useRouter()
     const drills = DrillManager.getDrills()
@@ -140,13 +142,18 @@ export default function TrainingPage() {
                 subtitle={<Trans k="tr.subtitle" tags={{ link: x => <Link href="/week#training-focus" className="font-semibold text-ink-1 underline underline-offset-2">{x}</Link> }} />}
                 aside={
                     <KpiStrip>
-                        <Kpi label={t("tr.kpi.slots")} value={slotsLeft} hint={t("tr.kpi.slotsOf", { n: slotsMax })} />
+                        {!proPlayerId && <Kpi label={t("tr.kpi.slots")} value={slotsLeft} hint={t("tr.kpi.slotsOf", { n: slotsMax })} />}
                         <Kpi label={t("tr.kpi.bonus")} value={`+${formatPercent(gainPct)}`} hint={t("tr.kpi.bonusHint", { facility: t("fac.TRAINING.name") })} />
                         <Kpi label={t("tr.kpi.retraining")} value={roleTraining.length} hint={roleTraining.length ? t("tr.perWeek", { amount: formatCurrency(roleTraining.reduce((s, rt) => s + (rt.weeklyCost || 0), 0), "$", false) }) : t("tr.kpi.noOne")} />
                     </KpiStrip>
                 }
             />
 
+            {proPlayerId ? (
+                <Panel title={t("tr.teamDrills")}>
+                    <p className="text-sm text-ink-2" data-testid="training-pro-staff">{t("lv.proStaffRun")}</p>
+                </Panel>
+            ) : (
             <Panel
                 title={t("tr.teamDrills")}
                 actions={
@@ -202,6 +209,7 @@ export default function TrainingPage() {
                 </div>
                 {drill && <p className="mt-3 text-sm text-ink-3"><span className="font-semibold text-ink-2">{t(`tr.drill.${drill.id}`)}.</span> {t(`tr.drill.${drill.id}.desc`)}</p>}
             </Panel>
+            )}
 
             <Panel
                 title={t("tr.programmes")}
@@ -250,7 +258,7 @@ export default function TrainingPage() {
                                                 : <span className="text-ink-3"><Trans k="tr.weeklyFocusLine" params={{ focus: focusLabel }} tags={{ b: x => <span className="text-ink-2">{x}</span> }} /></span>}
                                         </td>
                                         <td className="pr-4">
-                                            <div className="flex items-center justify-end gap-2">
+                                            {(!proPlayerId || p.id === proPlayerId) && <div className="flex items-center justify-end gap-2">
                                                 <Button size="sm" variant="outline" className="h-8 gap-1.5 px-2.5 text-xs" onClick={() => setWeaponTrainingPlayer(p)} disabled={!!p.injury}
                                                     title={p.injury ? t("tr.injured", { type: p.injury.type }) : t("tr.paidWeapon")}>
                                                     <Crosshair size={13} /> {t("tr.weapons")}
@@ -274,7 +282,7 @@ export default function TrainingPage() {
                                                         <Repeat2 size={13} /> {t("tr.retrain")}
                                                     </Button>
                                                 )}
-                                            </div>
+                                            </div>}
                                         </td>
                                     </tr>
                                 )

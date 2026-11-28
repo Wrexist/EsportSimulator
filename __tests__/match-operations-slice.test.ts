@@ -382,3 +382,16 @@ test('L21 generic mental reset is weekly and zero morale receives exactly fiftee
     const after = JSON.stringify(h.state()); slice.performMentalReset()
     expect(JSON.stringify(h.state())).toBe(after)
 })
+
+test('Audit 28 MODES-09: in an active pro career VOD review and mental reset spend nothing and change nothing', () => {
+    const pro = { playerId: 'p1', startWeek: 1, clubs: [{ teamId: 'player', fromWeek: 1 }] }
+    const h = makeHarness(makeBaseState({ scheduledMatches: [makeMatch('m1')], proCareer: pro } as any))
+    const slice = createMatchOperationsSlice(h.set, h.get), before = JSON.stringify(h.state())
+    slice.performVODReview('m1'); slice.performMentalReset('m1'); slice.performMentalReset()
+    expect(JSON.stringify(h.state())).toBe(before)
+    // Once the pro retires, the manager's prep is paid as before.
+    const retired = makeHarness(makeBaseState({ scheduledMatches: [makeMatch('m1')], proCareer: { ...pro, retiredWeek: 5 } } as any))
+    const s2 = createMatchOperationsSlice(retired.set, retired.get)
+    s2.performVODReview('m1'); s2.performMentalReset('m1')
+    expect(retired.state().teams[0].budget).toBe(100_000 - VOD_REVIEW_COST - MENTAL_RESET_COST)
+})
