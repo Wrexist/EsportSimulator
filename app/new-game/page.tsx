@@ -182,8 +182,8 @@ export default function TeamSelectionPage() {
             }))
     }, [teams])
 
-    // The randomised world is dealt from the previewed one (seeded by its
-    // save id), so the picker shows the shuffled rosters the career gets.
+    // The randomised world is dealt from the previewed one (seeded by the
+    // draft's world seed), so the picker shows the shuffled rosters the career gets.
     // START-72 / NEWPLAYER-03: and the roles it starts with (initializeNewGame
     // runs the same sweep, which then changes nothing).
     const startWorld = useMemo(() => {
