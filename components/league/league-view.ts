@@ -127,7 +127,11 @@ export function promotionTarget(
     return { kind: "promotion", count: LEAGUE_TUNING.PROMOTED, to, payRise: to.centralPayment - divisionPay(division.level).centralPayment, lastWeek }
 }
 
-/** The target as one short line and a longer tooltip, e.g. "Top 2 go up to Division 7 · $2,800 a week (+$300) · split ends week 24". */
+/**
+ * The target as one short line (it must fit Home's card at 1280, HOME-06) and
+ * a tooltip with the prize pool and the week of the last round, e.g.
+ * "Top 2 go up to Division 7 · $2,800 a week (+$300)".
+ */
 export function promotionTargetText(target: PromotionTarget): { text: string; title: string } {
     const money = (n: number) => formatCurrency(n, "$", false)
     if (target.kind === "title") {

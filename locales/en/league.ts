@@ -47,10 +47,10 @@ export const LEAGUE = {
     "leagueCard.noFixtures": "No league fixtures left this split.",
     "leagueCard.outcomeNext": "{{outcome}} {{draw}}.",
     "leagueCard.noPosition": "No position until the first league match",
-    "leagueCard.target.up": "Top {{count}} go up to {{division}} · {{pay}} a week ({{rise}}) · split ends week {{week}}",
+    "leagueCard.target.up": "Top {{count}} go up to {{division}} · {{pay}} a week ({{rise}})",
     "leagueCard.target.upHint": "The top {{count}} go up to {{division}} when the split ends. {{division}} pays {{pay}} a week in central payment ({{rise}} a week) and has a {{pool}} split prize pool. The last round is in week {{week}}.",
-    "leagueCard.target.upSame": "Top {{count}} go up to {{division}} · {{pay}} a week · split ends week {{week}}",
+    "leagueCard.target.upSame": "Top {{count}} go up to {{division}} · {{pay}} a week",
     "leagueCard.target.upSameHint": "The top {{count}} go up to {{division}} when the split ends. {{division}} pays the same {{pay}} a week in central payment and has a {{pool}} split prize pool. The last round is in week {{week}}.",
-    "leagueCard.target.title": "First place wins the title and {{prize}} · split ends week {{week}}",
+    "leagueCard.target.title": "First place wins the title and {{prize}}",
     "leagueCard.target.titleHint": "First place takes the division title, a trophy for the cabinet and {{prize}} of the {{pool}} split prize pool. The last round is in week {{week}}.",
 } as const

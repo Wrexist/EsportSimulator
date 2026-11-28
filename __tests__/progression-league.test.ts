@@ -71,18 +71,19 @@ describe("A4: the league card names the next rung", () => {
         expect(target.lastWeek).toBe(((last - 1) % 52) + 1)
         expect(target.lastWeek).toBeLessThanOrEqual(24)
         const text = promotionTargetText(target)
-        expect(text.text).toBe(`Top 2 go up to Division 7 · $2,800 a week (+$300) · split ends week ${target.lastWeek}`)
+        expect(text.text).toBe("Top 2 go up to Division 7 · $2,800 a week (+$300)")
+        expect(text.title).toContain(`The last round is in week ${target.lastWeek}.`)
         expect(text.title).toContain("$13,000 split prize pool")
     })
 
     test("Division 1 says what first place means; a level past the pay table says the pay is the same", () => {
         const top = divisionAt(1)
         const title = promotionTargetText(promotionTarget(top.own, top.split!))
-        expect(title.text).toMatch(/^First place wins the title and \$48,000 · split ends week \d+$/)
+        expect(title.text).toBe("First place wins the title and $48,000")
         const deep = divisionAt(10)
         const target = promotionTarget(deep.own, deep.split!)
         expect(target).toMatchObject({ kind: "promotion", payRise: 0 })
-        expect(promotionTargetText(target).text).toMatch(/^Top 2 go up to Division 9 · \$2,500 a week · split ends week \d+$/)
+        expect(promotionTargetText(target).text).toBe("Top 2 go up to Division 9 · $2,500 a week")
     })
 
     test("never mentions relegation (the bottom division has none, the others show it on the table)", () => {
