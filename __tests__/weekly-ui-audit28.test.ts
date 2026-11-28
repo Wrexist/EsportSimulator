@@ -7,7 +7,8 @@
 import fs from "fs"
 import { weeklyChallenge, weeklyChallengeForKey } from "@/engine/weekly-challenge"
 import { weeklyChangesAt, weeklyStartsAt } from "@/lib/weekly-dates"
-import { weeklyChangeText, weeklyLabel, weeklyRunParts } from "@/lib/weekly-text"
+import { cupEventName, weeklyChangeText, weeklyLabel, weeklyRunParts } from "@/lib/weekly-text"
+import { draftCupOutcome } from "@/engine/draft-cup"
 import { normalizeDraftCupBoard, sideOnlyBoard, type DraftCupBoard } from "@/lib/draft-cup-board"
 import { teamRows } from "@/components/report/report-model"
 import { demoTourStopForPath } from "@/lib/demo-tour"
@@ -92,6 +93,8 @@ describe("MODES-02: a cup run's week report has no board row", () => {
         expect(teamRows(report).map(r => r.label)).toEqual(["Board confidence", "Chemistry"])
         expect(teamRows(report, "club").map(r => r.label)).toEqual(["Board confidence", "Chemistry"])
         expect(teamRows(report, "cup").map(r => r.label)).toEqual(["Chemistry"])
+        // The home fixer's pro-career half shares the mechanism (NO_BOARD_MODES).
+        expect(teamRows(report, "pro").map(r => r.label)).toEqual(["Chemistry"])
     })
 })
 
@@ -136,6 +139,24 @@ describe("I18N-04 / NEWPLAYER-11: counted and honest texts", () => {
             expect(line).toContain("A, B, C, D, E")
             expect(t("dc.share", { difficulty: "D", finish: "F", team: "T", score: 963, five: "A, B, C, D, E" })).toContain("A, B, C, D, E")
         }
+    })
+
+    test("match screens name a weekly run's cup the Weekly Challenge, in the reader's language", () => {
+        expect(cupEventName(true)).toBe("Weekly Challenge")
+        expect(cupEventName(false)).toBe("Draft Cup")
+        load("de"); setLocale("de")
+        expect(cupEventName(true)).toBe("Wochen-Challenge")
+    })
+
+    test("the score breakdown's round difference has a real minus sign", () => {
+        const save = {
+            draftCup: { tournamentId: "c", teamId: "us", difficulty: "open", budget: 100, picks: [], startWeek: 1 },
+            tournaments: [{ id: "c", playoffBracket: [{ id: "m1", stage: "Quarter-final 1", homeTeamId: "us", awayTeamId: "x", isCompleted: true, winnerId: "x" }] }],
+            completedMatches: [{ id: "m1", tournamentId: "c", homeTeamId: "us", awayTeamId: "x", result: { winnerId: "x", maps: [{ homeScore: 5, awayScore: 13 }, { homeScore: 13, awayScore: 8 }, { homeScore: 9, awayScore: 13 }] } }],
+        }
+        const out = draftCupOutcome(save as never)!
+        expect(out.roundDiff).toBe(-7)
+        expect(out.breakdown.map(b => b.label)).toContain("Round difference −7")
     })
 
     test("no screen promises seven opponents to play", () => {

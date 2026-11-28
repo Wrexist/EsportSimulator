@@ -38,6 +38,15 @@ export function weeklyChangeText(challenge: Pick<WeeklyChallenge, "ends">, timeZ
 }
 
 /**
+ * The cup's name on the match screens. The save keeps the English "Draft Cup"
+ * for both modes (engine/draft-cup-setup.ts), so a weekly run is named by its
+ * mode here, in the reader's language.
+ */
+export function cupEventName(weekly: boolean): string {
+    return weekly ? t("wch.title") : t("dc.title")
+}
+
+/**
  * WEEKLY-11 (audit 28): a stored run's week and rule ("Week of Dec 7",
  * "Straight draft") for Load game; `fallback` stands in for a rule this
  * build does not know.

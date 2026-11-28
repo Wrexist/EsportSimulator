@@ -30,6 +30,7 @@ import { AdvancementAnimation } from "@/components/tournament/AdvancementAnimati
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
 import { matchEventName } from "@/lib/tournament-instances"
+import { cupEventName } from "@/lib/weekly-text"
 import { celebrationPlayed, markCelebrationPlayed } from "@/lib/match-celebration"
 import { MAP_NAMES } from "@/data/map-pool"
 import { ROUND_ECONOMY_TUNING } from "@/lib/balance-tuning"
@@ -70,6 +71,7 @@ export default function MatchResultPage() {
     // NEWPLAYER-13 / MATCHDAY-07 / MODES-02 (audit 28): a Draft Cup or Weekly Challenge side has no
     // world ranking and no money; the run score is what counts.
     const inCup = useGameStore(state => !!state.draftCup)
+    const weeklyCup = useGameStore(state => !!state.draftCup?.weekly)
     const [activeTab, setActiveTab] = useState<"overview" | "analysis">("overview")
     const [selectedMapIndex, setSelectedMapIndex] = useState(0)
     const confettiTriggered = useRef(false)
@@ -233,7 +235,8 @@ export default function MatchResultPage() {
                 setAdvancementData({
                     fromStage: currentBracketMatch.stage ? stageName(currentBracketMatch.stage) : t("result.currentRound"),
                     toStage: nextMatch.stage ? stageName(nextMatch.stage) : t("result.nextRound"),
-                    tournamentName: matchEventName(tournament.name, tournamentDef?.name, match.tournamentId, match.week, useGameStore.getState().gameStartDate) || t("intro.tournament"),
+                    tournamentName: tournament.seriesId === "draft_cup" ? cupEventName(!!useGameStore.getState().draftCup?.weekly)
+                        : matchEventName(tournament.name, tournamentDef?.name, match.tournamentId, match.week, useGameStore.getState().gameStartDate) || t("intro.tournament"),
                     isChampionship
                 })
                 setShowAdvancement(true)
@@ -368,7 +371,9 @@ export default function MatchResultPage() {
     const isTournament = !leagueStage && !!match.tournamentId && match.tournamentId !== "SCRIM"
     const liveTournament = isTournament ? tournaments?.find(t => t.id === match.tournamentId) : undefined
     const tournamentDef = isTournament ? FULL_TOURNAMENT_CALENDAR.find(t => t.id === match.tournamentId!.replace(/_s\d+$/, '') || t.id === match.tournamentId) : undefined
-    const competitionName = leagueStage ?? (isTournament ? (matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("intro.tournament")) : match.tournamentId === "SCRIM" ? t("result.scrim") : t("intro.friendly"))
+    // A Weekly Challenge run reads as the Weekly Challenge, not the "Draft Cup" the save stores.
+    const competitionName = leagueStage ?? (isTournament ? (liveTournament?.seriesId === "draft_cup" ? cupEventName(weeklyCup)
+        : matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("intro.tournament")) : match.tournamentId === "SCRIM" ? t("result.scrim") : t("intro.friendly"))
     let tournamentLine: string | null = null
     let tournamentTone = "text-positive"
     if (isPlayerMatch && leagueStage) {

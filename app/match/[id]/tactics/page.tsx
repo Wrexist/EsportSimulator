@@ -46,6 +46,7 @@ import { formatDecimal, formatPercent, intlLocale, t, tn } from "@/lib/i18n"
 import { Trans } from "@/lib/trans"
 import { stageName } from "@/lib/display-names"
 import { instanceName, instanceSeason, matchEventName } from "@/lib/tournament-instances"
+import { cupEventName } from "@/lib/weekly-text"
 import { FirstVisitTip, SCREEN_TIPS } from "@/components/ui/FirstVisitTip"
 import { autoVetoMaps } from "@/lib/auto-veto"
 import { liveMatchInProgress } from "@/app/match/match-centre"
@@ -249,6 +250,7 @@ export default function TacticalHQPage() {
     })))
     const league = useGameStore(state => state.league)
     const gameStartDate = useGameStore(state => state.gameStartDate)
+    const weeklyCup = useGameStore(state => !!state.draftCup?.weekly)
     // C10: in a pro career the coach picks the lineup, so prep offers no swap.
     const coachPicksLineup = useGameStore(state => !!state.proCareer && state.proCareer.retiredWeek == null)
     // A live match that was started and left: its prep is locked, so the hub
@@ -501,7 +503,9 @@ export default function TacticalHQPage() {
     const tournamentDef = isTournament
         ? FULL_TOURNAMENT_CALENDAR.find(t => t.id === match.tournamentId!.replace(/_s\d+$/, '') || t.id === match.tournamentId)
         : undefined
-    const competitionName = leagueStage ?? (isTournament ? (matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("prep.tournament")) : match.tournamentId === "SCRIM" ? t("common.scrim") : t("prep.friendly"))
+    // A Weekly Challenge run reads as the Weekly Challenge, not the "Draft Cup" the save stores.
+    const competitionName = leagueStage ?? (isTournament ? (liveTournament?.seriesId === "draft_cup" ? cupEventName(weeklyCup)
+        : matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("prep.tournament")) : match.tournamentId === "SCRIM" ? t("common.scrim") : t("prep.friendly"))
     const tableContext = leagueStage ? leagueMatchContext(league, match, myTeam.id) : null
     const competitionDetail = leagueStage
         ? (tableContext ? t("prep.tableContext", { context: tableContext }) : t("common.regionalLeague"))

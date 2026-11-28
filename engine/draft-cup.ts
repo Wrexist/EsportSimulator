@@ -261,7 +261,8 @@ export function draftCupOutcome(save: Pick<GameSave, "tournaments" | "completedM
     const breakdown = [
         { label: t(`dc.finish.${finish}`), points: DRAFT_CUP_SCORE.finish[finish] },
         { label: tn("dc.bd.maps", mapsWon), points: mapsWon * DRAFT_CUP_SCORE.perMapWon },
-        { label: t("dc.bd.rounds", { diff: `${roundDiff >= 0 ? "+" : ""}${roundDiff}` }), points: roundDiff * DRAFT_CUP_SCORE.perRoundDiff },
+        // A real minus sign, as in the summary line and the points column ("−13", not "-13").
+        { label: t("dc.bd.rounds", { diff: `${roundDiff >= 0 ? "+" : "−"}${Math.abs(roundDiff)}` }), points: roundDiff * DRAFT_CUP_SCORE.perRoundDiff },
         { label: tn("dc.bd.unspent", budgetLeft), points: budgetLeft * DRAFT_CUP_SCORE.perBudgetPointLeft },
     ]
     const raw = breakdown.reduce((s, b) => s + b.points, 0)
