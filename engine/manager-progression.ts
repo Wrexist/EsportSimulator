@@ -13,18 +13,24 @@ import { managerTrainingSlots } from "./training-manager"
 /**
  * Minimal shape needed by progression methods (accepts both GameSave and store
  * state). With the managed club's teams, a level-up also books its training
- * slots at once; Draft Cup and sandbox saves earn no manager XP.
+ * slots at once; Draft Cup and sandbox saves, and an active pro career, earn no manager XP.
  */
 type GameLike = Pick<GameSave, "managerDetails" | "eventsLog" | "currentWeek"> & {
     teams?: Array<{ id: string; maxTrainingSlots: number }>
     playerTeamId?: string | null
     draftCup?: unknown
     sandbox?: unknown
+    proCareer?: { retiredWeek?: number | null } | null
 }
 
-/** Draft Cup / Weekly Challenge runs and sandbox saves give no manager XP. */
-export function managerXpBlocked(game: { draftCup?: unknown; sandbox?: unknown } | null | undefined): boolean {
-    return !!game?.draftCup || !!game?.sandbox
+/**
+ * Draft Cup / Weekly Challenge runs, sandbox saves and an active pro career
+ * (the staff run the club; the player is not its manager) give no manager XP.
+ * Once the pro retires, the manager career earns XP again. Every award path
+ * (awardManagerXp, the per-match helpers) checks this one rule.
+ */
+export function managerXpBlocked(game: { draftCup?: unknown; sandbox?: unknown; proCareer?: { retiredWeek?: number | null } | null } | null | undefined): boolean {
+    return !!game?.draftCup || !!game?.sandbox || (!!game?.proCareer && game.proCareer.retiredWeek == null)
 }
 
 export const MANAGER_LEVEL_KEY = "cs2_manager_level"

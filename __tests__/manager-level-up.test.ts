@@ -167,6 +167,24 @@ describe("match XP", () => {
             expect(g.managerDetails.careerWins).toBe(1)
         }
     })
+
+    test("SMOKEB-01: an active pro career gives no manager XP from any source; after he retires it does", () => {
+        const g = career(2, 480, { proCareer: { playerId: "pro", startWeek: 1, clubs: [] } } as Partial<GameSave>)
+        expect(managerXpBlocked(g)).toBe(true)
+        expect(matchManagerXpAmount(g, "me", true)).toBe(0)
+        expect(applyMatchManagerXP(g, match(), won, "me")).toBeUndefined()
+        for (const source of ["title", "divisionTitle", "promotion", "objective", "legacy", "clubGoal", "clubChapter", "match", "scrim"] as const) {
+            expect(awardManagerXp(g, 500, source).amount).toBe(0)
+        }
+        expect(g.managerDetails).toMatchObject({ level: 2, xp: 480 })
+        expect(g.managerDetails.xpLog ?? []).toEqual([])
+        expect(levelUps(g)).toHaveLength(0)
+        // Retired: the manager career earns XP again.
+        g.proCareer!.retiredWeek = 7
+        expect(managerXpBlocked(g)).toBe(false)
+        expect(awardManagerXp(g, 100, "match").amount).toBe(100)
+        expect(g.managerDetails.level).toBe(3)
+    })
 })
 
 describe("XP from the big moments", () => {
