@@ -165,7 +165,7 @@ function OwnedPlayerDetail({ player }: PlayerDetailProps) {
     const releaseBlock = !isOwnPlayer ? null
         : activeMatchId ? t("player.releaseBlock.match")
             : squadSize <= SENIOR_ROSTER_MIN ? t("player.releaseBlock.min", { min: SENIOR_ROSTER_MIN })
-                : funds < release.amount ? t("player.releaseBlock.funds", { cost: formatCurrency(release.amount, "$", false), funds: formatCurrency(Math.max(0, funds), "$", false) })
+                : funds < release.amount ? t("player.releaseBlock.funds", { cost: formatCurrency(release.amount, "$", false), funds: formatCurrency(funds, "$", false) })
                     : null
     // SQUAD-13: why Renew and Retrain are off, shown under the buttons like Release's reason.
     const renewBlock = isOwnPlayer && contract && !canRenew ? t("player.renewOpens", { weeks: t("common.weeksShort", { count: contract.endWeek - 51 - currentWeek }) }) : null
