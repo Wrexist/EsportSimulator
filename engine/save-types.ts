@@ -1816,4 +1816,17 @@ export interface ManagerDetails {
     tenureStartWeek?: number
     /** Times the manager was dismissed (sacked or the club folded) and found a new job. */
     dismissals?: number
+    /** Recent manager XP gains with their source, newest last (capped). Absent in older saves. */
+    xpLog?: ManagerXpEntry[]
+}
+
+/** Where a manager XP gain came from; the weekly report and the result screen name it. */
+export type ManagerXpSource =
+    | "match" | "scrim" | "title" | "promotion" | "divisionTitle"
+    | "objective" | "legacy" | "clubGoal" | "clubChapter"
+
+export interface ManagerXpEntry {
+    week: number
+    source: ManagerXpSource
+    amount: number
 }

@@ -2,7 +2,7 @@
  * Manager Progression System
  * Handles Career Mode unlocks, XP gains, and Manager Level persistence.
  */
-import type { GameSave } from "./save-types"
+import type { GameSave, ManagerDetails, ManagerXpEntry, ManagerXpSource } from "./save-types"
 
 /** Minimal shape needed by progression methods (accepts both GameSave and store state) */
 type GameLike = Pick<GameSave, "managerDetails" | "eventsLog" | "currentWeek">
@@ -38,6 +38,11 @@ export const DIFFICULTY_MODIFIERS: Record<string, { aiBudget: number, aiAggressi
     hard:      { aiBudget: 1.3, aiAggression: 1.3, matchStrength: 1.1, income: 0.85 },
     legendary: { aiBudget: 1.6, aiAggression: 1.5, matchStrength: 1.2, income: 0.7 },
 }
+
+/** Highest manager level. */
+export const MANAGER_LEVEL_CAP = 20
+/** How many XP gains `managerDetails.xpLog` keeps. */
+export const MANAGER_XP_LOG_CAP = 40
 
 export class ManagerProgression {
     /**
@@ -139,4 +144,70 @@ export class ManagerProgression {
         const teamTier = this.getTeamTier(reputation)
         return TIER_THRESHOLDS[teamTier]
     }
+}
+
+/**
+ * The one way to give the manager XP outside the per-match helpers: adds the
+ * XP (levelling up as needed) and notes the gain with its source in
+ * `managerDetails.xpLog`, so the weekly report and the result screen can name
+ * where it came from. Amounts of zero or less do nothing.
+ */
+export function awardManagerXp(game: GameLike, amount: number, source: ManagerXpSource): { leveledUp: boolean, newLevel: number, amount: number } {
+    const md = game?.managerDetails
+    const gain = Math.max(0, Math.round(amount))
+    if (!md || gain === 0) return { leveledUp: false, newLevel: md?.level || 1, amount: 0 }
+    noteManagerXp(md, game.currentWeek, source, gain)
+    return { ...ManagerProgression.gainXP(game, gain), amount: gain }
+}
+
+/** Record a gain in the capped XP log without changing the XP itself. */
+export function noteManagerXp(md: ManagerDetails, week: number, source: ManagerXpSource, amount: number): void {
+    if (amount <= 0) return
+    const log: ManagerXpEntry[] = md.xpLog ?? (md.xpLog = [])
+    log.push({ week, source, amount })
+    if (log.length > MANAGER_XP_LOG_CAP) log.splice(0, log.length - MANAGER_XP_LOG_CAP)
+}
+
+export interface ManagerXpProgress {
+    level: number
+    /** XP held inside the current level. */
+    xp: number
+    /** XP the next level costs (0 at the level cap). */
+    xpForNext: number
+    /** XP still missing for the next level (0 at the level cap). */
+    xpToNext: number
+    /** 0-100, how far through the current level. */
+    pct: number
+    atCap: boolean
+}
+
+/** Where the manager stands inside the current level; every screen that shows the XP bar reads this. */
+export function managerXpProgress(md: Pick<ManagerDetails, "level" | "xp"> | null | undefined): ManagerXpProgress {
+    const level = Math.max(1, md?.level || 1)
+    const xp = Math.max(0, md?.xp || 0)
+    if (level >= MANAGER_LEVEL_CAP) return { level, xp, xpForNext: 0, xpToNext: 0, pct: 100, atCap: true }
+    const xpForNext = ManagerProgression.getXPForLevel(level + 1)
+    const xpToNext = Math.max(0, xpForNext - xp)
+    const pct = xpForNext > 0 ? Math.max(0, Math.min(100, (xp / xpForNext) * 100)) : 100
+    return { level, xp, xpForNext, xpToNext, pct, atCap: false }
+}
+
+/** All XP earned so far: the cost of every level reached plus the XP inside the current one. */
+export function managerTotalXp(md: Pick<ManagerDetails, "level" | "xp"> | null | undefined): number {
+    const level = Math.max(1, md?.level || 1)
+    let total = Math.max(0, md?.xp || 0)
+    for (let l = 2; l <= level; l++) total += ManagerProgression.getXPForLevel(l)
+    return total
+}
+
+/** Manager XP gained in one week, summed per source (empty when nothing was logged). */
+export function managerXpInWeek(md: Pick<ManagerDetails, "xpLog"> | null | undefined, week: number): { total: number, bySource: Partial<Record<ManagerXpSource, number>> } {
+    const bySource: Partial<Record<ManagerXpSource, number>> = {}
+    let total = 0
+    for (const e of md?.xpLog ?? []) {
+        if (e.week !== week) continue
+        bySource[e.source] = (bySource[e.source] ?? 0) + e.amount
+        total += e.amount
+    }
+    return { total, bySource }
 }
