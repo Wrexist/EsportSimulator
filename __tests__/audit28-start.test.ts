@@ -104,3 +104,35 @@ describe("START-85: the trial offer counts players in your role with plural text
         expect(fs.readFileSync("app/new-game/pro/page.tsx", "utf8")).toContain('tn("pro.offerStats", offerStats.get(tm.id)!.sameRole')
     })
 })
+
+describe("START-83 / NEWPLAYER-22: Help covers the short modes, the randomised world, staff, sponsors and talks", () => {
+    const React = jest.requireActual("react") as typeof import("react")
+    const { renderToStaticMarkup } = jest.requireActual("react-dom/server") as typeof import("react-dom/server")
+    const ids = ["randomised-world", "draft-cup-weekly", "staff", "sponsors", "player-talks"]
+    test("every new topic renders in all seven languages with no leftover placeholder", async () => {
+        const fs = jest.requireActual("node:fs") as typeof import("node:fs")
+        const i18n = await import("@/lib/i18n")
+        const { helpTopics } = await import("@/components/ui/help-system")
+        try {
+            for (const lang of ["en", "de", "es", "fr", "pl", "pt-BR", "ru"]) {
+                if (lang !== "en") i18n.registerLocale(lang, JSON.parse(fs.readFileSync(`public/locales/${lang}.json`, "utf8")))
+                i18n.setLocale(lang)
+                expect(i18n.getLocale()).toBe(lang)
+                for (const id of ids) {
+                    const topic = helpTopics.find(h => h.id === id)!
+                    const text = topic.title + topic.description + renderToStaticMarkup(React.createElement("div", null, topic.content)).replace(/<[^>]+>/g, "")
+                    expect([lang, id, /\{\{|help\.\w+\.\w+/.test(text)]).toEqual([lang, id, false])
+                }
+            }
+            i18n.setLocale("en")
+            const talks = renderToStaticMarkup(React.createElement("div", null, helpTopics.find(h => h.id === "player-talks")!.content))
+            expect(talks).toContain("once every 2 weeks")
+            expect(talks).toContain("Promise him a starting place:")
+            expect(renderToStaticMarkup(React.createElement("div", null, helpTopics.find(h => h.id === "draft-cup-weekly")!.content))).toContain("100-point budget")
+            expect(renderToStaticMarkup(React.createElement("div", null, helpTopics.find(h => h.id === "staff")!.content))).toContain("+10% match strength")
+            expect(helpTopics.find(h => h.id === "world-ranking")!.title).toBe("World ranking and ranking points")
+        } finally {
+            i18n.setLocale("en")
+        }
+    })
+})
