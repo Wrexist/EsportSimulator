@@ -248,3 +248,18 @@ describe("COMP-03: a sign-up can be taken back before the event starts", () => {
         expect(canWithdraw(started, "me", "dreamhack_open_s1")).toBe(false)
     })
 })
+
+describe("COMP-04: the 40-place rule for job offers counts world-ranking places", () => {
+    test("a club 42 world places below never offers, even when it is close by Elo", () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { JobOfferGenerator } = require("../engine/job-offer-generator") as typeof import("../engine/job-offer-generator")
+        const teams = Array.from({ length: 60 }, (_, i) => ({ id: `c${i + 1}`, name: `C${i + 1}`, worldRanking: i + 1, elo: 2000 - i * 10, reputation: 30, budget: 100_000 }))
+        // Club #43 has the Elo of a top-10 club this week.
+        teams[42].elo = 1915
+        const save = { teams, playerTeamId: "c1", tournaments: [], managerDetails: { level: 1 } } as unknown as GameSave
+        const eligible = (JobOfferGenerator as unknown as { getEligibleOfferingTeams: (s: GameSave, t: unknown) => { id: string }[] }).getEligibleOfferingTeams(save, teams[0]).map(t => t.id)
+        expect(eligible).toContain("c41")
+        expect(eligible).not.toContain("c42")
+        expect(eligible).not.toContain("c43")
+    })
+})

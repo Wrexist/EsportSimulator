@@ -242,9 +242,11 @@ export class JobOfferGenerator {
     private static getEligibleOfferingTeams(save: GameSave, currentTeam: TeamSaveData): TeamSaveData[] {
         const managerLevel = Math.max(1, save.managerDetails?.level || 1)
 
-        // Get all teams sorted by Elo
-        const rankedTeams = [...save.teams].sort((a, b) => (b.elo || 1000) - (a.elo || 1000))
-        const currentRank = rankedTeams.findIndex(t => t.id === currentTeam.id) + 1
+        // Places on the world ranking, the number the offer card shows
+        // (COMP-04); a club without one falls back to its place by Elo.
+        const eloPlace = new Map([...save.teams].sort((a, b) => (b.elo || 1000) - (a.elo || 1000)).map((t, i) => [t.id, i + 1]))
+        const rankOf = (team: TeamSaveData) => team.worldRanking || eloPlace.get(team.id) || save.teams.length
+        const currentRank = rankOf(currentTeam)
 
         return save.teams.filter(team => {
             // Can't offer from current team
@@ -257,7 +259,7 @@ export class JobOfferGenerator {
             }
 
             // Teams only offer if they're in a similar or higher tier
-            const teamRank = rankedTeams.findIndex(t => t.id === team.id) + 1
+            const teamRank = rankOf(team)
 
             // Higher ranked teams only offer if you've proven yourself
             if (teamRank < currentRank - 5) {
