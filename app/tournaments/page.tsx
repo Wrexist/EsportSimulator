@@ -299,7 +299,7 @@ export default function TournamentsPage() {
                     {!isPast && !isActive && <span className="block text-xs text-ink-3">{weeksUntil > 0 ? tn("tm.inWeeks", weeksUntil) : t("tm.starting")}</span>}
                     {isActive && <span className="block text-xs text-ink-3">{tn("tm.eventLength", tournament.duration)}</span>}
                 </td>
-                <td className="px-3 text-right text-sm tabular-nums text-ink-2">
+                <td className="hidden px-3 text-right text-sm tabular-nums text-ink-2 xl:table-cell">
                     {liveTournament && teamsEntered > 0 ? `${teamsEntered}/${tournament.slots}` : tournament.slots}
                 </td>
                 <td className="px-3 text-right font-display text-lg font-bold tabular-nums text-ink-1">
@@ -375,19 +375,20 @@ export default function TournamentsPage() {
                 </div>
             </div>
 
-            {/* The table needs ~1000px: below 1440px the world-rank panel goes under it. */}
+            {/* The table needs ~1000px: below 1440px the world-rank panel goes under it. Below xl
+                the Teams column hides so the row's action stays in view at the 1024px window (CROSSCUT-03). */}
             <div className="grid grid-cols-1 gap-4 min-[1440px]:grid-cols-[minmax(0,1fr)_340px]">
                 <Panel padded={false} className="self-start overflow-hidden">
                     {filteredTournaments.length > 0 ? (
                         <div className="overflow-x-auto">
-                            <table data-slot="table" className="w-full min-w-[980px] border-collapse text-left">
+                            <table data-slot="table" className="w-full min-w-[920px] border-collapse text-left">
                                 <thead data-slot="table-header">
                                     <tr className="border-b border-line">
                                         <th data-slot="table-head" className="pl-4">{t("tm.col.event")}</th>
                                         <th data-slot="table-head" className="px-3">{t("rk.col.tier")}</th>
                                         <th data-slot="table-head" className="px-3">{t("tm.col.status")}</th>
                                         <th data-slot="table-head" className="px-3">{t("tm.col.starts")}</th>
-                                        <th data-slot="table-head" className="px-3 text-right">{t("tm.col.teams")}</th>
+                                        <th data-slot="table-head" className="hidden px-3 text-right xl:table-cell">{t("tm.col.teams")}</th>
                                         <th data-slot="table-head" className="px-3 text-right">{t("tm.col.prizePool")}</th>
                                         <th data-slot="table-head" className="px-3">{t("tm.col.entry")}</th>
                                         <th data-slot="table-head" className="pr-4"><span className="sr-only">{t("sp.col.actions")}</span></th>
