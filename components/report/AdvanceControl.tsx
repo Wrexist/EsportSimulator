@@ -208,7 +208,8 @@ function SecondaryMenu({ actions, disabled }: { actions: { id: string; label: st
         menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
         const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
         const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") { setOpen(false); triggerRef.current?.focus(); return }
+            // Closing the menu is all Escape does here (it would otherwise go back a screen).
+            if (e.key === "Escape") { e.preventDefault(); setOpen(false); triggerRef.current?.focus(); return }
             const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
             if (items.length === 0 || !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return
             e.preventDefault()

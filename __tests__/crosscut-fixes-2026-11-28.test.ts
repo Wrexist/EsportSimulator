@@ -87,3 +87,14 @@ describe("CROSSCUT-06: the desktop log is not rewritten for every screen change 
         expect(between("const failBoot = (reason, detail) => {", "showErrorPage(")).toContain("flushDebugLog();")
     })
 })
+
+describe("CROSSCUT-11: the advance More menu works from the keyboard", () => {
+    const src = read("components/report/AdvanceControl.tsx")
+    const menu = src.slice(src.indexOf("function SecondaryMenu"))
+    test("opening focuses the first item, arrows walk, Escape closes without going back a screen", () => {
+        expect(menu).toContain(`menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()`)
+        expect(menu).toMatch(/\["ArrowDown", "ArrowUp", "Home", "End"\]/)
+        expect(menu).toMatch(/e\.key === "Escape"\) \{ e\.preventDefault\(\); setOpen\(false\); triggerRef\.current\?\.focus\(\)/)
+        expect(menu).toMatch(/role="menu" aria-label=\{t\("advance\.moreOptions"\)\}/)
+    })
+})
