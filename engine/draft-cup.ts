@@ -101,6 +101,8 @@ export interface DraftCupState {
     budget: number
     picks: DraftPick[]
     startWeek: number
+    /** Set on a Weekly Challenge run: the ISO week ("2026-W50") and its rule. */
+    weekly?: { key: string; rule: string }
     /** Set once when the run ends (store: settleDraftCup). */
     result?: DraftCupOutcome & { finishedWeek: number }
 }
@@ -140,7 +142,14 @@ export function pickCupField(teams: DraftSourceTeam[], playersById: Map<string, 
  * 3% of the role, one from the next 7%, two from the next 20% and two from
  * the next 30%, so every price range is on offer.
  */
-export function buildDraftPool(players: DraftSourcePlayer[], teams: DraftSourceTeam[], excludedTeamIds: readonly string[], seed: number): DraftPool {
+export function buildDraftPool(
+    players: DraftSourcePlayer[],
+    teams: DraftSourceTeam[],
+    excludedTeamIds: readonly string[],
+    seed: number,
+    /** Weekly Challenge rules (age limits): only players it allows are dealt. */
+    allow?: (player: DraftSourcePlayer) => boolean,
+): DraftPool {
     const rng = new SeededRNG(seed)
     const excluded = new Set(excludedTeamIds)
     const clubOf = new Map<string, string>()
@@ -148,7 +157,7 @@ export function buildDraftPool(players: DraftSourcePlayer[], teams: DraftSourceT
     const pool = {} as DraftPool
     for (const role of DRAFT_ROLES) {
         const eligible = players
-            .filter(p => p.role === role && !p.isRetired && !excluded.has(clubOf.get(p.id) ?? ""))
+            .filter(p => p.role === role && !p.isRetired && !excluded.has(clubOf.get(p.id) ?? "") && (!allow || allow(p)))
             .map(p => ({ p, overall: overallOf(p) }))
             .filter(x => draftPrice(x.overall) <= DRAFT_MAX_PRICE)
             .sort((a, b) => b.overall - a.overall || a.p.id.localeCompare(b.p.id))

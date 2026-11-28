@@ -10,6 +10,7 @@ import { draftCupOutcome } from "@/engine/draft-cup"
 import { updateStandings } from "@/engine/processors/standings-processor"
 import type { GameSave } from "@/engine/save-types"
 import { recordDraftCupRun } from "@/lib/draft-cup-runs"
+import { recordWeeklyRun } from "@/lib/weekly-runs"
 import { evaluatePostTickAchievements } from "@/engine/processors/post-tick-achievements"
 import { isOpenDecision } from "@/engine/decision-deadlines"
 
@@ -62,7 +63,17 @@ export const createDraftCupSlice: SliceCreator<DraftCupActions> = (set, get) => 
         // No week tick follows the final, so the cup's title counts for
         // the achievements here ("Champion", MODES-03).
         try { evaluatePostTickAchievements(get() as unknown as GameSave) } catch { /* achievements never block the result */ }
-        recordDraftCupRun({
+        // A Weekly Challenge run goes on the week's list, not the Draft Cup's (other rules, other start).
+        if (cup.weekly) recordWeeklyRun({
+            week: cup.weekly.key,
+            saveId: state.saveId ?? "",
+            teamName: team?.name ?? "Draft side",
+            finish: outcome.finish,
+            score: outcome.score,
+            at: new Date().toISOString(),
+            ...(state.sandbox ? { sandbox: true } : {}),
+        })
+        else recordDraftCupRun({
             saveId: state.saveId ?? "",
             teamName: team?.name ?? "Draft side",
             difficulty: cup.difficulty,

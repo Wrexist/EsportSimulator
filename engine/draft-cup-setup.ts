@@ -26,6 +26,8 @@ export interface DraftCupSetup {
     budget: number
     picks: DraftPick[]
     opponentIds: string[]
+    /** A Weekly Challenge run (engine/weekly-challenge.ts): its week and rule. */
+    weekly?: { key: string; rule: string }
 }
 
 /** Contract length for the drafted five (the cup lasts three weeks). */
@@ -165,8 +167,8 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         seriesId: "draft_cup",
         instanceId: tournamentId,
         seasonNumber: 1,
-        name: "Draft Cup",
-        shortName: "Draft Cup",
+        name: setup.weekly ? "Weekly Challenge" : "Draft Cup",
+        shortName: setup.weekly ? "Weekly" : "Draft Cup",
         tier: "C_TIER",
         region: "INTERNATIONAL",
         teamIds: [],
@@ -193,6 +195,7 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         budget: setup.budget,
         picks: setup.picks.map(p => ({ ...p })),
         startWeek: week,
+        ...(setup.weekly ? { weekly: { ...setup.weekly } } : {}),
     }
     save.draftCup = state
 

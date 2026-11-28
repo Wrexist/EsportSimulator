@@ -36,6 +36,7 @@ import { PRESS } from "./en/press"
 import { STORYLINES } from "./en/storylines"
 import { DEADLINES } from "./en/deadlines"
 import { NEWS } from "./en/news"
+import { WEEKLY } from "./en/weekly"
 
 export const EN = {
     // Navigation: top-bar hubs and their tabs (lib/navigation.ts)
@@ -96,6 +97,8 @@ export const EN = {
     "menu.newCareer": "New career",
     "menu.draftCup": "Draft Cup",
     "menu.shortRun": "Short run",
+    "menu.weekly": "Weekly Challenge",
+    "menu.weeklyBest": "{{rule}} · best {{score}}",
     "menu.loadGame": "Load game",
     "menu.noSaves": "No careers",
     "menu.saves.one": "{{count}} career",
@@ -126,7 +129,7 @@ export const EN = {
     ...MARKET,
     ...NEWGAME,
     ...ACADEMY,
-    ...TRAINING, ...STAFF, ...CLUB, ...TOURNAMENTS, ...SCHEDULE, ...LEGACY, ...SCREENS, ...INBOX, ...STORED, ...REPORT, ...HELP, ...SUPPORT, ...MOMENTS, ...PRESS, ...STORYLINES, ...DEADLINES, ...NEWS,
+    ...TRAINING, ...STAFF, ...CLUB, ...TOURNAMENTS, ...SCHEDULE, ...LEGACY, ...SCREENS, ...INBOX, ...STORED, ...REPORT, ...HELP, ...SUPPORT, ...MOMENTS, ...PRESS, ...STORYLINES, ...DEADLINES, ...NEWS, ...WEEKLY,
 } as const
 
 export type TranslationKey = keyof typeof EN

@@ -16,6 +16,21 @@ import { t, tn } from "@/lib/i18n"
 import { useLocale } from "@/lib/use-locale"
 import { DEMO_LAST_WEEK, FULL_GAME_STORE_URL, IS_DEMO } from "@/lib/edition"
 import { DISCORD_INVITE_URL, hasCommunityDiscord } from "@/lib/community"
+import { weeklyChallenge } from "@/engine/weekly-challenge"
+import { weeklyBest } from "@/lib/weekly-runs"
+import { weeklyRuleName } from "@/lib/weekly-text"
+
+/** Weekly Challenge menu hint: this week's rule and the best run on this device (read after mount: device storage). */
+function useWeeklyHint(): string | undefined {
+    const [hint, setHint] = useState<string>()
+    useEffect(() => {
+        const challenge = weeklyChallenge()
+        const best = weeklyBest(challenge.key)
+        const rule = weeklyRuleName(challenge.rule)
+        setHint(best ? t("menu.weeklyBest", { rule, score: best.score }) : rule)
+    }, [])
+    return hint
+}
 
 /** "Season 2 · Week 14" from an absolute career week. */
 function seasonWeekLabel(week: number | null | undefined): string {
@@ -53,6 +68,7 @@ function MenuItem({ label, hint, onClick, href, external, disabled }: MenuItemPr
 
 export default function MainMenuPage() {
     useLocale() // re-render on a language change
+    const weeklyHint = useWeeklyHint()
     const router = useRouter()
     const { listSaves, switchSave, isLoading } = useGameStore(useShallow(state => ({
         listSaves: state.listSaves,
@@ -143,7 +159,7 @@ export default function MainMenuPage() {
                             <span className="min-w-0 flex-1">
                                 <span className="block font-display text-[28px] font-bold uppercase leading-none tracking-[0.02em]">{t("menu.continue")}</span>
                                 <span className="mt-1 block truncate text-[13px] font-semibold">
-                                    {latest.pro ? `${latest.pro} · ` : ""}{latest.teamName} · {latest.draftCup ? t("menu.draftCup") : seasonWeekLabel(latest.currentWeek)}
+                                    {latest.pro ? `${latest.pro} · ` : ""}{latest.teamName} · {latest.draftCup ? (latest.draftCup.weekly ? t("menu.weekly") : t("menu.draftCup")) : seasonWeekLabel(latest.currentWeek)}
                                 </span>
                             </span>
                             {isContinuing ? <Loader2 className="animate-spin" /> : <Play fill="currentColor" />}
@@ -158,6 +174,7 @@ export default function MainMenuPage() {
                     )}
 
                     {latest && <MenuItem label={t("menu.newCareer")} href="/new-game" />}
+                    <MenuItem label={t("menu.weekly")} href="/new-game/weekly-challenge" hint={weeklyHint} />
                     <MenuItem label={t("menu.draftCup")} href="/new-game/draft-cup" hint={t("menu.shortRun")} />
                     <MenuItem
                         label={t("menu.loadGame")}

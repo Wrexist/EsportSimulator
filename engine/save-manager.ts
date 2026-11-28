@@ -999,7 +999,7 @@ export class SaveManager {
                     ...(betweenClubs ? { betweenClubs: true } : {}),
                     ...(parsed.sandbox ? { sandbox: true } : {}),
                     ...(parsed.proCareer && parsed.proCareer.retiredWeek == null ? { pro: parsed.players?.find((p: { id: string }) => p.id === parsed.proCareer!.playerId)?.nickname ?? "Pro" } : {}),
-                    ...(parsed.draftCup ? { draftCup: { difficulty: parsed.draftCup.difficulty, finish: parsed.draftCup.result?.finish, score: parsed.draftCup.result?.score, ...(parsed.draftCup.result ? {} : { round: draftCupRound(parsed) }) } } : {}),
+                    ...(parsed.draftCup ? { draftCup: { difficulty: parsed.draftCup.difficulty, ...(parsed.draftCup.weekly ? { weekly: true } : {}), finish: parsed.draftCup.result?.finish, score: parsed.draftCup.result?.score, ...(parsed.draftCup.result ? {} : { round: draftCupRound(parsed) }) } } : {}),
                     ...(!parsed.draftCup && !parsed.proCareer && !betweenClubs
                         ? playerTeam?.customTeamData?.difficulty ? { difficulty: { kind: "created" as const, id: playerTeam.customTeamData.difficulty } }
                             : parsed.difficulty ? { difficulty: { kind: "club" as const, id: parsed.difficulty } } : {}
