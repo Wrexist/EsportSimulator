@@ -136,3 +136,31 @@ describe("live screen wiring", () => {
         expect(src("app/match/[id]/result/page.tsx")).toMatch(/const missing = !match && teams\.length > 0 && !completedMatches\.some\(m => m\.id === id\)/)
     })
 })
+
+describe("live screen layout at 1024 / short windows", () => {
+    test("MATCHDAY-02: a narrow buy card shows short prices that cannot be cut mid-digit", () => {
+        const card = src("components/match/live/DecisionCard.tsx")
+        expect(card).toMatch(/hidden max-w-full truncate @max-\[52rem\]:block">\{money\(o\.total, true\)\}/)
+        expect(card.match(/@max-\[52rem\]:grid-cols-\[72px_/g)?.length).toBe(2)
+    })
+    test("MATCHDAY-03: club names on the break card break only between words", () => {
+        const card = src("components/match/live/IntermissionCard.tsx")
+        expect(card).not.toMatch(/overflow-wrap:anywhere/)
+        expect(card.match(/\[overflow-wrap:normal\] @max-\[30rem\]:text-lg/g)?.length).toBe(2)
+    })
+    test("MATCHDAY-08: the loss bonus drops its word below 1280 px and never cuts the amount", () => {
+        const sb = src("components/match/LiveMatchScoreboard.tsx")
+        expect(sb).toMatch(/max-\[1279px\]:sr-only">\{t\("scoreboard\.lossBonus"\)\}/)
+        expect(sb).toMatch(/shrink-0 whitespace-nowrap tabular-nums text-ink-2">\$\{bonus/)
+    })
+    test("MATCHDAY-09: on a short window the decision card sits at the top of the radar, the timeout in its header when folded", () => {
+        expect(src("app/match/[id]/live/page.tsx")).toMatch(/overlayTopWhenShort=\{!!decisionOverlay\}/)
+        expect(src("components/match/MapRadarPanel.tsx")).toMatch(/overlayTopWhenShort && "\[@media\(max-height:719px\)\]:justify-start"/)
+        expect(src("components/match/live/DecisionCard.tsx")).toMatch(/\{folded && \(/)
+    })
+    test("MATCHDAY-10: the live tip floats over the radar and steps aside for cards", () => {
+        const page = src("app/match/[id]/live/page.tsx")
+        expect(page).toMatch(/\{!decisionOverlay && !roundBeat && !breakCard && \(/)
+        expect(page.indexOf("<FirstVisitTip")).toBeGreaterThan(page.indexOf('className="live-radar-stage'))
+    })
+})

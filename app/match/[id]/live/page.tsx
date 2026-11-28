@@ -419,7 +419,6 @@ export default function LiveMatchPage() {
             <h1 className="sr-only">{t("prep.versus", { a: leftTeam?.name ?? "", b: rightTeam?.name ?? "" })}</h1>
             {/* Pre-match derby framing — only renders for HEATED/FIERCE rivalries. */}
             <DerbyBanner homeTeam={leftTeam} awayTeam={rightTeam} />
-            <FirstVisitTip tip={SCREEN_TIPS.live} />
 
             {/* TeamSaveData (engine save shape) → Team (engine runtime
                 shape). Structural overlap is total for the fields the
@@ -494,9 +493,18 @@ export default function LiveMatchPage() {
                         moment={callout}
                         // The final board's "Continue to results" is in the dock, always on screen (MATCHDAY-10).
                         overlay={gameState.status === "FINISHED" ? null : decisionOverlay ?? coachBar}
+                        overlayTopWhenShort={!!decisionOverlay}
                         fillHeight
                     />
                     <CoachCallBanner call={coachCalls[coachCalls.length - 1] ?? null} ct={ownCT} />
+                    {/* The first-visit tip floats over the top of the radar instead of pushing the
+                        one-screen layout down (MATCHDAY-10). It steps aside while a decision, round-end
+                        or break card is up, so it never covers one. */}
+                    {!decisionOverlay && !roundBeat && !breakCard && (
+                        <div className="pointer-events-none absolute inset-x-3 top-12 z-30 flex justify-center">
+                            <FirstVisitTip tip={SCREEN_TIPS.live} className="pointer-events-auto w-full max-w-[560px] shadow-[0_12px_32px_rgba(0,0,0,0.45)]" />
+                        </div>
+                    )}
                     <AnimatePresence>
                         {/* The round that ends the match has the end beat instead (its own winner line and match MVP, MATCHDAY-04). */}
                         {roundBeat && gameState.status !== "FINISHED" && <RoundEndBanner key={roundBeat.id} beat={flip ? mirrorBeat(roundBeat) : roundBeat} homeName={leftTeam.name} awayName={rightTeam.name} names={names} />}

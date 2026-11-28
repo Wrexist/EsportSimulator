@@ -87,6 +87,12 @@ interface MapRadarPanelProps {
      */
     overlay?: ReactNode
     /**
+     * Lay the overlay over the top of the view instead on a window under
+     * 720 px high, so a card taller than what is left of the radar starts
+     * inside the first screen (the live decision card, MATCHDAY-09).
+     */
+    overlayTopWhenShort?: boolean
+    /**
      * Multi-kill callout of the live round: shown at the top of the radar in
      * one stack with the clutch tag, so the two never overlap (MATCHDAY-05).
      */
@@ -99,7 +105,7 @@ const NO_REVIEW: ReviewUi = { active: false, round: null, playing: false }
 function MapRadarPanelComponent({
     currentMapId, mapName, radarDots, nextRadarDots, tickDurationMs = 1000, isAnimating = false, bombState, currentTime,
     killLines, sitePositions, smokes, referenceImages, positionSource = 'estimated', fillHeight = false, roundOver = false,
-    script, roundMap, players, review, roundEvents, clock, overlay, moment,
+    script, roundMap, players, review, roundEvents, clock, overlay, overlayTopWhenShort = false, moment,
 }: MapRadarPanelProps) {
     const panelId = useId().replace(/:/g, "")
     const [isExpanded, setIsExpanded] = useState(true)
@@ -413,7 +419,7 @@ function MapRadarPanelComponent({
                                     key="radar-overlay"
                                     initial={false}
                                     exit={staticEffects ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 10, transition: { duration: 0.16, ease: "easeOut" } }}
-                                    className="radar-overlay-slot pointer-events-none absolute inset-x-3 bottom-2 top-2 z-20 flex flex-col justify-end"
+                                    className={cn("radar-overlay-slot pointer-events-none absolute inset-x-3 bottom-2 top-2 z-20 flex flex-col justify-end", overlayTopWhenShort && "[@media(max-height:719px)]:justify-start")}
                                 >
                                     <div className="pointer-events-auto max-h-full min-h-0 overflow-y-auto overscroll-contain rounded-lg">{overlay}</div>
                                 </motion.div>
