@@ -77,7 +77,7 @@ test('weekly focus guide displays the flat bootcamp award rather than a training
     const content = helpTopics.find(topic => topic.id === 'weekly-focus')!.content
     const text = renderToStaticMarkup(React.createElement('div', null, content)).replace(/<[^>]+>/g, '')
     expect(amount).toBe(50)
-    expect(text).toContain(`+${amount} XP per roster player`)
+    expect(text).toContain(`+${amount} XP per squad player`)
     expect(text).not.toContain('double XP')
     expect(text).toContain('weekly settlement')
     expect(weeklyActivityXpBonus(WEEKLY_ACTIVITIES[WeeklyActivityType.TRAINING_ONLY])).toBe(0)

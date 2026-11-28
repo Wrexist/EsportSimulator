@@ -145,7 +145,7 @@ describe("HOME-14 / MODES-23: an unchanged storyline beat leads one weekly repor
         const w5 = report(5, stories, [w4])
         expect(w5.story).toBeUndefined()
         expect(w5.headline).not.toContain("agent")
-        expect(w5.headline).toContain("13–4")
+        expect(w5.headline.replace(/\u2060/g, "")).toContain("13–4")
     })
 
     it("a new beat of the same arc still leads", () => {
