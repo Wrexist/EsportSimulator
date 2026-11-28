@@ -7106,8 +7106,8 @@
     },
     {
       "path": "data/tournaments.json",
-      "sha256": "19897605b24d1355eb1b5552787a2cf24abbed23b334f207a043fd06afbc15aa",
-      "bytes": 30241,
+      "sha256": "6a7ac8cff714827a54ca7c66db5f83b726c74d2db71dce63127b1f82f718c078",
+      "bytes": 30262,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -7156,6 +7156,11 @@
           "date": "2026-11-18",
           "previousSha256": "ba9620946d28204ebc2573abcc735e28687fe3ba1e70e3859bdb21a5180e5916",
           "change": "Audit 2026-11-17 final fixes: calendar retiming of seven one-week B/C events and the two Showdowns out of the Major and RMR weeks (start weeks only; competition owner decision 2a). Data only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "19897605b24d1355eb1b5552787a2cf24abbed23b334f207a043fd06afbc15aa",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
@@ -90780,8 +90785,8 @@
     },
     {
       "path": "public/data/snapshot/tournaments.json",
-      "sha256": "94e05ffc11e1e6b17340f273bebebc1deee7700a4f825875dccf8dcd2d7c8938",
-      "bytes": 16876,
+      "sha256": "081e5fb4d3d01fe7789b4bdc4a8d265530cd6cb2065f22216250f4eb622559ac",
+      "bytes": 16875,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -90791,7 +90796,14 @@
       "allowedUse": "Include these exact reviewed project bytes in the game.",
       "releaseDisposition": "include",
       "basis": "project implementation and game-data review",
-      "reviewBasis": "project implementation and game-data review"
+      "reviewBasis": "project implementation and game-data review",
+      "reviewHistory": [
+        {
+          "date": "2026-11-28",
+          "previousSha256": "94e05ffc11e1e6b17340f273bebebc1deee7700a4f825875dccf8dcd2d7c8938",
+          "change": "Owner decisions 2026-11-28"
+        }
+      ]
     },
     {
       "path": "public/esport-ui-assets/backgrounds/club-campus-dusk.png",
@@ -92008,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "844a82294125728abbb50432faeb58f6293c0f4849287b1e7958b2f54664bb4d",
-      "bytes": 449201,
+      "sha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
+      "bytes": 449635,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92214,13 +92226,18 @@
           "date": "2026-11-28",
           "previousSha256": "cce59089388565ca63f15c37c1cf7d3f53b875bc262d8dfa31c2ac367186628f",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "844a82294125728abbb50432faeb58f6293c0f4849287b1e7958b2f54664bb4d",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "3ac8857d541907ee4bd8ddcf693eb3765fe040f391b6b8e82e69522575aa2e7e",
-      "bytes": 472718,
+      "sha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
+      "bytes": 473159,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92420,13 +92437,18 @@
           "date": "2026-11-28",
           "previousSha256": "c02c1967e0a0d4dd9ef1a3a2e831d49ca11d7e7006bc8ada6127851b7c2eae07",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3ac8857d541907ee4bd8ddcf693eb3765fe040f391b6b8e82e69522575aa2e7e",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "921f4a29d358994483c12fbf4f0caceaf96608cf8ea9dcc2a75c57c698b08d1d",
-      "bytes": 482324,
+      "sha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
+      "bytes": 482783,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92626,13 +92648,18 @@
           "date": "2026-11-28",
           "previousSha256": "afe831fe5e96b5c6ce8411f0c341bdce0c63a3c00941a46d961e130280dd314b",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "921f4a29d358994483c12fbf4f0caceaf96608cf8ea9dcc2a75c57c698b08d1d",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "bdcf5376146622c0252ca01d655b28669e84d47da7bd679ec9fd94ebe143bb3d",
-      "bytes": 481034,
+      "sha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
+      "bytes": 481451,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92827,13 +92854,18 @@
           "date": "2026-11-28",
           "previousSha256": "f7f905e1dc5ae177863bb13c4e0a6e6f73e378f2e54410d18cd6c200d75e1e1c",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "bdcf5376146622c0252ca01d655b28669e84d47da7bd679ec9fd94ebe143bb3d",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "3265d6474e58eebead1167ba49d77b44c0aa6cff71e2ed8e7731ebfc944753ce",
-      "bytes": 466188,
+      "sha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
+      "bytes": 466606,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93028,13 +93060,18 @@
           "date": "2026-11-28",
           "previousSha256": "38aded9f49efab04abca63fca479083158fc7e2fca9c92be28af619c1549f3c5",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3265d6474e58eebead1167ba49d77b44c0aa6cff71e2ed8e7731ebfc944753ce",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "c0a436680da50c8fedda9bc882a948c2f6570c2ecc27a73a6e32af2f83a535a4",
-      "bytes": 658820,
+      "sha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
+      "bytes": 659507,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93229,6 +93266,11 @@
           "date": "2026-11-28",
           "previousSha256": "420da6b3d959ab6be84bb5e99575d6a701c9ad262f19bce754d1f6dee0fae071",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c0a436680da50c8fedda9bc882a948c2f6570c2ecc27a73a6e32af2f83a535a4",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
