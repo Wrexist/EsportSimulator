@@ -152,3 +152,39 @@ describe("HOME-16: restoreMatchStop rebuilds the match notice after a reload", (
         expect(h.state().advanceStop).toBe(shown)
     })
 })
+
+describe("MARKET-10: a bid stops Continue once the sale is open", () => {
+    const bid = (save: GameSave) => save.eventsLog.push({ id: "off1", week: 5, type: "TRANSFER_OFFER", acknowledged: false, data: { teamName: "AI Team 2", playerName: "PlayerA3", offerAmount: 250000, expiresWeek: 7 }, choices: [{ id: "accept", text: "Accept", effects: {} }] } as never)
+    const match = (save: GameSave) => ({ id: "m1", homeTeamId: save.playerTeamId, awayTeamId: "team_ai_1", week: 5, day: 3, format: "BO1", tournamentId: null, seed: 1 }) as never
+
+    test("not on the days before this week's match (the sale is shut), so it is not marked seen", () => {
+        const save = base()
+        save.timeMode = "HYBRID_DAILY"
+        save.currentDay = 0
+        save.scheduledMatches = [match(save)]
+        bid(save)
+        expect(kinds(save)).not.toContain("offer")
+        expect(nextStop(src(save), new Set())).toBeNull()
+    })
+
+    test("the first day after the match it stops, with club, amount and player", () => {
+        const save = base()
+        save.timeMode = "HYBRID_DAILY"
+        save.currentDay = 4
+        // A played match leaves scheduledMatches (match-simulation-slice), which is what the store checks.
+        save.scheduledMatches = []
+        save.completedMatches = [{ id: "m1" } as never]
+        bid(save)
+        expect(nextStop(src(save), new Set())).toMatchObject({ kind: "offer", key: "offer:off1", reason: "AI Team 2 bid $250k for PlayerA3" })
+    })
+
+    test("another club's match this week does not hold it back; a match next week does not either", () => {
+        const save = base()
+        save.scheduledMatches = [
+            { id: "m2", homeTeamId: "team_ai_1", awayTeamId: "team_ai_2", week: 5, format: "BO1", tournamentId: null, seed: 1 } as never,
+            { ...(match(save) as object), id: "m3", week: 6 } as never,
+        ]
+        bid(save)
+        expect(kinds(save)).toContain("offer")
+    })
+})
