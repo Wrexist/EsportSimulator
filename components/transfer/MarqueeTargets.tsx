@@ -17,6 +17,8 @@ export interface MarqueeTarget {
     team: TeamSaveData | undefined
     standing: MarketStanding
     value: number
+    /** MARKET-23 (2026-11-28): his wage ask (the table's), the price of a free agent. */
+    wage?: number
     /** Why he can be had now. */
     reason: "free" | "listed" | "expiring"
     contractWeeksLeft?: number
@@ -32,10 +34,11 @@ export interface MarqueeTarget {
  */
 export function MarqueeTargets({ targets, selectedId, onSelect }: { targets: MarqueeTarget[]; selectedId: string | null; onSelect: (id: string) => void }) {
     if (targets.length === 0) return null
+    // MARKET-21 (2026-11-28): no promise of players "you can move for" when none is in reach.
     return (
         <Panel
             eyebrow={t("marquee.eyebrow")}
-            title={t("marquee.title")}
+            title={targets.every(tg => tg.outOfReach) ? t("marquee.titleNone") : t("marquee.title")}
             actions={<span className="text-xs text-ink-3">{t("marquee.actions", { weeks: 26 })}</span>}
         >
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-4">
@@ -74,7 +77,9 @@ export function MarqueeTargets({ targets, selectedId, onSelect }: { targets: Mar
                                                 {tg.reason === "free" ? t("market.row.free") : tg.reason === "listed" ? t("marquee.listed", { club: tg.team?.name ?? "" }) : tn("marquee.weeksLeft", tg.contractWeeksLeft ?? 0, { club: tg.team?.name ?? "" })}
                                             </p>
                                             <p className="font-semibold tabular-nums text-ink-1">
-                                                {tg.reason === "free" ? t("marquee.noFee") : formatCurrency(tg.value, "$", true)}
+                                                {tg.reason === "free"
+                                                    ? tg.wage !== undefined ? `${formatCurrency(tg.wage, "$", true)} ${t("terms.perWk")}` : t("marquee.noFee")
+                                                    : formatCurrency(tg.value, "$", true)}
                                                 {tg.outOfReach && <span className="ml-1.5 font-normal text-caution">{t("marquee.outOfReach")}</span>}
                                             </p>
                                         </div>
