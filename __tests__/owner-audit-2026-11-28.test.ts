@@ -3,6 +3,7 @@
  *  - B8 (MARKET-12): a free agent refuses clubs more than two divisions below
  *    his level, for computer clubs and for the manager; clubs short of five
  *    still sign.
+ *  - B10 (NEWPLAYER-21): the Elite Circuit events have no season in their names.
  */
 import { produce, enableMapSet } from "immer"
 import { freeAgentRefusal, FREE_AGENT_MAX_DIVISIONS_BELOW } from "@/engine/free-agent-level"
@@ -12,6 +13,8 @@ import { evaluatePlayer } from "@/engine/player-evaluation"
 import { createTransferContractSlice } from "@/store/slices/transfer-contract-slice"
 import type { GameSave, PlayerSaveData, TeamSaveData } from "@/engine/save-types"
 import type { StoreState } from "@/store/types"
+import { FULL_TOURNAMENT_CALENDAR, getTournamentById } from "@/data/tournament-calendar"
+import { instanceName } from "@/lib/tournament-instances"
 
 enableMapSet()
 
@@ -114,5 +117,23 @@ describe("B8 (MARKET-12): free agents and the club's division", () => {
         expect(res.success).toBe(false)
         expect(res.message).toBe("star wants to play at a higher level: he is good enough for Division 1 and turns down clubs more than two divisions below that. You play in Division 4.")
         expect(state.teams.find(t => t.id === "d4")!.rosterIds).not.toContain("star")
+    })
+})
+
+describe("B10 (NEWPLAYER-21): Elite Circuit event names without a season", () => {
+    test("the four events are numbered by their place in the season, ids unchanged", () => {
+        expect(getTournamentById("blast_spring_showdown")?.name).toBe("Elite Circuit Showdown I")
+        expect(getTournamentById("blast_fall_showdown")?.name).toBe("Elite Circuit Showdown II")
+        expect(getTournamentById("blast_spring")?.name).toBe("Elite Circuit Finals I")
+        expect(getTournamentById("blast_fall")?.name).toBe("Elite Circuit Finals II")
+        const elite = FULL_TOURNAMENT_CALENDAR.filter(t => t.name.startsWith("Elite Circuit"))
+        for (const t of elite) expect(`${t.name} ${t.shortName ?? ""} ${t.description ?? ""}`).not.toMatch(/\b(Spring|Fall|Autumn|Summer|Winter)\b/)
+        // Showdown I comes before Showdown II, Finals I before Finals II.
+        expect(getTournamentById("blast_spring_showdown")!.startWeek).toBeLessThan(getTournamentById("blast_fall_showdown")!.startWeek)
+        expect(getTournamentById("blast_spring")!.startWeek).toBeLessThan(getTournamentById("blast_fall")!.startWeek)
+    })
+
+    test("a new instance gets the new name and the year it is played in", () => {
+        expect(instanceName(getTournamentById("blast_fall_showdown")!, 2, "2026-12-07T00:00:00.000Z")).toBe("Elite Circuit Showdown II 2028")
     })
 })
