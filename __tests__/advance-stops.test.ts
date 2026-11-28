@@ -62,8 +62,8 @@ test("an event choice that needs an answer stops", () => {
 
 test("a transfer offer stops with club, amount and player", () => {
     const save = base()
-    save.eventsLog.push({ id: "off1", week: 5, type: "TRANSFER_OFFER", acknowledged: false, data: { teamName: "AI Team 2", playerName: "PlayerA3", offerAmount: 250000, expiresWeek: 7 }, choices: [{ id: "accept", text: "Accept", effects: {} }] } as never)
-    expect(nextStop(src(save), new Set())).toMatchObject({ kind: "offer", reason: "AI Team 2 bid $250k for PlayerA3" })
+    save.eventsLog.push({ id: "off1", week: 5, type: "TRANSFER_OFFER", acknowledged: false, data: { teamName: "Rival Club", playerName: "PlayerA3", offerAmount: 250000, expiresWeek: 7 }, choices: [{ id: "accept", text: "Accept", effects: {} }] } as never)
+    expect(nextStop(src(save), new Set())).toMatchObject({ kind: "offer", reason: "Rival Club bid $250k for PlayerA3" })
 })
 
 test("a job offer names the club and its rank", () => {
@@ -154,7 +154,7 @@ describe("HOME-16: restoreMatchStop rebuilds the match notice after a reload", (
 })
 
 describe("MARKET-10: a bid stops Continue once the sale is open", () => {
-    const bid = (save: GameSave) => save.eventsLog.push({ id: "off1", week: 5, type: "TRANSFER_OFFER", acknowledged: false, data: { teamName: "AI Team 2", playerName: "PlayerA3", offerAmount: 250000, expiresWeek: 7 }, choices: [{ id: "accept", text: "Accept", effects: {} }] } as never)
+    const bid = (save: GameSave) => save.eventsLog.push({ id: "off1", week: 5, type: "TRANSFER_OFFER", acknowledged: false, data: { teamName: "Rival Club", playerName: "PlayerA3", offerAmount: 250000, expiresWeek: 7 }, choices: [{ id: "accept", text: "Accept", effects: {} }] } as never)
     const match = (save: GameSave) => ({ id: "m1", homeTeamId: save.playerTeamId, awayTeamId: "team_ai_1", week: 5, day: 3, format: "BO1", tournamentId: null, seed: 1 }) as never
 
     test("not on the days before this week's match (the sale is shut), so it is not marked seen", () => {
@@ -175,7 +175,7 @@ describe("MARKET-10: a bid stops Continue once the sale is open", () => {
         save.scheduledMatches = []
         save.completedMatches = [{ id: "m1" } as never]
         bid(save)
-        expect(nextStop(src(save), new Set())).toMatchObject({ kind: "offer", key: "offer:off1", reason: "AI Team 2 bid $250k for PlayerA3" })
+        expect(nextStop(src(save), new Set())).toMatchObject({ kind: "offer", key: "offer:off1", reason: "Rival Club bid $250k for PlayerA3" })
     })
 
     test("another club's match this week does not hold it back; a match next week does not either", () => {
