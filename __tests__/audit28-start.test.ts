@@ -87,3 +87,10 @@ describe("START-73 / START-74 / START-78: the club picker's roster header", () =
         expect(src).toContain('t("squad.bench")} ${selectedRoster.length - 5}')
     })
 })
+
+describe("START-80: each Settings tab opens at its top", () => {
+    test("the scroll container is keyed on the tab", () => {
+        const fs = jest.requireActual("node:fs") as typeof import("node:fs")
+        expect(fs.readFileSync("components/settings/SettingsModal.tsx", "utf8")).toContain('<div key={activeTab} className="min-h-0 flex-1 overflow-y-auto')
+    })
+})
