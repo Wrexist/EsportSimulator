@@ -94,3 +94,13 @@ describe("START-80: each Settings tab opens at its top", () => {
         expect(fs.readFileSync("components/settings/SettingsModal.tsx", "utf8")).toContain('<div key={activeTab} className="min-h-0 flex-1 overflow-y-auto')
     })
 })
+
+describe("START-85: the trial offer counts players in your role with plural text", () => {
+    test("1 player / 2 players in your role", () => {
+        const { tn } = jest.requireActual("@/lib/i18n") as typeof import("@/lib/i18n")
+        expect(tn("pro.offerStats", 1, { ovr: 53 })).toBe("OVR 53 · 1 player in your role")
+        expect(tn("pro.offerStats", 2, { ovr: 53 })).toBe("OVR 53 · 2 players in your role")
+        const fs = jest.requireActual("node:fs") as typeof import("node:fs")
+        expect(fs.readFileSync("app/new-game/pro/page.tsx", "utf8")).toContain('tn("pro.offerStats", offerStats.get(tm.id)!.sameRole')
+    })
+})
