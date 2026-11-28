@@ -474,6 +474,11 @@ export class SnapshotLoader {
      * Convert snapshot team to save team
      */
     private snapshotTeamToSaveTeam(st: SnapshotTeam, rng: SeededRNG): TeamSaveData {
+        // MARKET-01 (2026-11-28): 43 snapshot clubs carry no fanbase (0), some at
+        // reputation 90, so they opened with 0 followers and no fan income for
+        // seasons. A missing fanbase defaults to the snapshot's usual 100 per
+        // reputation point; the follower roll below is unchanged.
+        const fanbase = st.fanbase > 0 ? st.fanbase : Math.round((st.reputation || 0) * 100)
         return {
             id: st.id,
             name: st.name,
@@ -484,7 +489,7 @@ export class SnapshotLoader {
             rosterIds: [...st.rosterIds], // Copy array
             staffIds: [],
             reputation: st.reputation,
-            fanbase: st.fanbase,
+            fanbase,
             chemistry: 70, // Default chemistry
             facilitiesLevel: st.facilitiesLevel,
             budget: st.startingBudget,
@@ -501,7 +506,7 @@ export class SnapshotLoader {
             branding: st.branding,
 
             // Phase 24: Fan & Merch
-            followers: st.fanbase * (5 + rng.int(0, 4)),
+            followers: fanbase * (5 + rng.int(0, 4)),
             merchStoreLevel: 1,
             activeMerchItems: ["JERSEY"],
             description: `${st.name} is a professional esports organization competing in the ${st.region || 'Global'} region. Pursuing excellence since inception.`,

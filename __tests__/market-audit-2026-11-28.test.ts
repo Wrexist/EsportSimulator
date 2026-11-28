@@ -110,3 +110,27 @@ describe("MARKET-18: sponsor offers skip brands already signed or on cooldown", 
         }
     })
 })
+
+describe("MARKET-01: every club starts with followers", () => {
+    /* eslint-disable @typescript-eslint/no-require-imports */
+    const path = require("node:path") as typeof import("node:path")
+    const { SnapshotLoader } = jest.requireActual("@/data/snapshot-loader") as typeof import("@/data/snapshot-loader")
+    /* eslint-enable @typescript-eslint/no-require-imports */
+    test("a club with no fanbase in the snapshot gets one from its reputation; others keep theirs", async () => {
+        const loader = new SnapshotLoader(path.join(process.cwd(), "public/data/snapshot"))
+        expect((await loader.loadSnapshot()).success).toBe(true)
+        const snap = loader.getSnapshot()!
+        const save = loader.createCareerFromSnapshot("MARKET-01", snap.teams[0].id, 1, 4242)!
+        const byId = new Map(save.teams.map(t => [t.id, t]))
+        const missing = snap.teams.filter(t => !t.fanbase)
+        expect(missing.length).toBeGreaterThan(0)
+        for (const st of snap.teams) {
+            const team = byId.get(st.id)!
+            const fanbase = st.fanbase > 0 ? st.fanbase : Math.round(st.reputation * 100)
+            expect(team.fanbase).toBe(fanbase)
+            expect(team.followers).toBeGreaterThanOrEqual(fanbase * 5)
+            expect(team.followers).toBeLessThanOrEqual(fanbase * 9)
+            if (st.reputation > 0) expect(team.followers).toBeGreaterThan(0)
+        }
+    }, 60_000)
+})
