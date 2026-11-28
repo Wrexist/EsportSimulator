@@ -137,5 +137,5 @@ test("START-72 / NEWPLAYER-02: specialists keep their roles and every club keeps
 test("START-72: the club picker shows the roles the career starts with", () => {
     const fs = jest.requireActual("node:fs") as typeof import("node:fs")
     const src = fs.readFileSync("app/new-game/page.tsx", "utf8")
-    expect(src).toMatch(/randomizeWorld\(shuffled\)\s+reconcileAllRoles\(shuffled\.teams, shuffled\.players\)/)
+    expect(src).toMatch(/randomizeWorld\(shuffled.*\n\s+reconcileAllRoles\(shuffled\.teams, shuffled\.players\)/)
 })

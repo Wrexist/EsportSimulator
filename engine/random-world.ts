@@ -88,9 +88,13 @@ function startingFiveStrength(save: GameSave): Map<string, number> {
     return out
 }
 
-/** Randomise a new career's world in place (seeded by the save id, so it is the same on every load of it). */
-export function randomizeWorld(save: GameSave): void {
-    const rng = new SeededRNG(deriveSeed(save.saveId, "random-world"))
+/**
+ * Randomise a new career's world in place, seeded by the save id (so it is the
+ * same on every load of it) or by `seed` (START-77: the club picker's world
+ * seed, so a reload of the picker deals the same world).
+ */
+export function randomizeWorld(save: GameSave, seed: number = deriveSeed(save.saveId, "random-world")): void {
+    const rng = new SeededRNG(seed)
     const T = RANDOM_WORLD_TUNING
     const strength = startingFiveStrength(save)
 

@@ -2526,7 +2526,7 @@
  "ng.draftNotSaved": "Deine Einstellungen konnten auf diesem Gerät nicht gespeichert werden. Lass diese Seite offen, bis du fertig bist.",
  "ng.roster": "Kader",
  "ng.rosterSign": "verpflichte {{n}} vor deinem ersten Match",
- "ng.randomRoster": "Zufällige Welt: Dieser Verein bekommt beim Karrierestart den Kader eines anderen Vereins derselben Stufe und Region, mit neuen Spielern. Rang, Budget und Erwartungen bleiben beim Verein.",
+ "ng.randomRoster": "Zufällige Welt: neue Spieler, aus einem etwa gleich starken Verein dieser Region. Rang und Ansehen bleiben beim Verein, das Budget richtet sich nach den neuen Gehältern.",
  "ng.expect": "Was dich erwartet",
  "ng.boardTarget": "Ziel des Vorstands: {{goal}}, die Saison auf Rang {{rank}} oder besser beenden.",
  "ng.boardTargetTrophy": "Ziel des Vorstands: {{goal}}, die Saison auf Rang {{rank}} oder besser beenden und einen Titel gewinnen.",

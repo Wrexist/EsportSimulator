@@ -42,3 +42,48 @@ describe("NEWPLAYER-04: Start him keeps the roles covered", () => {
         expect(startingSwapFor([...ids, "weak"], [...five, make("weak", "SUPPORT", -30)], "weak")).toBeNull()
     })
 })
+
+describe("START-77: a reload of the club picker deals the same world", () => {
+    test("the draft keeps the world seed; the same seed builds and shuffles the same world", async () => {
+        const { normalizeCareerDraft } = await import("@/lib/new-career-draft")
+        expect(normalizeCareerDraft({ version: 1, managerName: "Neo", worldSeed: 12345 })!.worldSeed).toBe(12345)
+        expect(normalizeCareerDraft({ version: 1, managerName: "Neo", worldSeed: "x" })!.worldSeed).toBeUndefined()
+        expect(normalizeCareerDraft({ version: 1, managerName: "Neo", worldSeed: -3 })!.worldSeed).toBeUndefined()
+        const { randomizeWorld } = await import("@/engine/random-world")
+        const { deriveSeed } = await import("@/engine/rng")
+        const loader = new SnapshotLoader(path.join(process.cwd(), "public/data/snapshot"))
+        await loader.loadSnapshot()
+        const first = loader.getSnapshot()!.teams[0].id
+        const a = loader.createCareerFromSnapshot("", first, 1, 777)!, b = loader.createCareerFromSnapshot("", first, 1, 777)!
+        randomizeWorld(a, deriveSeed(777, "random-world")); randomizeWorld(b, deriveSeed(777, "random-world"))
+        expect(a.saveId).not.toBe(b.saveId) // every career still gets its own save id
+        expect(a.teams.map(t => t.rosterIds)).toEqual(b.teams.map(t => t.rosterIds))
+        expect(a.players.map(p => [p.nickname, p.skill, p.role])).toEqual(b.players.map(p => [p.nickname, p.skill, p.role]))
+    })
+    test("the picker builds its world from the draft's seed and stores it", () => {
+        const fs = jest.requireActual("node:fs") as typeof import("node:fs")
+        const src = fs.readFileSync("app/new-game/page.tsx", "utf8")
+        expect(src).toContain("const seed = loadCareerDraft()?.worldSeed ?? generateSeed()")
+        expect(src).toContain("createCareerFromSnapshot(\"\", snapshot.teams[0].id, 1, seed)")
+        expect(src).toContain("...(worldSeed ? { worldSeed } : {})")
+    })
+})
+
+describe("START-73 / START-74 / START-78: the club picker's roster header", () => {
+    const fs = jest.requireActual("node:fs") as typeof import("node:fs")
+    const src = fs.readFileSync("app/new-game/page.tsx", "utf8")
+    test("the Randomised-world note is one small line in the club header, hidden on short windows", () => {
+        expect(src).toContain('{randomWorld && <p className="mt-1 text-xs text-ink-3 [@media(max-height:760px)]:hidden">{t("ng.randomRoster")}</p>}')
+        expect(src).not.toContain('px-5 py-3 text-sm text-ink-2">{t("ng.randomRoster")}')
+    })
+    test("the note no longer says the budget stays or that the roster changes later", () => {
+        const { t } = jest.requireActual("@/lib/i18n") as typeof import("@/lib/i18n")
+        const note = t("ng.randomRoster")
+        expect(note).not.toMatch(/when the career starts|budget[^;]*stay/i)
+        expect(note).toMatch(/budget follows the new wages/)
+    })
+    test("a bench reads 5 / 5 · Bench n", () => {
+        expect(src).toContain("Math.min(selectedRoster.length, 5)} / 5")
+        expect(src).toContain('t("squad.bench")} ${selectedRoster.length - 5}')
+    })
+})

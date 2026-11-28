@@ -2672,7 +2672,7 @@
  "ng.draftNotSaved": "Nie udało się zapisać ustawień na tym urządzeniu. Nie zamykaj tej strony do końca.",
  "ng.roster": "Skład",
  "ng.rosterSign": "podpisz {{n}} przed pierwszym meczem",
- "ng.randomRoster": "Losowy świat: na starcie kariery ten klub dostaje skład innego klubu z tego samego poziomu i regionu, z nowymi graczami. Miejsce w rankingu, budżet i oczekiwania pozostają przy klubie.",
+ "ng.randomRoster": "Losowy świat: nowi gracze z klubu o podobnej sile z tego regionu. Miejsce w rankingu i reputacja zostają przy klubie, a budżet zależy od nowych pensji.",
  "ng.expect": "Czego się spodziewać",
  "ng.boardTarget": "Cel zarządu: {{goal}}, zakończyć sezon na miejscu {{rank}} lub wyżej.",
  "ng.boardTargetTrophy": "Cel zarządu: {{goal}}, zakończyć sezon na miejscu {{rank}} lub wyżej i zdobyć trofeum.",

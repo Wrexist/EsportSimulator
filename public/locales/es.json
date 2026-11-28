@@ -2599,7 +2599,7 @@
  "ng.draftNotSaved": "No se pudo guardar la configuración en este dispositivo. Mantén esta página abierta hasta terminar.",
  "ng.roster": "Plantilla",
  "ng.rosterSign": "ficha {{n}} antes de tu primer partido",
- "ng.randomRoster": "Mundo aleatorio: al empezar la carrera, este club recibe la plantilla de otro club de su nivel y región, con jugadores nuevos. El puesto, el presupuesto y las expectativas siguen siendo del club.",
+ "ng.randomRoster": "Mundo aleatorio: jugadores nuevos, de un club de fuerza parecida de esta región. El puesto y la reputación siguen siendo del club; el presupuesto depende de los nuevos salarios.",
  "ng.expect": "Qué esperar",
  "ng.boardTarget": "Objetivo de la directiva: {{goal}}, terminar la temporada en el puesto {{rank}} o mejor.",
  "ng.boardTargetTrophy": "Objetivo de la directiva: {{goal}}, terminar la temporada en el puesto {{rank}} o mejor y ganar un título.",
