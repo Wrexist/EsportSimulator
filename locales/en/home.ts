@@ -200,7 +200,7 @@ export const HOME = {
     "goal.facility.t": "Build or upgrade a facility",
     "goal.facility.why": "Buildings add to weekly training gains, recovery or fan income.",
     "goal.scout.t": "Hire a scout and scout a player",
-    "goal.scout.why": "A scouting report shows a player's ratings more exactly before you sign him.",
+    "goal.scout.why": "A scouting report shows a player's ratings more exactly before you sign the player.",
     "goal.signing.t": "Sign a player",
     "goal.signing.why": "A new player can raise the squad's level or cover a thin role.",
     "goal.tournament.t": "Play in a tournament",
