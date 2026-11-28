@@ -241,8 +241,10 @@ export const BETWEEN_CLUBS_HREFS: ReadonlySet<string> = new Set(["/", inboxHref(
 export function navHubsFor(pro: boolean, draftCup = false, betweenClubs = false): NavHub[] {
     if (!pro && !draftCup && !betweenClubs) return navHubs
     const hidden = (href: string) => (pro && PRO_HIDDEN_HREFS.has(href)) || (draftCup && DRAFT_CUP_HIDDEN_HREFS.has(href)) || (betweenClubs && !BETWEEN_CLUBS_HREFS.has(href))
+    // Audit 28 MODES-14: a pro's /career tab is his career, not the manager's.
+    const relabel = (item: MenuItem): MenuItem => pro && item.href === "/career" ? { ...item, key: "player.career", label: "Career" } : item
     return navHubs
-        .map(hub => ({ ...hub, items: hub.items.filter(item => !hidden(item.href)) }))
+        .map(hub => ({ ...hub, items: hub.items.filter(item => !hidden(item.href)).map(relabel) }))
         .filter(hub => hub.items.length > 0)
 }
 

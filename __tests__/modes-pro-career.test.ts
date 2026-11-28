@@ -131,6 +131,12 @@ describe("MODES-14 / MODES-28: menus follow what the mode can open", () => {
         expect(navHubsFor(false)).toBe(navHubs)
         expect(navHubsFor(false, false, false)).toBe(navHubs)
     })
+
+    test("Audit 28 MODES-14: a pro's /career tab is named Career, the manager's stays Manager", () => {
+        const tab = (pro: boolean) => navHubsFor(pro).flatMap(h => h.items).find(i => i.href === "/career")
+        expect(tab(true)).toMatchObject({ key: "player.career", label: "Career" })
+        expect(tab(false)).toMatchObject({ key: "nav.manager", label: "Manager" })
+    })
 })
 
 describe("MODES-02: the pro's role and the club's specialist", () => {

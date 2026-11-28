@@ -156,7 +156,8 @@ export default function CareerPage() {
 
                     {!proActive && <LegacyGoalsPanel />}
 
-                    <CareerLegacyCard />
+                    {/* Audit 28 MODES-14: the cross-save legacy is the manager's (clubs managed, titles as manager). */}
+                    {!proActive && <CareerLegacyCard />}
 
                     <Panel title={t("car.log")} padded={false}>
                         {log.length > 0 ? (
