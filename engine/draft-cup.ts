@@ -109,6 +109,14 @@ export interface DraftCupState {
 
 const overallOf = (p: DraftSourcePlayer) => evaluatePlayer(p as never, undefined, undefined, 1).overallRating
 
+/**
+ * Tie-break by id in code-point order. Not localeCompare: that follows the
+ * computer's system language (Lithuanian sorts "y" as "i"), and a different
+ * order at a band edge deals another pool, while the Weekly Challenge
+ * promises the same deal to everyone (MATCHENGINE-02).
+ */
+export const compareIds = (a: string, b: string): number => a < b ? -1 : a > b ? 1 : 0
+
 function shuffle<T>(items: T[], rng: SeededRNG): T[] {
     const out = [...items]
     for (let i = out.length - 1; i > 0; i--) {
@@ -130,7 +138,7 @@ export function pickCupField(teams: DraftSourceTeam[], playersById: Map<string, 
     const ranked = teams
         .map(t => ({ id: t.id, strength: clubStrength(t, playersById) }))
         .filter(t => t.strength > 0)
-        .sort((a, b) => b.strength - a.strength || a.id.localeCompare(b.id))
+        .sort((a, b) => b.strength - a.strength || compareIds(a.id, b.id))
     const [from, to] = DRAFT_CUP_DIFFICULTY[difficulty].band
     const band = ranked.slice(from, Math.max(from + DRAFT_CUP_TEAMS - 1, to))
     return shuffle(band.map(t => t.id), new SeededRNG(seed)).slice(0, DRAFT_CUP_TEAMS - 1)
@@ -160,7 +168,7 @@ export function buildDraftPool(
             .filter(p => p.role === role && !p.isRetired && !excluded.has(clubOf.get(p.id) ?? "") && (!allow || allow(p)))
             .map(p => ({ p, overall: overallOf(p) }))
             .filter(x => draftPrice(x.overall) <= DRAFT_MAX_PRICE)
-            .sort((a, b) => b.overall - a.overall || a.p.id.localeCompare(b.p.id))
+            .sort((a, b) => b.overall - a.overall || compareIds(a.p.id, b.p.id))
         const n = eligible.length
         const slice = (a: number, b: number) => eligible.slice(Math.floor(n * a), Math.max(Math.floor(n * a) + 1, Math.floor(n * b)))
         const bands: Array<[number, number, number]> = [[0, 0.03, 1], [0.03, 0.1, 1], [0.1, 0.3, 2], [0.3, 0.6, 2]]
@@ -171,7 +179,7 @@ export function buildDraftPool(
             }
         }
         // Audit 17 MODES-07: within one price the stronger player is listed first.
-        pool[role] = options.sort((x, y) => y.price - x.price || y.overall - x.overall || x.playerId.localeCompare(y.playerId))
+        pool[role] = options.sort((x, y) => y.price - x.price || y.overall - x.overall || compareIds(x.playerId, y.playerId))
     }
     return pool
 }
