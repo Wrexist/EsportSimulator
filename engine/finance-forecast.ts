@@ -43,6 +43,19 @@ export function quotePlayerSigning(team: TeamSaveData, players: PlayerSaveData[]
 }
 
 /**
+ * MARKET-08 (2026-11-28): read-only preview of a staff hire or renewal on the
+ * same terms hireStaff / renewStaffContract commit (sign-on fee now, the wage
+ * from the next settlement), as quotePlayerSigning does for a player.
+ */
+export function quoteStaffHire(team: TeamSaveData, players: PlayerSaveData[], contracts: ContractSaveData[], staff: StaffSaveData[], currentWeek: number, member: StaffSaveData, salary: number, duration: number, signOnFee: number, academyProspectCount = 0) {
+    const cashAfterSigning = team.budget - Math.max(0, signOnFee)
+    const projectedTeam = { ...team, budget: cashAfterSigning, staffIds: [...new Set([...(team.staffIds ?? []), member.id])] }
+    const projectedStaff = [...staff.filter(s => s.id !== member.id), { ...member, salaryPerWeek: salary, contractEndWeek: currentWeek + duration }]
+    const report = EconomyEngine.processWeeklyFinances(projectedTeam, players, contracts, projectedStaff, currentWeek + 1, academyProspectCount)
+    return { cashAfterSigning, weeklyNet: report.net, runwayWeeks: cashRunway(cashAfterSigning, report.net) }
+}
+
+/**
  * Wage settlements a contract still pays from now (MARKET-10). The weekly
  * settlement for week w charges contracts with startWeek <= w < endWeek, and
  * this week's has already run, so a deal ending at endWeek pays for weeks
