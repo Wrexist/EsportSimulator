@@ -49,6 +49,10 @@ describe("engagement", () => {
         const big = engagement(200_000, "big", 7)
         expect(loss.replies / loss.likes).toBeGreaterThan(win.replies / win.likes)
         expect(big.likes).toBeGreaterThan(win.likes * 1.5)
+        // A lost final still spikes, and keeps a loss's heavy replies.
+        const lostFinal = engagement(200_000, "bigLoss", 7)
+        expect(lostFinal.likes).toBeGreaterThan(loss.likes * 1.5)
+        expect(lostFinal.replies / lostFinal.likes).toBeGreaterThan(win.replies / win.likes)
     })
 
     test("views run far ahead of likes, reposts below them", () => {

@@ -113,14 +113,16 @@ export function coachFollowers(coachId: string, team?: Pick<TeamSaveData, "follo
 
 /**
  * How a post lands: `big` a title or an upset, `win` / `loss` a result,
+ * `bigLoss` a lost final (the spike, with a loss's share of replies),
  * `rumor` transfer talk (shared a lot), `neutral` everything else.
  */
-export type PostHeat = "big" | "win" | "loss" | "rumor" | "neutral"
+export type PostHeat = "big" | "win" | "loss" | "bigLoss" | "rumor" | "neutral"
 
 const HEAT: Record<PostHeat, { likes: number; reposts: number; replies: number }> = {
     big: { likes: 3, reposts: 0.2, replies: 0.05 },
     win: { likes: 1.35, reposts: 0.12, replies: 0.045 },
     loss: { likes: 0.7, reposts: 0.06, replies: 0.15 },
+    bigLoss: { likes: 1.6, reposts: 0.1, replies: 0.2 },
     rumor: { likes: 1.1, reposts: 0.28, replies: 0.12 },
     neutral: { likes: 0.8, reposts: 0.08, replies: 0.06 },
 }

@@ -140,9 +140,9 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const score = sideScore(lastMatch.result, isHome)
         const mvp = playerById.get(lastMatch.result.mvpPlayerId || "")
         const opp: TextParam = oppTeam?.name || { key: "soc.theOpponents" }
-        // A final or an upset win spikes the timeline.
+        // A final (won or lost) or an upset win spikes the timeline.
         const bigStage = !!lastMatch.isHighPressure || /final/i.test(lastMatch.stage ?? "")
-        const heat: PostHeat = playerWon ? (bigStage || lastMatch._underdogWin ? "big" : "win") : "loss"
+        const heat: PostHeat = playerWon ? (bigStage || lastMatch._underdogWin ? "big" : "win") : (bigStage ? "bigLoss" : "loss")
         const tone = playerWon ? "win" as const : "loss" as const
 
         posts.push({

@@ -284,8 +284,8 @@ function Composer({ team, onPost }: { team: TeamSaveData; onPost: (text: string)
 
 function SideColumn({ team, roster, posts, currentWeek }: { team: TeamSaveData; roster: PlayerSaveData[]; posts: SocialPost[]; currentWeek: number }) {
     const followers = teamFollowers(team)
-    // Growth since the club's last post in an earlier week (saved with its following then).
-    const before = posts.find(p => p.author?.kind === "team" && p.author.id === team.id && p.week < currentWeek && typeof p.author.followers === "number")
+    // Growth since last week: the club's following saved on its post that week. No post then, no line.
+    const before = posts.find(p => p.author?.kind === "team" && p.author.id === team.id && p.week === currentWeek - 1 && typeof p.author.followers === "number")
     const delta = before ? followers - (before.author!.followers as number) : 0
     const squad = roster.map(p => ({ p, n: playerFollowers(p, team) })).sort((a, b) => b.n - a.n)
     const trending = trendingTags(posts.filter(p => p.week >= currentWeek - 1).map(p => ({ content: postText(p), reposts: p.retweets, replies: p.replies })))
