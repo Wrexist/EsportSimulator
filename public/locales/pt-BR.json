@@ -3534,7 +3534,7 @@
  "rk.title.world": "Ranking mundial",
  "rk.title.division": "Divisão {{tier}}",
  "rk.sub.trophies": "Todos os títulos que sua organização conquistou.",
- "rk.sub.circuit": "Pontos por colocação em torneios decidem os convites para os maiores eventos.",
+ "rk.sub.circuit": "Os 8 clubes com mais pontos do circuito jogam a Elite World Final. Os pontos perdem 25% no fim de cada temporada.",
  "rk.sub.world": "Ordenado por Elo a partir dos resultados; em caso de empate, decide a reputação. Faltam {{n}} semanas para o fim da temporada: então cada clube vai para o nível da sua posição no ranking mundial, e qualquer número de clubes pode subir ou cair.",
  "rk.eyebrow": "Temporada {{n}} · Competição",
  "rk.kpi.world": "Ranking mundial",

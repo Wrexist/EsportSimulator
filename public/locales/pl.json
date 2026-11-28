@@ -3621,7 +3621,7 @@
  "rk.title.world": "Ranking światowy",
  "rk.title.division": "Dywizja {{tier}}",
  "rk.sub.trophies": "Wszystkie tytuły zdobyte przez twoją organizację.",
- "rk.sub.circuit": "Punkty za miejsca w turniejach decydują o zaproszeniach na największe wydarzenia.",
+ "rk.sub.circuit": "8 klubów z największą liczbą punktów cyklu gra w Elite World Final. Na koniec każdego sezonu punkty tracą 25%.",
  "rk.sub.world": "Kolejność według Elo z wyników; przy remisie decyduje reputacja. Do końca sezonu zostało {{n}} tyg.: wtedy każdy klub trafia na poziom odpowiadający jego miejscu w rankingu światowym, więc awansować lub spaść może dowolna liczba klubów.",
  "rk.eyebrow": "Sezon {{n}} · Rozgrywki",
  "rk.kpi.world": "Ranking światowy",
