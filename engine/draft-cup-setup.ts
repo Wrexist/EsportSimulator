@@ -167,8 +167,9 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         seriesId: "draft_cup",
         instanceId: tournamentId,
         seasonNumber: 1,
-        name: setup.weekly ? "Weekly Challenge" : "Draft Cup",
-        shortName: setup.weekly ? "Weekly" : "Draft Cup",
+        // Also on a Weekly Challenge run: the cup is a Draft Cup, the week is the mode.
+        name: "Draft Cup",
+        shortName: "Draft Cup",
         tier: "C_TIER",
         region: "INTERNATIONAL",
         teamIds: [],

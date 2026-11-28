@@ -139,7 +139,7 @@ test("a run keeps its week and goes on the week's list", async () => {
     expect(s.error ?? null).toBeNull()
     const cup = s.draftCup!
     expect(cup.weekly).toEqual({ key: c.key, rule: c.rule.id })
-    expect(s.tournaments.find(t => t.id === cup.tournamentId)!.name).toBe("Weekly Challenge")
+    expect(s.tournaments.find(t => t.id === cup.tournamentId)!.name).toBe("Draft Cup")
 
     for (let guard = 0; guard < 6 && !draftCupOutcome(useGameStore.getState() as never); guard++) {
         s = useGameStore.getState()

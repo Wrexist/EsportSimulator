@@ -137,7 +137,7 @@ export function DraftCupScreen({ weekly = false }: { weekly?: boolean }) {
             setRestored(true)
         })
         return () => { cancelled = true }
-    }, [])
+    }, [weekly, challenge])
 
     useEffect(() => {
         if (!restored || startingRef.current) return
@@ -151,7 +151,7 @@ export function DraftCupScreen({ weekly = false }: { weekly?: boolean }) {
             ...(pool && dealtFor ? { deal: { difficulty: dealtFor, opponentIds, pool, picks: pickIds(picks) } } : {}),
             ...(Object.keys(otherDeals).length ? { otherDeals } : {}),
         }, weekly)
-    }, [restored, step, worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls, pool, dealtFor, opponentIds, picks])
+    }, [restored, step, worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls, pool, dealtFor, opponentIds, picks, weekly])
 
     const playersById = useMemo(() => new Map((world?.players ?? []).map(p => [p.id, p])), [world])
     const teamsById = useMemo(() => new Map((world?.teams ?? []).map(tm => [tm.id, tm])), [world])
