@@ -1231,21 +1231,6 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // The starting five's OVR, the Team OVR Home and the club picker show (HOME-22).
           const avgRating = teamOvr(selectedTeam, newSave.players) ?? 0
 
-          // Add Welcome Mail
-          if (!unemployed && !draftCup) newSave.eventsLog.unshift({
-            id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
-            type: "CAREER_UPDATE",
-            week: 1,
-            acknowledged: false,
-            data: {
-              ...eventText({ key: "wel.t", params: { club: selectedTeam?.name || "your team" } }, {
-                key: "wel.m",
-                params: { club: selectedTeam?.name || "your team", players: { key: "wel.players", count: teamRoster.length }, rating: avgRating },
-              }),
-              severity: "success"
-            }
-          })
-
           // Seed preseason friendlies so Week 1 isn't an empty calendar — gives
           // the player scrims to play immediately and a real "next match" on the
           // dashboard while the first tournaments are still weeks away.
@@ -1255,6 +1240,20 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // nights avoid them) so the fixture list is there on day one, and set
           // the board's objectives against it (Phase 4.4).
           drawDueLeagueSplit(newSave)
+          // Add Welcome Mail. START-81: after the draw, so the inbox opens on it.
+          if (!unemployed && !draftCup) newSave.eventsLog.unshift({
+            id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
+            type: "CAREER_UPDATE",
+            week: 1,
+            acknowledged: false,
+            data: {
+              ...eventText({ key: "wel.t", params: { club: selectedTeam?.name || "your team" } }, {
+                key: "wel.m",
+                params: { club: selectedTeam?.name || "your team", players: { key: "wel.players", count: teamRoster.length }, rating: avgRating, manager: newSave.managerDetails?.name || saveName },
+              }),
+              severity: "success"
+            }
+          })
           // The drafted team joins after the draw, so it plays no league.
           const teamId = draftCup ? setupDraftCup(newSave, draftCup.setup) : playerTeamId
           // SMOKE-B-08: the draw's mail went to the club picked before the draft; the cup team plays no league.
