@@ -32,6 +32,7 @@ import { academyHeldPlayerIds, recruitmentBudget, recruitmentRole, recruitmentSa
 import { recalculateTeamSynergy } from "../processors/team-synergy-recalc"
 import { aiCommitCheck, fillAIRosterToFive } from "./club-budget"
 import { newsText } from "@/lib/news-ref"
+import { freeAgentRefusal } from "../free-agent-level"
 
 const MAX_ROSTER_SIZE = 7
 const CRITICAL_ROLE_BUDGET_THRESHOLD = 150_000
@@ -110,6 +111,8 @@ function signFreeAgentWithQuotes(team: TeamSaveData, save: GameSave, emergency: 
     const salaries = new Map<string, number>()
     const affordable = freeAgents.filter(p => {
         if (team.rosterIds.length >= 5 && !missingRoles.has(recruitmentRole(p.role))) return false
+        // B8 (MARKET-12): he won't join a club far below his level.
+        if (freeAgentRefusal(save, p, team)) return false
         let salary = quotes.get(p)
         if (salary === undefined) { salary = recruitmentSalary(p, save.currentWeek, team); quotes.set(p, salary) }
         salaries.set(p.id, salary)

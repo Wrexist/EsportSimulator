@@ -7586,5 +7586,6 @@
  "terms.runwayLong": "2+ ans",
  "history.showingLatest": "Les {{shown}} derniers matchs sur {{total}} enregistrés.",
  "prep.cupNoPrep": "La préparation payante n'est pas proposée dans cette partie. Tout repose sur les cinq joueurs que tu as draftés.",
- "tr.block.moraleWeek": "L’exercice de moral de la semaine a déjà eu lieu : un par joueur chaque semaine"
+ "tr.block.moraleWeek": "L’exercice de moral de la semaine a déjà eu lieu : un par joueur chaque semaine",
+ "terms.levelRefusal": "{{name}} veut jouer à un niveau plus élevé : il a le niveau de la Division {{level}} et refuse les clubs situés plus de deux divisions en dessous. Tu joues en Division {{club}}."
 }

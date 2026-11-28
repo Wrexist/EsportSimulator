@@ -23,6 +23,7 @@ import { aiCanCommit, aiClubBudget, releaseAIPlayer } from "./club-budget"
 import { recalculateTeamSynergy } from "../processors/team-synergy-recalc"
 import { AI_SQUAD_TUNING } from "@/lib/balance-tuning"
 import { renewalSalary } from "../personality"
+import { freeAgentRefusal } from "../free-agent-level"
 
 /** Same value ordering the AI uses to pick who to release. */
 function keepValue(p: PlayerSaveData): number {
@@ -101,6 +102,8 @@ export function upgradeFromFreeAgency(team: TeamSaveData, save: GameSave, pool: 
     for (const p of pool) {
         if ((p.skill ?? 0) < weakest + AI_SQUAD_TUNING.UPGRADE_MIN_SKILL_GAIN) break
         if (team.rosterIds.includes(p.id) || save.teams.some(t => t.rosterIds.includes(p.id))) continue
+        // B8 (MARKET-12): he won't join a club far below his level.
+        if (freeAgentRefusal(save, p, team)) continue
         if (++checked > AI_SQUAD_TUNING.UPGRADE_MAX_QUOTES) break
         const salary = recruitmentSalary(p, save.currentWeek, team)
         // Phase 4.6: the club's budget keeps its surplus after the new wage.

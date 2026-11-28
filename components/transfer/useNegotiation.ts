@@ -38,6 +38,7 @@ import {
 } from "./negotiation-rules"
 import { rivalFeePremium, rivalInterest } from "@/engine/transfer-hype"
 import { strategicRefusalEndsWeek, strategicRefusalWeek } from "@/engine/roster-rules"
+import { freeAgentRefusal } from "@/engine/free-agent-level"
 import type { SigningSignature } from "@/engine/moments"
 
 export type NegotiationStage = "BUYOUT" | "CONTRACT" | "SIGN" | "SUCCESS" | "FAILED"
@@ -106,6 +107,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         queueSigningMoment: state.queueSigningMoment,
         scheduledMatches: state.scheduledMatches,
     })))
+    const league = useGameStore(state => state.league)
 
     const playerSave = playerId ? players.find(p => p.id === playerId) : undefined
     const currentTeam = playerId ? teams.find(t => t.rosterIds.includes(playerId)) : undefined
@@ -123,6 +125,11 @@ export function useNegotiation(playerId: string | null, active = true) {
         const week = strategicRefusalWeek(scheduledMatches, currentWeek, currentTeam.id, myTeam.id)
         return week === null ? null : { week, endsWeek: strategicRefusalEndsWeek(scheduledMatches, currentWeek, currentTeam.id, myTeam.id) }
     }, [scheduledMatches, currentWeek, currentTeam, myTeam])
+    /** B8 (MARKET-12): a free agent who won't join a club this far below his level (the store's rule), said before any offer. */
+    const levelRefusal = useMemo(() => {
+        if (!active || currentTeam || !playerSave || !myTeam) return null
+        return freeAgentRefusal({ league, teams, players, currentWeek }, playerSave, myTeam)
+    }, [active, currentTeam, playerSave, myTeam, league, teams, players, currentWeek])
 
     const [stage, setStage] = useState<NegotiationStage>("BUYOUT")
     const [buyoutOffer, setBuyoutOfferRaw] = useState<number>(0)
@@ -428,6 +435,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         boardSanction,
         cashTarget,
         refusal,
+        levelRefusal,
         agreedFee,
         evaluation,
         rivals,

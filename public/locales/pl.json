@@ -7833,5 +7833,6 @@
  "terms.runwayLong": "2+ lata",
  "history.showingLatest": "Ostatnie mecze: {{shown}} z {{total}} zapisanych.",
  "prep.cupNoPrep": "Płatne przygotowanie nie jest częścią tej rozgrywki. Liczy się piątka wybrana w drafcie.",
- "tr.block.moraleWeek": "Ćwiczenie na morale w tym tygodniu już się odbyło: jedno na zawodnika w tygodniu"
+ "tr.block.moraleWeek": "Ćwiczenie na morale w tym tygodniu już się odbyło: jedno na zawodnika w tygodniu",
+ "terms.levelRefusal": "{{name}} chce grać na wyższym poziomie: to poziom Dywizji {{level}}, więc odrzuca kluby grające ponad dwie dywizje niżej. Twój klub gra w Dywizji {{club}}."
 }
