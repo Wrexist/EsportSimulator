@@ -191,6 +191,7 @@ export const LEGACY: Record<string, string> = {
     "car.xpToLevel": "{{xp}} XP to level {{level}}",
     "car.xpNextAria": "XP to next level",
     "car.xpNote": "XP comes from matches (scrims give less), promotions, titles, board objectives, legacy goals and club goals.",
+    "car.xpSandbox": "A sandbox career earns no manager XP.",
     "car.levelCap": "Top level",
     "car.ladderAria": "What each manager level opens",
     "car.ladderRow": "Level {{level}} · {{opens}}",

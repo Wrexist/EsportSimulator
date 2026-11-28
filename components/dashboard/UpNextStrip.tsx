@@ -46,9 +46,9 @@ export function UpNextStrip() {
     }, [s])
     if (!s.initialized || s.loading || !view) return null
 
-    const lines = [weekLine(view.week, s.teams, s.gameStartDate), ...(view.split ? [splitLine(view.split)] : []), careerLine(view.career)]
+    const lines = [weekLine(view.week, s.teams, s.gameStartDate), ...(view.split ? [splitLine(view.split)] : []), ...(view.career ? [careerLine(view.career)] : [])]
     return (
-        <nav aria-label={t("upNext.title")} className={cn("grid grid-cols-1 divide-y divide-line overflow-hidden rounded-lg border border-line bg-panel md:divide-y-0 md:divide-x", lines.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2")}>
+        <nav aria-label={t("upNext.title")} className={cn("grid grid-cols-1 divide-y divide-line overflow-hidden rounded-lg border border-line bg-panel md:divide-y-0 md:divide-x", lines.length === 3 ? "md:grid-cols-3" : lines.length === 2 ? "md:grid-cols-2" : "md:grid-cols-1")}>
             {lines.map(line => <Cell key={line.label} line={line} />)}
         </nav>
     )

@@ -4220,6 +4220,7 @@
  "car.xpToLevel": "{{xp}} XP bis Stufe {{level}}",
  "car.xpNextAria": "XP bis zur nächsten Stufe",
  "car.xpNote": "XP gibt es für Matches (Scrims bringen weniger), Aufstiege, Titel, Vorstandsziele, Vermächtnisziele und Vereinsziele.",
+ "car.xpSandbox": "Eine Sandbox-Karriere bringt keine Manager-XP.",
  "car.log": "Karriereprotokoll",
  "car.col.event": "Ereignis",
  "car.logEmpty": "Noch nichts aufgezeichnet. Ergebnisse, Verpflichtungen und Neuigkeiten landen hier.",

@@ -4440,6 +4440,7 @@
  "car.xpToLevel": "{{xp}} XP do poziomu {{level}}",
  "car.xpNextAria": "XP do następnego poziomu",
  "car.xpNote": "XP dają mecze (scrimy mniej), awanse, tytuły, cele zarządu, cele dziedzictwa i cele klubu.",
+ "car.xpSandbox": "Kariera w trybie sandbox nie daje XP menedżera.",
  "car.log": "Dziennik kariery",
  "car.col.event": "Wydarzenie",
  "car.logEmpty": "Jeszcze nic nie zapisano. Trafiają tu wyniki, transfery i wiadomości.",

@@ -32,6 +32,8 @@
  *                  along than the level target below
  *               2. the level target: XP to the next level that opens
  *                  something (engine/manager-unlocks.ts), else to the next level
+ *                  (not in a sandbox career: it earns no manager XP, so
+ *                  the cell goes on to rule 3 at any level)
  *               3. at the level cap: the next club goal when the Club goals
  *                  card is not on the screen, else the nearest growing
  *                  legacy goal, else any open legacy goal, else "top level"
@@ -44,11 +46,11 @@
  * Where it is not shown (null): a Draft Cup or Weekly Challenge run, an
  * active pro career (the Pro panel under it already holds his match goal and
  * when clubs scout him; filling the strip from it would repeat that panel),
- * and between clubs. Sandbox saves show it.
+ * and between clubs. Sandbox saves show it, without the level target.
  */
 
 import type { BoardObjective, GameSave, LeagueDivision, MatchSaveData } from "@/engine/save-types"
-import { managerTotalXp, managerXpProgress, MANAGER_LEVEL_CAP } from "@/engine/manager-progression"
+import { managerTotalXp, managerXpBlocked, managerXpProgress, MANAGER_LEVEL_CAP } from "@/engine/manager-progression"
 import { levelUnlocks, nextUnlockStep, type LevelUnlock } from "@/engine/manager-unlocks"
 import { objectiveProgressNow } from "@/engine/board-expectations"
 import { clubGoalsView } from "@/engine/club-goals"
@@ -122,7 +124,8 @@ export type CareerCell =
 export interface UpNext {
     week: WeekCell
     split: SplitCell | null
-    career: CareerCell
+    /** Null only in a sandbox career below the level cap with no club or legacy goal open. */
+    career: CareerCell | null
 }
 
 /** The parts of a save (or the store) the strip reads. */
@@ -275,8 +278,10 @@ function nearestLegacy(save: UpNextSource, any: boolean): Extract<CareerCell, { 
     return { kind: "legacy", goalId: best.goal.id, target: best.next, value: best.value, pct: Math.round(best.toward * 100), href: "/career" }
 }
 
-export function careerCell(save: UpNextSource, options: UpNextOptions = {}): CareerCell {
-    const level = levelTarget(save.managerDetails)
+export function careerCell(save: UpNextSource, options: UpNextOptions = {}): CareerCell | null {
+    // A sandbox career earns no manager XP (managerXpBlocked): no level target to promise.
+    const sandbox = managerXpBlocked(save)
+    const level = sandbox ? null : levelTarget(save.managerDetails)
     if (level) {
         const legacy = nearestLegacy(save, false)
         if (legacy && legacy.pct / 100 >= LEGACY_CLOSE && legacy.pct > level.pct) return legacy
@@ -287,7 +292,11 @@ export function careerCell(save: UpNextSource, options: UpNextOptions = {}): Car
         try { goals = clubGoalsView(save as unknown as GameSave) } catch { goals = null }
         if (goals?.next) return { kind: "clubGoal", goalId: goals.next.id, titleRef: goals.next.titleRef, href: goals.next.href }
     }
-    return nearestLegacy(save, false) ?? nearestLegacy(save, true) ?? { kind: "top", level: managerXpProgress(save.managerDetails).level, href: "/career" }
+    const legacy = nearestLegacy(save, false) ?? nearestLegacy(save, true)
+    if (legacy) return legacy
+    const progress = managerXpProgress(save.managerDetails)
+    // "Top level" is said only at the cap; a sandbox career below it with nothing open leaves the cell out.
+    return sandbox && !progress.atCap ? null : { kind: "top", level: progress.level, href: "/career" }
 }
 
 // ---------------------------------------------------------------- all three

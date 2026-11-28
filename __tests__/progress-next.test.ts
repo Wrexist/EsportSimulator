@@ -235,7 +235,7 @@ describe("career", () => {
         s.managerDetails.level = 1
         s.managerDetails.xp = 0
         const step = nextUnlockStep(1)!
-        const cell = careerCell(src(s))
+        const cell = careerCell(src(s))!
         expect(cell).toMatchObject({ kind: "level", level: 1, targetLevel: step.level, unlocks: step.unlocks, xpToTarget: xpTo(step.level), pct: 0, href: "/career" })
         expect(careerLine(cell).text).toBe(`${unlockLabel(step.unlocks[0])} at level ${step.level}`)
         expect(careerLine(cell).title).toBe(`Level 1 now · level ${step.level} opens ${step.unlocks.map(u => unlockLabel(u)).join(" · ")} · ${xpTo(step.level).toLocaleString("en")} XP to go`)
@@ -246,7 +246,7 @@ describe("career", () => {
         const second = nextUnlockStep(first)!.level
         s.managerDetails.level = first
         s.managerDetails.xp = 0
-        const cell = careerCell(src(s))
+        const cell = careerCell(src(s))!
         expect(cell).toMatchObject({ kind: "level", targetLevel: second, pct: 0, xpToTarget: xpTo(second) - xpTo(first) })
         if (second - first > 1) {
             s.managerDetails.level = first + 1
@@ -262,7 +262,7 @@ describe("career", () => {
         if (level >= MANAGER_LEVEL_CAP) return // every level up to the cap opens something: no such case with this table
         s.managerDetails.level = level
         s.managerDetails.xp = 0
-        const cell = careerCell(src(s))
+        const cell = careerCell(src(s))!
         expect(cell).toMatchObject({ kind: "level", targetLevel: level + 1, unlocks: [] })
         expect(careerLine(cell).text).toMatch(new RegExp(`^[\\d,]+ XP to level ${level + 1}$`))
     })
@@ -274,7 +274,7 @@ describe("career", () => {
         // Silverware: bronze (1) held, silver needs 10; 8 of 10 is past LEGACY_CLOSE.
         mine(s).trophies = Array.from({ length: 8 }, (_, i) => ({ tournamentId: `t${i}`, tournamentName: `Cup ${i}`, tier: "C_TIER", week: 1 + i, season: 1 })) as never
         expect(0.8).toBeGreaterThanOrEqual(LEGACY_CLOSE)
-        const cell = careerCell(src(s))
+        const cell = careerCell(src(s))!
         expect(cell).toMatchObject({ kind: "legacy", goalId: "silverware", target: 10, value: 8, pct: 80 })
         expect(careerLine(cell).text).toBe("Legacy: Win 10 trophies as a manager · 8 of 10")
         // XP past 80 % of the way to the unlock: the level target is the nearer one again.
@@ -304,7 +304,7 @@ describe("career", () => {
             const md = s.managerDetails
             md.xp += 25
             while (md.level < MANAGER_LEVEL_CAP && md.xp >= xpTo(md.level + 1) - xpTo(md.level)) { md.xp -= xpTo(md.level + 1) - xpTo(md.level); md.level++ }
-            kinds.push(careerCell(src(s)).kind)
+            kinds.push(careerCell(src(s))!.kind)
         }
         // legacy → level when XP passes 80 % of the way, back to legacy once that unlock is reached
         // (the meter restarts). Never back and forth from one week to the next.
@@ -315,7 +315,7 @@ describe("career", () => {
     test("3. at the level cap: the club goal when its card is not on screen", () => {
         const s = save()
         s.managerDetails.level = MANAGER_LEVEL_CAP
-        const cell = careerCell(src(s))
+        const cell = careerCell(src(s))!
         expect(cell).toMatchObject({ kind: "clubGoal" })
         expect(careerLine(cell).text).toMatch(/^Club goal: /)
     })
@@ -323,14 +323,14 @@ describe("career", () => {
         const s = save()
         s.managerDetails.level = MANAGER_LEVEL_CAP
         expect(careerCell(src(s), { clubGoalsShown: true })).toMatchObject({ kind: "legacy" })
-        expect(upNext(src(s), { clubGoalsShown: true })!.career.kind).not.toBe("clubGoal")
+        expect(upNext(src(s), { clubGoalsShown: true })!.career!.kind).not.toBe("clubGoal")
     })
     test("3. everything done at the cap: the top level, the one reached (gold) state", () => {
         const s = save()
         s.managerDetails.level = MANAGER_LEVEL_CAP
         const spy = jest.spyOn(legacy, "legacyProgress").mockReturnValue([])
         try {
-            const cell = careerCell(src(s), { clubGoalsShown: true })
+            const cell = careerCell(src(s), { clubGoalsShown: true })!
             expect(cell).toEqual({ kind: "top", level: MANAGER_LEVEL_CAP, href: "/career" })
             expect(careerLine(cell)).toMatchObject({ text: `Level ${MANAGER_LEVEL_CAP} · top level reached`, reached: true })
         } finally { spy.mockRestore() }
@@ -341,7 +341,23 @@ describe("career", () => {
         const view = upNext(src(s))!
         expect(weekLine(view.week, s.teams).reached).toBeFalsy()
         expect(splitLine(view.split!).reached).toBeFalsy()
-        expect(careerLine(view.career).reached).toBeFalsy()
+        expect(careerLine(view.career!).reached).toBeFalsy()
+    })
+    test("SMOKED-03: a sandbox career earns no manager XP: no level target, the club goal or a legacy goal instead", () => {
+        const s = save()
+        s.sandbox = { enabledWeek: 1, edits: [] } as unknown as GameSave["sandbox"]
+        s.managerDetails.level = 1
+        s.managerDetails.xp = 0
+        expect(careerCell(src(s))).toMatchObject({ kind: "clubGoal" })
+        expect(careerCell(src(s), { clubGoalsShown: true })).toMatchObject({ kind: "legacy" })
+        // Nothing open below the cap: the cell is left out, never "top level reached".
+        const spy = jest.spyOn(legacy, "legacyProgress").mockReturnValue([])
+        try {
+            expect(careerCell(src(s), { clubGoalsShown: true })).toBeNull()
+            expect(upNext(src(s), { clubGoalsShown: true })!.career).toBeNull()
+            s.managerDetails.level = MANAGER_LEVEL_CAP
+            expect(careerCell(src(s), { clubGoalsShown: true })).toEqual({ kind: "top", level: MANAGER_LEVEL_CAP, href: "/career" })
+        } finally { spy.mockRestore() }
     })
     test("unlock names come from the one unlock list", () => {
         for (let l = 2; l <= MANAGER_LEVEL_CAP; l++) for (const u of levelUnlocks(l)) expect(unlockLabel(u)).not.toMatch(/^lvu\./)

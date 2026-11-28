@@ -147,6 +147,13 @@ describe("the Next season page", () => {
         delete save.clubGoals
         expect(page(save)!.next!.lines.some(l => l.id === "clubGoal")).toBe(false)
     })
+    test("SMOKED-03: a sandbox career earns no manager XP, so no level line; the club goal stays", () => {
+        const save = newSeason()
+        save.sandbox = { enabledWeek: 1, edits: [] } as unknown as GameSave["sandbox"]
+        const ids = page(save)!.next!.lines.map(l => l.id)
+        expect(ids).not.toContain("level")
+        expect(ids).toContain("clubGoal")
+    })
 
     test("not in a replay, not in a later season, not before the season is closed", () => {
         const save = newSeason()

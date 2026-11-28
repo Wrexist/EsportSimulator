@@ -4330,6 +4330,7 @@
  "car.xpToLevel": "{{xp}} XP avant le niveau {{level}}",
  "car.xpNextAria": "XP avant le prochain niveau",
  "car.xpNote": "L'XP vient des matchs (moins pour les scrims), des montées, des titres, des objectifs de la direction, des objectifs d'héritage et des objectifs du club.",
+ "car.xpSandbox": "Une carrière sandbox ne rapporte pas d'XP de manager.",
  "car.log": "Journal de carrière",
  "car.col.event": "Événement",
  "car.logEmpty": "Rien d’enregistré pour l’instant. Les résultats, les recrues et les nouvelles arrivent ici.",

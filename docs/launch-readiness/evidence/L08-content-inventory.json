@@ -92008,8 +92008,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "b0f2b94f19344e0aa2095c612d9e5881945a62afbc09c5ee64a57d2a524364cb",
-      "bytes": 460413,
+      "sha256": "b48b33a11f8de3b45bc784252aa6e7372fc5a92a0892d00a1fee7d6ded40f7a7",
+      "bytes": 460481,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92209,13 +92209,18 @@
           "date": "2026-11-28",
           "previousSha256": "ef33f685e294d40e0ad2053d7f771611ed8434ac8c40539f6aa84e79ce18fbb2",
           "change": "Progression update: interface text for the level-up message, Career level ladder and achievements card, club goals, the Up next strip on Home, league pay and sponsor tier lines, the result screen and weekly report progress lines, and the Next season page. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "b0f2b94f19344e0aa2095c612d9e5881945a62afbc09c5ee64a57d2a524364cb",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "c09195f182500e86d05fdf508dc935af70f63247fc7041df76a3ce6e32eb47fe",
-      "bytes": 484594,
+      "sha256": "45cf33e1974644c3451525cb58bf014d3317c1d3ddd833138dd7b70eb592d888",
+      "bytes": 484657,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92410,13 +92415,18 @@
           "date": "2026-11-28",
           "previousSha256": "34592e1cdff5474776cfda0a5226a0dfaebbf519c4acd46ec14480bc952f9e02",
           "change": "Progression update: interface text for the level-up message, Career level ladder and achievements card, club goals, the Up next strip on Home, league pay and sponsor tier lines, the result screen and weekly report progress lines, and the Next season page. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c09195f182500e86d05fdf508dc935af70f63247fc7041df76a3ce6e32eb47fe",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "e77245a1c7e8bca19e1d7a1d746c9e0a3863fb0182b3e8fd30a832cab81a6390",
-      "bytes": 494615,
+      "sha256": "c04a848a4adaa079106898f4fab4773a96899c512210a71eb2fe5e394039e029",
+      "bytes": 494691,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92611,13 +92621,18 @@
           "date": "2026-11-28",
           "previousSha256": "d14e9fd4dc8b32d777cc8511dfc8d126cdf4b8e799ec3ccbd289a3654e99f6d8",
           "change": "Progression update: interface text for the level-up message, Career level ladder and achievements card, club goals, the Up next strip on Home, league pay and sponsor tier lines, the result screen and weekly report progress lines, and the Next season page. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e77245a1c7e8bca19e1d7a1d746c9e0a3863fb0182b3e8fd30a832cab81a6390",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "a13a39839a3c106d26cfd98355336865088bb312b9b8386a49f30650693a57ba",
-      "bytes": 492995,
+      "sha256": "bd88e7f23b4f41163da109a2fbcd0269e06fbde81f64be150845ab26b77aa28a",
+      "bytes": 493065,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92807,13 +92822,18 @@
           "date": "2026-11-28",
           "previousSha256": "da4b90cd2067c45758e8985a9888c28b0763b83eb6a57bb569f7cde666fab418",
           "change": "Progression update: interface text for the level-up message, Career level ladder and achievements card, club goals, the Up next strip on Home, league pay and sponsor tier lines, the result screen and weekly report progress lines, and the Next season page. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "a13a39839a3c106d26cfd98355336865088bb312b9b8386a49f30650693a57ba",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "69f67bf308e693919d8cdce4431e6387ef3cb8785a111ff9360215f34394c167",
-      "bytes": 478038,
+      "sha256": "f4aa132f859630a23de70b4dde6b95c384cfc124fc39634ff717de8396818436",
+      "bytes": 478106,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93003,13 +93023,18 @@
           "date": "2026-11-28",
           "previousSha256": "fb358e3ded9ddb7b3d60b0e20e31c4bafb2f53f9943e238c1cd2640b62893082",
           "change": "Progression update: interface text for the level-up message, Career level ladder and achievements card, club goals, the Up next strip on Home, league pay and sponsor tier lines, the result screen and weekly report progress lines, and the Next season page. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "69f67bf308e693919d8cdce4431e6387ef3cb8785a111ff9360215f34394c167",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "01187b3085bdd439687f33bd0283f87d97b5949948d3b716963aa93b2403252c",
-      "bytes": 674765,
+      "sha256": "1de61ea06da7e5bc034c01da22305051eb65baf2494def351783bae0b114d94e",
+      "bytes": 674876,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93199,6 +93224,11 @@
           "date": "2026-11-28",
           "previousSha256": "725e73f7f7c5528a58d0308d7ebec2225a609eef2ea2c64aeb639430e5c2a77e",
           "change": "Progression update: interface text for the level-up message, Career level ladder and achievements card, club goals, the Up next strip on Home, league pay and sponsor tier lines, the result screen and weekly report progress lines, and the Next season page. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "01187b3085bdd439687f33bd0283f87d97b5949948d3b716963aa93b2403252c",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },

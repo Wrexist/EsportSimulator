@@ -4330,6 +4330,7 @@
  "car.xpToLevel": "{{xp}} XP para el nivel {{level}}",
  "car.xpNextAria": "XP para el siguiente nivel",
  "car.xpNote": "Ganas XP con los partidos (los scrims dan menos), ascensos, títulos, objetivos de la directiva, objetivos de legado y objetivos del club.",
+ "car.xpSandbox": "Una carrera sandbox no da XP de mánager.",
  "car.log": "Diario de la carrera",
  "car.col.event": "Evento",
  "car.logEmpty": "Aún no hay nada registrado. Aquí llegan resultados, fichajes y noticias.",

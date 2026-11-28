@@ -16,7 +16,8 @@
  *   next     progression B6, the review moment only: the new season's
  *            division and pay, a world-tier move with the events it opens or
  *            closes, the board's new targets, sponsor tiers, the next club
- *            goal and the next level unlock (buildNextSeason)
+ *            goal and the next level unlock (buildNextSeason; no level line
+ *            in a sandbox career, which earns no manager XP)
  *
  * Pages without data are left out (no MVP when nobody reached the minimum
  * maps, no story when nothing happened). Pure: no store, no React.
@@ -39,7 +40,7 @@ import { instanceName } from "@/lib/tournament-instances"
 import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
 import { isProActive } from "@/engine/pro-career"
 import { clubGoalsView } from "@/engine/club-goals"
-import { managerTotalXp, managerXpProgress } from "@/engine/manager-progression"
+import { managerTotalXp, managerXpBlocked, managerXpProgress } from "@/engine/manager-progression"
 import { nextUnlockStep } from "@/engine/manager-unlocks"
 import { divisionPay } from "@/components/league/league-view"
 import { lockedTiersText, sponsorTierGates } from "@/components/sponsorships/sponsor-tiers"
@@ -506,9 +507,9 @@ export function buildNextSeason(src: ReviewSource, season: number, review: Seaso
         if (goals?.next) lines.push({ id: "clubGoal", label: t("sr.ns.clubGoal"), text: tRef(goals.next.titleRef), details: [tRef(goals.next.reasonRef)], tone: "neutral" })
     }
 
-    // The next level that opens something.
+    // The next level that opens something (not in a sandbox career: it earns no manager XP).
     const md = src.managerDetails
-    if (md) {
+    if (md && !managerXpBlocked(src)) {
         const progress = managerXpProgress(md)
         const step = progress.atCap ? null : nextUnlockStep(progress.level)
         if (step) {
