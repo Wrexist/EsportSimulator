@@ -11,6 +11,7 @@ import { NewsFeed } from "@/components/dashboard/NewsFeed"
 import { ActionCenter } from "@/components/dashboard/ActionCenter"
 import { GettingStartedChecklist } from "@/components/dashboard/GettingStartedChecklist"
 import { ClubGoalsCard } from "@/components/dashboard/ClubGoalsCard"
+import { UpNextStrip } from "@/components/dashboard/UpNextStrip"
 import { DemoTour } from "@/components/demo/DemoTour"
 import { LastWeekPanel } from "@/components/report/LastWeekPanel"
 import { StorylinesPanel } from "@/components/storylines/StorylinesPanel"
@@ -447,7 +448,8 @@ export default function Page() {
         }
       />
       )}
-
+      {/* Progression B1: one next step per time scale (hidden in a cup run, a pro career and between clubs). */}
+      <UpNextStrip />
 
       {/* The first-session guide sits at the top of the right rail but comes
           first in the DOM, so keyboard order matches what the eye reads first

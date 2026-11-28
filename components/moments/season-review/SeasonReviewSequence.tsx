@@ -16,7 +16,7 @@ import { Logotype } from "@/components/brand/Logotype"
 import { tokens } from "@/src/design/tokens"
 import { playMomentCue } from "../MomentFrame"
 import { useMomentOnScreen } from "../moment-state"
-import { AwardPage, ClubPage, RecordsPage, ReviewContext, StoryPage, TeamOfSeasonPage, Top20Page, type ReviewContextValue } from "./SeasonReviewPages"
+import { AwardPage, ClubPage, NextSeasonPage, RecordsPage, ReviewContext, StoryPage, TeamOfSeasonPage, Top20Page, type ReviewContextValue } from "./SeasonReviewPages"
 
 const EASE = [...tokens.motion.easeOutExpo] as [number, number, number, number]
 /** Input is ignored this long after the review opens, so the key or click that led here cannot skip it. */
@@ -222,6 +222,7 @@ export function SeasonReviewSequence({ view, teams, mode, momentKey, startAt, on
                             {page === "team" && <TeamOfSeasonPage headingId={headingId} />}
                             {page === "records" && <RecordsPage headingId={headingId} />}
                             {page === "story" && <StoryPage headingId={headingId} />}
+                            {page === "next" && <NextSeasonPage headingId={headingId} />}
                         </motion.section>
                     </AnimatePresence>
                 </ReviewContext.Provider>
