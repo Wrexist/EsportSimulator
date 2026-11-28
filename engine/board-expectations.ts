@@ -697,11 +697,12 @@ export function processSeasonBoardReview(save: GameSave): BoardReviewResult {
             })
         }
     }
-    // Manager XP for objectives met / exceeded at the season review (once: the review runs once a season).
-    const reviewXp = awardManagerXp(save, verdict === "EXCEEDED" ? PROGRESSION_TUNING.OBJECTIVE_EXCEEDED_XP : verdict === "MET" ? PROGRESSION_TUNING.OBJECTIVE_MET_XP : 0, "objective").amount
-
     // Dismissal at the review: on notice going in and the meter at the sack line.
     const sacked = wasOnNotice && board.confidence <= BOARD_TUNING.SACK_AT_OR_BELOW && !(save.proCareer && save.proCareer.retiredWeek == null)
+    // Manager XP for objectives met / exceeded at the season review (once: the review runs once a season).
+    // A manager dismissed at this review gets none, and the news does not offer it.
+    const reviewXp = sacked ? 0 : awardManagerXp(save, verdict === "EXCEEDED" ? PROGRESSION_TUNING.OBJECTIVE_EXCEEDED_XP : verdict === "MET" ? PROGRESSION_TUNING.OBJECTIVE_MET_XP : 0, "objective").amount
+
     if (sacked) {
         dismiss(save, board, { key: "bd.sackWhy.review", params: { c: Math.round(board.confidence) } })
     } else {
