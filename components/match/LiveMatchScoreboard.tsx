@@ -104,19 +104,24 @@ function SidePill({ ct }: { ct: boolean }) {
     )
 }
 
-/** Loss-bonus ladder: five steps ($1,400 → $3,400), the current one lit. */
+/**
+ * Loss-bonus ladder: five steps ($1,400 → $3,400), the current one lit.
+ * Below 1280 px the word goes (it stays in the title and for screen readers)
+ * and the bars give way before the amount: a cut figure ("$00") reads as a
+ * real value (MATCHDAY-08).
+ */
 function LossBonus({ level, align }: { level?: number; align: "left" | "right" }) {
     if (typeof level !== "number") return null
     const bonus = lossBonusAt(level)
     return (
-        <div className={cn("flex items-center gap-1.5 text-[11px] leading-none text-ink-3", align === "right" && "flex-row-reverse")}
+        <div className={cn("flex min-w-0 items-center gap-1.5 text-[11px] leading-none text-ink-3", align === "right" && "flex-row-reverse")}
             title={t("scoreboard.lossBonusTitle", { level: level + 1, money: `$${bonus.toLocaleString("en-US")}` })}
             data-loss-level={level}>
-            <span className="whitespace-nowrap uppercase tracking-[0.06em]">{t("scoreboard.lossBonus")}</span>
-            <span className={cn("flex gap-0.5", align === "right" && "flex-row-reverse")} aria-hidden="true">
-                {Array.from({ length: 5 }, (_, i) => <span key={i} className={cn("h-2 w-1 rounded-[1px]", i <= level ? "bg-ink-2" : "bg-hover")} />)}
+            <span className="whitespace-nowrap uppercase tracking-[0.06em] max-[1279px]:sr-only">{t("scoreboard.lossBonus")}</span>
+            <span className={cn("flex min-w-0 gap-0.5 overflow-hidden", align === "right" && "flex-row-reverse")} aria-hidden="true">
+                {Array.from({ length: 5 }, (_, i) => <span key={i} className={cn("h-2 w-1 shrink-0 rounded-[1px]", i <= level ? "bg-ink-2" : "bg-hover")} />)}
             </span>
-            <span className="tabular-nums text-ink-2">${bonus.toLocaleString("en-US")}</span>
+            <span className="shrink-0 whitespace-nowrap tabular-nums text-ink-2">${bonus.toLocaleString("en-US")}</span>
         </div>
     )
 }

@@ -1153,6 +1153,8 @@ export interface CompletedMatchSaveData extends MatchSaveData {
     eloChange?: { home: number; away: number }
     /** C1: home side's pre-match chance by ranking points (Elo); scales the result's morale and form swing. */
     homeExpected?: number
+    /** NEWPLAYER-06: home side's win chance as the prep screen showed it (same preparation), for the result's wording. */
+    homeWinChance?: number
     rankingChange?: { home: number; away: number }
     _comebackWin?: boolean
     _underdogWin?: boolean

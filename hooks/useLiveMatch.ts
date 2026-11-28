@@ -20,7 +20,7 @@ import {
     type LegacySeriesState,
     type ManagerStrategy,
 } from "@/engine/match/legacy-series"
-import { coachCallLabel, coachCallBlocked, type CoachCallKind, type CoachCallRecord } from "@/engine/match/coach-calls"
+import { coachCallLabel, coachCallBlocked, holdSiteCheck, roundTIds, type CoachCallKind, type CoachCallRecord } from "@/engine/match/coach-calls"
 import { forgetLastRoundCalls } from "@/engine/match/round-sim"
 import { prepareLegacySeries, buildManagementRecord } from "@/engine/match/legacy-prepare"
 import { soundManager } from "@/lib/sound-manager"
@@ -129,7 +129,7 @@ interface LiveMatchRuntimeData {
  * score and the map, MATCHDAY-15) or the series score and every map score.
  * Played-out and skipped matches end the same way (MATCHDAY-14).
  */
-function finalFeedLine(
+export function finalFeedLine(
     runtime: Pick<LiveMatchRuntimeData, "homeTeam" | "awayTeam" | "canonicalMaps">,
     maps: MatchResult["maps"],
     sim: Pick<SimState, "homeSeriesScore" | "awaySeriesScore">,
@@ -137,13 +137,18 @@ function finalFeedLine(
 ): string {
     const homeWon = sim.homeSeriesScore > sim.awaySeriesScore
     const playedMaps = maps.filter(m => m.rounds.length > 0)
-    // Map scores with the manager's club first, as on the rest of the screen (NEWPLAYER-07).
+    // The line is about the manager's club when it plays: its map scores first, as on
+    // the rest of the screen (NEWPLAYER-07), and "lose … to" when it lost (MATCHDAY-11).
+    // Without it, about the winner, its scores first.
+    const ownHome = !!playerTeamId && runtime.homeTeam.id === playerTeamId
     const ownAway = !!playerTeamId && runtime.awayTeam.id === playerTeamId
+    const homeFirst = ownHome || (!ownAway && homeWon)
     const mapScores = playedMaps
-        .map(m => `${MAP_NAMES[m.map] || m.map} ${ownAway ? `${m.awayScore ?? 0}-${m.homeScore ?? 0}` : `${m.homeScore ?? 0}-${m.awayScore ?? 0}`}`)
+        .map(m => `${MAP_NAMES[m.map] || m.map} ${homeFirst ? `${m.homeScore ?? 0}–${m.awayScore ?? 0}` : `${m.awayScore ?? 0}–${m.homeScore ?? 0}`}`)
         .join(", ")
     const winnerName = homeWon ? runtime.homeTeam.name : runtime.awayTeam.name
-    const seriesScore = homeWon ? `${sim.homeSeriesScore}-${sim.awaySeriesScore}` : `${sim.awaySeriesScore}-${sim.homeSeriesScore}`
+    const seriesScore = homeWon ? `${sim.homeSeriesScore}–${sim.awaySeriesScore}` : `${sim.awaySeriesScore}–${sim.homeSeriesScore}`
+    const ownLost = (ownHome && !homeWon) || (ownAway && homeWon)
     const onlyMap = runtime.canonicalMaps.length === 1 && playedMaps.length === 1 ? playedMaps[0] : null
     return onlyMap
         ? t("feed.finalMap", {
@@ -151,7 +156,25 @@ function finalFeedLine(
             score: homeWon ? `${onlyMap.homeScore ?? 0}–${onlyMap.awayScore ?? 0}` : `${onlyMap.awayScore ?? 0}–${onlyMap.homeScore ?? 0}`,
             map: MAP_NAMES[onlyMap.map] || onlyMap.map,
         })
-        : t("feed.final", { team: winnerName, series: seriesScore, maps: mapScores })
+        : ownLost
+            ? t("feed.finalLost", {
+                team: ownHome ? runtime.homeTeam.name : runtime.awayTeam.name,
+                opponent: winnerName,
+                series: ownHome ? `${sim.homeSeriesScore}–${sim.awaySeriesScore}` : `${sim.awaySeriesScore}–${sim.homeSeriesScore}`,
+                maps: mapScores,
+            })
+            : t("feed.final", { team: winnerName, series: seriesScore, maps: mapScores })
+}
+
+/**
+ * What makes a durable checkpoint write at once instead of on the 3 s cadence:
+ * a new round, the decision card, or a round decided on screen (its score
+ * revealed). Half time and the map break have no decision card, so without
+ * the score a reload on their card went back into the round (MATCHDAY-12).
+ */
+export function durableCheckpointKey(s: Pick<ActiveMatchState, "gameState" | "isWaitingForStrategy">): string {
+    const g = s.gameState
+    return `${g.currentMapIndex}:${g.round}:${s.isWaitingForStrategy ? 1 : 0}:${(g.homeScore ?? 0) + (g.awayScore ?? 0)}`
 }
 
 /** Pacing windows and the HP / death / grenade timeline of one round. */
@@ -266,7 +289,20 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
     // A speed picked in the dock becomes the setting, so a resume or the next
     // match starts at it (MATCHDAY-08).
     const setGameSpeedSetting = useSettingsStore(s => s.setGameSpeed)
+    // On a page load the settings arrive after the first render: until a speed
+    // is picked here, follow the stored setting once it is read (MATCHDAY-01).
+    const speedPickedRef = useRef(false)
+    useEffect(() => {
+        const follow = () => {
+            if (speedPickedRef.current) return
+            const s = useSettingsStore.getState()
+            setSpeed(defaultLiveSpeed(s.livePacing === "full" ? "full" : "moments", s.gameSpeed))
+        }
+        follow()
+        return useSettingsStore.persist.onFinishHydration(follow)
+    }, [])
     const chooseSpeed = useCallback((next: number) => {
+        speedPickedRef.current = true
         setSpeed(next)
         const setting = liveSpeedSetting(pacingMode, next)
         if (setting) setGameSpeedSetting(setting)
@@ -307,6 +343,14 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
     const [intermission, setIntermission] = useState<LiveIntermission | null>(null)
     // Auto tactics: the decision card confirms itself unless held (Space / Hold).
     const [decisionHold, setDecisionHold] = useState(false)
+    // A confirm dialog over the match (match hub, skip match) holds every automatic
+    // round start (auto call, pistol start, break card) until it closes (MATCHDAY-05, NEWPLAYER-09).
+    const [dialogHold, setDialogHoldState] = useState(false)
+    const dialogHoldRef = useRef(false)
+    const setDialogHold = useCallback((on: boolean) => {
+        dialogHoldRef.current = on
+        setDialogHoldState(on)
+    }, [])
     // Economy state shown on the scorebug: the levels the round on screen was
     // played with (the canonical step has already applied its result).
     const [shownLossLevels, setShownLossLevels] = useState<LiveLossLevels>({})
@@ -374,11 +418,15 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
             pendingTimers.current.delete(timerId)
             if (queuedStartRef.current === timerId) queuedStartRef.current = null
             if (!isMountedRef.current) return
+            // Held by an open dialog: look again shortly (MATCHDAY-05).
+            if (dialogHoldRef.current) { queueRoundStartRef.current(strategy, 500); return }
             startNextRoundRef.current(strategy)
         }, delayMs)
         pendingTimers.current.add(timerId)
         queuedStartRef.current = timerId
     }, [])
+    const queueRoundStartRef = useRef(queueRoundStart)
+    queueRoundStartRef.current = queueRoundStart
 
     // Initialization
     useEffect(() => {
@@ -654,7 +702,7 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
         const writeDurable = (s: ActiveMatchState | null, force = false) => {
             const saveId = matchData.current?.ownerSaveId
             if (!s || !saveId || matchCommittedRef.current || s.gameState.status === "FINISHED") return
-            const key = `${s.gameState.currentMapIndex}:${s.gameState.round}:${s.isWaitingForStrategy ? 1 : 0}`
+            const key = durableCheckpointKey(s)
             const now = Date.now()
             if (!force && key === durable.key && now - durable.at < DURABLE_CHECKPOINT_MS) return
             durable.key = key
@@ -1037,7 +1085,8 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
                 } else if (transition === "OVERTIME_SWITCH") {
                     const newSet = (roundState.currentRound - 25) % 6 === 0
                     setLogs(prev => [{ type: "SYSTEM", divider: true, message: newSet ? t("feed.overtimeNewSet") : t("feed.overtimeSwitch") }, ...prev])
-                    breakAt("overtime-switch")
+                    // A new set keeps the sides (MATCHENGINE-01): only its half-time is a switch.
+                    breakAt(newSet ? "overtime" : "overtime-switch")
                     setIsPlaying(false)
                     setIsWaitingForStrategy(true)
                 } else {
@@ -1118,19 +1167,19 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
     // the round-end beat) unless the manager holds it.
     const roundBeatShown = roundBeat !== null
     useEffect(() => {
-        if (!isAutoTactics || !isWaitingForStrategy || !simState || gameState.status !== "IN_PROGRESS" || roundBeatShown || decisionHold || holdStart) return
+        if (!isAutoTactics || !isWaitingForStrategy || !simState || gameState.status !== "IN_PROGRESS" || roundBeatShown || decisionHold || dialogHold || holdStart) return
         if (!simState.isOvertime && (simState.currentRound === 1 || simState.currentRound === 13)) return
         const timer = setTimeout(() => { startNextRound() }, AUTO_CONFIRM_MS)
         return () => clearTimeout(timer)
-    }, [isAutoTactics, isWaitingForStrategy, simState, gameState.status, startNextRound, roundBeatShown, decisionHold, holdStart])
+    }, [isAutoTactics, isWaitingForStrategy, simState, gameState.status, startNextRound, roundBeatShown, decisionHold, dialogHold, holdStart])
 
     useEffect(() => {
-        if (holdStart) return
+        if (holdStart || dialogHold) return
         if (gameState.status === "IN_PROGRESS" && isWaitingForStrategy && !roundBeatShown && simState && !simState.isOvertime && (simState.currentRound === 1 || simState.currentRound === 13)) {
             const timer = setTimeout(() => { startNextRound("PISTOL") }, PISTOL_START_MS)
             return () => clearTimeout(timer)
         }
-    }, [gameState.status, isWaitingForStrategy, simState, startNextRound, roundBeatShown, holdStart])
+    }, [gameState.status, isWaitingForStrategy, simState, startNextRound, roundBeatShown, holdStart, dialogHold])
 
     // --- HANDLERS ---
     const simulateRoundInstant = useCallback(() => {
@@ -1321,12 +1370,14 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
         // On the engine's 0.25 s tick, a moment after what is on screen.
         const at = Math.ceil((liveClock.now() + 0.1) * 4) / 4
         const plantT = live.script.bomb.plant?.t
+        const siteUnderAttack = kind === "hold" ? holdSiteCheck(round, live.map, roundTIds(runtime.ctx, round)) : null
         const blocked = coachCallBlocked(kind, {
             t: at,
             ct: round.ctTeam === runtime.ctx.managedTeamId,
             calls: start.calls,
             planted: plantT !== undefined && plantT <= at,
             over: at >= liveClock.end - 0.5,
+            noSite: !!siteUnderAttack && !siteUnderAttack(at),
         })
         if (blocked) return blocked
         const calls = [...start.calls, { t: at, kind, without: start.managedWon ? "won" as const : "lost" as const }]
@@ -1393,7 +1444,8 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
     }, [gameState.status, commitFinished])
 
     const handleFinish = useCallback(() => {
-        if (commitFinished()) router.push(`/match/${id}/result`)
+        // Replace: the live entry is dead once the match is recorded, so Back / Escape leaves the result (CROSSCUT-08).
+        if (commitFinished()) router.replace(`/match/${id}/result`)
     }, [id, commitFinished, router])
 
     // The finished series as the result screen will record it (same pure
@@ -1466,6 +1518,8 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
         intermission,
         decisionHold,
         setDecisionHold,
+        dialogHold,
+        setDialogHold,
         shownLossLevels,
         finishedResult,
         introActive,

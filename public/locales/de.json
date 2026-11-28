@@ -7329,5 +7329,11 @@
  "ach.REDEMPTION.desc": "Gewinne ein Major in der Saison nach einem verlorenen großen Finale eines Majors",
  "player.profileAria": "Profil von {{name}}",
  "topbar.weekDayShort": "Woche {{week}} · Tag {{day}}",
- "topbar.weekShort": "Woche {{week}}"
+ "topbar.weekShort": "Woche {{week}}",
+ "coach.blocked.noSite": "Noch keine Seite unter Angriff",
+ "feed.finalLost": "Endstand: {{team}} verliert {{series}} gegen {{opponent}} ({{maps}})",
+ "why.odds.upsetPlain": "Nach Ranglistenpunkten hattest du nur {{pct}} %, also steigen Moral und Form stärker als nach einem ausgeglichenen Sieg.",
+ "why.odds.expectedPlain": "Nach Ranglistenpunkten warst du mit {{pct}} % Favorit, also steigen Moral und Form weniger als nach einem ausgeglichenen Sieg.",
+ "why.odds.setbackPlain": "Nach Ranglistenpunkten warst du mit {{pct}} % Favorit, also fallen Moral und Form stärker als nach einer ausgeglichenen Niederlage.",
+ "why.odds.strongerPlain": "Nach Ranglistenpunkten hattest du {{pct}} %, also kostet die Niederlage weniger Moral und Form als eine ausgeglichene."
 }

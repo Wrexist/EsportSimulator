@@ -74,7 +74,9 @@ describe("live hook: round end (MATCHDAY-01, MATCHDAY-14)", () => {
     test("NEWPLAYER-07: the Final line lists each map score with the manager's club first", () => {
         const fn = hook.slice(hook.indexOf("function finalFeedLine("), hook.indexOf("function makeRoundView("))
         expect(fn).toMatch(/const ownAway = !!playerTeamId && runtime\.awayTeam\.id === playerTeamId/)
-        expect(fn).toMatch(/ownAway \? `\$\{m\.awayScore \?\? 0\}-\$\{m\.homeScore \?\? 0\}`/)
+        // 2026-11-28 (MATCHDAY-11): own club first through homeFirst; the score dash is "–".
+        expect(fn).toMatch(/const homeFirst = ownHome \|\| \(!ownAway && homeWon\)/)
+        expect(fn).toMatch(/homeFirst \? `\$\{m\.homeScore \?\? 0\}–\$\{m\.awayScore \?\? 0\}` : `\$\{m\.awayScore \?\? 0\}–\$\{m\.homeScore \?\? 0\}`/)
     })
 })
 

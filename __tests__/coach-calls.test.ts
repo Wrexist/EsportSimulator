@@ -7,7 +7,8 @@
 import { simulationEngineV2 } from '@/engine/match-simulation'
 import { createLegacySeriesState, playLegacyRound, type LegacySeriesContext, type LegacySeriesState } from '@/engine/match/legacy-series'
 import { forgetLastRoundCalls } from '@/engine/match/round-sim'
-import { coachCallBlocked, coachCallsFor, type CoachCallKind, type CoachCallRecord } from '@/engine/match/coach-calls'
+import { coachCallBlocked, coachCallsFor, holdSiteCheck, roundTIds, type CoachCallKind, type CoachCallRecord } from '@/engine/match/coach-calls'
+import { liveRoundMap } from '@/lib/live-round-script'
 import { coachCallsReason } from '@/lib/match-reasons'
 import type { Playbook } from '@/engine/match/playbook'
 import type { CustomTactics, Match, MatchResult, Player, Team } from '@/types'
@@ -120,5 +121,32 @@ describe('coach calls on the result screen', () => {
     })
     it('is absent without calls', () => {
         expect(coachCallsReason({ maps: [{ map: 'de_mirage', rounds: [round(1, 'US')] }] } as unknown as MatchResult, 'US')).toBeNull()
+    })
+})
+
+describe('MATCHENGINE-05: "Hold for retake" waits for a site under attack', () => {
+    const base = { t: 20, ct: true, calls: [] as { t: number; kind: CoachCallKind }[], planted: false, over: false }
+    it('is blocked while no T is near a site; the other calls are not', () => {
+        expect(coachCallBlocked('hold', { ...base, noSite: true })).toBe('No site under attack yet')
+        expect(coachCallBlocked('rotateA', { ...base, noSite: true })).toBeNull()
+        expect(coachCallBlocked('save', { ...base, noSite: true })).toBeNull()
+        expect(coachCallBlocked('hold', { ...base, noSite: false })).toBeNull()
+    })
+    it('reads the round\'s recorded walks: nobody at a site at 3 s, a T on the site at the plant', () => {
+        const ctx = context(MapId.MIRAGE, 4242)
+        let state: LegacySeriesState = createLegacySeriesState(ctx)
+        let plants = 0
+        for (let r = 0; r < 12 && !state.finished; r++) {
+            const step = playLegacyRound(ctx, state)
+            state = step.state
+            const check = holdSiteCheck(step.round, liveRoundMap(MapId.MIRAGE)!, roundTIds(ctx, step.round))
+            expect(check).not.toBeNull()
+            expect(check!(3)).toBe(false)
+            const plant = step.round.events?.find(e => e.type === 'PLANT')
+            if (plant) { plants++; expect(check!(plant.time)).toBe(true) }
+        }
+        expect(plants).toBeGreaterThan(2)
+        // No recorded walks (legacy rounds): the call is not held back.
+        expect(holdSiteCheck({ events: [] }, liveRoundMap(MapId.MIRAGE)!, new Set(['A0']))).toBeNull()
     })
 })

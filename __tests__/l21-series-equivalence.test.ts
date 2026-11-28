@@ -125,9 +125,10 @@ describe('legacy-v2 instant / live / skip / resume agree', () => {
             found++
             expect(canon(finalizeLegacySeries(ctx, stepLive(ctx, undefined, 1).state))).toBe(canon(instant))
             const r = instant.maps[0].rounds
-            // MR12: sides swap after 12 and at each MR3 overtime half.
+            // MR12: sides swap after 12; overtime keeps them and swaps at its half (CS2, MATCHENGINE-01).
             expect(r[12].ctTeam).not.toBe(r[11].ctTeam)
-            expect(r[24].ctTeam).toBe(r[0].ctTeam)
+            expect(r[24].ctTeam).toBe(r[23].ctTeam)
+            if (r.length > 27) expect(r[27].ctTeam).not.toBe(r[26].ctTeam)
             expect(Math.abs(instant.maps[0].finalScore.team1 - instant.maps[0].finalScore.team2)).toBeGreaterThanOrEqual(1)
         }
         expect(found).toBe(2)

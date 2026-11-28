@@ -250,11 +250,23 @@ export function playerLine(s: PlayerMatchStats, p: PlayerTally): string {
  * C1: one line on how the result is judged against the pre-match odds
  * (ranking points). Morale and form move by resultSurpriseFactor, so an
  * expected result moves them less and an upset more.
+ *
+ * NEWPLAYER-06: `winChance` is the win chance the prep screen showed (the
+ * managed side's, recorded with the result). "An upset", "Expected", "A
+ * setback" and "the stronger side" are only said when it agrees; otherwise
+ * the line names the ranking points' effect on morale and form alone.
  */
-export function oddsLine(expected: number | undefined, won: boolean): string | null {
+export function oddsLine(expected: number | undefined, won: boolean, winChance?: number): string | null {
     if (typeof expected !== 'number' || !Number.isFinite(expected)) return null
     const pct = Math.round(expected * 100)
     if (pct >= 40 && pct <= 60) return t('why.odds.even', { pct })
-    if (won) return pct < 40 ? t('why.odds.upset', { pct }) : t('why.odds.expected', { pct })
-    return pct > 60 ? t('why.odds.setback', { pct }) : t('why.odds.stronger', { pct })
+    const known = typeof winChance === 'number' && Number.isFinite(winChance)
+    const underdog = !known || winChance! < 0.5
+    const favourite = !known || winChance! > 0.5
+    if (won) return pct < 40
+        ? t(underdog ? 'why.odds.upset' : 'why.odds.upsetPlain', { pct })
+        : t(favourite ? 'why.odds.expected' : 'why.odds.expectedPlain', { pct })
+    return pct > 60
+        ? t(favourite ? 'why.odds.setback' : 'why.odds.setbackPlain', { pct })
+        : t(underdog ? 'why.odds.stronger' : 'why.odds.strongerPlain', { pct })
 }

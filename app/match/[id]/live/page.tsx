@@ -3,7 +3,7 @@
 import { useParams, useRouter } from "next/navigation"
 import { useGameStore } from "@/store/game-store"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ErrorBoundary } from "@/components/ui/error-boundary"
 import { MatchCrashCard } from "@/components/match/MatchCrashCard"
 import { MatchNotFound } from "@/components/match/MatchNotFound"
@@ -22,6 +22,7 @@ import { RoundEndBanner } from "@/components/match/live/RoundEndBanner"
 import type { MomentCalloutData } from "@/components/match/live/MomentCallout"
 import { IntermissionCard, type HalfStat } from "@/components/match/live/IntermissionCard"
 import { CoachCallBanner, CoachCallBar } from "@/components/match/live/CoachCallBar"
+import { holdSiteCheck, roundTIds } from "@/engine/match/coach-calls"
 import { motion, AnimatePresence } from "framer-motion"
 import { CustomTactics, LivePlayerState, MapId, Team } from "@/types"
 import { liveRoundMap } from "@/lib/live-round-script"
@@ -93,6 +94,8 @@ export default function LiveMatchPage() {
         intermission,
         decisionHold,
         setDecisionHold,
+        dialogHold,
+        setDialogHold,
         shownLossLevels,
         finishedResult,
         introActive,
@@ -260,13 +263,13 @@ export default function LiveMatchPage() {
                 names={names}
                 onPick={pickStrategy}
                 onEditLoadout={openLoadoutEditor}
-                auto={{ on: isAutoTactics, hold: decisionHold, durationMs: AUTO_CONFIRM_MS, onToggleHold: toggleHold, key: `${decisionKey}-${decisionHold}` }}
+                auto={{ on: isAutoTactics, hold: decisionHold || dialogHold, durationMs: AUTO_CONFIRM_MS, onToggleHold: toggleHold, key: `${decisionKey}-${decisionHold || dialogHold}` }}
                 timeout={{ remaining: timeoutsRemaining, active: timeoutActive, disabled: timeoutDisabled, onCall: callTimeout }}
                 overtimeNote={overtimeNote}
             />
         )
         : null
-    ), [preview, decisionKey, names, pickStrategy, openLoadoutEditor, isAutoTactics, decisionHold, toggleHold, timeoutsRemaining, timeoutActive, timeoutDisabled, callTimeout, overtimeNote])
+    ), [preview, decisionKey, names, pickStrategy, openLoadoutEditor, isAutoTactics, decisionHold, dialogHold, toggleHold, timeoutsRemaining, timeoutActive, timeoutDisabled, callTimeout, overtimeNote])
     const leaveToHub = useCallback(() => router.push(`/match/${params.id}/tactics`), [router, params.id])
 
     // Match intro (Phase 5.4a): once per match, before the first round of a
@@ -285,8 +288,34 @@ export default function LiveMatchPage() {
         return { competition, h2h: shownH2h, context, maps: canonicalMaps as string[] }
         // eslint-disable-next-line react-hooks/exhaustive-deps -- built once when the match is ready
     }, [introReady])
+    // "Hold for retake" waits until a T is near a site (MATCHENGINE-05): read from the round on the radar.
+    const holdCheck = useMemo(() => {
+        const ctx = matchData.current?.ctx
+        const round = roundScript ? matchData.current?.result.maps[roundScript.mapIndex]?.rounds.find(r => r.roundNumber === roundScript.roundNumber) : undefined
+        return ctx && round && roundScript ? holdSiteCheck(round, roundScript.map, roundTIds(ctx, round)) : null
+        // A coach call or a new round rebuilds the script; the recorded round changes with it.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [roundScript])
     const endBeat = useCallback(() => setEndBeatDone(true), [])
-    const pauseForLeave = useCallback(() => setIsPlaying(false), [setIsPlaying])
+    // A dock dialog (match hub, skip match) stops everything behind it: the round
+    // in flight, the auto call and the pistol / break starts. "Stay" and "Keep
+    // watching" carry on as before (MATCHDAY-05, NEWPLAYER-09).
+    const resumeAfterDialog = useRef(false)
+    const holdForDialog = useCallback(() => {
+        resumeAfterDialog.current = isPlaying && !isWaitingForStrategy
+        setIsPlaying(false)
+        setDialogHold(true)
+    }, [isPlaying, isWaitingForStrategy, setIsPlaying, setDialogHold])
+    const releaseDialog = useCallback(() => {
+        setDialogHold(false)
+        if (resumeAfterDialog.current) setIsPlaying(true)
+        resumeAfterDialog.current = false
+    }, [setDialogHold, setIsPlaying])
+    const skipMatch = useCallback(() => {
+        resumeAfterDialog.current = false
+        setDialogHold(false)
+        simulateMatchInstant()
+    }, [setDialogHold, simulateMatchInstant])
 
     if (!matchData.current || !simState) {
         if (matchMissing && !matchRecorded) return <MatchNotFound />
@@ -304,7 +333,7 @@ export default function LiveMatchPage() {
     // R2: the managed team's side in the round on screen, and its call bar.
     const ownCT = isPlayerHome ? homeIsCT : !homeIsCT
     const coachBar = roundLive && gameState.status === "IN_PROGRESS" && !decisionOverlay && roundView != null && roundView.key === coachRoundKey
-        ? <CoachCallBar ct={ownCT} calls={coachCalls} clock={liveClock} planted={isBombPlanted} roundEnd={liveClock.end} onCall={callCoach} />
+        ? <CoachCallBar ct={ownCT} calls={coachCalls} clock={liveClock} planted={isBombPlanted} roundEnd={liveClock.end} onCall={callCoach} siteUnderAttack={holdCheck} />
         : null
     const ownOriginal = isPlayerHome ? originalHomeMap : originalAwayMap
     const ownBudget = Math.floor(Object.values(ownEconomy).reduce((s, p) => s + (p?.cash || 0), 0))
@@ -390,7 +419,6 @@ export default function LiveMatchPage() {
             <h1 className="sr-only">{t("prep.versus", { a: leftTeam?.name ?? "", b: rightTeam?.name ?? "" })}</h1>
             {/* Pre-match derby framing — only renders for HEATED/FIERCE rivalries. */}
             <DerbyBanner homeTeam={leftTeam} awayTeam={rightTeam} />
-            <FirstVisitTip tip={SCREEN_TIPS.live} />
 
             {/* TeamSaveData (engine save shape) → Team (engine runtime
                 shape). Structural overlap is total for the fields the
@@ -436,9 +464,10 @@ export default function LiveMatchPage() {
                 setKeyRoundsOnly={setKeyRoundsOnly}
                 fastForward={fastForward}
                 onSimulateRound={simulateRoundInstant}
-                onSimulateMatch={simulateMatchInstant}
+                onSimulateMatch={skipMatch}
                 onLeave={gameState.status !== "FINISHED" ? leaveToHub : undefined}
-                onBeforeLeave={pauseForLeave}
+                onDialogOpen={holdForDialog}
+                onDialogCancel={releaseDialog}
                 onFinish={gameState.status === "FINISHED" && (endBeatDone || !finishedResult) ? handleFinish : undefined}
             />
 
@@ -464,9 +493,18 @@ export default function LiveMatchPage() {
                         moment={callout}
                         // The final board's "Continue to results" is in the dock, always on screen (MATCHDAY-10).
                         overlay={gameState.status === "FINISHED" ? null : decisionOverlay ?? coachBar}
+                        overlayTopWhenShort={!!decisionOverlay}
                         fillHeight
                     />
                     <CoachCallBanner call={coachCalls[coachCalls.length - 1] ?? null} ct={ownCT} />
+                    {/* The first-visit tip floats over the top of the radar instead of pushing the
+                        one-screen layout down (MATCHDAY-10). It steps aside while a decision, round-end
+                        or break card is up, so it never covers one. */}
+                    {!decisionOverlay && !roundBeat && !breakCard && (
+                        <div className="pointer-events-none absolute inset-x-3 top-12 z-30 flex justify-center">
+                            <FirstVisitTip tip={SCREEN_TIPS.live} className="pointer-events-auto w-full max-w-[560px] shadow-[0_12px_32px_rgba(0,0,0,0.45)]" />
+                        </div>
+                    )}
                     <AnimatePresence>
                         {/* The round that ends the match has the end beat instead (its own winner line and match MVP, MATCHDAY-04). */}
                         {roundBeat && gameState.status !== "FINISHED" && <RoundEndBanner key={roundBeat.id} beat={flip ? mirrorBeat(roundBeat) : roundBeat} homeName={leftTeam.name} awayName={rightTeam.name} names={names} />}

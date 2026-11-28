@@ -1307,10 +1307,13 @@ function coachRotate(C: Ctx, site: SiteId, t: number): void {
     }
 }
 
+/** How near a site (map-%) a T counts for "Hold for retake"; the live screen blocks the call while no T is (MATCHENGINE-05). */
+export const COACH_HOLD_REACH = T.SIGHT_SITE_RADIUS + 12
+
 /** The site with more Ts on it is given up: its CTs fall back out of its sight and the team retakes it together. */
 function coachHold(C: Ctx, t: number): void {
     const g = C.g
-    const tsNear = (s: SiteId) => C.Ts.filter(b => b.a.alive && g.dist(b.node, g.siteNodes[s]) <= T.SIGHT_SITE_RADIUS + 12).length
+    const tsNear = (s: SiteId) => C.Ts.filter(b => b.a.alive && g.dist(b.node, g.siteNodes[s]) <= COACH_HOLD_REACH).length
     const site: SiteId = tsNear("A") >= tsNear("B") ? "A" : "B"
     const center = g.siteNodes[site]
     const hidden = hiddenFrom(C.D, site)

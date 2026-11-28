@@ -763,4 +763,5 @@ export const MATCH = {
     "veto.comfortYou": "You: {{label}}",
     "veto.comfortThem": "Them: {{label}}",
     "result.cupNoRanking": "This run has no ranking points or prize money: the run score counts.",
+    "coach.blocked.noSite": "No site under attack yet",
 } as const

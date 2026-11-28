@@ -26,8 +26,9 @@
  *   - No streak/momentum/tilt bonuses: streaks act through the economy only.
  *     The momentum score is still tracked (winner +1, eco win +3, clutch +2)
  *     for display, but no longer moves round odds.
- *   - Halftime (after round 12), overtime entry (12-12) and every overtime
- *     half swap sides, reset economies and clear streaks/momentum. Overtime
+ *   - Halftime (after round 12) and each overtime set's half-time swap
+ *     sides; overtime entry (12-12) and a new set keep the sides, as in CS2.
+ *     Every half resets economies and clears streaks/momentum. Overtime
  *     sets are MR3 to 16/19/22/...: a tied set starts another, as in CS2.
  *
  * Opponent information is never exposed to the decision policy beyond the
@@ -297,6 +298,11 @@ export function createLegacySeriesState(ctx: LegacySeriesContext): LegacySeriesS
 
 function swapSides(ctx: LegacySeriesContext, sim: LegacySimState, cash: number): void {
     sim.homeStartsCT = !sim.homeStartsCT
+    resetHalf(ctx, sim, cash)
+}
+
+/** A new half on the same sides: fresh money, streaks, momentum and loss level (MATCHENGINE-01). */
+function resetHalf(ctx: LegacySeriesContext, sim: LegacySimState, cash: number): void {
     sim.homeEconomy = freshEconomy(ctx.home.players, sim.homeStartsCT, cash)
     sim.awayEconomy = freshEconomy(ctx.away.players, !sim.homeStartsCT, cash)
     sim.homeWinStreak = sim.awayWinStreak = sim.homeLossStreak = sim.awayLossStreak = 0
@@ -327,10 +333,12 @@ export function applyLegacyTransition(ctx: LegacySeriesContext, sim: LegacySimSt
         Object.assign(sim, mapStartSim(ctx, sim.currentMapIndex + 1, homeSeries, awaySeries))
         return 'MAP_END'
     }
+    // Overtime (CS2): each set starts on the sides the last half ended on and
+    // switches only at the set's half-time (MATCHENGINE-01). Money resets every half.
     if (!sim.isOvertime && sim.homeRounds === 12 && sim.awayRounds === 12) {
         sim.isOvertime = true
         sim.currentOTSet = 1
-        swapSides(ctx, sim, overtimeCash(ctx))
+        resetHalf(ctx, sim, overtimeCash(ctx))
         return 'OVERTIME'
     }
     if (!sim.isOvertime && sim.currentRound === 13) {
@@ -338,8 +346,11 @@ export function applyLegacyTransition(ctx: LegacySeriesContext, sim: LegacySimSt
         return 'HALFTIME'
     }
     if (sim.isOvertime && sim.currentRound > 25 && (sim.currentRound - 25) % 3 === 0) {
-        if ((sim.currentRound - 25) % 6 === 0) sim.currentOTSet = Math.max(1, sim.currentOTSet) + 1
-        swapSides(ctx, sim, overtimeCash(ctx))
+        const newSet = (sim.currentRound - 25) % 6 === 0
+        if (newSet) {
+            sim.currentOTSet = Math.max(1, sim.currentOTSet) + 1
+            resetHalf(ctx, sim, overtimeCash(ctx))
+        } else swapSides(ctx, sim, overtimeCash(ctx))
         return 'OVERTIME_SWITCH'
     }
     return 'NONE'

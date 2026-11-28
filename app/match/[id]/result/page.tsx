@@ -294,9 +294,12 @@ export default function MatchResultPage() {
     // A fixture that is still scheduled has simply not been played yet (e.g.
     // the simulation was refused); say so instead of "not found".
     const stillScheduled = !match && scheduledMatches.some(m => m.id === id)
+    // A loaded career that never recorded this match answers at once, as match prep,
+    // live and veto do; the timer above only covers a store that never loads (CROSSCUT-04).
+    const missing = !match && teams.length > 0 && !completedMatches.some(m => m.id === id)
     if (!match) return (
         <div className="flex min-h-[60vh] items-center justify-center">
-            {notFound || stillScheduled ? (
+            {notFound || stillScheduled || missing ? (
                 // CROSSCUT-09: the shared not-found card, with both ways out inside it.
                 <div role="alert" className="w-full max-w-xl px-6">
                     <EmptyState
@@ -617,7 +620,8 @@ export default function MatchResultPage() {
                         </div>
                         <p className="text-sm text-ink-2">{insights.headline}</p>
                         {(() => {
-                            const odds = oddsLine(match.homeExpected === undefined ? undefined : (isPlayerHome ? match.homeExpected : 1 - match.homeExpected), !!insights.won)
+                            const odds = oddsLine(match.homeExpected === undefined ? undefined : (isPlayerHome ? match.homeExpected : 1 - match.homeExpected), !!insights.won,
+                                match.homeWinChance === undefined ? undefined : (isPlayerHome ? match.homeWinChance : 1 - match.homeWinChance))
                             // MATCHDAY-11: not the prep screen's win chance; say which odds these are.
                             return odds ? <p className="text-sm text-ink-3" data-testid="odds-line">{odds} <span className="text-ink-3">{t("why.odds.note")}</span></p> : null
                         })()}

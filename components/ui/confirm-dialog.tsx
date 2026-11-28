@@ -27,6 +27,8 @@ interface ConfirmDialogProps {
     confirmText?: string
     cancelText?: string
     icon?: 'warning' | 'danger' | 'info'
+    /** The dialog closed without confirming (Cancel, Escape). */
+    onCancel?: () => void
 }
 
 const icons = {
@@ -57,7 +59,8 @@ export function ConfirmDialog({
     destructive = false,
     confirmText,
     cancelText,
-    icon = 'warning'
+    icon = 'warning',
+    onCancel,
 }: ConfirmDialogProps) {
     const [open, setOpen] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -92,6 +95,8 @@ export function ConfirmDialog({
             onOpenChange={(next) => {
                 setOpen(next)
                 if (!next) setError(null)
+                // A confirm closes the dialog itself (setOpen above in handleConfirm), so this is a cancel.
+                if (!next) onCancel?.()
             }}
         >
             <AlertDialogTrigger asChild>

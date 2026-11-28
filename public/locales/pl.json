@@ -7823,5 +7823,11 @@
  "ach.REDEMPTION.desc": "Wygraj Majora w sezonie po przegranym wielkim finale Majora",
  "player.profileAria": "Profil: {{name}}",
  "topbar.weekDayShort": "Tydzień {{week}} · Dzień {{day}}",
- "topbar.weekShort": "Tydzień {{week}}"
+ "topbar.weekShort": "Tydzień {{week}}",
+ "coach.blocked.noSite": "Żaden bombsite nie jest jeszcze atakowany",
+ "feed.finalLost": "Koniec: {{team}} przegrywa {{series}} z {{opponent}} ({{maps}})",
+ "why.odds.upsetPlain": "Punkty rankingowe dawały ci tylko {{pct}}%, więc morale i forma rosną bardziej niż po wyrównanej wygranej.",
+ "why.odds.expectedPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma rosną mniej niż po wyrównanej wygranej.",
+ "why.odds.setbackPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma spadają bardziej niż po wyrównanej porażce.",
+ "why.odds.strongerPlain": "Punkty rankingowe dawały ci {{pct}}%, więc porażka kosztuje mniej morale i formy niż wyrównana."
 }
