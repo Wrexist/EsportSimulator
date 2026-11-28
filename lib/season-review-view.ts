@@ -212,6 +212,8 @@ export interface NextSeasonLine {
     text: string
     /** Smaller lines under it (the board's targets, the events a tier opens or closes, what the division pays). */
     details: string[]
+    /** The full text of each detail where the card shows it shortened (its tooltip); same order as `details`. */
+    detailTitles?: string[]
     tone: StoryTone
 }
 
@@ -421,6 +423,26 @@ function seasonBeats(src: ReviewSource, lk: Lookups, review: SeasonReview, club:
 
 const money = (n: number) => formatCurrency(n, "$", false)
 
+/**
+ * SMOKEB-08: how many characters of event names a tier card lists before it
+ * says "+N more". Two event names ("Global Pro League Conference 2026 and
+ * Global Challenger League Season 49") do not fit two lines of a card three
+ * across; the full list stays in the tooltip.
+ */
+export const NS_EVENT_CHARS = 40
+
+/** "Now open: …" with the names that fit, then "+N more"; the full text as the title. */
+function eventsDetail(key: string, names: string[]): { text: string; title: string } {
+    const title = t(key, { list: listJoin(names) })
+    const shown: string[] = []
+    for (const name of names) {
+        if (shown.length > 0 && [...shown, name].join(" · ").length > NS_EVENT_CHARS) break
+        shown.push(name)
+    }
+    if (shown.length === names.length) return { text: title, title }
+    return { text: t(key, { list: `${shown.join(" · ")} · ${t("wr.more", { n: names.length - shown.length })}` }), title }
+}
+
 /** League-entry events a world tier opens (the same list the tier-move moment names, engine/league-engine.ts). */
 function gatedEvents(tier: string | undefined, season: number, gameStartDate?: string | null): string[] {
     if (!tier) return []
@@ -470,14 +492,16 @@ export function buildNextSeason(src: ReviewSource, season: number, review: Seaso
     if (uc && uc.tierMove !== "none" && uc.tierFrom && uc.tierTo) {
         const opens = gatedEvents(uc.tierTo, next, src.gameStartDate).filter(n => !gatedEvents(uc.tierFrom, next, src.gameStartDate).includes(n))
         const closes = gatedEvents(uc.tierFrom, next, src.gameStartDate).filter(n => !opens.includes(n) && !gatedEvents(uc.tierTo, next, src.gameStartDate).includes(n))
+        const events = [
+            ...(opens.length ? [eventsDetail("sr.ns.opens", opens)] : []),
+            ...(closes.length ? [eventsDetail("sr.ns.closes", closes)] : []),
+        ]
         lines.push({
             id: "tier",
             label: t("sr.ns.tier"),
             text: t("sr.ns.tierMove", { from: tierLabel(uc.tierFrom), to: tierLabel(uc.tierTo) }),
-            details: [
-                ...(opens.length ? [t("sr.ns.opens", { list: listJoin(opens) })] : []),
-                ...(closes.length ? [t("sr.ns.closes", { list: listJoin(closes) })] : []),
-            ],
+            details: events.map(e => e.text),
+            ...(events.some(e => e.text !== e.title) ? { detailTitles: events.map(e => e.title) } : {}),
             tone: uc.tierMove === "promoted" ? "positive" : "negative",
         })
     }

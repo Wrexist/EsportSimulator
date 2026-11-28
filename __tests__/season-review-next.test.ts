@@ -112,6 +112,28 @@ describe("the Next season page", () => {
         expect(page(save)!.next!.lines.some(l => l.id === "tier")).toBe(false)
     })
 
+    test("SMOKEB-08: a move that opens two long event names lists the first and '+1 more'; the full list is the tooltip", () => {
+        // C-Tier to B-Tier opens one event: the whole line, no tooltip of its own.
+        const one = page(newSeason())!.next!.lines.find(l => l.id === "tier")!
+        expect(one.details).toHaveLength(1)
+        expect(one.details[0]).toMatch(/^Now open: \S/)
+        expect(one.details[0]).not.toContain("more")
+        expect(one.detailTitles).toBeUndefined()
+
+        const save = newSeason()
+        Object.assign(save.recordBook!.honours[0].userClub!, { tierFrom: "B_TIER", tierTo: "A_TIER" })
+        const line = page(save)!.next!.lines.find(l => l.id === "tier")!
+        expect(line.text).toBe("B-Tier → A-Tier")
+        const [opens, closes] = line.details
+        expect(opens).toMatch(/^Now open: .+ · \+1 more$/)
+        expect(opens.length).toBeLessThanOrEqual(60)
+        expect(closes).toMatch(/^No longer open: \S/)
+        expect(line.detailTitles).toHaveLength(2)
+        expect(line.detailTitles![0]).toMatch(/^Now open: .+ and .+$/)
+        expect(line.detailTitles![0]).toContain(opens.replace("Now open: ", "").replace(" · +1 more", ""))
+        expect(line.detailTitles![1]).toBe(closes)
+    })
+
     test("board: the new season's targets, never last season's", () => {
         const save = newSeason()
         const line = page(save)!.next!.lines.find(l => l.id === "board")!

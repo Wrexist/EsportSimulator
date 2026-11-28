@@ -480,7 +480,7 @@ export function NextSeasonPage({ headingId }: { headingId: string }) {
                             <p className={cn("mt-2 text-lg font-semibold leading-snug tabular-nums", TONE_TEXT[line.tone])}>{line.text}</p>
                             {line.details.length > 0 && (
                                 <ul className="mt-1.5 space-y-0.5 text-sm text-ink-3">
-                                    {line.details.map(d => <li key={d} className="line-clamp-2 tabular-nums" title={d}>{d}</li>)}
+                                    {line.details.map((d, i) => <li key={d} className="line-clamp-2 tabular-nums" title={line.detailTitles?.[i] ?? d}>{d}</li>)}
                                 </ul>
                             )}
                         </Card>
