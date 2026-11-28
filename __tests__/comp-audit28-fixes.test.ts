@@ -310,3 +310,19 @@ describe("COMP-11: the league draw news counts weeks of the season", () => {
         expect(params.first.params.week).toBeLessThanOrEqual(24)
     })
 })
+
+describe("COMP-15: the Rookie of the year is not the Player of the season", () => {
+    test("a teenage Player of the season leaves the rookie award to the next-best rookie", () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { decideAwards } = require("../engine/season-honours") as typeof import("../engine/season-honours")
+        const row = (id: string, age: number, ratingSum: number) => ({
+            player: { id, nickname: id, name: id, age, role: "RIFLER" }, maps: 40, rounds: 900, kills: 700, deaths: 600, damage: 70_000,
+            ratingSum, impact: ratingSum * 200, trophies: 0, majors: 0, mvps: 0, clubId: "c1",
+        }) as never
+        const awards = decideAwards([row("star", 19, 52), row("kid", 20, 46), row("vet", 28, 48)], 1, 52)
+        expect(awards.mvp?.player.id).toBe("star")
+        expect(awards.rookie?.player.id).toBe("kid")
+        // No other rookie: no rookie award rather than the same player twice.
+        expect(decideAwards([row("star", 19, 52), row("vet", 28, 48)], 1, 52).rookie).toBeUndefined()
+    })
+})
