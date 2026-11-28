@@ -210,6 +210,28 @@ export function proWage(ovr: number): number {
     return Math.round(150 + Math.max(0, ovr - 40) * 40)
 }
 
+const middle = (xs: number[]): number => {
+    const v = [...xs].sort((a, b) => a - b), m = Math.floor(v.length / 2)
+    return v.length % 2 ? v[m] : Math.round((v[m - 1] + v[m]) / 2)
+}
+
+/**
+ * Owner decision B5 (MODES-10): the wage `team` pays the pro. At most the
+ * middle wage of the starting five the coach would field without him, so a
+ * rookie on the bench never out-earns the starters. Once he is rated at least
+ * as high as the middle of those five, his full rating wage (proWage). With no
+ * known starter wages, proWage as before.
+ */
+export function proClubWage(save: GameSave, team: TeamSaveData, player: PlayerSaveData): number {
+    const ovr = ovrOf(player, save.currentWeek)
+    const full = proWage(ovr)
+    const squad = team.rosterIds.map(id => save.players.find(p => p.id === id)).filter((p): p is PlayerSaveData => !!p && p.id !== player.id && !p.isRetired)
+    const five = bestAILineup(squad, save.currentWeek).five
+    const wages = five.map(p => save.contracts.find(c => c.playerId === p.id && c.teamId === team.id)?.salaryPerWeek ?? 0).filter(w => w > 0)
+    if (!wages.length || ovr >= middle(five.map(p => ovrOf(p, save.currentWeek)))) return full
+    return Math.min(full, middle(wages))
+}
+
 export interface ProStartInput { nickname: string; role: PlayerRole; nationality?: string }
 
 /** START-49: a pro's nickname may not repeat a player's already in the world (case and spacing ignored). */
@@ -264,8 +286,9 @@ export function startProCareer(save: GameSave, input: ProStartInput): PlayerSave
     const [pLo, pHi] = PRO_TUNING.START_POTENTIAL
     const player: PlayerSaveData = { ...shaped, potential: rng.int(pLo, pHi) }
     save.players.push(player)
+    const wage = proClubWage(save, team, player)
     team.rosterIds.push(player.id)
-    save.contracts.push({ playerId: player.id, teamId: team.id, salaryPerWeek: proWage(ovrOf(player, save.currentWeek)), startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
+    save.contracts.push({ playerId: player.id, teamId: team.id, salaryPerWeek: wage, startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
     // Audit 28 MODES-08: the staff run every chore but the league matches:
     // those are the pro's to play (the switch sits on /staff, which he can't open).
     save.delegation = Object.fromEntries(DELEGATION_AREAS.filter(a => a !== "matches").map(a => [a, true]))
@@ -333,8 +356,9 @@ export function moveProPlayer(save: GameSave, toTeamId: string): boolean {
     if (!player || !from || !to || from.id === to.id || !save.proCareer) return false
     from.rosterIds = from.rosterIds.filter(id => id !== player.id)
     save.contracts = save.contracts.filter(c => c.playerId !== player.id)
+    const wage = proClubWage(save, to, player)
     to.rosterIds.push(player.id)
-    save.contracts.push({ playerId: player.id, teamId: to.id, salaryPerWeek: proWage(ovrOf(player, save.currentWeek)), startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
+    save.contracts.push({ playerId: player.id, teamId: to.id, salaryPerWeek: wage, startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
     closeStint(save, "moved")
     switchClubManagement(save, from, to)
     save.managerDetails.lastJobChangeWeek = save.currentWeek
@@ -393,15 +417,18 @@ export function processProWeek(save: GameSave): void {
     if (player.isRetired) { save.proCareer.retiredWeek = save.currentWeek; return }
 
     const contract = save.contracts.find(c => c.playerId === player.id)
+    // B5: raises and renewals aim at the club's wage for him (proClubWage);
+    // a wage is never cut, so older saves keep what he is paid.
+    const due = proClubWage(save, team, player)
     if (!contract) {
-        save.contracts.push({ playerId: player.id, teamId: team.id, salaryPerWeek: proWage(ovrOf(player, save.currentWeek)), startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
+        save.contracts.push({ playerId: player.id, teamId: team.id, salaryPerWeek: due, startWeek: save.currentWeek, endWeek: save.currentWeek + PRO_TUNING.RENEW_WEEKS, buyout: 0 })
     } else if (contract.endWeek - save.currentWeek <= PRO_TUNING.RENEW_WITHIN) {
         contract.endWeek = save.currentWeek + PRO_TUNING.RENEW_WEEKS
-        contract.salaryPerWeek = Math.max(contract.salaryPerWeek, proWage(ovrOf(player, save.currentWeek)))
-    } else if (proWage(ovrOf(player, save.currentWeek)) >= contract.salaryPerWeek * PRO_TUNING.RAISE_WHEN_BEHIND) {
+        contract.salaryPerWeek = Math.max(contract.salaryPerWeek, due)
+    } else if (due >= contract.salaryPerWeek * PRO_TUNING.RAISE_WHEN_BEHIND) {
         // MODES-08: a pro who has outgrown his deal gets a raise, not a
         // two-year wait for the renewal.
-        contract.salaryPerWeek = proWage(ovrOf(player, save.currentWeek))
+        contract.salaryPerWeek = due
     }
     if (team.rosterIds.length < 5) fillAIRosterToFive(save, team)
     coachLineup(save, team)
