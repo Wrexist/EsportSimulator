@@ -479,7 +479,9 @@ export default function TeamSelectionPage() {
 
     return (
         <div className="mx-auto flex h-dvh w-full max-w-[1680px] flex-col gap-5 bg-ink px-8 py-6">
+            {/* SMOKEA-01: Back / Cancel stay beside a long subtitle (it wraps instead), so the squad's fifth row fits at 1280x720. */}
             <ScreenHeader
+                className="lg:flex-nowrap"
                 eyebrow={t("ng.step2.eyebrow")}
                 title={t("ng.step2.title")}
                 subtitle={sandboxMode

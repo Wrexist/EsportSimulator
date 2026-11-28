@@ -285,7 +285,8 @@ describe("veto cards (MATCHDAY-04, NEWPLAYER-10)", () => {
         expect(veto).toMatch(/<Ban size=\{11\} className="shrink-0"/)
     })
     test("NEWPLAYER-10: read edge hidden at +0.0%; comfort as You / Them chips", () => {
-        expect(veto).toMatch(/\{Math\.abs\(edge\) >= 0\.05 && \(/)
+        // SMOKEA-06: the row is still hidden at +0.0%; an invisible spacer takes its line when another card shows one.
+        expect(veto).toMatch(/\{Math\.abs\(edge\) >= 0\.05 \? \(/)
         expect(veto).toMatch(/data-testid="veto-comfort"/)
         expect(t("veto.comfortYou", { label: "Neutral" })).toBe("You: Neutral")
         expect(t("veto.comfortThem", { label: "Best map" })).toBe("Them: Best map")
