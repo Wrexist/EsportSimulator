@@ -148,7 +148,7 @@ export function talkOutcome(p: Partial<PlayerSaveData> & Pick<PlayerSaveData, "i
             return out(repeat || doubt ? "NEUTRAL" : "GOOD", doubt ? "doubt" : repeat ? "repeat" : form >= T.GOOD_FORM ? "deserved" : "fair", scale(m))
         }
         case "PUSH": {
-            if (form >= T.GOOD_FORM) return out("BAD", "unfair", T.PUSH_UNFAIR_MORALE, 0, T.PUSH_UNFAIR_LOYALTY)
+            if (form >= T.GOOD_FORM) return out("BAD", "unfair", scale(T.PUSH_UNFAIR_MORALE), 0, scale(T.PUSH_UNFAIR_LOYALTY))
             if (STUNG_BY_A_PUSH.has(archetype)) return out("BAD", "stung", scale(T.PUSH_STUNG_MORALE), scale(T.PUSH_FORM / 2))
             if (TAKES_A_PUSH.has(archetype)) return out(repeat ? "NEUTRAL" : "GOOD", repeat ? "repeat" : "motivated", T.PUSH_TAKEN_MORALE, scale(T.PUSH_FORM))
             return out("NEUTRAL", "quiet", scale(T.PUSH_TAKEN_MORALE * 2), scale(T.PUSH_FORM * 0.6))
