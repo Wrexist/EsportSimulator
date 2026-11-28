@@ -928,6 +928,8 @@ export interface PlayerPersonality {
     lastPromise?: { kind: PromiseKind; outcome: "KEPT" | "BROKEN"; week: number }
     /** Phase 5.3: season in which the manager persuaded him to play on (retirement chance × STORY_TUNING.PERSUADE_RETIREMENT_FACTOR). */
     persuadedSeason?: number
+    /** One-to-one talks he remembers, oldest first (engine/player-talks.ts). */
+    talks?: import("./player-talks").TalkMemory[]
 }
 
 /** Phase 5.2: the managed club's captain and mentors (AI clubs use the default captain). */

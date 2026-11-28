@@ -47,6 +47,7 @@ import { DevelopmentOutlook } from "./DevelopmentOutlook"
 import { TeamLink } from "@/components/ui/EntityLink"
 import { PersonalityChips } from "./PersonalityChips"
 import { PersonalityPanel } from "./PersonalityPanel"
+import { TalkPanel } from "./TalkPanel"
 import { PlayerStorylines } from "@/components/storylines/PlayerStorylines"
 import { captainId } from "@/engine/personality"
 import { releaseSettlement, RELEASE_CHEMISTRY_COST, SENIOR_ROSTER_MAX, SENIOR_ROSTER_MIN } from "@/engine/roster-rules"
@@ -107,7 +108,7 @@ function Row({ label, children, className }: { label: string; children: ReactNod
 function OwnedPlayerDetail({ player }: PlayerDetailProps) {
     const {
         contracts, listPlayerForTransfer, unlistPlayerForTransfer, startRoleTraining, cancelRoleTraining,
-        teams, playerTeamId, currentWeek, unlockPlayerTalent, academyPlayers, allPlayers, activeMatchId, staff,
+        teams, playerTeamId, currentWeek, unlockPlayerTalent, academyPlayers, allPlayers, activeMatchId, staff, proCareer, draftCup,
     } = useGameStore(useShallow(state => ({
         allPlayers: state.players,
         contracts: state.contracts,
@@ -122,6 +123,8 @@ function OwnedPlayerDetail({ player }: PlayerDetailProps) {
         academyPlayers: state.academyPlayers,
         activeMatchId: state.activeMatchId,
         staff: state.staff,
+        proCareer: state.proCareer,
+        draftCup: state.draftCup,
     })))
     const [tab, setTab] = useState("overview")
     const [trainingModalOpen, setTrainingModalOpen] = useState(false)
@@ -373,6 +376,8 @@ function OwnedPlayerDetail({ player }: PlayerDetailProps) {
 
                         <TabsContent value="overview" className="mt-3 space-y-4">
                             <PersonalityPanel player={player} />
+                            {/* One-to-one talks: the manager's own players only (not as a pro, not in a Draft Cup). */}
+                            {isOwnPlayer && !player.isRetired && !proCareer && !draftCup && <TalkPanel player={player} />}
                             <PlayerStorylines playerId={player.id} />
                             <Panel title={t("player.attributes")} actions={<span className="text-xs text-ink-3">{t("player.attributesHint")}</span>}>
                                 <PlayerAttributes player={player} />

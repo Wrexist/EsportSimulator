@@ -221,6 +221,7 @@ export interface EntitiesActions {
   setCaptain: (playerId: string | null) => { success: boolean; message: string }
   assignMentor: (mentorId: string, menteeId: string) => { success: boolean; message: string }
   endMentorship: (menteeId: string) => void
+  talkToPlayer: import("@/store/slices/dressing-room-slice").DressingRoomActions["talkToPlayer"]
   refreshStaffMarket: () => void
   requestStaffMarketRefresh: () => { success: boolean; message: string; cost: number }
   hireStaff: (staffId: string, terms?: { salary: number, duration: number, signingBonus: number }) => { success: boolean; message: string; ref?: import("@/lib/i18n").TextRef }
