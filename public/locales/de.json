@@ -7241,5 +7241,7 @@
  "ach.UNLUCKY.desc": "Verliere ein großes Finale auf einer Map, die in der Verlängerung 14-16 endet",
  "ach.REDEMPTION.name": "Wiedergutmachung",
  "ach.REDEMPTION.desc": "Gewinne ein Major in der Saison nach einem verlorenen großen Finale eines Majors",
- "player.profileAria": "Profil von {{name}}"
+ "player.profileAria": "Profil von {{name}}",
+ "topbar.weekDayShort": "Woche {{week}} · Tag {{day}}",
+ "topbar.weekShort": "Woche {{week}}"
 }

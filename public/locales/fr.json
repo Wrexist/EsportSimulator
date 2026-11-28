@@ -7483,5 +7483,7 @@
  "ach.UNLUCKY.desc": "Perds une grande finale sur une map qui se termine 14-16 en prolongations",
  "ach.REDEMPTION.name": "Rédemption",
  "ach.REDEMPTION.desc": "Remporte un Major la saison après avoir perdu une grande finale de Major",
- "player.profileAria": "Profil de {{name}}"
+ "player.profileAria": "Profil de {{name}}",
+ "topbar.weekDayShort": "Semaine {{week}} · Jour {{day}}",
+ "topbar.weekShort": "Semaine {{week}}"
 }

@@ -7725,5 +7725,7 @@
  "ach.UNLUCKY.desc": "Przegraj wielki finał na mapie zakończonej wynikiem 14-16 po dogrywce",
  "ach.REDEMPTION.name": "Odkupienie",
  "ach.REDEMPTION.desc": "Wygraj Majora w sezonie po przegranym wielkim finale Majora",
- "player.profileAria": "Profil: {{name}}"
+ "player.profileAria": "Profil: {{name}}",
+ "topbar.weekDayShort": "Tydzień {{week}} · Dzień {{day}}",
+ "topbar.weekShort": "Tydzień {{week}}"
 }

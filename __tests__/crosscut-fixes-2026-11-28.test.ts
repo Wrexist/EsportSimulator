@@ -98,3 +98,11 @@ describe("CROSSCUT-11: the advance More menu works from the keyboard", () => {
         expect(menu).toMatch(/role="menu" aria-label=\{t\("advance\.moreOptions"\)\}/)
     })
 })
+
+describe("I18N-08: below 80rem the week line leaves out the time mode", () => {
+    test("full line from 80rem, short line below", () => {
+        const topBar = read("components/layout/TopBar.tsx")
+        expect(topBar).toMatch(/<span className="hidden @min-\[80rem\]\/topbar:inline">\s*\{timeMode === "HYBRID_DAILY"\s*\? t\("topbar\.weekDayLine"/)
+        expect(topBar).toMatch(/<span className="@min-\[80rem\]\/topbar:hidden">\s*\{timeMode === "HYBRID_DAILY"\s*\? t\("topbar\.weekDayShort"/)
+    })
+})

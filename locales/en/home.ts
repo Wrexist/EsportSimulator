@@ -332,4 +332,7 @@ export const HOME = {
     "rivalry.intensity.FIERCE": "fierce",
     "topbar.moreHubs": "More sections",
     "decisions.offerDetailOne": "Answer it in your inbox",
+    // Top bar below 80rem: the week line without the time mode (I18N-08)
+    "topbar.weekDayShort": "Week {{week}} · Day {{day}}",
+    "topbar.weekShort": "Week {{week}}",
 } as const

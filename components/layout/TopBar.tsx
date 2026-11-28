@@ -387,9 +387,18 @@ export function TopBar() {
                             title={t("topbar.timeModeHint")}
                             className="mt-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3 hover:text-ink-1"
                         >
-                            {timeMode === "HYBRID_DAILY"
-                                ? t("topbar.weekDayLine", { week: weekOfSeason(currentWeek), day: currentDay + 1, mode: t("common.daily") })
-                                : t("topbar.weekLine", { week: weekOfSeason(currentWeek), mode: t("common.weekly") })}
+                            {/* Below 80rem the mode word goes (the date already reads as a day or a week), so French,
+                                Portuguese and Russian keep their hub labels at 1280px (I18N-08). */}
+                            <span className="hidden @min-[80rem]/topbar:inline">
+                                {timeMode === "HYBRID_DAILY"
+                                    ? t("topbar.weekDayLine", { week: weekOfSeason(currentWeek), day: currentDay + 1, mode: t("common.daily") })
+                                    : t("topbar.weekLine", { week: weekOfSeason(currentWeek), mode: t("common.weekly") })}
+                            </span>
+                            <span className="@min-[80rem]/topbar:hidden">
+                                {timeMode === "HYBRID_DAILY"
+                                    ? t("topbar.weekDayShort", { week: weekOfSeason(currentWeek), day: currentDay + 1 })
+                                    : t("topbar.weekShort", { week: weekOfSeason(currentWeek) })}
+                            </span>
                         </button>
                     </div>}
 
