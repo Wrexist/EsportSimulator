@@ -18,7 +18,8 @@ import { selectPlayableMatchId } from '@/lib/playable-match'
 /**
  * First-session objective chain (L22). A small, nonmodal "next step" card driven by career state.
  * Home shows the full five-step checklist; other management pages show only the next step.
- * It disappears once the guide is complete or skipped (replay from Settings).
+ * It disappears once the guide is complete or skipped (replay from Settings); on Home the club
+ * goals card (ClubGoalsCard) then takes the same slot.
  */
 export function GettingStartedChecklist({ compact = false }: { compact?: boolean }) {
     const pathname = usePathname()

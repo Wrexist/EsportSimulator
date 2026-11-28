@@ -1,0 +1,410 @@
+import {
+    applyClubGoals, checkClubGoals, CLUB_GOALS, CLUB_GOAL_CHAPTERS, CLUB_GOALS_DONE_SHOW_WEEKS, clubGoalsDoneInWeek,
+    clubGoalTitleRef, clubGoalsView, startClubGoals, type ClubGoalsState,
+} from "@/engine/club-goals"
+import { clubGoalToastRefs } from "@/store/utils/club-goals-sync"
+import { buildSaveSnapshot, type SaveSnapshotState } from "@/store/utils/build-save-snapshot"
+import { DURABLE_CAREER_KEYS } from "@/lib/unsaved-changes"
+import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
+import { HOME } from "@/locales/en/home"
+import type { GameSave, TeamSaveData } from "@/engine/save-types"
+import { produce } from "immer"
+import { createTeamFacilitiesSlice } from "@/store/slices/team-facilities-slice"
+import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
+
+const ME = "me"
+type Over = Record<string, unknown>
+
+function team(over: Over = {}): TeamSaveData {
+    return { id: ME, name: "Me", rosterIds: [], staffIds: [], sponsors: [], facilities: [], trophies: [], worldRanking: 180, leagueDivisionLevel: 6, ...over } as unknown as TeamSaveData
+}
+
+function save(over: Over = {}, teamOver: Over = {}): GameSave {
+    return {
+        playerTeamId: ME, currentWeek: 10,
+        teams: [team(teamOver), { id: "x", name: "X", rosterIds: [], staffIds: [] }],
+        players: [], staff: [], completedMatches: [], scheduledMatches: [], tournaments: [], transferHistory: [], scoutedPlayers: [],
+        managerDetails: { name: "M", level: 1, xp: 0, reputation: 50, careerWins: 0, careerLosses: 0, championships: 0, tenureStartWeek: 1 },
+        eventsLog: [], acknowledgedEventIds: [],
+        ...over,
+    } as unknown as GameSave
+}
+
+let n = 0
+function match(over: Over = {}, won = true) {
+    n++
+    return {
+        id: `m${n}`, homeTeamId: ME, awayTeamId: "x", week: 5, tournamentId: "t_open", format: "BO1",
+        result: { winnerId: won ? ME : "x", homeScore: won ? 1 : 0, awayScore: won ? 0 : 1, maps: [{ map: "Mirage" }] },
+        ...over,
+    }
+}
+
+const goal = (id: string) => CLUB_GOALS.find(g => g.id === id)!
+const met = (id: string, s: GameSave) => goal(id).isMet(s, s.teams.find(t => t.id === ME)!)
+const roster = (count: number) => {
+    const players = Array.from({ length: count }, (_, i) => ({ id: `p${i}`, nickname: `P${i}` }))
+    return { players, rosterIds: players.map(p => p.id) }
+}
+const split = (id: string, table: string[], extra: Over = {}) => ({
+    id, season: 1, split: 1,
+    divisions: [{ id: `${id}_d`, name: "Europe Division 6", region: "EUROPE", level: 6, table: table.map((t, i) => [t, 30 - i, 9 - i, i]), ...extra }],
+})
+const ten = (pos: number) => Array.from({ length: 10 }, (_, i) => (i === pos - 1 ? ME : `c${i}`))
+
+describe("club goals: the table", () => {
+    test("twenty goals in four chapters of five, stable unique ids, every one with an English title and reason", () => {
+        expect(CLUB_GOALS).toHaveLength(20)
+        expect(new Set(CLUB_GOALS.map(g => g.id)).size).toBe(20)
+        for (let c = 1; c <= CLUB_GOAL_CHAPTERS; c++) expect(CLUB_GOALS.filter(g => g.chapter === c)).toHaveLength(5)
+        const en = HOME as Record<string, string>
+        for (const g of CLUB_GOALS) {
+            expect(en[`goal.${g.id}.t`]).toBeTruthy()
+            expect(en[`goal.${g.id}.why`]).toBeTruthy()
+            expect(clubGoalTitleRef(g.id)).toEqual({ key: `goal.${g.id}.t` })
+        }
+        for (let c = 1; c <= CLUB_GOAL_CHAPTERS; c++) expect(en[`goals.chapter.${c}`]).toBeTruthy()
+    })
+
+    test("links land on the screen where the goal is done (NEWPLAYER-14: sponsors, NEWPLAYER-15: staff)", () => {
+        const s = save()
+        const t = s.teams[0]
+        expect(goal("sponsor").href(s, t)).toBe("/sponsorships")
+        expect(goal("coach").href(s, t)).toBe("/staff")
+        expect(goal("premium").href(s, t)).toBe("/sponsorships")
+        // Scouting needs a scout first: Staff until one is hired, then the scouting board.
+        expect(goal("scout").href(s, t)).toBe("/staff")
+        const withScout = save({ staff: [{ id: "s1", role: "scout", teamId: ME }] }, { staffIds: ["s1"] })
+        expect(goal("scout").href(withScout, withScout.teams[0])).toBe("/scouting")
+    })
+})
+
+describe("club goals: every predicate, true and false", () => {
+    test("five: a full starting five", () => {
+        const five = roster(5), four = roster(4)
+        expect(met("five", save({ players: five.players }, { rosterIds: five.rosterIds }))).toBe(true)
+        expect(met("five", save({ players: four.players }, { rosterIds: four.rosterIds }))).toBe(false)
+        const retired = roster(5)
+        retired.players[0] = { ...retired.players[0], isRetired: true } as never
+        expect(met("five", save({ players: retired.players }, { rosterIds: retired.rosterIds }))).toBe(false)
+    })
+    test("sponsor and premium", () => {
+        expect(met("sponsor", save({}, { sponsors: [{ tier: "STANDARD" }] }))).toBe(true)
+        expect(met("sponsor", save())).toBe(false)
+        expect(met("premium", save({}, { sponsors: [{ tier: "PREMIUM" }] }))).toBe(true)
+        expect(met("premium", save({}, { sponsors: [{ tier: "ELITE" }] }))).toBe(true)
+        expect(met("premium", save({}, { sponsors: [{ tier: "STANDARD" }] }))).toBe(false)
+    })
+    test("coach: an active coach on the club's staff", () => {
+        const coach = (end?: number) => save({ staff: [{ id: "c1", role: "coach", teamId: ME, contractEndWeek: end }] }, { staffIds: ["c1"] })
+        expect(met("coach", coach(60))).toBe(true)
+        expect(met("coach", coach(undefined))).toBe(true)
+        expect(met("coach", coach(10))).toBe(false) // contract ran out this week
+        expect(met("coach", save({ staff: [{ id: "a1", role: "analyst", teamId: ME }] }, { staffIds: ["a1"] }))).toBe(false)
+        expect(met("coach", save({ staff: [{ id: "c1", role: "coach", teamId: ME }] }))).toBe(false) // not on the club's staff list
+    })
+    test("scrimWin and officialWin", () => {
+        const scrim = match({ isScrim: true, tournamentId: "SCRIM" })
+        expect(met("scrimWin", save({ completedMatches: [scrim] }))).toBe(true)
+        expect(met("scrimWin", save({ completedMatches: [match({ isScrim: true, tournamentId: "SCRIM" }, false)] }))).toBe(false)
+        expect(met("scrimWin", save({ completedMatches: [match()] }))).toBe(false)
+        expect(met("officialWin", save({ completedMatches: [match()] }))).toBe(true)
+        expect(met("officialWin", save({ completedMatches: [scrim] }))).toBe(false)
+        expect(met("officialWin", save({ completedMatches: [match({}, false)] }))).toBe(false)
+        // A forfeit has no maps: not a win that was played.
+        const forfeit = match()
+        forfeit.result.maps = []
+        expect(met("officialWin", save({ completedMatches: [forfeit] }))).toBe(false)
+        // Another club's win is not ours.
+        expect(met("officialWin", save({ completedMatches: [match({ homeTeamId: "x", awayTeamId: "y" })] }))).toBe(false)
+    })
+    test("facility: a building made or raised, not the rooms a club is given", () => {
+        expect(met("facility", save({}, { facilities: [{ id: "fac_1", type: "TACTICAL", level: 1 }] }))).toBe(true)
+        expect(met("facility", save({}, { facilities: [{ id: "room_train", type: "TRAINING", level: 2 }] }))).toBe(true)
+        expect(met("facility", save({}, { facilities: [{ id: "room_train", type: "TRAINING", level: 1 }, { id: "room_rec", type: "RECOVERY", level: 1 }] }))).toBe(false)
+        expect(met("facility", save())).toBe(false)
+    })
+    test("scout: a mission running or a report made", () => {
+        expect(met("scout", save({ activeScoutingMission: { playerId: "p", startWeek: 9, completionWeek: 11, scoutId: "s" } }))).toBe(true)
+        expect(met("scout", save({ scoutedPlayers: [{ playerId: "p", scoutedWeek: 8, scoutLevel: "BASIC" }] }))).toBe(true)
+        expect(met("scout", save())).toBe(false)
+    })
+    test("signing: a player who joined the club", () => {
+        expect(met("signing", save({ transferHistory: [{ id: "t", playerId: "p", toTeamId: ME, fromTeamId: null, type: "TRANSFER", week: 3, fee: 0 }] }))).toBe(true)
+        expect(met("signing", save({ transferHistory: [{ id: "t", playerId: "p", fromTeamId: ME, toTeamId: null, type: "RELEASE", week: 3, fee: 0 }] }))).toBe(false)
+        expect(met("signing", save({ transferHistory: [{ id: "t", playerId: "p", toTeamId: "x", type: "TRANSFER", week: 3, fee: 0 }] }))).toBe(false)
+    })
+    test("tournament: an event match played (the league does not count)", () => {
+        expect(met("tournament", save({ completedMatches: [match({}, false)] }))).toBe(true)
+        expect(met("tournament", save({ completedMatches: [match({ id: "league_s1_p1_r1", tournamentId: "league_s1_p1" })] }))).toBe(false)
+        expect(met("tournament", save({ completedMatches: [match({ isScrim: true, tournamentId: "SCRIM" })] }))).toBe(false)
+    })
+    test("leagueWins: three league wins, from the tables or the match log", () => {
+        const current = (wins: number) => ({ version: 1, history: [], current: { id: "s1p1", season: 1, split: 1, firstWeek: 2, lastWeek: 24, divisions: [{ id: "d", region: "EUROPE", level: 6, name: "D6", format: "DOUBLE", teamIds: [ME], fixtures: [], standings: [{ teamId: ME, played: wins, wins, losses: 0, points: wins * 3, mapDiff: 0, roundDiff: 0 }] }] } })
+        expect(met("leagueWins", save({ league: current(3) }))).toBe(true)
+        expect(met("leagueWins", save({ league: current(2) }))).toBe(false)
+        const leagueWin = () => match({ id: `league_s1_p1_${n}`, tournamentId: "league_s1_p1" })
+        expect(met("leagueWins", save({ completedMatches: [leagueWin(), leagueWin(), leagueWin()] }))).toBe(true)
+        expect(met("leagueWins", save({ league: { version: 1, history: [split("h1", ten(4))] } }))).toBe(true) // 9-3=6 wins in that split
+    })
+    test("topHalf: a finished split in the top half of the table", () => {
+        expect(met("topHalf", save({ league: { version: 1, history: [split("h1", ten(5))] } }))).toBe(true)
+        expect(met("topHalf", save({ league: { version: 1, history: [split("h1", ten(6))] } }))).toBe(false)
+        expect(met("topHalf", save())).toBe(false)
+    })
+    test("world rank goals: top 150, top 85, top 30 (unranked never counts)", () => {
+        expect(met("top150", save({}, { worldRanking: 150 }))).toBe(true)
+        expect(met("top150", save({}, { worldRanking: 151 }))).toBe(false)
+        expect(met("top150", save({}, { worldRanking: 0 }))).toBe(false)
+        expect(met("top85", save({}, { worldRanking: 85 }))).toBe(true)
+        expect(met("top85", save({}, { worldRanking: 86 }))).toBe(false)
+        expect(met("top30", save({}, { worldRanking: 30 }))).toBe(true)
+        expect(met("top30", save({}, { worldRanking: 31 }))).toBe(false)
+    })
+    test("promotion: promoted once, or already in the top division", () => {
+        expect(met("promotion", save({ league: { version: 1, history: [split("h1", ten(1), { promoted: [ME] })] } }))).toBe(true)
+        expect(met("promotion", save({ recordBook: { honours: [{ userClub: { teamId: ME, tierMove: "promoted" } }] } }))).toBe(true)
+        expect(met("promotion", save({}, { leagueDivisionLevel: 1 }))).toBe(true)
+        expect(met("promotion", save({ league: { version: 1, history: [split("h1", ten(1), { promoted: ["c1"] })] } }))).toBe(false)
+        expect(met("promotion", save({ recordBook: { honours: [{ userClub: { teamId: "x", tierMove: "promoted" } }] } }))).toBe(false)
+    })
+    test("final and trophy", () => {
+        expect(met("final", save({ completedMatches: [match({ stage: "Grand Final" }, false)] }))).toBe(true)
+        expect(met("final", save({ scheduledMatches: [{ id: "gf", homeTeamId: "x", awayTeamId: ME, stage: "Grand Final", week: 11 }] }))).toBe(true)
+        expect(met("final", save({ completedMatches: [match({ stage: "Semi-final 1" })] }))).toBe(false)
+        expect(met("trophy", save({}, { trophies: [{ tournamentId: "t", tournamentName: "T", week: 5 }] }))).toBe(true)
+        expect(met("final", save({}, { trophies: [{ tournamentId: "t", tournamentName: "T", week: 5 }] }))).toBe(true)
+        // A trophy won before the manager arrived is not his.
+        const before = save({ managerDetails: { tenureStartWeek: 8 } }, { trophies: [{ tournamentId: "t", tournamentName: "T", week: 5 }] })
+        expect(met("trophy", before)).toBe(false)
+    })
+    test("academy and division 3", () => {
+        expect(met("academy", save({}, { academyFacility: { level: 1 } }))).toBe(true)
+        expect(met("academy", save({}, { academyFacility: { level: 0 } }))).toBe(false)
+        expect(met("academy", save())).toBe(false)
+        expect(met("division3", save({}, { leagueDivisionLevel: 3 }))).toBe(true)
+        expect(met("division3", save({}, { leagueDivisionLevel: 1 }))).toBe(true)
+        expect(met("division3", save({}, { leagueDivisionLevel: 4 }))).toBe(false)
+        expect(met("division3", save({}, { leagueDivisionLevel: undefined }))).toBe(false)
+    })
+})
+
+/** A career already checked once with nothing met. */
+const checked = (over: Over = {}, teamOver: Over = {}, state: ClubGoalsState = { done: {} }) => save({ clubGoals: state, ...over }, teamOver)
+const xpLog = (s: GameSave) => s.managerDetails.xpLog ?? []
+
+describe("club goals: checking and rewards", () => {
+    test("an older career gets every goal it meets marked at week 0, quietly, with no XP", () => {
+        const veteran = save({ currentWeek: 260, completedMatches: [match(), match({ isScrim: true, tournamentId: "SCRIM" })] }, {
+            worldRanking: 20, leagueDivisionLevel: 1, sponsors: [{ tier: "PREMIUM" }], trophies: [{ tournamentId: "t", tournamentName: "T", week: 100 }],
+        })
+        const applied = applyClubGoals(veteran)!
+        expect(applied.silent).toBe(true)
+        expect(applied.xp).toBe(0)
+        expect(applied.goals).toEqual(expect.arrayContaining(["sponsor", "scrimWin", "officialWin", "top150", "promotion", "final", "trophy", "top85", "division3", "top30", "premium"]))
+        expect(Object.values(veteran.clubGoals!.done).every(w => w === 0)).toBe(true)
+        expect(veteran.managerDetails.xp).toBe(0)
+        expect(xpLog(veteran)).toEqual([])
+        expect(clubGoalToastRefs(applied, () => 1)).toEqual([])
+        expect(clubGoalsDoneInWeek(veteran, 0)).toEqual([])
+        // The first check also creates the record when nothing is met.
+        const empty = save()
+        expect(applyClubGoals(empty)!.silent).toBe(true)
+        expect(empty.clubGoals).toEqual({ done: {} })
+        expect(applyClubGoals(empty)).toBeNull()
+    })
+
+    test("a goal completed after the first check fires once, in its week, with XP logged by source", () => {
+        const s = checked({}, { sponsors: [{ tier: "STANDARD" }] })
+        const applied = applyClubGoals(s)!
+        expect(applied.silent).toBe(false)
+        expect(applied.goals).toEqual(["sponsor"])
+        expect(applied.xp).toBe(PROGRESSION_TUNING.CLUB_GOAL_XP)
+        expect(s.clubGoals!.done.sponsor).toBe(10)
+        expect(xpLog(s)).toEqual([{ week: 10, source: "clubGoal", amount: PROGRESSION_TUNING.CLUB_GOAL_XP }])
+        expect(clubGoalsDoneInWeek(s, 10)).toEqual(["sponsor"])
+        // Never again, even after more weeks.
+        expect(applyClubGoals(s)).toBeNull()
+        s.currentWeek = 30
+        expect(applyClubGoals(s)).toBeNull()
+        expect(xpLog(s)).toHaveLength(1)
+        expect(clubGoalToastRefs(applied, id => goal(id).chapter)).toEqual([{ type: "info", ref: { key: "goals.toast.one", params: { goal: { key: "goal.sponsor.t" } } } }])
+    })
+
+    test("each goal fires exactly once as it comes true", () => {
+        const s = checked()
+        const fired: string[] = []
+        const step = (mutate: (x: GameSave) => void) => {
+            mutate(s)
+            const r = applyClubGoals(s)
+            if (r) fired.push(...r.goals)
+            expect(applyClubGoals(s)).toBeNull()
+        }
+        step(x => { x.teams[0].sponsors = [{ tier: "STANDARD" } as never] })
+        step(x => { x.staff = [{ id: "c1", role: "coach", teamId: ME } as never]; x.teams[0].staffIds = ["c1"] })
+        step(x => { x.completedMatches = [match() as never] })
+        step(x => { x.teams[0].worldRanking = 140 })
+        step(x => { x.teams[0].worldRanking = 160 }) // dropping back out takes nothing away
+        expect(fired).toEqual(["sponsor", "coach", "officialWin", "tournament", "top150"])
+        expect(s.clubGoals!.done.top150).toBe(10)
+    })
+
+    test("finishing a chapter pays the chapter XP once and gives one toast for it", () => {
+        const ch1 = CLUB_GOALS.filter(g => g.chapter === 1).map(g => g.id)
+        const done = Object.fromEntries(ch1.filter(id => id !== "officialWin").map(id => [id, 3]))
+        const s = checked({ completedMatches: [match({ id: "league_s1_p1_a", tournamentId: "league_s1_p1" })] }, {}, { done })
+        const applied = applyClubGoals(s)!
+        expect(applied.goals).toEqual(["officialWin"])
+        expect(applied.chapters).toEqual([1])
+        expect(applied.xp).toBe(PROGRESSION_TUNING.CLUB_GOAL_XP + PROGRESSION_TUNING.CLUB_CHAPTER_XP)
+        expect(xpLog(s).map(e => e.source)).toEqual(["clubGoal", "clubChapter"])
+        expect(s.clubGoals!.chapters).toEqual({ "1": 10 })
+        const toasts = clubGoalToastRefs(applied, id => goal(id).chapter)
+        expect(toasts).toHaveLength(1)
+        expect(toasts[0].ref.key).toBe("goals.toast.chapter")
+        expect(applyClubGoals(s)).toBeNull()
+        expect(xpLog(s)).toHaveLength(2)
+    })
+
+    test("a later chapter's goal that comes true early is recorded, and the view stays on the open chapter", () => {
+        const s = checked({}, { academyFacility: { level: 1 } })
+        expect(applyClubGoals(s)!.goals).toEqual(["academy"])
+        const view = clubGoalsView(s)!
+        expect(view.chapter).toBe(1)
+        expect(view.doneTotal).toBe(1)
+        expect(view.doneInChapter).toBe(0)
+        expect(view.next!.id).toBe("five")
+    })
+
+    test("several goals at once give one line, and the XP for each", () => {
+        const s = checked({ staff: [{ id: "c1", role: "coach", teamId: ME }] }, { sponsors: [{ tier: "STANDARD" }], staffIds: ["c1"] })
+        const applied = applyClubGoals(s)!
+        expect(applied.goals).toEqual(["sponsor", "coach"])
+        expect(applied.xp).toBe(2 * PROGRESSION_TUNING.CLUB_GOAL_XP)
+        expect(clubGoalToastRefs(applied, id => goal(id).chapter)).toEqual([{ type: "info", ref: { key: "goals.toast.many", count: 2 } }])
+    })
+
+    test("the last chapter says all goals are done", () => {
+        expect(clubGoalToastRefs({ silent: false, goals: ["premium"], chapters: [4], xp: 200 }, id => goal(id).chapter))
+            .toEqual([{ type: "achievement", ref: { key: "goals.toast.allDone" } }])
+    })
+})
+
+describe("club goals: modes", () => {
+    test("nothing in a Draft Cup or Weekly Challenge run", () => {
+        const s = save({ draftCup: { tournamentId: "cup", teamId: ME } }, { sponsors: [{ tier: "STANDARD" }] })
+        expect(checkClubGoals(s)).toBeNull()
+        expect(applyClubGoals(s)).toBeNull()
+        expect(s.clubGoals).toBeUndefined()
+        expect(clubGoalsView(s)).toBeNull()
+        expect(startClubGoals(s)).toBeUndefined()
+    })
+    test("nothing in an active pro career; a retired pro's career has them again", () => {
+        const pro = checked({ proCareer: { playerId: "p", startWeek: 1, clubs: [] } }, { sponsors: [{ tier: "STANDARD" }] })
+        expect(applyClubGoals(pro)).toBeNull()
+        expect(clubGoalsView(pro)).toBeNull()
+        const retired = checked({ proCareer: { playerId: "p", startWeek: 1, clubs: [], retiredWeek: 9 } }, { sponsors: [{ tier: "STANDARD" }] })
+        expect(applyClubGoals(retired)!.goals).toEqual(["sponsor"])
+    })
+    test("nothing between clubs", () => {
+        expect(checkClubGoals(checked({ gameOverReason: "SACKED" }, { sponsors: [{ tier: "STANDARD" }] }))).toBeNull()
+    })
+    test("a sandbox save records goals but earns no XP", () => {
+        const s = checked({ sandbox: { enabled: true } }, { sponsors: [{ tier: "STANDARD" }] })
+        const applied = applyClubGoals(s)!
+        expect(applied.goals).toEqual(["sponsor"])
+        expect(applied.xp).toBe(0)
+        expect(s.managerDetails.xp).toBe(0)
+        expect(xpLog(s)).toEqual([])
+    })
+    test("determinism: the same save gives the same result", () => {
+        const a = checked({ completedMatches: [match({ id: "fixed" })] }, { sponsors: [{ tier: "STANDARD" }] })
+        const b = structuredClone(a)
+        expect(checkClubGoals(a)).toEqual(checkClubGoals(b))
+    })
+})
+
+describe("club goals: the view", () => {
+    test("before the first check, met goals already count as done", () => {
+        const s = save({}, { sponsors: [{ tier: "STANDARD" }] })
+        const view = clubGoalsView(s)!
+        expect(view.chapter).toBe(1)
+        expect(view.goals.find(g => g.id === "sponsor")!.done).toBe(true)
+        expect(view.doneInChapter).toBe(1)
+        expect(view.next).toEqual({ id: "five", titleRef: { key: "goal.five.t" }, reasonRef: { key: "goal.five.why" }, href: "/transfers" })
+    })
+    test("chapters follow on; all done shows a few weeks, then the card leaves", () => {
+        const all = Object.fromEntries(CLUB_GOALS.map(g => [g.id, 3]))
+        const ch1 = Object.fromEntries(CLUB_GOALS.filter(g => g.chapter === 1).map(g => [g.id, 3]))
+        const second = clubGoalsView(checked({}, {}, { done: ch1 }))!
+        expect(second.chapter).toBe(2)
+        expect(second.goals.map(g => g.id)).toEqual(CLUB_GOALS.filter(g => g.chapter === 2).map(g => g.id))
+        expect(second.next!.id).toBe("facility")
+
+        const finished = { done: { ...all, premium: 40 }, chapters: { "1": 3, "2": 3, "3": 3, "4": 40 } }
+        const shown = clubGoalsView(checked({ currentWeek: 40 + CLUB_GOALS_DONE_SHOW_WEEKS }, {}, finished))!
+        expect(shown.allDone).toBe(true)
+        expect(shown.next).toBeNull()
+        expect(shown.finishedWeek).toBe(40)
+        expect(shown.showAllDone).toBe(true)
+        expect(clubGoalsView(checked({ currentWeek: 41 + CLUB_GOALS_DONE_SHOW_WEEKS }, {}, finished))!.showAllDone).toBe(false)
+        // Everything already done at the first check: nothing to celebrate, no card.
+        const quiet = { done: Object.fromEntries(CLUB_GOALS.map(g => [g.id, 0])), chapters: { "1": 0, "2": 0, "3": 0, "4": 0 } }
+        expect(clubGoalsView(checked({}, {}, quiet))!.showAllDone).toBe(false)
+    })
+    test("clubGoalsDoneInWeek lists table order and ignores unknown ids", () => {
+        const s = checked({}, {}, { done: { premium: 7, five: 7, coach: 6, gone: 7 } })
+        expect(clubGoalsDoneInWeek(s, 7)).toEqual(["five", "premium"])
+        expect(clubGoalsDoneInWeek(s, 6)).toEqual(["coach"])
+        expect(clubGoalsDoneInWeek({}, 7)).toEqual([])
+    })
+})
+
+describe("club goals: persistence", () => {
+    test("clubGoals survives the save builder and JSON, and counts as unsaved progress", () => {
+        const clubGoals: ClubGoalsState = { done: { five: 0, sponsor: 7 }, chapters: { "1": 9 } }
+        const state = { saveId: "s", saveName: "S", gameStartDate: "2026-01-01T00:00:00.000Z", currentWeek: 9, currentDay: 1, timeMode: "WEEKLY", playerTeamId: ME, managerDetails: {}, teams: [], players: [], contracts: [], tournaments: [], staff: [], scheduledMatches: [], completedMatches: [], financeLedger: [], eventsLog: [], acknowledgedEventIds: [], lastRngSeed: 1, clubGoals } as unknown as SaveSnapshotState
+        const disk = JSON.parse(JSON.stringify(buildSaveSnapshot(state)))
+        expect(disk.clubGoals).toEqual(clubGoals)
+        expect(buildSaveSnapshot({ ...state, clubGoals: undefined }).clubGoals).toBeUndefined()
+        expect(DURABLE_CAREER_KEYS).toContain("clubGoals")
+    })
+})
+
+describe("club goals: ticked at the action, not a week later", () => {
+    // Same immer harness as the slice tests (team-facilities-slice.test.ts).
+    type S = Record<string, unknown> & { toasts: Array<{ message: string; type: string }> }
+    function harness(initial: Over) {
+        let state = { ...initial, toasts: [] } as unknown as S
+        const set = (patch: unknown) => { state = typeof patch === "function" ? produce(state, patch as (s: S) => void) : { ...state, ...(patch as object) } }
+        const get = () => ({ ...state, addToast: (t: { message: string; type: string }) => { state = { ...state, toasts: [...state.toasts, t] } } }) as never
+        return { get: () => state, set, getter: get }
+    }
+    const career = (over: Over = {}) => ({
+        ...save({ clubGoals: { done: {} }, financeLedger: [], newsFeed: [], marketStaff: [], sponsorOffers: [], lastRngSeed: 1, currentDay: 0, ...over }, { budget: 1_000_000, worldRanking: 158 }),
+    })
+
+    test("signing a sponsor ticks the goal, pays its XP and says so", () => {
+        const h = harness(career({ sponsorOffers: [{ id: "o1", name: "Acme", tier: "STANDARD", weeklyPayout: 2700, remainingWeeks: 12, requirements: "None" }] }))
+        const slice = createTeamFacilitiesSlice(h.set as never, h.getter)
+        expect(slice.signSponsor(ME, { id: "o1", name: "Acme", tier: "STANDARD" } as never).success).toBe(true)
+        const s = h.get() as unknown as GameSave & S
+        expect(s.clubGoals!.done.sponsor).toBe(10)
+        expect(s.managerDetails.xpLog).toEqual([{ week: 10, source: "clubGoal", amount: PROGRESSION_TUNING.CLUB_GOAL_XP }])
+        expect(s.toasts).toHaveLength(1)
+        expect(s.toasts[0].message).toContain("Sign a sponsor")
+        expect(s.toasts[0].message).toContain(`+${PROGRESSION_TUNING.CLUB_GOAL_XP} manager XP`)
+    })
+
+    test("hiring a coach ticks the goal; a failed hire changes nothing", () => {
+        const coach = { id: "c1", name: "Emir", role: "coach", level: 3, salaryPerWeek: 941, stats: {} }
+        const h = harness(career({ marketStaff: [coach] }))
+        const slice = createStaffManagementSlice(h.set as never, h.getter)
+        expect(slice.hireStaff("nobody").success).toBe(false)
+        expect((h.get() as unknown as GameSave).clubGoals).toEqual({ done: {} })
+        expect(slice.hireStaff("c1").success).toBe(true)
+        const s = h.get() as unknown as GameSave & S
+        expect(s.clubGoals!.done.coach).toBe(10)
+        expect(s.toasts.map(t => t.message).join(" ")).toContain("Hire a coach")
+    })
+})

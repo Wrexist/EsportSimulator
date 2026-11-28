@@ -28,7 +28,7 @@ export const DURABLE_CAREER_KEYS = [
     "lastCommittedWeekTick", "lastRngSeed", "legendaryPlayers", "mapRotation", "marketStaff",
     "nextMarketRefreshWeek", "staffMarketRefreshWeek", "pendingCelebration", "pendingLegendPick", "physicalMatchPreview",
     "playerTeamId", "randomWorld", "sandbox", "savedSearches", "seenMomentKeys", "signedLegendIds", "socialFeed",
-    "tournamentQualifications", "weekReports", "advanceSeenKeys",
+    "tournamentQualifications", "weekReports", "advanceSeenKeys", "clubGoals",
 ] as const
 
 type DurableKey = typeof DURABLE_CAREER_KEYS[number]

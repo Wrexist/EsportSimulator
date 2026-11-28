@@ -68,6 +68,7 @@ export function buildSaveSnapshot(state: SaveSnapshotState): GameSave {
         mapRotation: state.mapRotation ? structuredClone(state.mapRotation) : undefined,
         sandbox: state.sandbox ? structuredClone(state.sandbox) : undefined,
         proCareer: state.proCareer ? structuredClone(state.proCareer) : undefined,
+        clubGoals: state.clubGoals ? structuredClone(state.clubGoals) : undefined,
         activeMatchId: state.activeMatchId ?? null,
         activeMatchState: state.activeMatchState ?? null,
         physicalMatchPreview: state.physicalMatchPreview ? structuredClone(state.physicalMatchPreview) : null,

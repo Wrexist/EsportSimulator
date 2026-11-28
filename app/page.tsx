@@ -10,6 +10,7 @@ import { useShallow } from "zustand/react/shallow"
 import { NewsFeed } from "@/components/dashboard/NewsFeed"
 import { ActionCenter } from "@/components/dashboard/ActionCenter"
 import { GettingStartedChecklist } from "@/components/dashboard/GettingStartedChecklist"
+import { ClubGoalsCard } from "@/components/dashboard/ClubGoalsCard"
 import { DemoTour } from "@/components/demo/DemoTour"
 import { LastWeekPanel } from "@/components/report/LastWeekPanel"
 import { StorylinesPanel } from "@/components/storylines/StorylinesPanel"
@@ -454,6 +455,7 @@ export default function Page() {
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr] xl:gap-y-0">
         <div className="min-w-0 empty:hidden xl:col-start-2 xl:row-start-1 xl:pb-4">
           <GettingStartedChecklist />
+          <ClubGoalsCard />
         </div>
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <ProCareerPanel />
