@@ -51,7 +51,8 @@ const FAN_LOSS = [
 ]
 const FAN_GENERAL = [
     "Anyone else think {player} is the most underrated {role} in the scene right now?",
-    "{player} stream later today? The grind never stops for {team}'s {role}.",
+    // HOME-18: no possessive on the club name ("Boshido Wildcats's").
+    "{player} stream later today? The grind never stops for the {team} {role}.",
     "Unpopular opinion: {team} has the best young core in the region.",
     "If {player} keeps this form up, a top-10 ranking is inevitable.",
 ]

@@ -104,3 +104,10 @@ describe("HOME-14: 'save' finds the Save game command, not a screen", () => {
         expect(hits.map(h => h.i.label)).toEqual([])
     })
 })
+
+describe("HOME-18: social posts never write \"Wildcats's\"", () => {
+    test("no template puts 's after a club name", () => {
+        const src = readFileSync(`${process.cwd()}/lib/social-generator.ts`, "utf8")
+        expect(src).not.toMatch(/\{(team|home|away|opp|top\d)\}'s/)
+    })
+})
