@@ -77,8 +77,8 @@ describe("the Next season page", () => {
         const pay = divisionPay(7), rise = pay.centralPayment - divisionPay(8).centralPayment
         expect(line).toMatchObject({ text: "Europe Division 7 · promoted", tone: "positive" })
         expect(line.details).toEqual([rise > 0
-            ? `Central pay ${money(pay.centralPayment)} a week (+${money(rise)}) · split prize pool ${money(pay.prizePool)}`
-            : `Central pay ${money(pay.centralPayment)} a week · split prize pool ${money(pay.prizePool)}`])
+            ? `Central payment ${money(pay.centralPayment)} a week (+${money(rise)}) · split prize pool ${money(pay.prizePool)}`
+            : `Central payment ${money(pay.centralPayment)} a week · split prize pool ${money(pay.prizePool)}`])
     })
 
     test("division: relegated, or the same division again", () => {

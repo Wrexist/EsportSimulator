@@ -70,7 +70,7 @@ describe("Progress block lines", () => {
         const p = buildWeekProgress({ start: snap(W, prog({ xp: 1000 })), end: snap(W + 1, prog({ xp: 1225 })), state })!
         const toNext = managerXpProgress(state.managerDetails).xpToNext
         expect(p.xp).toEqual({ gained: 225, level: 3, toNext })
-        expect(text(p)).toEqual([`Manager XP +225 · level 4 in ${toNext.toLocaleString("en-US")}`])
+        expect(text(p)).toEqual([`Manager XP +225 · ${toNext.toLocaleString("en-US")} to level 4`])
     })
 
     test("a level-up says so, gold, and lists what opened from levelUnlocks", () => {
@@ -117,7 +117,7 @@ describe("Progress block lines", () => {
         ]
         const p = buildWeekProgress({ start: snap(W, prog({ xpLogged: 1 })), end: snap(W + 1, prog({ xp: 1600 })), state: { managerDetails: md(3, 100, log) } })!
         expect(p.xp?.sources).toEqual({ promotion: 300, objective: 200 })
-        expect(text(p)[0]).toMatch(/^Manager XP \+600 · level 4 in [\d,]+ · Promotion \+300 · Board objectives \+200$/)
+        expect(text(p)[0]).toMatch(/^Manager XP \+600 · [\d,]+ to level 4 · Promotion \+300 · Board objectives \+200$/)
     })
 
     test("SMOKED-09: match and scrim XP is the gain itself, never a named source, even in a stored report", () => {
@@ -148,10 +148,10 @@ describe("Progress block lines", () => {
         const b = prog({ board: { "league:2:d": "ON_TRACK", "ranking:50:": "AT_RISK", "finance:9:": "AT_RISK", "trophies:1:": "MET", "ranking:40:": "ON_TRACK" } })
         const p = buildWeekProgress({ start: snap(W, a), end: snap(W + 1, b), state: {} })!
         expect(p.board).toEqual([{ id: "league", status: "ON_TRACK" }, { id: "finance", status: "AT_RISK" }])
-        expect(text(p)).toEqual(["Board: league target now on track", "Board: money target now at risk"])
+        expect(text(p)).toEqual(["Board: league objective now on track", "Board: finance objective now at risk"])
         const met = buildWeekProgress({ start: snap(W, prog({ board: { "trophies:1:": "ON_TRACK" } })), end: snap(W + 1, prog({ board: { "trophies:1:": "MET" } })), state: {} })!
         const [line] = progressLines({ progress: met, names: {} })
-        expect(progressLineText(line)).toBe("Board: trophy target met")
+        expect(progressLineText(line)).toBe("Board: trophy objective met")
         expect(line.parts[0].tone).toBe("gold")
     })
 
