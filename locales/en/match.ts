@@ -599,6 +599,12 @@ export const MATCH = {
     "result.noMoney": "No prep costs or bonuses.",
     "result.prizeLeague": "League prize money is paid when the split ends.",
     "result.prizeEvent": "Prize money is paid when the event ends.",
+    // Progress rows in Rewards: manager XP and the league place
+    "result.managerXp": "Manager XP",
+    "result.managerXpToLevel": "{{n}} to level {{level}}",
+    "result.managerXpReached": "level {{level}} reached",
+    "result.managerXpMeter": "Progress to manager level {{level}}",
+    "result.leaguePlace": "{{position}} of {{size}}",
     "result.formerPlayer": "Former player",
     "result.standoutLine": "<n>{{rating}}</n> rating, <n>{{kd}}</n>",
     "result.decided": "What decided the match",
