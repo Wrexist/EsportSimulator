@@ -156,16 +156,11 @@ export function matchDayPhrase(
 const AWP_DEBUG = process.env.NODE_ENV === "development"
 const debugLog = (...args: any[]) => {
     if (!AWP_DEBUG) return
-    // Logger.debug only emits when VERBOSE_LOGGING=true; for ambient
-    // development logging fall through to console.log so existing
-    // workflows aren't broken, but explicitly tag the namespace.
-    if (typeof window !== "undefined" && process.env.VERBOSE_LOGGING === "true") {
-        // eslint-disable-next-line no-console
-        console.log("[AWP]", ...args)
-    } else {
-        // eslint-disable-next-line no-console
-        console.log("[AWP]", ...args)
-    }
+    // Logger.debug only emits when VERBOSE_LOGGING=true; ambient development
+    // logging stays on console.log so existing workflows aren't broken, tagged
+    // with the namespace. (Both branches of the old VERBOSE_LOGGING check did this.)
+    // eslint-disable-next-line no-console, no-restricted-syntax
+    console.log("[AWP]", ...args)
 }
 
 // ===== CONSTANTS =====
