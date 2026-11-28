@@ -14,8 +14,9 @@ import type {
     LeagueState,
 } from "@/engine/save-types"
 import { isLeagueMatchId, weekOfSeason } from "@/engine/season/regional-league"
-import { LEAGUE_TUNING } from "@/lib/balance-tuning"
+import { LEAGUE_TUNING, leagueCentralPayment } from "@/lib/balance-tuning"
 import { ordinalLabel, t, tn } from "@/lib/i18n"
+import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
 import { divisionLevelName, divisionName, regionName as displayRegionName, stageName } from "@/lib/display-names"
 
 export const LEAGUE_REGIONS: LeagueRegion[] = ["EUROPE", "CIS", "AMERICAS", "ASIA_PACIFIC"]
@@ -83,6 +84,84 @@ export function zoneRules(level: number, bottomLevel: number): string[] {
     else rules.push(t("league.rule.title"))
     if (level < bottomLevel) rules.push(t("league.rule.relegated", { count: LEAGUE_TUNING.RELEGATED, division: divisionLevelName(level + 1) }))
     return rules
+}
+
+// ---------------------------------------------------------------- pay and the next rung
+
+/** What a division level pays (LEAGUE_TUNING; the last table value covers every deeper level). */
+export interface DivisionPay {
+    level: number
+    /** Central payment per week. */
+    centralPayment: number
+    /** Split prize pool. */
+    prizePool: number
+    /** First place's share of the pool. */
+    firstPrize: number
+}
+
+export function divisionPay(level: number): DivisionPay {
+    const lvl = Math.max(1, Math.floor(Number.isFinite(level) ? level : 1))
+    const pools = LEAGUE_TUNING.SPLIT_PRIZE_POOL_BY_LEVEL
+    const prizePool = pools[Math.min(pools.length, lvl) - 1]
+    return { level: lvl, centralPayment: leagueCentralPayment(lvl), prizePool, firstPrize: Math.round(prizePool * LEAGUE_TUNING.SPLIT_PRIZE_SHARES[0]) }
+}
+
+/**
+ * The next rung of a division's ladder: the promotion places and what the
+ * division above pays, or (in Division 1) what first place means. The
+ * relegation zone is not part of it. `lastWeek` is the season week of the
+ * division's last round.
+ */
+export type PromotionTarget =
+    | { kind: "promotion"; count: number; to: DivisionPay; payRise: number; lastWeek: number }
+    | { kind: "title"; pay: DivisionPay; lastWeek: number }
+
+export function promotionTarget(
+    division: Pick<LeagueDivision, "level" | "fixtures">,
+    split: Pick<LeagueSplit, "lastWeek">,
+): PromotionTarget {
+    const weeks = division.fixtures.map(f => f.week).filter(Number.isFinite)
+    const lastWeek = weekOfSeason(weeks.length ? Math.max(...weeks) : split.lastWeek)
+    if (division.level <= 1) return { kind: "title", pay: divisionPay(1), lastWeek }
+    const to = divisionPay(division.level - 1)
+    return { kind: "promotion", count: LEAGUE_TUNING.PROMOTED, to, payRise: to.centralPayment - divisionPay(division.level).centralPayment, lastWeek }
+}
+
+/**
+ * The target as one short line (it must fit Home's card at 1280, HOME-06) and
+ * a tooltip with the prize pool and the week of the last round, e.g.
+ * "Top 2 go up to Division 7 · $2,800 a week (+$300)".
+ */
+export function promotionTargetText(target: PromotionTarget): { text: string; title: string } {
+    const money = (n: number) => formatCurrency(n, "$", false)
+    if (target.kind === "title") {
+        const params = { prize: money(target.pay.firstPrize), pool: money(target.pay.prizePool), week: target.lastWeek }
+        return { text: t("leagueCard.target.title", params), title: t("leagueCard.target.titleHint", params) }
+    }
+    const params = {
+        count: target.count,
+        division: divisionLevelName(target.to.level),
+        pay: money(target.to.centralPayment),
+        rise: formatSignedCurrency(target.payRise, "$", false),
+        pool: money(target.to.prizePool),
+        week: target.lastWeek,
+    }
+    return target.payRise > 0
+        ? { text: t("leagueCard.target.up", params), title: t("leagueCard.target.upHint", params) }
+        : { text: t("leagueCard.target.upSame", params), title: t("leagueCard.target.upSameHint", params) }
+}
+
+/**
+ * The promotion/relegation moment's league payment hint: how the new
+ * division's weekly payment compares with the one left, in plain words.
+ * Reads only the numbers stored on the moment, so older moments render too.
+ */
+export function centralPaymentHint(pay: { from: number; to: number }, fromLabel: string): string {
+    const division = divisionName(fromLabel)
+    const amount = formatCurrency(Math.abs(pay.to - pay.from), "$", false)
+    if (pay.to > pay.from) return t("mo.payMore", { amount, division })
+    if (pay.to < pay.from) return t("mo.payLess", { amount, division })
+    return t("mo.paySame", { division })
 }
 
 export type FormLetter = "W" | "L"

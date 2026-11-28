@@ -57,6 +57,8 @@ export default function SettingsPage() {
   })))
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState<SettingsTab>("SETTINGS")
+  // Progression A5: /settings?tab=achievements opens the list (Career → Achievements links here).
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("tab") === "achievements") setActiveTab("ACHIEVEMENTS") }, [])
 
   // Save location (Electron). Resolved once on mount.
   const [saveLocation, setSaveLocation] = useState<string | null>(null)
