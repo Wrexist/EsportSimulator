@@ -622,13 +622,16 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
                                                 <dd className="tabular-nums text-ink-2">{edge >= 0 ? "+" : "−"}{formatPercent(Math.abs(edge), 1)}</dd>
                                             </div>
                                         )}
-                                        {/* Comfort as two chips, yours then theirs (NEWPLAYER-10); they wrap rather than cut a long translation (I18N-16). */}
+                                        {/* Comfort as two chips, yours then theirs (NEWPLAYER-10); they wrap rather than cut a long translation (I18N-16).
+                                            One chip per line, so every card's title sits on the same line (NEWPLAYER-23). */}
                                         <div className="flex flex-col gap-0.5" title={t("veto.comfortTitle")}>
                                             <dt>{t("veto.comfort")}</dt>
-                                            <dd className="flex flex-wrap gap-1" data-testid="veto-comfort">
+                                            <dd className="flex flex-col items-start gap-0.5" data-testid="veto-comfort">
                                                 {([[ownTeam, "veto.comfortYou"], [otherTeam, "veto.comfortThem"]] as const).map(([team, key]) => {
                                                     const c = mapComfort(team.id, mapId)
-                                                    return <span key={key} className={cn("rounded-sm px-1 py-px font-semibold", comfortTone(c))} title={`${team.name}: ${mapComfortLabel(c)}`}>{t(key, { label: mapComfortLabel(c) })}</span>
+                                                    // Coloured for the manager: the opponent's best map is bad news, its worst good news (MATCHDAY-04, NEWPLAYER-05).
+                                                    const tone = comfortTone(key === "veto.comfortThem" ? -c : c)
+                                                    return <span key={key} className={cn("max-w-full rounded-sm px-1 py-px font-semibold", tone)} title={`${team.name}: ${mapComfortLabel(c)}`}>{t(key, { label: mapComfortLabel(c) })}</span>
                                                 })}
                                             </dd>
                                         </div>
