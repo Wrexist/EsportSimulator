@@ -41,7 +41,7 @@ export function DraftCupResult() {
             setRuns(weeklyRunsFor(weeklyKey, all).slice(0, 10))
             const before = weeklyBest(weeklyKey, all.filter(r => r.saveId !== saveId))
             const own = all.find(r => r.saveId === saveId)
-            setEarlierBest(before ? { score: before.score, counts: !!own && !own.sandbox } : null)
+            setEarlierBest(before ? { score: before.score, counts: !!own && !own.sandbox && !own.modded } : null)
         })
     }, [outcome, settleDraftCup, weeklyKey, saveId])
 
@@ -140,8 +140,9 @@ export function DraftCupResult() {
                 </Panel>
             </div>
 
+            {/* WEEKLY-09: a run finished after its week names that week; the button offers this week's challenge. */}
             {runs.length > 0 && (
-                <Panel title={challenge ? t("wch.res.best") : t("dc.res.best")} padded={false}>
+                <Panel title={challenge ? (challenge.current ? t("wch.res.best") : t("wch.res.bestOf", { week: weeklyLabel(challenge) })) : t("dc.res.best")} padded={false}>
                     <ol>
                         {runs.map((r, i) => (
                             <li key={`${r.saveId}-${r.at}`} className={cn("flex h-10 items-center gap-3 border-b border-line px-4 text-sm last:border-b-0", r.saveId === saveId && "bg-raised")}>
@@ -149,6 +150,8 @@ export function DraftCupResult() {
                                 <span className="min-w-0 flex-1 truncate font-semibold text-ink-1">
                                     {r.teamName}
                                     {r.sandbox && <span className="ml-2 rounded-sm bg-caution/15 px-1.5 py-0.5 text-[11px] font-semibold text-caution">{t("ng.sandbox")}</span>}
+                                    {/* CODE-02: a run on community data is not the week's shared start. */}
+                                    {"modded" in r && r.modded === true && <span className="ml-2 rounded-sm bg-caution/15 px-1.5 py-0.5 text-[11px] font-semibold text-caution">{t("ci.title")}</span>}
                                 </span>
                                 <span className="text-xs text-ink-3">{r.difficulty ? `${t(`dc.diff.${r.difficulty}`)} · ` : ""}{t(`dc.finish.${r.finish}`)}</span>
                                 <span className="w-14 text-right font-semibold tabular-nums text-ink-1">{r.score}</span>
@@ -161,8 +164,9 @@ export function DraftCupResult() {
             <div className="flex flex-wrap items-center justify-end gap-2">
                 <p className="mr-auto text-xs text-ink-3">{t("dc.res.stays")}</p>
                 <Button asChild variant="outline"><Link href="/main-menu">{t("ng.mainMenu")}</Link></Button>
-                <Button variant="outline" onClick={copyResult}>{t("wch.res.copy")}</Button>
-                <Button asChild><Link href={challenge ? "/new-game/weekly-challenge" : "/new-game/draft-cup"}>{challenge ? t("wch.res.again") : t("dc.res.again")}</Link></Button>
+                {/* CODE-02: a run on community data is not shared as the week's result. */}
+                {!draftCup.weekly?.modded && <Button variant="outline" onClick={copyResult}>{t("wch.res.copy")}</Button>}
+                <Button asChild><Link href={challenge ? "/new-game/weekly-challenge" : "/new-game/draft-cup"}>{challenge ? (challenge.current ? t("wch.res.again") : t("wch.res.thisWeek")) : t("dc.res.again")}</Link></Button>
             </div>
         </div>
     )
