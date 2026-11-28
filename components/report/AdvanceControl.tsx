@@ -200,10 +200,25 @@ export function AdvanceControl() {
 function SecondaryMenu({ actions, disabled }: { actions: { id: string; label: string; title: string; run: () => void }[]; disabled: boolean }) {
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
+    const menuRef = useRef<HTMLDivElement>(null)
     useEffect(() => {
         if (!open) return
+        // A role="menu" takes focus on its first item and walks with the arrow keys (CROSSCUT-11).
+        menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
         const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false) }
-        const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false) }
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") { setOpen(false); triggerRef.current?.focus(); return }
+            const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+            if (items.length === 0 || !["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return
+            e.preventDefault()
+            const at = items.indexOf(document.activeElement as HTMLElement)
+            const next = e.key === "Home" ? 0
+                : e.key === "End" ? items.length - 1
+                    : e.key === "ArrowDown" ? (at + 1) % items.length
+                        : (at - 1 + items.length) % items.length
+            items[next].focus()
+        }
         document.addEventListener("mousedown", onDown)
         document.addEventListener("keydown", onKey)
         return () => { document.removeEventListener("mousedown", onDown); document.removeEventListener("keydown", onKey) }
@@ -212,6 +227,7 @@ function SecondaryMenu({ actions, disabled }: { actions: { id: string; label: st
         <div ref={ref} className="relative @min-[110rem]/topbar:hidden">
             {/* MODES-24: a visible label, not a bare chevron. */}
             <Button
+                ref={triggerRef}
                 variant="outline"
                 onClick={() => setOpen(o => !o)}
                 disabled={disabled}
@@ -225,14 +241,14 @@ function SecondaryMenu({ actions, disabled }: { actions: { id: string; label: st
                 <ChevronDown size={14} />
             </Button>
             {open && (
-                <div role="menu" className="absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden rounded-lg border border-line-strong bg-panel py-1 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)]">
+                <div ref={menuRef} role="menu" aria-label={t("advance.moreOptions")} className="absolute right-0 top-[calc(100%+6px)] z-50 w-56 overflow-hidden rounded-lg border border-line-strong bg-panel py-1 shadow-[0_18px_40px_-18px_rgba(0,0,0,0.8)]">
                     {actions.map(a => (
                         <button
                             key={a.id}
                             type="button"
                             role="menuitem"
-                            onClick={() => { setOpen(false); a.run() }}
-                            className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-raised"
+                            onClick={() => { setOpen(false); triggerRef.current?.focus(); a.run() }}
+                            className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-raised focus-visible:bg-raised"
                         >
                             <span className="text-sm font-semibold text-ink-1">{a.label}</span>
                             <span className="text-xs text-ink-3">{a.title}</span>
