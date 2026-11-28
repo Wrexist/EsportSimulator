@@ -359,6 +359,39 @@ describe("club goals: modes", () => {
         const retired = checked({ proCareer: { playerId: "p", startWeek: 1, clubs: [], retiredWeek: 9 } }, { sponsors: [{ tier: "STANDARD" }] })
         expect(applyClubGoals(retired)!.goals).toEqual(["sponsor"])
     })
+    test("SMOKEB-03: retiring a pro pays nothing for what the staff-run club met; later goals pay again", () => {
+        const { createLaunchFixture } = jest.requireActual("@/scripts/launch/fixtures")
+        const { startProCareer, retirePro } = jest.requireActual("@/engine/pro-career")
+        const s = createLaunchFixture("first-week") as GameSave
+        s.clubGoals = startClubGoals(s)
+        const before = structuredClone(s.clubGoals)
+        expect(startProCareer(s, { nickname: "Smoke", role: "RIFLER" })).toBeTruthy()
+        // The staff sign a sponsor and win a scrim during the pro career: nothing is recorded or paid.
+        const club = s.teams.find(t => t.id === s.playerTeamId)!
+        club.sponsors = [{ id: "sp", name: "Acme", tier: "STANDARD", weeklyPayout: 1, remainingWeeks: 5 } as never]
+        expect(checkClubGoals(s)).toBeNull()
+        expect(applyClubGoals(s)).toBeNull()
+        expect(s.clubGoals).toEqual(before)
+        expect(retirePro(s)).toBe(true)
+        expect(s.clubGoals!.rebase).toBe(true)
+        const xp = s.managerDetails.xp
+        const first = applyClubGoals(s)!
+        expect(first.silent).toBe(true)
+        expect(first.xp).toBe(0)
+        expect(s.clubGoals!.done.sponsor).toBe(0)
+        expect(s.clubGoals!.rebase).toBeUndefined()
+        expect(s.managerDetails.xp).toBe(xp)
+        expect(clubGoalToastRefs(first, () => 0)).toEqual([])
+        // A goal the manager completes afterwards pays as usual.
+        expect(s.clubGoals!.done.scrimWin).toBeUndefined()
+        const m = match({ id: "after", homeTeamId: s.playerTeamId, isScrim: true, tournamentId: "SCRIM", week: s.currentWeek }) as { result: { winnerId: string } }
+        m.result.winnerId = s.playerTeamId!
+        s.completedMatches.push(m as never)
+        const next = applyClubGoals(s)!
+        expect(next.silent).toBe(false)
+        expect(next.goals).toContain("scrimWin")
+        expect(next.xp).toBeGreaterThan(0)
+    })
     test("nothing between clubs", () => {
         expect(checkClubGoals(checked({ gameOverReason: "SACKED" }, { sponsors: [{ tier: "STANDARD" }] }))).toBeNull()
     })
