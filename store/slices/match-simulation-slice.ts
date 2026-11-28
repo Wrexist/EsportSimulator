@@ -39,8 +39,9 @@ import {
     LeagueEngine,
     SeededRNG,
 } from "@/engine"
-import { ManagerProgression } from "@/engine/manager-progression"
-import { getAnalystXpMultiplier, LOSS_XP_BASE, WIN_XP_BASE } from "@/engine/processors/match-manager-xp"
+import { awardManagerXp, managerLevelUpEventId } from "@/engine/manager-progression"
+import { isScrimMatch, matchManagerXpAmount } from "@/engine/processors/match-manager-xp"
+import { levelUpToastText } from "@/lib/level-unlock-text"
 import { applyFormResult, applyMoraleResult, resultSurpriseFactor } from "@/engine/player-lifecycle"
 import { expectedScore } from "@/engine/world-ranking"
 import { isOfficialMatch, lineupDefeatShield, playerResultMorale, recordAppearances } from "@/engine/personality"
@@ -98,6 +99,7 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
     saveMatchResult: (matchId, result) => {
         // NEWPLAYER-12: the first official win, toasted once the result is stored.
         let firstWin: MilestoneHit | null = null
+        let levelUpEventId: string | null = null
         set((state) => {
             if (state.completedMatches.some(m => m.id === matchId)) return
             if (!result || result.engineVersion && !isEngineVersion(result.engineVersion)) return
@@ -542,9 +544,10 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
                     }
                 }
 
-                // Same base and analyst talent bonus as a match the week auto-plays.
-                const xpMultiplier = state.playerTeamId ? getAnalystXpMultiplier(state as unknown as GameSave, state.playerTeamId) : 1
-                ManagerProgression.gainXP(state, Math.round((pWon ? WIN_XP_BASE : LOSS_XP_BASE) * xpMultiplier))
+                // Same amount and the same level-up routine as a match the week auto-plays.
+                const scrim = isScrimMatch(match)
+                const award = awardManagerXp(state, matchManagerXpAmount(state as unknown as GameSave, state.playerTeamId, pWon, scrim), scrim ? "scrim" : "match")
+                if (award.leveledUp) levelUpEventId = managerLevelUpEventId(state.currentWeek, award.newLevel)
             }
 
             // Tournament bracket progression — kept inside the immer set so
@@ -641,6 +644,14 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
         })
         const hit = firstWin as MilestoneHit | null
         if (hit && claimMilestoneToast(hit.id)) get().addToast({ message: liveText(hit.ref), type: "achievement" })
+        // A level-up from this match: the same toast the week tick shows for one.
+        const levelUpId = levelUpEventId as string | null
+        const levelUp = levelUpId ? get().eventsLog.find(e => e.id === levelUpId) : undefined
+        const levelUpToast = levelUp ? levelUpToastText(levelUp.data) : null
+        if (levelUp && levelUpToast) {
+            get().addToast({ message: levelUpToast, type: "level_up" })
+            get().acknowledgeEvent(levelUp.id)
+        }
     },
 
     prepAndSimMatch: async (matchId: string) => {
