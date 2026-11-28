@@ -86,8 +86,9 @@ export function WeekReportProgress({ report }: { report: WeekReport }) {
     return (
         <section className="rounded-lg border border-line bg-panel" aria-label={t("wr.prog.title")} data-testid="wr-progress">
             <SectionTitle>{t("wr.prog.title")}</SectionTitle>
-            <ul className="grid grid-cols-1 gap-x-6 gap-y-1 px-4 py-2.5 text-[13px] md:grid-cols-2">
-                {lines.map(line => <ProgressLineView key={line.id} line={line} />)}
+            {/* Two columns read top to bottom, so a player list stays together. */}
+            <ul className="gap-x-6 px-4 py-2.5 text-[13px] md:columns-2">
+                {lines.map(line => <ProgressLineView key={line.id} line={line} className="break-inside-avoid py-0.5" />)}
             </ul>
         </section>
     )
