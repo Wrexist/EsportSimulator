@@ -15,7 +15,7 @@ import { managerTotalXp } from "@/engine/manager-progression"
 import { nextUnlockStep } from "@/engine/manager-unlocks"
 import { buildSeasonReviewView, REVIEW_PAGE_LABEL } from "@/lib/season-review-view"
 import { objectiveLabel } from "@/components/career/board-view"
-import { unlockName } from "@/components/dashboard/up-next-text"
+import { unlockLabel } from "@/lib/level-unlock-text"
 import { divisionPay } from "@/components/league/league-view"
 import { buildSaveSnapshot } from "@/store/utils/build-save-snapshot"
 import { useGameStore } from "@/store/game-store"
@@ -140,7 +140,7 @@ describe("the Next season page", () => {
         const step = nextUnlockStep(1)!
         const xp = managerTotalXp({ level: step.level, xp: 0 }) - managerTotalXp(save.managerDetails)
         expect(lines.find(l => l.id === "level")).toMatchObject({
-            text: `Level ${step.level} opens ${step.unlocks.map(unlockName).join(" · ")}`,
+            text: `Level ${step.level} opens ${step.unlocks.map(u => unlockLabel(u)).join(" · ")}`,
             details: [`Level 1 now · ${xp.toLocaleString("en")} XP to go`],
         })
         // A career without its goal record yet: no goal line (the view would guess).

@@ -9,7 +9,8 @@ import { managerTotalXp, MANAGER_LEVEL_CAP } from "@/engine/manager-progression"
 import { levelUnlocks, nextUnlockStep } from "@/engine/manager-unlocks"
 import * as legacy from "@/engine/legacy-goals"
 import { newFirstSession, reviewFirstSession } from "@/lib/first-session"
-import { careerLine, splitLine, unlockName, weekLine } from "@/components/dashboard/up-next-text"
+import { careerLine, splitLine, weekLine } from "@/components/dashboard/up-next-text"
+import { unlockLabel } from "@/lib/level-unlock-text"
 import { tableSituation } from "@/components/league/league-view"
 
 function save(): GameSave {
@@ -236,8 +237,8 @@ describe("career", () => {
         const step = nextUnlockStep(1)!
         const cell = careerCell(src(s))
         expect(cell).toMatchObject({ kind: "level", level: 1, targetLevel: step.level, unlocks: step.unlocks, xpToTarget: xpTo(step.level), pct: 0, href: "/career" })
-        expect(careerLine(cell).text).toBe(`${unlockName(step.unlocks[0])} at level ${step.level}`)
-        expect(careerLine(cell).title).toBe(`Level 1 now · level ${step.level} opens ${step.unlocks.map(unlockName).join(" · ")} · ${xpTo(step.level).toLocaleString("en")} XP to go`)
+        expect(careerLine(cell).text).toBe(`${unlockLabel(step.unlocks[0])} at level ${step.level}`)
+        expect(careerLine(cell).title).toBe(`Level 1 now · level ${step.level} opens ${step.unlocks.map(u => unlockLabel(u)).join(" · ")} · ${xpTo(step.level).toLocaleString("en")} XP to go`)
     })
     test("2. the meter runs from the last level that opened something to the target", () => {
         const s = save()
@@ -343,6 +344,6 @@ describe("career", () => {
         expect(careerLine(view.career).reached).toBeFalsy()
     })
     test("unlock names come from the one unlock list", () => {
-        for (let l = 2; l <= MANAGER_LEVEL_CAP; l++) for (const u of levelUnlocks(l)) expect(unlockName(u)).not.toMatch(/^wr\./)
+        for (let l = 2; l <= MANAGER_LEVEL_CAP; l++) for (const u of levelUnlocks(l)) expect(unlockLabel(u)).not.toMatch(/^lvu\./)
     })
 })
