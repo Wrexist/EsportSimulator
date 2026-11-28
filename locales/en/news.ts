@@ -482,7 +482,7 @@ export const NEWS = {
     "evn.budget.RISK.other": "Financial warning! Only {{count}} weeks of runway left. Cut costs or find new income sources urgently.",
     "evn.budget.CRISIS.one": "CRITICAL: Team finances in crisis! {{count}} week until insolvency. Players are losing morale.",
     "evn.budget.CRISIS.other": "CRITICAL: Team finances in crisis! {{count}} weeks until insolvency. Players are losing morale.",
-    "evn.budget.INSOLVENT": "Team is INSOLVENT. This is week {{week}} of 8 consecutive insolvent settlements before the club disbands. Restore a positive balance by a weekly settlement to reset this counter.",
+    "evn.budget.INSOLVENT": "Team is INSOLVENT. This is week {{week}} of 8 consecutive insolvent settlements before the club disbands. Restore a positive balance by a weekly settlement to reset this counter. While the club is in crisis or out of cash, every player loses 2 morale a week.",
     "evn.forfeit.lost": "Your team forfeited against {{team}}: only {{n}}/5 players were available.",
     "evn.forfeit.won": "{{team}} forfeited your match — win by default!",
     "evn.invite.clashM": "Your team's results have earned an official invitation to {{event}}! The event starts in {{weeks}}. It runs in the same weeks as {{other}}: play both, or skip {{light}}?",

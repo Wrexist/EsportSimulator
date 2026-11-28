@@ -49,8 +49,8 @@ export const PLAYER = {
     "player.releaseBlock.match": "Finish the match in progress first",
     "player.releaseBlock.min": "You need at least {{min}} senior players; sign a replacement first",
     "player.releaseBlock.funds": "Costs {{cost}}; the club has {{funds}}",
-    "player.releaseText.one": "{{count}} week left at {{wage}}/wk: the club pays the rest of the contract now, {{amount}} (funds after: {{after}}). The player becomes a free agent any club can sign, team chemistry drops by {{chem}} as with any roster change, and your squad goes to {{size}}/{{max}}.",
-    "player.releaseText.other": "{{count}} weeks left at {{wage}}/wk: the club pays the rest of the contract now, {{amount}} (funds after: {{after}}). The player becomes a free agent any club can sign, team chemistry drops by {{chem}} as with any roster change, and your squad goes to {{size}}/{{max}}.",
+    "player.releaseText.one": "{{count}} weekly wage of {{wage}} left: the club pays the rest of the contract now, {{amount}} (funds after: {{after}}). The player becomes a free agent any club can sign, team chemistry drops by {{chem}} as with any roster change, and your squad goes to {{size}}/{{max}}.",
+    "player.releaseText.other": "{{count}} weekly wages of {{wage}} left: the club pays the rest of the contract now, {{amount}} (funds after: {{after}}). The player becomes a free agent any club can sign, team chemistry drops by {{chem}} as with any roster change, and your squad goes to {{size}}/{{max}}.",
     "player.offer": "Offer contract",
     "player.openAcademy": "Open academy",
     "player.tab.overview": "Overview",
@@ -388,4 +388,5 @@ export const PLAYER = {
     "player.biddersNone": "No club can afford his fee and wage right now, so no bids will come until that changes.",
     "player.bidders.one": "{{count}} club could bid for him this week.",
     "player.bidders.other": "{{count}} clubs could bid for him this week.",
+    "player.renewBlock.funds": "Needs {{cost}} in the bank; the club has {{funds}}",
 } as const
