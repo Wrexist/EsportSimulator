@@ -122,8 +122,10 @@ export function DealPanel({ playerId, mode, standing }: { playerId: string; mode
         )
         if (activeScoutingMission) return <p className="text-xs text-ink-3">{t("deal.scoutBusy", { name: missionTarget?.nickname ?? t("deal.anotherPlayer"), week: activeScoutingMission.completionWeek })}</p>
         if (!canImprove) return <p className="text-xs text-ink-3">{t("deal.cantImprove")}</p>
+        // MARKET-19 (2026-11-28): the reason, not a dimmed button.
+        if (n.budget < SCOUTING_FEE) return <p role="status" className="text-xs text-ink-3">{t("deal.scoutShort", { fee: formatCurrency(SCOUTING_FEE, "$", false), funds: formatCurrency(n.budget, "$", false) })}</p>
         return (
-            <Button variant="outline" size="sm" className="h-9 w-full" onClick={() => startScoutingMission(player.id)} disabled={n.budget < SCOUTING_FEE}>
+            <Button variant="outline" size="sm" className="h-9 w-full" onClick={() => startScoutingMission(player.id)}>
                 {tn("deal.scoutFor", scoutWeeks, { report: t(`report.for.${scoutTier}`), fee: formatCurrency(SCOUTING_FEE, "$", false) })}
             </Button>
         )
