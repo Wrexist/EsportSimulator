@@ -1,4 +1,4 @@
-import { t, tn } from "@/lib/i18n"
+import { formatNumber, formatPercent, t, tn } from "@/lib/i18n"
 /**
  * Dressing-room fit of a transfer target, before you sign him: what the
  * weekly dressing-room step (processors/dressing-room.ts) and the captain /
@@ -25,7 +25,8 @@ export interface FitLine {
     text: string
 }
 
-const pct = (x: number) => `${Math.round(x * 100)}%`
+// The active language's number style ("12 %", "1,5×"; I18N-05).
+const pct = (x: number) => formatPercent(Math.round(x * 100))
 /** First listed role, normalized: saves hold both "AWPER" (PlayerRole) and older "AWPer" spellings. */
 const primaryRole = (p: Partial<PlayerSaveData>) => String(p.role || "RIFLER").split(",")[0].trim().toUpperCase().replace(/[^A-Z]/g, "_")
 
@@ -78,13 +79,13 @@ export function squadFit(input: {
         const f = benchHit(weakest)
         lines.push({
             tone: f > 1 ? "warn" : "info",
-            text: t(`fit.${visible.exact ? "above" : "aboveAbout"}${f !== 1 ? "Factor" : ""}`, { name: name(weakest), ovr: ovr(weakest), matches: T.BENCH_MATCHES, morale: T.BENCH_MORALE_PER_WEEK * f, label: label(weakest), factor: f }),
+            text: t(`fit.${visible.exact ? "above" : "aboveAbout"}${f !== 1 ? "Factor" : ""}`, { name: name(weakest), ovr: ovr(weakest), matches: T.BENCH_MATCHES, morale: formatNumber(T.BENCH_MORALE_PER_WEEK * f, 1), label: label(weakest), factor: formatNumber(f, 2) }),
         })
     } else {
         const f = benchHit(target)
         lines.push({
             tone: f > 1 ? "warn" : "info",
-            text: t(visible.exact ? "fit.below" : "fit.belowAbout") + (f > 1 ? ` ${t("fit.belowFactor", { label: label(target), factor: f })}` : ""),
+            text: t(visible.exact ? "fit.below" : "fit.belowAbout") + (f > 1 ? ` ${t("fit.belowFactor", { label: label(target), factor: formatNumber(f, 2) })}` : ""),
         })
     }
 

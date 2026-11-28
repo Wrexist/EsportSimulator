@@ -1,5 +1,5 @@
 "use client"
-import { t, tn } from "@/lib/i18n"
+import { formatPercent, t, tn } from "@/lib/i18n"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -42,7 +42,7 @@ function Chance({ label, value, hint }: { label: string; value: number; hint: Re
         <div className="rounded border border-line bg-shell px-3 py-2.5">
             <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-ink-2">{label}</span>
-                <span className={cn("font-display text-xl font-bold leading-none tabular-nums", pct >= 70 ? "text-positive" : pct >= 30 ? "text-ink-1" : "text-caution")}>~{pct}%</span>
+                <span className={cn("font-display text-xl font-bold leading-none tabular-nums", pct >= 70 ? "text-positive" : pct >= 30 ? "text-ink-1" : "text-caution")}>~{formatPercent(pct)}</span>
             </div>
             <Meter value={pct} label={label} tone={tone} showValue={false} className="mt-2" trackClassName="w-full" />
             <p className="mt-1.5 text-xs text-ink-3">{hint}</p>
@@ -179,7 +179,7 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                 <MoneyInput label={t("terms.feeOffer")} value={n.buyoutOffer} onChange={n.setBuyoutOffer} />
                 <dl className="divide-y divide-line">
                     <Row label={t("terms.marketValue")} value={money(value)} />
-                    {n.feePremium > 0 && <Row label={tn("terms.rivalPremium", n.rivals.length)} value={`+${Math.round(n.feePremium * 100)}% · ${money(n.askingValue)}`} tone="text-gold" />}
+                    {n.feePremium > 0 && <Row label={tn("terms.rivalPremium", n.rivals.length)} value={`+${formatPercent(Math.round(n.feePremium * 100))} · ${money(n.askingValue)}`} tone="text-gold" />}
                     <Row label={t("terms.yourFunds")} value={money(n.budget)} tone={n.budget < value * 0.5 ? "text-caution" : undefined} />
                     {n.boardSanction.fraction < 1 && (
                         <Row label={boardLimitLabel} value={money(n.boardSanction.maxFee)} tone={overBoard ? "text-negative" : "text-caution"} />

@@ -4,13 +4,15 @@
  */
 import { readFileSync } from "fs"
 import { join } from "path"
-import { liveText, registerLocale, setLocale, t } from "@/lib/i18n"
+import { formatPercent, liveText, registerLocale, setLocale, t } from "@/lib/i18n"
 import { storedText } from "@/lib/stored-text"
 import { ACHIEVEMENTS } from "@/engine/steam-service"
 import { EN } from "@/locales/en"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { Flag } from "@/src/components/ui/Flag"
+import { ARCHETYPE_INFO, contractDemandLines } from "@/engine/personality"
+import { PERSONALITY_TUNING as T } from "@/lib/balance-tuning"
 
 const LANGS = ["de", "es", "fr", "pl", "pt-BR", "ru"] as const
 const locale = (code: string) => JSON.parse(readFileSync(join(__dirname, "..", "public", "locales", `${code}.json`), "utf8")) as Record<string, string>
@@ -69,5 +71,41 @@ describe("I18N-12: smaller hard-coded English", () => {
         expect(renderToStaticMarkup(React.createElement(Flag, { code: "Sweden" }))).toContain('title="Schweden"')
         setLocale("en")
         expect(renderToStaticMarkup(React.createElement(Flag, { code: "ASIA" }))).toContain(`title="${EN["tm.region.ASIA"]}"`)
+    })
+})
+
+describe("I18N-05: percentages and factors use the language's number style", () => {
+    const nb = (s: string) => s.replace(/[\u00a0\u202f]/g, " ")
+    test("archetype effects and contract demands", () => {
+        const loyal = Math.round(Math.abs(T.WAGE_LOYAL - 1) * 100)
+        expect(contractDemandLines("LOYAL", 50)[0]).toContain(`−${loyal}%`)
+        expect(ARCHETYPE_INFO.HOTHEAD.effects.join()).toContain(`${T.RESULT_HOTHEAD}×`)
+        setLocale("de")
+        expect(nb(contractDemandLines("LOYAL", 50)[0])).toContain(`−${loyal} %`)
+        // Read in German, not frozen in the language the module loaded in.
+        expect(ARCHETYPE_INFO.HOTHEAD.effects.join()).toContain(`${String(T.RESULT_HOTHEAD).replace(".", ",")}×`)
+        expect(nb(ARCHETYPE_INFO.PROFESSIONAL.effects.join())).toContain(`+${Math.round((T.TRAINING_PROFESSIONAL - 1) * 100)} %`)
+        setLocale("pl")
+        expect(contractDemandLines("LOYAL", 50)[0]).toContain(`−${loyal}%`)
+    })
+
+    test("no hand-built percentages at the audited call sites", () => {
+        const sources = ["app/settings/page.tsx", "engine/personality.ts", "engine/squad-fit.ts", "components/transfer/DealTerms.tsx", "components/squad/ChemistryMatrix.tsx", "app/stats/page.tsx", "app/tournaments/[id]/page.tsx"]
+        for (const f of sources) {
+            const src = readFileSync(join(__dirname, "..", f), "utf8")
+            const hits = src.split("\n").filter(l => !/^\s*(\/\/|\/?\*)/.test(l) && /(\}|\d)%(`|<|\)|"\s*\}|\s|$)/.test(l) && !/(width|left|top|height|translate|unit="%")/.test(l))
+            expect({ f, hits }).toEqual({ f, hits: [] })
+        }
+    })
+
+    test("each translation writes the percent sign the way formatPercent does", () => {
+        for (const code of LANGS) {
+            setLocale(code)
+            const spaced = /\d[\u00a0\u202f]%/.test(formatPercent(23))
+            const wrong = Object.entries(files[code])
+                .filter(([, v]) => spaced ? /(\}\}|\d) ?%/.test(v) : /(\}\}|\d)[ \u00a0\u202f]%/.test(v))
+                .map(([k]) => k)
+            expect({ code, wrong }).toEqual({ code, wrong: [] })
+        }
     })
 })
