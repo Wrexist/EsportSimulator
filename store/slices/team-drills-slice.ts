@@ -14,8 +14,9 @@
  *   - Weapon mastery XP for weapon-themed drills (rifle/awp/smg/pistol),
  *     nothing once the weapon is mastered (SQUAD-02)
  *
- * Refuses to fire when the team is at its weekly training cap or any
- * roster player is exhausted (fatigue ≥ 90).
+ * Refuses to fire when the team is at its weekly training cap, any
+ * roster player is exhausted (fatigue ≥ 90), or the drill raises morale and
+ * this week's morale drill has already run (owner decision B6, SQUAD-67).
  *
  * Copied from the live game-store implementation. Uses the indexed
  * lookups + nextDeterministicId helper.
@@ -24,7 +25,7 @@
 import { liveText } from "@/lib/i18n"
 import type { SliceCreator } from "@/store/types"
 import { WeaponMasteryManager, getMasteryLevel, type WeaponType } from "@/engine/weapon-mastery-system"
-import { drillClubFactors, drillGainsForPlayer } from "@/engine/drill-gains"
+import { drillClubFactors, drillGainsForPlayer, isMoraleDrill, moraleDrillUsed } from "@/engine/drill-gains"
 import drillCatalog from "@/data/drills.json"
 import { nextDeterministicId } from "@/store/utils/helpers"
 
@@ -80,6 +81,11 @@ export const createTeamDrillsSlice: SliceCreator<TeamDrillsActions> = (set) => (
                 return
             }
 
+            if (isMoraleDrill(drill) && moraleDrillUsed(team, state.currentWeek)) {
+                result = { success: false, message: liveText({ key: "tr.block.moraleWeek" }) }
+                return
+            }
+
             // Exhaustion guard — block drill if any active player is gassed.
             const roster = state.players.filter(p => team.rosterIds.includes(p.id) && !p.isRetired && !team.activeRoleTraining?.some(t => t.playerId === p.id))
             if (!roster.length) { result = { success: false, message: "No available squad players for this drill" }; return }
@@ -130,6 +136,7 @@ export const createTeamDrillsSlice: SliceCreator<TeamDrillsActions> = (set) => (
 
             // Consume the training slot.
             team.trainingSlotsUsed = (team.trainingSlotsUsed || 0) + 1
+            if (isMoraleDrill(drill)) team.moraleDrillWeek = state.currentWeek
 
             // Weapon-mastery XP for weapon-themed drills; Master is the last
             // level, so a mastered weapon gains nothing (SQUAD-02).

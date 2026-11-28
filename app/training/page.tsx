@@ -27,7 +27,7 @@ import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { Meter } from "@/src/components/ui/Meter"
 import { focusLabel as weeklyFocusLabel, drillStatLabel, statLabel, stopRetrainingText, trainingModifiers } from "@/components/training/weekly-training"
 import { storedText } from "@/lib/stored-text"
-import { drillClubFactors, drillGainsForPlayer, type DrillContext } from "@/engine/drill-gains"
+import { drillClubFactors, drillGainsForPlayer, isMoraleDrill, moraleDrillUsed, type DrillContext } from "@/engine/drill-gains"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 
 const RoleTrainingModal = dynamic(() => import("@/components/training/RoleTrainingModal").then(m => m.RoleTrainingModal), { ssr: false })
@@ -98,7 +98,8 @@ export default function TrainingPage() {
             : slotsLeft === 0 ? t("tr.block.slots")
                 : drillPlayers.length === 0 ? t("tr.block.nobody")
                     : exhausted && drill.fatigueCost > 0 ? t("tr.block.exhausted", { name: exhausted.nickname, n: Math.round(exhausted.fatigue) })
-                        : null
+                        : isMoraleDrill(drill) && moraleDrillUsed(team ?? {}, currentWeek) ? t("tr.block.moraleWeek")
+                            : null
 
     const runDrill = () => {
         if (!drill || drillBlock) return

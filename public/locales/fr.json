@@ -7585,5 +7585,6 @@
  "why.odds.strongerPlain": "Les points de classement te donnaient {{pct}} %, la défaite coûte donc moins de moral et de forme qu'une défaite équilibrée.",
  "terms.runwayLong": "2+ ans",
  "history.showingLatest": "Les {{shown}} derniers matchs sur {{total}} enregistrés.",
- "prep.cupNoPrep": "La préparation payante n'est pas proposée dans cette partie. Tout repose sur les cinq joueurs que tu as draftés."
+ "prep.cupNoPrep": "La préparation payante n'est pas proposée dans cette partie. Tout repose sur les cinq joueurs que tu as draftés.",
+ "tr.block.moraleWeek": "L’exercice de moral de la semaine a déjà eu lieu : un par joueur chaque semaine"
 }

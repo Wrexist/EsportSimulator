@@ -7585,5 +7585,6 @@
  "why.odds.strongerPlain": "Los puntos de ranking te daban un {{pct}} %, así que la derrota cuesta menos moral y forma que una igualada.",
  "terms.runwayLong": "2+ años",
  "history.showingLatest": "Se muestran los últimos {{shown}} de {{total}} partidos registrados.",
- "prep.cupNoPrep": "La preparación de pago no forma parte de esta partida. Aquí cuentan los cinco que elegiste en el draft."
+ "prep.cupNoPrep": "La preparación de pago no forma parte de esta partida. Aquí cuentan los cinco que elegiste en el draft.",
+ "tr.block.moraleWeek": "El ejercicio de moral de esta semana ya se hizo: uno por jugador cada semana"
 }

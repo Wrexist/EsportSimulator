@@ -227,4 +227,5 @@ export const TRAINING = {
     "tr.finRetraining": "Role retraining",
     "tr.finRetrainingNote.one": "{{count}} player, charged at the week update",
     "tr.finRetrainingNote.other": "{{count}} players, charged at the week update",
+    "tr.block.moraleWeek": "This week's morale drill has already run: one per player each week",
 } as const

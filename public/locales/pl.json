@@ -7832,5 +7832,6 @@
  "why.odds.strongerPlain": "Punkty rankingowe dawały ci {{pct}}%, więc porażka kosztuje mniej morale i formy niż wyrównana.",
  "terms.runwayLong": "2+ lata",
  "history.showingLatest": "Ostatnie mecze: {{shown}} z {{total}} zapisanych.",
- "prep.cupNoPrep": "Płatne przygotowanie nie jest częścią tej rozgrywki. Liczy się piątka wybrana w drafcie."
+ "prep.cupNoPrep": "Płatne przygotowanie nie jest częścią tej rozgrywki. Liczy się piątka wybrana w drafcie.",
+ "tr.block.moraleWeek": "Ćwiczenie na morale w tym tygodniu już się odbyło: jedno na zawodnika w tygodniu"
 }

@@ -7338,5 +7338,6 @@
  "why.odds.strongerPlain": "Nach Ranglistenpunkten hattest du {{pct}} %, also kostet die Niederlage weniger Moral und Form als eine ausgeglichene.",
  "terms.runwayLong": "2+ Jahre",
  "history.showingLatest": "Angezeigt werden die letzten {{shown}} von {{total}} erfassten Spielen.",
- "prep.cupNoPrep": "Bezahlte Vorbereitung ist nicht Teil dieses Laufs. Es geht um die fünf, die du gedraftet hast."
+ "prep.cupNoPrep": "Bezahlte Vorbereitung ist nicht Teil dieses Laufs. Es geht um die fünf, die du gedraftet hast.",
+ "tr.block.moraleWeek": "Der Moral-Drill dieser Woche ist schon gelaufen: einer pro Spieler und Woche"
 }
