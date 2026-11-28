@@ -9,6 +9,7 @@ import { useShallow } from "zustand/react/shallow"
 import { useGameStore } from "@/store/game-store"
 import { useCurrentTeam } from "@/hooks/useCurrentTeam"
 import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PlayerPortrait, StaffPortrait } from "@/components/ui/asset-images"
 import { LoadingState } from "@/components/ui/loading"
@@ -58,8 +59,9 @@ function weeksLabel(weeks: number) {
 }
 
 export default function FinancesPage() {
-  const { currentWeek, players, staff, contracts, academyCount, financeLedger, upgradeMerchStore, toggleMerchItem, careerDifficulty } = useGameStore(useShallow(state => ({
+  const { currentWeek, players, staff, contracts, academyCount, financeLedger, upgradeMerchStore, toggleMerchItem, careerDifficulty, boardState } = useGameStore(useShallow(state => ({
     academyCount: state.academyPlayers.length,
+    boardState: state.boardState,
     careerDifficulty: state.difficulty,
     currentWeek: state.currentWeek,
     players: state.players,
@@ -150,6 +152,19 @@ export default function FinancesPage() {
     ? EconomyEngine.processWeeklyFinances({ ...team, merchStoreLevel: merchLevel + 1, activeMerchItems: [...activeLines.filter(id => id !== nextLine.id), nextLine.id] }, [], [], [], currentWeek + 1).income.fanbase - report.income.fanbase
     : 0
   const paybackWeeks = upgradeGain > 0 ? Math.ceil(upgradeCost / upgradeGain) : null
+  // MARKET-06 (2026-11-28): a payback of decades reads like a bug; say the gain is next to nothing.
+  const upgradeGainText = paybackWeeks === null
+    ? t("fin.upgradeNoGain", { n: merchLevel + 1 })
+    : paybackWeeks > 52 * 20
+      ? t("fin.upgradeTinyGain", { n: merchLevel + 1, gain: money(upgradeGain) })
+      : t("fin.upgradeGain", { n: merchLevel + 1, gain: money(upgradeGain), payback: weeksLabel(paybackWeeks) })
+  // MARKET-05 (2026-11-28): the upgrade is confirmed first, with what it leaves and adds.
+  const cashTarget = boardState?.objectives?.find(o => o.id === "finance")?.target ?? null
+  const upgradeConfirmText = [
+    t("fin.upgradeConfirmBody", { cost: money(upgradeCost), after: money(funds - upgradeCost) }),
+    upgradeGainText,
+    cashTarget !== null && funds - upgradeCost < cashTarget ? t("fin.upgradeBelowTarget", { amount: money(cashTarget) }) : null,
+  ].filter(Boolean).join(" ")
 
   const incomeRows = [
     { label: t("fin.in.sponsors"), amount: report.income.sponsors, note: sponsorsPaid.length
@@ -416,16 +431,21 @@ export default function FinancesPage() {
             </ul>
             {merchLevel < MERCH_MAX_LEVEL && (
               <p className={cn("mt-3 text-xs", paybackWeeks === null || paybackWeeks > 52 ? "text-caution" : "text-ink-3")}>
-                {paybackWeeks === null
-                  ? t("fin.upgradeNoGain", { n: merchLevel + 1 })
-                  : t("fin.upgradeGain", { n: merchLevel + 1, gain: money(upgradeGain), payback: weeksLabel(paybackWeeks) })}
+                {upgradeGainText}
               </p>
             )}
             {merchLevel < MERCH_MAX_LEVEL ? (
               funds >= upgradeCost ? (
-                <Button variant="outline" className="mt-2 h-9 w-full" onClick={handleUpgrade}>
-                  {t("fin.upgrade", { n: merchLevel + 1, cost: money(upgradeCost) })}
-                </Button>
+                <ConfirmDialog
+                  title={t("fin.upgradeConfirmTitle", { n: merchLevel + 1 })}
+                  description={upgradeConfirmText}
+                  confirmText={t("fin.upgrade", { n: merchLevel + 1, cost: money(upgradeCost) })}
+                  onConfirm={handleUpgrade}
+                >
+                  <Button variant="outline" className="mt-2 h-9 w-full">
+                    {t("fin.upgrade", { n: merchLevel + 1, cost: money(upgradeCost) })}
+                  </Button>
+                </ConfirmDialog>
               ) : (
                 <p className="mt-2 rounded border border-line bg-shell px-3 py-2 text-center text-sm text-ink-3">{t("fin.short", { n: merchLevel + 1, cost: money(upgradeCost), short: money(upgradeCost - funds) })}</p>
               )

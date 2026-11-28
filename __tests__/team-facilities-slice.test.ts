@@ -324,8 +324,10 @@ describe("upgradeMerchStore", () => {
         expect(h.state().teams[0].merchStoreLevel).toBe(2)
         // cost = base 50k * 2^(1-1) = 50k
         expect(h.state().teams[0].budget).toBe(500_000 - 50_000)
-        const ledgerRow = h.state().financeLedger.find(e => e.category === "FACILITIES")
+        // MARKET-14 (2026-11-28): booked under Merch, with the store's income.
+        const ledgerRow = h.state().financeLedger.find(e => e.id.startsWith("exp_merch_up_"))
         expect(ledgerRow).toBeDefined()
+        expect(ledgerRow!.category).toBe("MERCH")
         expect(ledgerRow!.amount).toBe(50_000)
     })
 
