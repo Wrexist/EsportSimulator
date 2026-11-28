@@ -92008,8 +92008,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "ef33f685e294d40e0ad2053d7f771611ed8434ac8c40539f6aa84e79ce18fbb2",
-      "bytes": 449073,
+      "sha256": "cce59089388565ca63f15c37c1cf7d3f53b875bc262d8dfa31c2ac367186628f",
+      "bytes": 449207,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92204,13 +92204,18 @@
           "date": "2026-11-28",
           "previousSha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
           "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "ef33f685e294d40e0ad2053d7f771611ed8434ac8c40539f6aa84e79ce18fbb2",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "34592e1cdff5474776cfda0a5226a0dfaebbf519c4acd46ec14480bc952f9e02",
-      "bytes": 472584,
+      "sha256": "c02c1967e0a0d4dd9ef1a3a2e831d49ca11d7e7006bc8ada6127851b7c2eae07",
+      "bytes": 472716,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92400,13 +92405,18 @@
           "date": "2026-11-28",
           "previousSha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
           "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "34592e1cdff5474776cfda0a5226a0dfaebbf519c4acd46ec14480bc952f9e02",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "d14e9fd4dc8b32d777cc8511dfc8d126cdf4b8e799ec3ccbd289a3654e99f6d8",
-      "bytes": 482206,
+      "sha256": "afe831fe5e96b5c6ce8411f0c341bdce0c63a3c00941a46d961e130280dd314b",
+      "bytes": 482324,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92596,13 +92606,18 @@
           "date": "2026-11-28",
           "previousSha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
           "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "d14e9fd4dc8b32d777cc8511dfc8d126cdf4b8e799ec3ccbd289a3654e99f6d8",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "da4b90cd2067c45758e8985a9888c28b0763b83eb6a57bb569f7cde666fab418",
-      "bytes": 480920,
+      "sha256": "f7f905e1dc5ae177863bb13c4e0a6e6f73e378f2e54410d18cd6c200d75e1e1c",
+      "bytes": 481031,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92787,13 +92802,18 @@
           "date": "2026-11-28",
           "previousSha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
           "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "da4b90cd2067c45758e8985a9888c28b0763b83eb6a57bb569f7cde666fab418",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "fb358e3ded9ddb7b3d60b0e20e31c4bafb2f53f9943e238c1cd2640b62893082",
-      "bytes": 466054,
+      "sha256": "38aded9f49efab04abca63fca479083158fc7e2fca9c92be28af619c1549f3c5",
+      "bytes": 466187,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92978,13 +92998,18 @@
           "date": "2026-11-28",
           "previousSha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
           "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "fb358e3ded9ddb7b3d60b0e20e31c4bafb2f53f9943e238c1cd2640b62893082",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "725e73f7f7c5528a58d0308d7ebec2225a609eef2ea2c64aeb639430e5c2a77e",
-      "bytes": 658667,
+      "sha256": "420da6b3d959ab6be84bb5e99575d6a701c9ad262f19bce754d1f6dee0fae071",
+      "bytes": 658810,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93169,6 +93194,11 @@
           "date": "2026-11-28",
           "previousSha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
           "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "725e73f7f7c5528a58d0308d7ebec2225a609eef2ea2c64aeb639430e5c2a77e",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
