@@ -10,7 +10,7 @@
 
 import type { CompletedMatchSaveData, GameSave } from "@/engine/save-types"
 import { managerXpProgress } from "@/engine/manager-progression"
-import { matchManagerXpAmount } from "@/engine/processors/match-manager-xp"
+import { isScrimMatch, matchManagerXpAmount } from "@/engine/processors/match-manager-xp"
 import { divisionWithPendingResults } from "@/engine/season/regional-league"
 import { bottomLevelOf, clubFixtures, isLeagueFixture, leagueTableRows, tableSituation, type TableSituation } from "@/components/league/league-view"
 
@@ -64,8 +64,8 @@ export function resultManagerXp(s: ResultXpSource, match: CompletedMatchSaveData
     if (!match.result?.maps?.length) return null
     const own = match.homeTeamId === teamId ? match.result.homeScore : match.result.awayScore
     const other = match.homeTeamId === teamId ? match.result.awayScore : match.result.homeScore
-    const isScrim = match.tournamentId === "SCRIM" || !!match.isScrim
-    const amount = matchManagerXpAmount(s as unknown as GameSave, teamId, own > other, isScrim)
+    // The engine's rule: a match with no event counts as a scrim too.
+    const amount = matchManagerXpAmount(s as unknown as GameSave, teamId, own > other, isScrimMatch(match))
     if (!(amount > 0)) return null
     const prog = managerXpProgress(s.managerDetails)
     const base = { amount, level: prog.level, xpToNext: prog.xpToNext, pct: prog.pct }

@@ -59,6 +59,13 @@ describe("manager XP row", () => {
         expect(resultManagerXp(save({ completedMatches: [m] }, { level: 1, xp: 0 }), m)!.kind).toBe("toNext")
     })
 
+    test("SMOKED-05: a match with no event is a scrim for XP, as the engine counts it", () => {
+        const noEvent = match("n", { tournamentId: undefined })
+        expect(resultManagerXp(save({ completedMatches: [noEvent] }), noEvent)!.amount).toBe(matchManagerXpAmount(save(), ME, true, true))
+        const flagged = match("f", { isScrim: true })
+        expect(resultManagerXp(save({ completedMatches: [flagged] }), flagged)!.amount).toBe(matchManagerXpAmount(save(), ME, true, true))
+    })
+
     test("at the level cap only the amount shows", () => {
         const m = match("m1")
         const row = resultManagerXp(save({ completedMatches: [m] }, { level: MANAGER_LEVEL_CAP, xp: ManagerProgression.getXPForLevel(MANAGER_LEVEL_CAP) * 3 }), m)!
