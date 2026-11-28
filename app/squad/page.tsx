@@ -433,12 +433,13 @@ function SquadPageInner() {
 
           {/* SQUAD-23: profile and academy sit under the table, so the left
               column doesn't end ~700px before the sidebar at 1920. */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className={cn("grid grid-cols-1 gap-4", !proActive && "md:grid-cols-2")}>
             <Panel title={t("squad.panel.profile")}>
               <SynergyChart players={activeRoster as any} />
             </Panel>
 
-            <Panel
+            {/* MODES-11 (audit 28): a pro career leaves the academy to the club's staff; /academy is closed to the pro. */}
+            {!proActive && <Panel
               title={t("squad.panel.academy")}
               actions={<Link href="/academy" className="inline-flex items-center gap-1 text-xs font-semibold text-ink-3 hover:text-gold">{t("squad.academy.manage")} <ArrowUpRight size={12} /></Link>}
               padded={false}
@@ -473,7 +474,7 @@ function SquadPageInner() {
               ) : (
                 <div className="p-4"><EmptyState title={t("squad.academy.empty")} action={{ label: t("squad.academy.open"), href: "/academy" }} /></div>
               )}
-            </Panel>
+            </Panel>}
           </div>
         </div>
 
