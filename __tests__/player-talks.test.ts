@@ -26,6 +26,11 @@ describe("talk outcomes", () => {
         expect(talkOutcome(player("AMBITIOUS", { form: 40 }), "PUSH", "own", 10)).toMatchObject({ reaction: "GOOD", formChange: T.PUSH_FORM })
         expect(talkOutcome(player("HOTHEAD", { form: 40 }), "PUSH", "own", 10)).toMatchObject({ reaction: "BAD", why: "stung" })
         expect(talkOutcome(player("LEADER", { form: 75 }), "PUSH", "own", 10)).toMatchObject({ reaction: "BAD", why: "unfair", loyaltyChange: T.PUSH_UNFAIR_LOYALTY })
+        // The same unfair push again within a few weeks counts for half, like every repeat.
+        const pushedBefore = player("LEADER", { form: 75, personality: { archetype: "LEADER", talks: [{ kind: "PUSH", week: 7, reaction: "BAD" }] } as PlayerSaveData["personality"] })
+        expect(talkOutcome(pushedBefore, "PUSH", "own", 10)).toMatchObject({
+            why: "unfair", moraleChange: Math.round(T.PUSH_UNFAIR_MORALE / 2), loyaltyChange: Math.round(T.PUSH_UNFAIR_LOYALTY / 2),
+        })
     })
 
     test("a check-in brings up what is on his mind", () => {
