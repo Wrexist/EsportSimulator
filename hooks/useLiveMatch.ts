@@ -1037,7 +1037,8 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
                 } else if (transition === "OVERTIME_SWITCH") {
                     const newSet = (roundState.currentRound - 25) % 6 === 0
                     setLogs(prev => [{ type: "SYSTEM", divider: true, message: newSet ? t("feed.overtimeNewSet") : t("feed.overtimeSwitch") }, ...prev])
-                    breakAt("overtime-switch")
+                    // A new set keeps the sides (MATCHENGINE-01): only its half-time is a switch.
+                    breakAt(newSet ? "overtime" : "overtime-switch")
                     setIsPlaying(false)
                     setIsWaitingForStrategy(true)
                 } else {
