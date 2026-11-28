@@ -26,6 +26,7 @@ import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
 import { PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
 import { intlLocale, isTextRef, t, tn, tRef, type TextRef } from "@/lib/i18n"
 import { newsContent, newsTitle } from "@/lib/news-text"
+import { postText } from "@/lib/social-text"
 import { storedText } from "@/lib/stored-text"
 import { clubRegionName } from "@/lib/display-names"
 import { weekLabel as seasonWeekLabel, weekNumberText, weekOfSeason } from "@/lib/season-week"
@@ -615,7 +616,7 @@ export function buildInboxItems(sources: InboxSources, ctx: InboxContext): Inbox
         items.push({ key: `news:${n.id}`, source: "news", kind: "news", decision: null, week: n.week, unread: false, sender: t("ib.from.esportsWire"), subject: newsTitle(n), preview: newsContent(n), news: n })
     }
     for (const p of sources.socialFeed ?? []) {
-        items.push({ key: `social:${p.id}`, source: "social", kind: "news", decision: null, week: p.week, unread: false, sender: p.user?.handle || p.user?.name || t("ib.social"), subject: p.user?.name || t("ib.socialPost"), preview: p.content, social: p })
+        items.push({ key: `social:${p.id}`, source: "social", kind: "news", decision: null, week: p.week, unread: false, sender: p.user?.handle || p.user?.name || t("ib.social"), subject: p.user?.name || t("ib.socialPost"), preview: postText(p), social: p })
     }
     return items.sort(sortNewestFirst)
 }

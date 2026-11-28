@@ -22,6 +22,7 @@ import { selectInboxContext } from "./inbox-store-bindings"
 import { useInboxDrawer } from "./inbox-drawer-store"
 import { InboxList } from "./InboxList"
 import { InboxReadingPane } from "./InboxReadingPane"
+import { SocialTimeline } from "./SocialTimeline"
 import { t, tn } from "@/lib/i18n"
 
 // The awards message reopens its season's review at the ceremony.
@@ -108,27 +109,29 @@ export function InboxDrawer() {
         news: counts.unreadNews,
     }
 
+    const newsFilterRow = (
+        <div role="group" aria-label={t("ib.newsSource")} className="flex gap-1 border-b border-line px-4 py-2">
+            {(["headlines", "social"] as NewsFilter[]).map(f => (
+                <button
+                    key={f}
+                    type="button"
+                    aria-pressed={newsFilter === f}
+                    onClick={() => { setNewsFilter(f); select(null); setAnchorIndex(0) }}
+                    className={cn(
+                        "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
+                        newsFilter === f ? "bg-raised text-ink-1" : "text-ink-3 hover:text-ink-1",
+                    )}
+                >
+                    {t(`ib.news.${f}`)}
+                </button>
+            ))}
+        </div>
+    )
+
     const body = (
         <div className="grid min-h-0 flex-1 md:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
             <div className={cn("flex min-h-0 flex-col border-line md:border-r", showPaneOnNarrow && "max-md:hidden")}>
-                {tab === "news" && (
-                    <div role="group" aria-label={t("ib.newsSource")} className="flex gap-1 border-b border-line px-4 py-2">
-                        {(["headlines", "social"] as NewsFilter[]).map(f => (
-                            <button
-                                key={f}
-                                type="button"
-                                aria-pressed={newsFilter === f}
-                                onClick={() => { setNewsFilter(f); select(null); setAnchorIndex(0) }}
-                                className={cn(
-                                    "rounded px-2.5 py-1 text-xs font-semibold transition-colors",
-                                    newsFilter === f ? "bg-raised text-ink-1" : "text-ink-3 hover:text-ink-1",
-                                )}
-                            >
-                                {t(`ib.news.${f}`)}
-                            </button>
-                        ))}
-                    </div>
-                )}
+                {tab === "news" && newsFilterRow}
                 <InboxList
                     items={tabItems}
                     selectedKey={selected?.key ?? null}
@@ -150,6 +153,14 @@ export function InboxDrawer() {
                     />
                 )}
             </div>
+        </div>
+    )
+
+    // Social reads as a timeline, not as mail: one column of posts with the club's reach beside it.
+    const socialBody = (
+        <div className="flex min-h-0 flex-1 flex-col">
+            {newsFilterRow}
+            <SocialTimeline posts={socialFeed ?? []} currentWeek={ctx.currentWeek} />
         </div>
     )
 
@@ -202,7 +213,7 @@ export function InboxDrawer() {
                         </TabsList>
                         {INBOX_TABS.map(tb => (
                             <TabsContent key={tb} value={tb} className="flex min-h-0 flex-col data-[state=inactive]:hidden">
-                                {tb === tab && body}
+                                {tb === tab && (tb === "news" && newsFilter === "social" ? socialBody : body)}
                             </TabsContent>
                         ))}
                     </Tabs>

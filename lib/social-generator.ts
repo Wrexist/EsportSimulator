@@ -1,8 +1,13 @@
 import { PlayerSaveData, TeamSaveData, CompletedMatchSaveData, StaffSaveData, MatchSaveData } from "@/engine"
 import { SeededRNG } from "@/engine/rng"
 import type { SocialPost } from "@/engine/save-types"
+import { tRefEn, type TextParam, type TextRef } from "@/lib/i18n"
 import { sideScore } from "@/lib/week-changes"
 import { weekOfSeason } from "@/lib/season-week"
+import {
+    coachFollowers, coachHandle, engagement, initials, playerFollowers, playerHandle,
+    socialSeed, teamFollowers, teamHandle, teamHashtag, type PostHeat,
+} from "@/lib/social-reach"
 
 export type { SocialPost } from "@/engine/save-types"
 
@@ -18,123 +23,102 @@ export interface SocialFeedInput {
 }
 
 // ============ Personas ============
-// Casters/desk talent — fictional but realistic scene voices. Fan accounts
-// flavor the feed; every post that names a player/team uses REAL game data.
-const CASTERS = [
-    { name: "Alex \"Machine\" Carter", handle: "@MachineCasts", avatar: "MC", verified: true },
-    { name: "Freya \"Valkyrie\" Lund", handle: "@valkyrie_casts", avatar: "VL", verified: true },
-    { name: "Scene Report", handle: "@scene_report", avatar: "SR", verified: true },
-    { name: "The Analyst Desk", handle: "@analyst_desk", avatar: "AD", verified: true },
+// Casters/desk talent: fictional but realistic scene voices, each with a
+// fixed following. Fan accounts flavor the feed; every post that names a
+// player/team uses REAL game data.
+interface Persona { name: string; handle: string; avatar: string; verified?: boolean; followers: number }
+
+const CASTERS: Persona[] = [
+    { name: "Alex \"Machine\" Carter", handle: "@MachineCasts", avatar: "MC", verified: true, followers: 412_000 },
+    { name: "Freya \"Valkyrie\" Lund", handle: "@valkyrie_casts", avatar: "VL", verified: true, followers: 268_000 },
+    { name: "Scene Report", handle: "@scene_report", avatar: "SR", verified: true, followers: 655_000 },
+    { name: "The Analyst Desk", handle: "@analyst_desk", avatar: "AD", verified: true, followers: 187_000 },
 ]
 
-const FANS = [
-    { name: "FPS Insider", handle: "@fpsinsider", avatar: "FI", verified: true },
-    { name: "ClutchOrKick", handle: "@clutch_or_kick", avatar: "CK" },
-    { name: "Pro Confirmed", handle: "@proConfirmed", avatar: "PC", verified: true },
-    { name: "Tilted Ted", handle: "@tilt_lord_", avatar: "TT" },
-    { name: "Tactical Tina", handle: "@strat_goddess", avatar: "TN" },
-    { name: "Eco Round Eric", handle: "@eco_warrior", avatar: "EE" },
+const FANS: Persona[] = [
+    { name: "FPS Insider", handle: "@fpsinsider", avatar: "FI", verified: true, followers: 324_000 },
+    { name: "ClutchOrKick", handle: "@clutch_or_kick", avatar: "CK", followers: 18_400 },
+    { name: "Pro Confirmed", handle: "@proConfirmed", avatar: "PC", verified: true, followers: 96_300 },
+    { name: "Tilted Ted", handle: "@tilt_lord_", avatar: "TT", followers: 4_870 },
+    { name: "Tactical Tina", handle: "@strat_goddess", avatar: "TN", followers: 31_200 },
+    { name: "Eco Round Eric", handle: "@eco_warrior", avatar: "EE", followers: 9_650 },
 ]
+const INSIDER = FANS[0]
 
-// ============ Templates ============
-const FAN_WIN = [
-    "Unreal performance by {team}! {mvp} looked untouchable today. {hashtag}",
-    "How did {mvp} even hit that? {team} on absolute fire right now 🔥",
-    "Called it weeks ago — {team} is for real. Book them for the playoffs.",
-    "{team} winning and the timeline is eating well tonight. {hashtag}",
-]
-const FAN_LOSS = [
-    "Another loss for {team}. Something has to change in this roster. 📉",
-    "{team} had the lead and threw it. I can't keep doing this. #Pain",
-    "Rough one for {team} fans. {mvp} fought hard but no support today.",
-    "I've seen open-qualifier teams close out maps better than {team} did today.",
-]
-const FAN_GENERAL = [
-    "Anyone else think {player} is the most underrated {role} in the scene right now?",
-    "{player} stream later today? The grind never stops for {team}'s {role}.",
-    "Unpopular opinion: {team} has the best young core in the region.",
-    "If {player} keeps this form up, a top-10 ranking is inevitable.",
-]
-const CASTER_PREVIEW = [
-    "Week {week} preview: {home} vs {away} is the one to watch. Styles make fights. 📺",
-    "{home} vs {away} this week — I've got it going the distance. Don't miss it.",
-]
-const CASTER_RANKINGS = [
-    "Power rankings update: {top1} holds #1, with {top2} and {top3} circling. The gap is closing.",
-    "Current world top 3: {top1}, {top2}, {top3}. The {top1} era continues — for now.",
-]
-const COACH_WIN = [
-    "Proud of the group today. Preparation showed. On to the next one. 🛠️",
-    "Good win — but we stay humble. Plenty to clean up from the VOD.",
-]
-const COACH_LOSS = [
-    "Not our day. We'll own it, review it, and come back sharper.",
-    "Tough result. The fix is in the details — back to the server tomorrow.",
-]
-const PLAYER_WIN = [
-    "WE MOVE 🔥 GGs {opp}, good fight. {hashtag}",
-    "That's why we grind. Thank you for the support — more to come. 💪",
-]
-const PLAYER_LOSS = [
-    "Not the result we wanted. We go again. ❤️",
-    "GGs {opp}. Learning experience — we'll be back.",
-]
-const RIVAL_WIN = [
-    "Victory! {score} over {opp}. The work continues. 🏆",
-    "+1 in the books. {score} vs {opp}. Proud of the squad.",
-]
+// ============ Template pools (locales/en/social.ts) ============
+// Each pool is a key prefix and its line count; lines are `<prefix>.<n>`.
+const POOL = {
+    fanWin: 4, fanLoss: 4, fanGeneral: 4,
+    preview: 2, rankings: 2,
+    coachWin: 2, coachLoss: 2,
+    playerWin: 2, playerLoss: 2, rivalWin: 2,
+} as const
+type PoolName = keyof typeof POOL
 
-const formatRoleName = (role?: string) => {
+const roleRef = (role?: string): TextRef => {
     const r = (role || "RIFLER").toString().toUpperCase()
-    if (r === "AWPER") return "AWPer"
-    if (r === "IGL") return "IGL"
-    if (r === "ENTRY_FRAGGER" || r === "ENTRY") return "entry fragger"
-    if (r === "SUPPORT") return "support"
-    return "rifler"
+    if (r === "AWPER") return { key: "soc.role.awper" }
+    if (r === "IGL") return { key: "soc.role.igl" }
+    if (r === "ENTRY_FRAGGER" || r === "ENTRY") return { key: "soc.role.entry" }
+    if (r === "SUPPORT") return { key: "soc.role.support" }
+    return { key: "soc.role.rifler" }
 }
 
-const teamHandle = (name: string) => `@${name.replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 15) || "team"}`
-const teamHashtag = (name: string) => `#${name.replace(/[^a-zA-Z0-9]/g, "").slice(0, 12) || "GG"}`
-
-const seedFrom = (...parts: Array<string | number>): number => {
-    const payload = parts.map(String).join("|")
-    let hash = 2166136261
-    for (let i = 0; i < payload.length; i++) {
-        hash ^= payload.charCodeAt(i)
-        hash = Math.imul(hash, 16777619)
-    }
-    return (hash >>> 0) || 1
-}
-
-/** Draw without replacement so one feed never shows the same template twice. */
-function drawTemplate(rng: SeededRNG, pool: string[], used: Set<string>): string {
-    const fresh = pool.filter(t => !used.has(t))
+/** Draw without replacement so one feed never shows the same line twice. */
+function drawLine(rng: SeededRNG, pool: PoolName, used: Set<string>, params?: Record<string, TextParam>): TextRef {
+    const keys = Array.from({ length: POOL[pool] }, (_, i) => `soc.${pool}.${i}`)
+    const fresh = keys.filter(k => !used.has(k))
     const pick = fresh.length > 0
         ? fresh[Math.floor(rng.next() * fresh.length)]
-        : pool[Math.floor(rng.next() * pool.length)]
+        : keys[Math.floor(rng.next() * keys.length)]
     used.add(pick)
-    return pick
+    return params ? { key: pick, params } : { key: pick }
 }
+
+type Draft = Omit<SocialPost, "week" | "content" | "likes" | "retweets" | "replies" | "views"> & {
+    contentRef: TextRef
+    heat: PostHeat
+}
+
+/** Fills the English copy and the engagement from the author's following. */
+function finish(draft: Draft, week: number): SocialPost {
+    const { heat, ...post } = draft
+    const e = engagement(post.author?.followers ?? 5000, heat, socialSeed(post.id))
+    return {
+        ...post,
+        week,
+        content: tRefEn(post.contentRef),
+        likes: e.likes,
+        retweets: e.reposts,
+        replies: e.replies,
+        views: e.views,
+    }
+}
+
+const personaUser = (p: Persona) => ({ name: p.name, handle: p.handle, avatar: p.avatar, isVerified: !!p.verified })
 
 /**
  * Build the weekly social feed from REAL game state: the user's roster and
  * coach post under their own names, rival orgs post their results, casters
  * preview the user's next fixture and tweet world rankings, and fan accounts
- * react to actual scores/MVPs. Deterministic per (saveId, week): the feed is
- * stable across re-opens and refreshes each in-game week.
+ * react to actual scores/MVPs. Each post is a translation key (shown in the
+ * active language) with its English copy, and its likes, reposts, replies
+ * and views follow the author's following (lib/social-reach.ts).
+ * Deterministic per (saveId, week): the feed is stable across re-opens and
+ * refreshes each in-game week.
  */
 export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
     const { playerTeam, teams, players, staff, completedMatches, scheduledMatches, currentWeek, saveId } = input
     if (!playerTeam) return []
 
-    const rng = new SeededRNG(seedFrom(saveId || "local", currentWeek, playerTeam.id))
-    // Built without `week`; stamped with the generation week on return.
-    const posts: Omit<SocialPost, "week">[] = []
-    const usedTemplates = new Set<string>()
+    const rng = new SeededRNG(socialSeed(saveId || "local", currentWeek, playerTeam.id))
+    const posts: Draft[] = []
+    const used = new Set<string>()
 
-    const followers = playerTeam.followers || playerTeam.fanbase || 5000
-    const engagementBoost = Math.max(0.5, Math.log10(Math.max(10, followers)) / 2)
-    const eng = (base: number) => Math.max(1, Math.floor(base * engagementBoost * (0.7 + rng.next() * 0.6)))
+    const clubFollowers = teamFollowers(playerTeam) || 5000
+    const hashtag = teamHashtag(playerTeam.name)
+    // Hours ago, varied a little per week so the timeline does not repeat its clock.
+    const hoursAgo = (lo: number, hi: number) => `${lo + Math.floor(rng.next() * (hi - lo + 1))}h`
 
     const roster = playerTeam.rosterIds
         .map(id => players.find(p => p.id === id))
@@ -153,47 +137,38 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const playerWon = (isHome && lastMatch.result.homeScore > lastMatch.result.awayScore) ||
             (!isHome && lastMatch.result.awayScore > lastMatch.result.homeScore)
         // Rounds for a single map (13–8), maps for a series.
-        const scoreString = sideScore(lastMatch.result, isHome)
+        const score = sideScore(lastMatch.result, isHome)
         const mvp = playerById.get(lastMatch.result.mvpPlayerId || "")
-        const oppName = oppTeam?.name || "the opponents"
+        const opp: TextParam = oppTeam?.name || { key: "soc.theOpponents" }
+        // A final or an upset win spikes the timeline.
+        const bigStage = !!lastMatch.isHighPressure || /final/i.test(lastMatch.stage ?? "")
+        const heat: PostHeat = playerWon ? (bigStage || lastMatch._underdogWin ? "big" : "win") : "loss"
+        const tone = playerWon ? "win" as const : "loss" as const
 
         posts.push({
             id: `sp_official_${lastMatch.id}`,
             teamId: playerTeam.id,
-            user: {
-                name: playerTeam.name,
-                handle: teamHandle(playerTeam.name),
-                avatar: playerTeam.name.substring(0, 2).toUpperCase(),
-                isVerified: true,
-            },
-            content: playerWon
-                ? `VICTORY! ${scoreString} over ${oppName}.${mvp ? ` MVP: ${mvp.nickname} 🌟` : ""} Proud of the team. ${teamHashtag(playerTeam.name)}`
-                : `Tough ${scoreString} loss to ${oppName}. We'll review and come back stronger. GGs.`,
-            timestamp: "2h",
-            likes: eng(followers * 0.05),
-            retweets: eng(followers * 0.01),
-            replies: eng(followers * 0.005),
+            author: { kind: "team", id: playerTeam.id, followers: clubFollowers },
+            user: { name: playerTeam.name, handle: teamHandle(playerTeam.name), avatar: initials(playerTeam.name), isVerified: true },
+            contentRef: playerWon
+                ? (mvp
+                    ? { key: "soc.official.winMvp", params: { score, opp, mvp: playerHandle(mvp.nickname), hashtag } }
+                    : { key: "soc.official.win", params: { score, opp, hashtag } })
+                : { key: "soc.official.loss", params: { score, opp } },
+            timestamp: hoursAgo(2, 3),
+            heat, tone,
         })
 
         // The MVP (or a roster leader) posts from their own account.
         const voicePlayer = (playerWon && mvp && roster.some(r => r.id === mvp.id)) ? mvp : roster[0]
         if (voicePlayer) {
-            const pool = playerWon ? PLAYER_WIN : PLAYER_LOSS
             posts.push({
                 id: `sp_player_${lastMatch.id}_${voicePlayer.id}`,
-                user: {
-                    name: voicePlayer.nickname,
-                    handle: `@${voicePlayer.nickname.replace(/[^a-zA-Z0-9_]/g, "").toLowerCase() || "pro"}`,
-                    avatar: voicePlayer.nickname.substring(0, 2).toUpperCase(),
-                    isVerified: true,
-                },
-                content: drawTemplate(rng, pool, usedTemplates)
-                    .replace(/{opp}/g, oppName)
-                    .replace(/{hashtag}/g, teamHashtag(playerTeam.name)),
+                author: { kind: "player", id: voicePlayer.id, followers: playerFollowers(voicePlayer, playerTeam) },
+                user: { name: voicePlayer.nickname, handle: playerHandle(voicePlayer.nickname), avatar: initials(voicePlayer.nickname), isVerified: true },
+                contentRef: drawLine(rng, playerWon ? "playerWin" : "playerLoss", used, { opp, hashtag }),
                 timestamp: "1h",
-                likes: eng(followers * 0.08),
-                retweets: eng(followers * 0.015),
-                replies: eng(followers * 0.008),
+                heat, tone,
             })
         }
 
@@ -202,35 +177,26 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         if (coach) {
             posts.push({
                 id: `sp_coach_${lastMatch.id}`,
-                user: {
-                    name: `${coach.name} (Coach)`,
-                    handle: `@coach_${coach.name.split(" ")[0]?.toLowerCase() || "hq"}`,
-                    avatar: coach.name.substring(0, 2).toUpperCase(),
-                    isVerified: true,
-                },
-                content: drawTemplate(rng, playerWon ? COACH_WIN : COACH_LOSS, usedTemplates),
-                timestamp: "4h",
-                likes: eng(followers * 0.02),
-                retweets: eng(followers * 0.004),
-                replies: eng(followers * 0.003),
+                author: { kind: "coach", id: coach.id, followers: coachFollowers(coach.id, playerTeam) },
+                user: { name: `${coach.name} (Coach)`, handle: coachHandle(coach.name), avatar: initials(coach.name), isVerified: true },
+                contentRef: drawLine(rng, playerWon ? "coachWin" : "coachLoss", used),
+                timestamp: hoursAgo(4, 6),
+                heat: playerWon ? "win" : "neutral", tone,
             })
         }
 
-        // Two distinct fan takes on the result (no duplicate templates).
+        // Two distinct fan takes on the result (no duplicate lines).
         const fanPool = [...FANS]
+        const carry: TextParam = mvp?.nickname || roster[0]?.nickname || { key: "soc.theirCarry" }
         for (let i = 0; i < 2 && fanPool.length > 0; i++) {
             const fan = fanPool.splice(Math.floor(rng.next() * fanPool.length), 1)[0]
             posts.push({
                 id: `sp_match_${lastMatch.id}_${i}`,
-                user: { name: fan.name, handle: fan.handle, avatar: fan.avatar, isVerified: fan.verified },
-                content: drawTemplate(rng, playerWon ? FAN_WIN : FAN_LOSS, usedTemplates)
-                    .replace(/{team}/g, playerTeam.name)
-                    .replace(/{mvp}/g, mvp?.nickname || roster[0]?.nickname || "their carry")
-                    .replace(/{hashtag}/g, teamHashtag(playerTeam.name)),
-                timestamp: i === 0 ? "1h" : "3h",
-                likes: eng(rng.next() * 500),
-                retweets: eng(rng.next() * 100),
-                replies: eng(rng.next() * 50),
+                author: { kind: "fan", followers: fan.followers },
+                user: personaUser(fan),
+                contentRef: drawLine(rng, playerWon ? "fanWin" : "fanLoss", used, { team: playerTeam.name, mvp: carry, hashtag }),
+                timestamp: i === 0 ? "1h" : hoursAgo(3, 5),
+                heat, tone,
             })
         }
     }
@@ -244,23 +210,14 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const homeWon = rivalMatch.result.homeScore > rivalMatch.result.awayScore
         const winner = teamById.get(homeWon ? rivalMatch.homeTeamId : rivalMatch.awayTeamId)!
         const loser = teamById.get(homeWon ? rivalMatch.awayTeamId : rivalMatch.homeTeamId)!
-        const score = sideScore(rivalMatch.result, homeWon)
         posts.push({
             id: `sp_rival_${rivalMatch.id}`,
             teamId: winner.id,
-            user: {
-                name: winner.name,
-                handle: teamHandle(winner.name),
-                avatar: winner.name.substring(0, 2).toUpperCase(),
-                isVerified: true,
-            },
-            content: drawTemplate(rng, RIVAL_WIN, usedTemplates)
-                .replace(/{score}/g, score)
-                .replace(/{opp}/g, loser.name),
-            timestamp: "6h",
-            likes: eng((winner.followers || winner.fanbase || 5000) * 0.04),
-            retweets: eng((winner.followers || winner.fanbase || 5000) * 0.008),
-            replies: eng((winner.followers || winner.fanbase || 5000) * 0.004),
+            author: { kind: "team", id: winner.id, followers: teamFollowers(winner) || 5000 },
+            user: { name: winner.name, handle: teamHandle(winner.name), avatar: initials(winner.name), isVerified: true },
+            contentRef: drawLine(rng, "rivalWin", used, { score: sideScore(rivalMatch.result, homeWon), opp: loser.name }),
+            timestamp: hoursAgo(6, 9),
+            heat: "win", tone: "win",
         })
     }
 
@@ -275,15 +232,12 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
             const caster = CASTERS[Math.floor(rng.next() * 2)] // the two play-by-play casters
             posts.push({
                 id: `sp_preview_${nextMatch.id}`,
-                user: { name: caster.name, handle: caster.handle, avatar: caster.avatar, isVerified: caster.verified },
-                content: drawTemplate(rng, CASTER_PREVIEW, usedTemplates)
-                    .replace(/{week}/g, String(weekOfSeason(nextMatch.week))) // the season's week, as the calendar shows it (HOME-22)
-                    .replace(/{home}/g, home.name)
-                    .replace(/{away}/g, away.name),
-                timestamp: "8h",
-                likes: eng(800),
-                retweets: eng(150),
-                replies: eng(60),
+                author: { kind: "caster", followers: caster.followers },
+                user: personaUser(caster),
+                // The season's week, as the calendar shows it (HOME-22).
+                contentRef: drawLine(rng, "preview", used, { week: weekOfSeason(nextMatch.week), home: home.name, away: away.name }),
+                timestamp: hoursAgo(8, 11),
+                heat: "neutral", tone: "neutral",
             })
         }
     }
@@ -296,15 +250,11 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const desk = CASTERS[2 + Math.floor(rng.next() * 2)] // scene report / analyst desk
         posts.push({
             id: `sp_rankings_${currentWeek}`,
-            user: { name: desk.name, handle: desk.handle, avatar: desk.avatar, isVerified: desk.verified },
-            content: drawTemplate(rng, CASTER_RANKINGS, usedTemplates)
-                .replace(/{top1}/g, ranked[0].name)
-                .replace(/{top2}/g, ranked[1].name)
-                .replace(/{top3}/g, ranked[2].name),
-            timestamp: "12h",
-            likes: eng(1200),
-            retweets: eng(300),
-            replies: eng(120),
+            author: { kind: "caster", followers: desk.followers },
+            user: personaUser(desk),
+            contentRef: drawLine(rng, "rankings", used, { top1: ranked[0].name, top2: ranked[1].name, top3: ranked[2].name }),
+            timestamp: hoursAgo(12, 18),
+            heat: "neutral", tone: "neutral",
         })
     }
 
@@ -314,15 +264,11 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const fan = FANS[Math.floor(rng.next() * FANS.length)]
         posts.push({
             id: `sp_gen_${currentWeek}_${subject.id}`,
-            user: { name: fan.name, handle: fan.handle, avatar: fan.avatar, isVerified: fan.verified },
-            content: drawTemplate(rng, FAN_GENERAL, usedTemplates)
-                .replace(/{player}/g, subject.nickname)
-                .replace(/{role}/g, formatRoleName(subject.role as string | undefined))
-                .replace(/{team}/g, playerTeam.name),
+            author: { kind: "fan", followers: fan.followers },
+            user: personaUser(fan),
+            contentRef: drawLine(rng, "fanGeneral", used, { player: subject.nickname, role: roleRef(subject.role as string | undefined), team: playerTeam.name }),
             timestamp: "1d",
-            likes: eng(rng.next() * 200),
-            retweets: eng(rng.next() * 50),
-            replies: eng(rng.next() * 20),
+            heat: "neutral", tone: "neutral",
         })
     }
 
@@ -332,14 +278,13 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const owner = teams.find(t => t.rosterIds.includes(listed.id))
         posts.push({
             id: `sp_rumor_${currentWeek}_${listed.id}`,
-            user: { name: "FPS Insider", handle: "@fpsinsider", avatar: "FI", isVerified: true },
-            content: owner
-                ? `Sources: ${owner.name} are open to offers for ${listed.nickname}. Several orgs monitoring the situation. 👀`
-                : `Free agent watch: ${listed.nickname} is available and training daily. Smart pickup for a contender?`,
+            author: { kind: "fan", followers: INSIDER.followers },
+            user: personaUser(INSIDER),
+            contentRef: owner
+                ? { key: "soc.rumor.listed", params: { club: owner.name, player: listed.nickname } }
+                : { key: "soc.rumor.free", params: { player: listed.nickname } },
             timestamp: "1d",
-            likes: eng(900),
-            retweets: eng(250),
-            replies: eng(110),
+            heat: "rumor", tone: "neutral",
         })
     }
 
@@ -347,5 +292,5 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
     const toHours = (t: string) => t.includes("d") ? parseInt(t) * 24 : parseInt(t)
     return posts
         .sort((a, b) => toHours(a.timestamp) - toHours(b.timestamp))
-        .map(p => ({ ...p, week: currentWeek }))
+        .map(p => finish(p, currentWeek))
 }

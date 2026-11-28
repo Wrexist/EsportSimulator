@@ -38,6 +38,7 @@ import { DEADLINES } from "./en/deadlines"
 import { NEWS } from "./en/news"
 import { WEEKLY } from "./en/weekly"
 import { TALKS } from "./en/talks"
+import { SOCIAL } from "./en/social"
 
 export const EN = {
     // Navigation: top-bar hubs and their tabs (lib/navigation.ts)
@@ -131,6 +132,7 @@ export const EN = {
     ...NEWGAME,
     ...ACADEMY,
     ...TRAINING, ...STAFF, ...CLUB, ...TOURNAMENTS, ...SCHEDULE, ...LEGACY, ...SCREENS, ...INBOX, ...STORED, ...REPORT, ...HELP, ...SUPPORT, ...MOMENTS, ...PRESS, ...STORYLINES, ...DEADLINES, ...NEWS, ...WEEKLY, ...TALKS,
+    ...SOCIAL,
 } as const
 
 export type TranslationKey = keyof typeof EN
