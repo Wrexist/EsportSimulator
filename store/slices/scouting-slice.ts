@@ -17,6 +17,7 @@ import { employedScout } from "@/engine/recruitment"
 import { scoutTierFromAccuracy } from "@/engine/scouting-system"
 import { isNarrowing, marketCandidates, matchesMarketSearch, MAX_SAVED_SEARCHES, newSavedSearch, sameCriteria } from "@/engine/market-search"
 import type { GameSave } from "@/engine/save-types"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 
 const SCOUTING_COST_BASIC = 3000
 
@@ -81,6 +82,8 @@ export const createScoutingSlice: SliceCreator<ScoutingActions> = (set, get) => 
                 balance: team.budget,
             })
         })
+        // "Hire a scout and scout a player" ticks when the mission starts.
+        syncClubGoals(get, set)
     },
 
     cancelScoutingMission: () => {

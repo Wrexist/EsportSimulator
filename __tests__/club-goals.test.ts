@@ -23,6 +23,8 @@ import { join } from "path"
 import { PREMIUM_RANK } from "@/components/sponsorships/sponsor-tiers"
 import { createTeamFacilitiesSlice } from "@/store/slices/team-facilities-slice"
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
+import { createScoutingSlice } from "@/store/slices/scouting-slice"
+import { createTransferContractSlice } from "@/store/slices/transfer-contract-slice"
 
 // The Home card test below loads the store (no browser worker in Node).
 jest.mock("@/engine/worker/week-processor-bridge", () => {
@@ -530,6 +532,39 @@ describe("club goals: ticked at the action, not a week later", () => {
         const s = h.get() as unknown as GameSave & S
         expect(s.clubGoals!.done.coach).toBe(10)
         expect(s.toasts.map(t => t.message).join(" ")).toContain("Hire a coach")
+    })
+
+    test("SMOKEA-04: starting a scouting mission ticks the scout goal; a refused one changes nothing", () => {
+        const scout = { id: "s1", name: "Ana", role: "scout", level: 2, salaryPerWeek: 800, teamId: ME, stats: { accuracy: 60 } }
+        const target = { id: "fa1", nickname: "Target" }
+        const h = harness(career({ staff: [scout], players: [target], teamStaff: undefined }))
+        h.set((d: S) => { (d.teams as TeamSaveData[])[0].staffIds = ["s1"] })
+        const slice = createScoutingSlice(h.set as never, h.getter)
+        slice.startScoutingMission("nobody")
+        expect((h.get() as unknown as GameSave).clubGoals).toEqual({ done: {} })
+        slice.startScoutingMission("fa1")
+        const s = h.get() as unknown as GameSave & S
+        expect(s.activeScoutingMission).toMatchObject({ playerId: "fa1" })
+        expect(s.clubGoals!.done.scout).toBe(10)
+        expect(s.toasts.map(t => t.message).join(" ")).toContain("Hire a scout and scout a player")
+    })
+
+    test("SMOKEA-04: signing a free agent ticks the signing goal at once; a sale to another club does not", () => {
+        const fa = { id: "fa1", nickname: "Free", role: "RIFLER" }
+        const h = harness(career({ players: [fa], contracts: [], academyPlayers: [] }))
+        const slice = createTransferContractSlice(h.set as never, h.getter)
+        const contract = { salaryPerWeek: 500, startWeek: 10, endWeek: 62, buyout: 0 }
+        const r = slice.transferPlayer("fa1", null, ME, 0, contract)
+        expect(r.message).toBe("Transfer successful")
+        const s = h.get() as unknown as GameSave & S
+        expect(s.clubGoals!.done.signing).toBe(10)
+        expect(s.toasts.map(t => t.message).join(" ")).toContain("Sign a player")
+        // The managed club selling: no goal check from this call.
+        const sold = harness(career({ players: [fa], contracts: [] }))
+        sold.set((d: S) => { (d.teams as TeamSaveData[])[0].rosterIds = ["fa1", "a", "b", "c", "d", "e"]; (d.teams as TeamSaveData[])[1].budget = 10_000 })
+        const sellSlice = createTransferContractSlice(sold.set as never, sold.getter)
+        expect(sellSlice.transferPlayer("fa1", ME, "x", 0, contract).message).toBe("Transfer successful")
+        expect((sold.get() as unknown as GameSave).clubGoals).toEqual({ done: {} })
     })
 })
 
