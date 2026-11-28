@@ -228,10 +228,15 @@ function onManagerLevelUp(game: GameLike, fromLevel: number, level: number): voi
     })
 }
 
-/** Record a gain in the capped XP log without changing the XP itself. */
+/** Entries of an XP log as saved; a damaged log (not a list) or a damaged entry reads as nothing. */
+export function managerXpLogEntries(log: unknown): ManagerXpEntry[] {
+    return Array.isArray(log) ? log.filter((e): e is ManagerXpEntry => !!e && typeof e === "object" && typeof (e as ManagerXpEntry).week === "number" && typeof (e as ManagerXpEntry).amount === "number") : []
+}
+
+/** Record a gain in the capped XP log without changing the XP itself. A damaged log is started again. */
 export function noteManagerXp(md: ManagerDetails, week: number, source: ManagerXpSource, amount: number): void {
     if (amount <= 0) return
-    const log: ManagerXpEntry[] = md.xpLog ?? (md.xpLog = [])
+    const log: ManagerXpEntry[] = Array.isArray(md.xpLog) ? md.xpLog : (md.xpLog = [])
     log.push({ week, source, amount })
     if (log.length > MANAGER_XP_LOG_CAP) log.splice(0, log.length - MANAGER_XP_LOG_CAP)
 }
@@ -272,7 +277,7 @@ export function managerTotalXp(md: Pick<ManagerDetails, "level" | "xp"> | null |
 export function managerXpInWeek(md: Pick<ManagerDetails, "xpLog"> | null | undefined, week: number): { total: number, bySource: Partial<Record<ManagerXpSource, number>> } {
     const bySource: Partial<Record<ManagerXpSource, number>> = {}
     let total = 0
-    for (const e of md?.xpLog ?? []) {
+    for (const e of managerXpLogEntries(md?.xpLog)) {
         if (e.week !== week) continue
         bySource[e.source] = (bySource[e.source] ?? 0) + e.amount
         total += e.amount

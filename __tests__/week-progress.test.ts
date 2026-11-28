@@ -92,6 +92,15 @@ describe("Progress block lines", () => {
         }
     })
 
+    test("SMOKED-06: a damaged XP log (not a list, or bad entries) reads as no sources, never a throw", () => {
+        for (const bad of [{ week: W } as never, "log" as never, 7 as never, [null, "x", { week: W + 1 }] as never]) {
+            const p = buildWeekProgress({ start: snap(W, prog()), end: snap(W + 1, prog({ xp: 1100 })), state: { managerDetails: md(3, 100, bad) } })!
+            expect(p.xp).toMatchObject({ gained: 100 })
+            expect(p.xp).not.toHaveProperty("sources")
+            expect(snapshotProgress({ currentWeek: W, teams: [], managerDetails: md(3, 100, bad) }, "me")).toMatchObject({ xpLogged: 0 })
+        }
+    })
+
     test("at the level cap only the amount shows", () => {
         const p = buildWeekProgress({ start: snap(W, prog({ level: MANAGER_LEVEL_CAP })), end: snap(W + 1, prog({ xp: 1100, level: MANAGER_LEVEL_CAP })), state: { managerDetails: md(MANAGER_LEVEL_CAP, 999) } })!
         expect(p.xp).toEqual({ gained: 100, level: MANAGER_LEVEL_CAP })

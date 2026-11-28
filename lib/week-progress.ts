@@ -15,7 +15,7 @@
  */
 
 import type { BoardObjective, GameSave, ManagerDetails, ManagerXpSource } from "@/engine/save-types"
-import { managerTotalXp, managerXpProgress } from "@/engine/manager-progression"
+import { managerTotalXp, managerXpLogEntries, managerXpProgress } from "@/engine/manager-progression"
 import { objectiveProgressNow, type ObjectiveProgressSource } from "@/engine/board-expectations"
 import { divisionWithPendingResults, playedInSplit, tablePosition } from "@/engine/season/regional-league"
 import { clubGoalsDoneInWeek } from "@/engine/club-goals"
@@ -62,7 +62,7 @@ export function snapshotProgress(source: ProgressSource, teamId: string): Progre
         const snap: ProgressSnapshot = md ? {
             xp: managerTotalXp(md),
             level: Math.max(1, md.level || 1),
-            xpLogged: (md.xpLog ?? []).filter(e => e.week === source.currentWeek).length,
+            xpLogged: managerXpLogEntries(md.xpLog).filter(e => e.week === source.currentWeek).length,
         } : {}
         const progressSource = { ...source, playerTeamId: teamId } as unknown as ObjectiveProgressSource
         const objectives = source.boardState && (!source.boardState.teamId || source.boardState.teamId === teamId) ? source.boardState.objectives ?? [] : []
@@ -249,7 +249,7 @@ export function buildWeekProgress(input: ProgressInput): ReportProgress | undefi
 function newLogEntries(log: ManagerDetails["xpLog"], logged: number, from: number, to: number): NonNullable<ManagerDetails["xpLog"]> {
     const out: NonNullable<ManagerDetails["xpLog"]> = []
     let seenInFrom = 0
-    for (const e of log ?? []) {
+    for (const e of managerXpLogEntries(log)) {
         if (e.week < from || e.week > Math.max(from, to)) continue
         if (e.week === from && seenInFrom++ < logged) continue
         out.push(e)
