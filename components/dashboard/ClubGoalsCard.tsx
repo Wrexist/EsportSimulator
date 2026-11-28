@@ -6,7 +6,7 @@ import { Check } from "lucide-react"
 import { useShallow } from "zustand/react/shallow"
 import { useGameStore } from "@/store/game-store"
 import { cn } from "@/lib/utils"
-import { liveText, t } from "@/lib/i18n"
+import { t, tRef } from "@/lib/i18n"
 import { restoreFirstSession } from "@/lib/first-session"
 import { clubGoalsView } from "@/engine/club-goals"
 import type { GameSave } from "@/engine/save-types"
@@ -60,11 +60,11 @@ export function ClubGoalsCard() {
             bodyClassName="px-4 pb-3 pt-2"
             className="border-line-strong"
         >
-            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{liveText(view.chapterTitleRef)}</p>
+            <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{tRef(view.chapterTitleRef)}</p>
             <ol className="space-y-0.5" aria-label={t("goals.list")}>
                 {view.goals.map(goal => {
-                    const title = liveText(goal.titleRef)
-                    const reason = liveText(goal.reasonRef)
+                    const title = tRef(goal.titleRef)
+                    const reason = tRef(goal.reasonRef)
                     const isNext = goal.id === nextId
                     const mark = (
                         <span aria-hidden="true" className={cn("flex h-4 w-4 shrink-0 items-center justify-center rounded-full border", goal.done ? "border-line-strong text-ink-3" : isNext ? "border-ink-1" : "border-line-strong")}>

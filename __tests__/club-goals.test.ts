@@ -12,12 +12,22 @@ import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
 import { HOME } from "@/locales/en/home"
 import type { GameSave, TeamSaveData } from "@/engine/save-types"
 import { produce } from "immer"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { registerLocale, setLocale } from "@/lib/i18n"
+import { newFirstSession } from "@/lib/first-session"
 import { switchClubManagement } from "@/engine/club-management"
 import { readFileSync } from "fs"
 import { join } from "path"
 import { PREMIUM_RANK } from "@/components/sponsorships/sponsor-tiers"
 import { createTeamFacilitiesSlice } from "@/store/slices/team-facilities-slice"
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
+
+// The Home card test below loads the store (no browser worker in Node).
+jest.mock("@/engine/worker/week-processor-bridge", () => {
+    const { WeekProcessorBridge } = require("@/engine/worker/week-processor-client")
+    return { weekProcessorBridge: new WeekProcessorBridge(() => { throw new Error("No browser worker in Node fixture") }) }
+})
 
 const ME = "me"
 type Over = Record<string, unknown>
@@ -519,5 +529,27 @@ describe("club goals: ticked at the action, not a week later", () => {
         const s = h.get() as unknown as GameSave & S
         expect(s.clubGoals!.done.coach).toBe(10)
         expect(s.toasts.map(t => t.message).join(" ")).toContain("Hire a coach")
+    })
+})
+
+describe("SMOKEC-01: the Home card is in the active language", () => {
+    beforeAll(() => registerLocale("de", JSON.parse(readFileSync(join(process.cwd(), "public", "locales", "de.json"), "utf8"))))
+    afterEach(() => setLocale("en"))
+
+    test("chapter name, goal titles and reasons render with the language, not the English kept for toasts", () => {
+        const { useGameStore } = jest.requireActual("@/store/game-store")
+        const { ClubGoalsCard } = jest.requireActual("@/components/dashboard/ClubGoalsCard")
+        const s = checked()
+        useGameStore.setState({ ...s, isInitialized: true, isLoading: false, activeMatchId: null, weekProgress: null, firstSession: { ...newFirstSession(), status: "dismissed" } } as never)
+        // A server render reads the store's initial state (the pattern of demo-edition.test.tsx).
+        const initial = { ...useGameStore.getInitialState() }
+        Object.assign(useGameStore.getInitialState(), useGameStore.getState())
+        setLocale("de")
+        let html = ""
+        try { html = renderToStaticMarkup(createElement(ClubGoalsCard)) } finally { Object.assign(useGameStore.getInitialState(), initial) }
+        expect(html).toContain("Fuß fassen")
+        expect(html).toContain("Einen Sponsor gewinnen")
+        expect(html).toContain("Ein Sponsor zahlt dem Verein jede Woche Geld.")
+        expect(html).not.toContain("Sign a sponsor")
     })
 })
