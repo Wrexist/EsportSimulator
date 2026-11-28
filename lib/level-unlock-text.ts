@@ -8,7 +8,7 @@
  * exactly what the level-up message says. Engine safe: no store, no React.
  */
 import { JOIN_REF, LIST_REF, liveText, tRef, type TextRef } from "./i18n"
-import type { LevelStep, LevelUnlock } from "@/engine/manager-unlocks"
+import { nextUnlockStep, type LevelStep, type LevelUnlock } from "@/engine/manager-unlocks"
 
 /** One unlock as a short noun phrase: "11 training slots a week", "Regional scouting", "clubs with reputation 40+". */
 export function unlockRef(u: LevelUnlock): TextRef {
@@ -73,11 +73,17 @@ export function levelUpMessageRef(info: LevelUpInfo): TextRef {
     return { key: JOIN_REF, params: { ...parts, sep: " " } }
 }
 
-/** The short toast for a level-up: "Manager level 3. Now open: 11 training slots a week." */
+/**
+ * The short toast for a level-up: "Manager level 3. Now open: 11 training
+ * slots a week." A level that opens nothing says what is next instead
+ * ("Manager level 4. Next: level 5 opens …."); at the cap, or with nothing
+ * left to open, just the head.
+ */
 export function levelUpToastRef(level: number, unlocks: readonly LevelUnlock[]): TextRef {
-    return unlocks.length
-        ? { key: "evn.mgrLevel.toast", params: { level, list: unlocksListRef(unlocks) } }
-        : { key: "evn.mgrLevel.head", params: { level } }
+    if (unlocks.length) return { key: "evn.mgrLevel.toast", params: { level, list: unlocksListRef(unlocks) } }
+    const head: TextRef = { key: "evn.mgrLevel.head", params: { level } }
+    const next = nextUnlockStep(level)
+    return next?.unlocks.length ? { key: JOIN_REF, params: { head, next: nextUnlockRef(next), sep: " " } } : head
 }
 
 const UNLOCK_KINDS = new Set(["trainingSlots", "scouting", "clubs"])

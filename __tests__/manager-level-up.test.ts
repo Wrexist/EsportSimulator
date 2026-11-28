@@ -5,7 +5,7 @@
  * the big moments give their XP once, never in Draft Cup or sandbox saves.
  */
 import { awardManagerXp, managerXpBlocked, ManagerProgression, settleManagerLevel, titleXpForTier } from "@/engine/manager-progression"
-import { levelLadderRows, levelUpUnlocks } from "@/engine/manager-unlocks"
+import { levelLadderRows, levelUpUnlocks, nextUnlockStep } from "@/engine/manager-unlocks"
 import { applyMatchManagerXP, isScrimMatch, matchManagerXpAmount } from "@/engine/processors/match-manager-xp"
 import { drawDueLeagueSplit, processLeagueWeek } from "@/engine/season/regional-league"
 import { processSeasonBoardReview } from "@/engine/board-expectations"
@@ -103,6 +103,23 @@ describe("the level-up message", () => {
         awardManagerXp(top, 1_000_000, "title")
         expect(top.managerDetails.level).toBe(20)
         expect(message(top)).toBe("Manager level 20.")
+    })
+
+    test("SMOKEA-02: the toast of a level that opens nothing says what is next; at the cap just the head", () => {
+        const g = career(3, 0)
+        awardManagerXp(g, ManagerProgression.getXPForLevel(4), "match")
+        expect(g.managerDetails.level).toBe(4)
+        const ev = levelUps(g)[0]
+        expect((ev.data as { unlocks: unknown[] }).unlocks).toEqual([])
+        expect(levelUpToastText(ev.data)).toBe("Manager level 4. Next: level 5 opens Regional scouting and clubs with reputation 40+.")
+        // A combined climb that opened nothing (the level-up-toasts helper builds it the same way).
+        let from = 1
+        while (from < 19 && !(levelUpUnlocks(from, from + 2).length === 0 && nextUnlockStep(from + 2))) from++
+        if (from < 19) {
+            const step = nextUnlockStep(from + 2)!
+            expect(levelUpToastText({ newLevel: from + 2, unlocks: [] })).toBe(`Manager level ${from + 2}. Next: level ${step.level} opens ${tRef(unlocksListRef(step.unlocks))}.`)
+        }
+        expect(levelUpToastText({ newLevel: 20, unlocks: [] })).toBe("Manager level 20.")
     })
 
     test("an old saved level-up keeps rendering as before", () => {
