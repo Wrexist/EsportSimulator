@@ -33,10 +33,17 @@ function weakest(list: Rated[]): Rated | undefined {
     return list.reduce<Rated | undefined>((w, r) => (!w || r.ovr < w.ovr ? r : w), undefined)
 }
 
+/** Distinct roles in a five (two riflers count once, as in engine/match/team-strength.ts). */
+function rolesCovered(five: Rated[]): number {
+    return new Set(five.map(r => r.role).filter(Boolean)).size
+}
+
 /**
  * NEWPLAYER-01: the swap that starts `playerId` (now on the bench) in place
- * of the weakest starter of his role, else the weakest starter. Null when he
- * already starts, is injured, or is not better than that starter.
+ * of the weakest starter of his role. NEWPLAYER-04: with no starter of his
+ * role, the starter he replaces is the one that keeps the most roles covered
+ * (a duplicated role before the club's only Entry), the weakest of those.
+ * Null when he already starts, is injured, or is not better than that starter.
  */
 export function startingSwapFor(rosterIds: string[], players: PlayerSaveData[], playerId: string, currentWeek?: number): LineupUpgrade | null {
     const benchIndex = rosterIds.indexOf(playerId)
@@ -47,7 +54,11 @@ export function startingSwapFor(rosterIds: string[], players: PlayerSaveData[], 
     const bench = rated.find(r => r.id === playerId)
     const starters = rated.filter(r => r.index < STARTERS)
     if (!bench || starters.length < STARTERS) return null
-    const target = weakest(starters.filter(s => s.role && s.role === bench.role)) ?? weakest(starters)
+    const sameRole = weakest(starters.filter(s => s.role && s.role === bench.role))
+    const coverageAfter = (s: Rated) => rolesCovered([...starters.filter(r => r !== s), bench])
+    const weaker = starters.filter(s => s.ovr < bench.ovr)
+    const bestCoverage = Math.max(...weaker.map(coverageAfter))
+    const target = sameRole ?? weakest(weaker.filter(s => coverageAfter(s) === bestCoverage))
     if (!target || bench.ovr <= target.ovr) return null
     return { benchId: bench.id, benchIndex: bench.index, benchOvr: bench.ovr, starterId: target.id, starterIndex: target.index, starterOvr: target.ovr }
 }

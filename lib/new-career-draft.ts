@@ -12,6 +12,8 @@ export interface NewCareerDraft {
     ctStep?: CreateTeamStep
     /** SMOKE-B-17: the career Create team just started; a reload reopens its roster builder instead of the wizard. */
     createdSaveId?: string
+    /** START-77: the seed of the world the club picker previews, so a reload shows the same squads. */
+    worldSeed?: number
 }
 export const CREATE_TEAM_STEPS = ['name', 'region', 'colors', 'difficulty', 'review'] as const
 export type CreateTeamStep = typeof CREATE_TEAM_STEPS[number]
@@ -27,6 +29,7 @@ export function normalizeCareerDraft(raw: unknown): NewCareerDraft | null {
     if (v.step === 'welcome' || v.step === 'team-select') result.step = v.step
     if (typeof v.ctStep === 'string' && (CREATE_TEAM_STEPS as readonly string[]).includes(v.ctStep)) result.ctStep = v.ctStep
     if (typeof v.createdSaveId === 'string' && v.createdSaveId.length > 0 && v.createdSaveId.length < 200) result.createdSaveId = v.createdSaveId
+    if (Number.isInteger(v.worldSeed) && v.worldSeed! > 0 && v.worldSeed! < 2 ** 32) result.worldSeed = v.worldSeed
     const c = v.custom
     if (c && typeof c.name === 'string' && typeof c.shortName === 'string' && Object.hasOwn(DIFFICULTY_SETTINGS, c.difficulty) && Object.hasOwn(REGION_INFO, c.region)) {
         const color = (s: unknown) => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s) ? s : '#3B82F6'
