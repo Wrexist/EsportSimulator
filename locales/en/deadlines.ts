@@ -1,13 +1,13 @@
 /**
  * Decision deadlines (engine/decision-deadlines.ts): the note every open
- * decision ends with, "If you don't answer by Week 9, the club …". Each
+ * decision ends with, "If you don't answer by week 9, the club …". Each
  * consequence completes that sentence with the club as its subject;
  * {{name}} is the player concerned. In a pro career (dl.noteYou) the
  * subject is the player, "you".
  */
 export const DEADLINES = {
-    "dl.note": "If you don't answer by Week {{week}}, the club {{consequence}}.",
-    "dl.noteYou": "If you don't answer by Week {{week}}, you {{consequence}}.",
+    "dl.note": "If you don't answer by week {{week}}, the club {{consequence}}.",
+    "dl.noteYou": "If you don't answer by week {{week}}, you {{consequence}}.",
     "dl.thePlayer": "the player",
     "dl.c.lapse": "lets it lapse",
     "dl.c.goesWith": "goes with “{{choice}}”",

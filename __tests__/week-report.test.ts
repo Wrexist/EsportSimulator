@@ -108,7 +108,7 @@ describe("report view", () => {
     }
 
     test("one headline sentence from the biggest real changes", () => {
-        expect(weekHeadline(report)).toBe("Beat Nemesis 2–1, climbed 2 places to #14 and DimQQ's AWP +2 from flick camp.")
+        expect(weekHeadline(report)).toBe("Beat Nemesis 2\u2060–\u20601, climbed 2 places to #14 and DimQQ's AWP +2 from flick camp.")
     })
 
     test("player rows read change · cause; money lines add up", () => {

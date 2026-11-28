@@ -19,6 +19,11 @@ import { divisionName, stageName } from "@/lib/display-names"
 
 type Rule = [RegExp, (m: RegExpMatchArray) => string]
 
+/** English archetype label → its key ("Professional" → arch.PROFESSIONAL.label), from the English table. */
+const ARCHETYPE_BY_LABEL = new Map(Object.entries(EN as Record<string, string>).filter(([k]) => /^arch\.[A-Z]+\.label$/.test(k)).map(([k, v]) => [v, k]))
+// The labels are plain words ("Professional", "Hothead"): no regex characters to escape.
+const ARCHETYPE_FACTOR = new RegExp(`^(${[...ARCHETYPE_BY_LABEL.keys()].join("|")}) ([+−-]\\d+%)$`)
+
 let reverse: Map<string, string> | null = null
 
 function reverseIndex(): Map<string, string> {
@@ -41,8 +46,8 @@ const RULES: Rule[] = [
     [/^Recovered from (.+)$/, m => t("svd.p.recovered", { injury: segment(m[1]) })],
     [/^Contract extended to week (\d+)$/, m => t("svd.p.extended", { week: m[1] })],
     [/^Contract now ends week (\d+)$/, m => t("svd.p.endsWeek", { week: m[1] })],
-    [/^If you don't answer by Week (\d+), the club (.+)\.$/, m => t("dl.note", { week: m[1], consequence: segment(m[2]) })],
-    [/^If you don't answer by Week (\d+), you (.+)\.$/, m => t("dl.noteYou", { week: m[1], consequence: segment(m[2]) })],
+    [/^If you don't answer by [Ww]eek (\d+), the club (.+)\.$/, m => t("dl.note", { week: m[1], consequence: segment(m[2]) })],
+    [/^If you don't answer by [Ww]eek (\d+), you (.+)\.$/, m => t("dl.noteYou", { week: m[1], consequence: segment(m[2]) })],
     [/^Unanswered: (.+)$/, m => t("svd.p.unanswered", { what: segment(m[1]) })],
     [/^Staff answered: (.+)$/, m => t("svd.p.staffAnswered", { what: segment(m[1]) })],
     [/^Drill: (.+)$/, m => t("svd.p.drill", { drill: segment(m[1]) })],
@@ -52,7 +57,8 @@ const RULES: Rule[] = [
     [/^Beat (.+) (\d+[–-]\d+)$/, m => t("svd.p.beat", { opp: m[1], score: m[2] })],
     [/^Lost to (.+) (\d+[–-]\d+)$/, m => t("svd.p.lostTo", { opp: m[1], score: m[2] })],
     [/^(\d+) rest days?$/, m => plural(Number(m[1]), "svd.p.restDays")],
-    [/^coach ×([\d.]+)$/, m => t("svd.p.coach", { x: m[1] })],
+    // I18N-13: the factor with the language's decimal mark ("×1,15").
+    [/^coach ×([\d.]+)$/, m => t("svd.p.coach", { x: formatDecimal(Number(m[1]), 2) })],
     [/^training facility L(\d+)$/, m => t("svd.p.trainingFacility", { level: m[1] })],
     [/^recovery room L(\d+)$/, m => t("svd.p.recoveryRoom", { level: m[1] })],
     [/^mentored ([+−-]\d+%)$/, m => t("svd.p.mentored", { pct: m[1] })],
@@ -176,6 +182,8 @@ const RULES: Rule[] = [
     [/^Team is INSOLVENT\. This is week (\d+) of 8 consecutive insolvent settlements before the club disbands\. Restore a positive balance by a weekly settlement to reset this counter\.$/, m => t("evn.budget.INSOLVENT", { week: m[1] })],
     // "Unhappy player (ace)": a label with a name in brackets.
     [/^(.+) \(([^()]+)\)$/, m => `${segment(m[1])} (${m[2]})`],
+    // I18N-13: a training cause's archetype factor ("Professional +20%") is the archetype, not a club tier of the same English.
+    [ARCHETYPE_FACTOR, m => `${t(ARCHETYPE_BY_LABEL.get(m[1])!)} ${localNumber(m[2])}`],
     // "AWP +0.3", "Leader +10%": a label with a signed number.
     [/^(.+?) ([+−-][\d.]+%?)$/, m => `${segment(m[1])} ${localNumber(m[2])}`],
 ]

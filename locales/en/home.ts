@@ -71,7 +71,7 @@ export const HOME = {
     "home.eyebrowDay": "Season {{season}} · Week {{week}} · Day {{day}}",
     "home.title": "Club overview",
     "home.worldRank": "World rank",
-    "home.seasonRecord": "Season, all matches",
+    "home.seasonRecord": "Season, official matches",
     "home.squadStatus": "Squad status",
     "home.squad": "Squad",
     "home.starter": "Starter",
@@ -332,4 +332,6 @@ export const HOME = {
     "rivalry.intensity.FIERCE": "fierce",
     "topbar.moreHubs": "More sections",
     "decisions.offerDetailOne": "Answer it in your inbox",
+    "home.runwayLong": "Runway 2+ years",
+    "home.onPace": "on pace for {{value}}",
 } as const

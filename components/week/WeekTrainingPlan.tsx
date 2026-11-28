@@ -79,8 +79,9 @@ export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetF
             }
             padded={false}
         >
+            {/* HOME-15: narrow enough for the ~840px column at 1280 (the Gains cell wraps), so Morale and XP stay in view. */}
             <div id="training-focus" className="scroll-mt-24 overflow-x-auto">
-                <table data-slot="table" className="w-full min-w-[960px] border-collapse text-left">
+                <table data-slot="table" className="w-full min-w-[760px] border-collapse text-left">
                     <thead data-slot="table-header">
                         <tr className="border-b border-line">
                             <th data-slot="table-head" className="pl-4">{t("tr.col.player")}</th>
@@ -116,7 +117,7 @@ export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetF
                                             <span className="text-sm text-ink-2">{t("tr.wp.retraining", { role: retraining.targetRole.toUpperCase(), done: retraining.weeksCompleted, total: retraining.totalWeeks })}</span>
                                         ) : (
                                             <Select value={value} onValueChange={val => onSetFocus(p.id, val)}>
-                                                <SelectTrigger className="h-9 w-[190px] text-sm" aria-label={t("tr.wp.focusAria", { name: p.nickname })}>
+                                                <SelectTrigger className="h-9 w-44 text-sm" aria-label={t("tr.wp.focusAria", { name: p.nickname })}>
                                                     <SelectValue>{focusLabel(value)}</SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent>

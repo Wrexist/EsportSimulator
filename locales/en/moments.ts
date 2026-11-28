@@ -23,7 +23,7 @@ export const MOMENTS = {
     "mo.runScore": "Run score",
     "mo.breakdownNext": "The breakdown comes next",
 
-    "mo.toDashboard": "To the dashboard",
+    "mo.toDashboard": "Go to Home",
     "mo.boardBrief": "Board brief",
     "mo.welcome": "Welcome to {{team}}",
     "mo.welcomeClub": "Welcome to the club",

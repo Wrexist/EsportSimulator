@@ -5,7 +5,7 @@
  */
 
 import type { ChangeEntry } from "@/lib/week-changes"
-import { causeText, fmtDelta, formatMoney, moneyNet, signedDelta, weekHeadline, type WeekReport } from "@/lib/week-report"
+import { causeText, fmtDelta, formatMoney, moneyNet, officialMatches, signedDelta, weekHeadline, type WeekReport } from "@/lib/week-report"
 import { choiceLabel } from "@/components/inbox/inbox-model"
 import { getLocale, isTextRef, t, tn, tRef } from "@/lib/i18n"
 import { storedText } from "@/lib/stored-text"
@@ -145,7 +145,8 @@ export function moneyLines(report: WeekReport): { income: MoneyLine[]; expenses:
 
 export interface TeamRow { label: string; change: string; cause: string; tone: Tone }
 
-export function teamRows(report: WeekReport): TeamRow[] {
+/** `withBoard`: false when the board is not the player's to answer to (MODES-02: a pro career, a Draft Cup). */
+export function teamRows(report: WeekReport, withBoard = true): TeamRow[] {
     const club = report.changes.filter(e => e.subjectId === report.teamId && e.kind !== "money")
     const rows: TeamRow[] = []
     const group = (kind: string, label: string) => club.filter(e => e.kind === kind && e.label === label)
@@ -162,7 +163,7 @@ export function teamRows(report: WeekReport): TeamRow[] {
     }
     for (const [kind, label, key] of [["board", "Board confidence", "svd.boardConfidence"], ["chemistry", "Chemistry", "svd.chemistry"], ["reputation", "Reputation", "svd.reputation"]] as const) {
         const list = group(kind, label)
-        if (!list.length) continue
+        if (!list.length || (kind === "board" && !withBoard)) continue
         const net = list.reduce((s, e) => s + e.delta, 0)
         if (Math.abs(net) < 0.05 && !list.some(e => Math.abs(e.delta) >= 0.5)) continue
         rows.push({ label: t(key), change: signedDelta(net), cause: causeParts(list, list.length > 1), tone: toneOf(kind, net) })
@@ -201,10 +202,20 @@ export function unansweredRows(report: WeekReport): { label: string; outcome: st
     }))
 }
 
+/** The week's official record; scrims are practice, as on Home's season record (HOME-04, NEWPLAYER-08). */
 export function resultsLabel(report: WeekReport): string {
-    if (report.matches.length === 0) return t("lastWeek.noMatches")
-    const w = report.matches.filter(m => m.won).length
-    return `${w}–${report.matches.length - w}`
+    const official = officialMatches(report)
+    if (official.length === 0) return t("lastWeek.noMatches")
+    const w = official.filter(m => m.won).length
+    return `${w}–${official.length - w}`
+}
+
+/** "2 matches · 1 scrim": what the record counts and the scrims next to it; null without any. */
+export function matchCountText(report: WeekReport): string | null {
+    const official = officialMatches(report).length
+    const scrims = report.matches.length - official
+    const parts = [official ? tn("wr.kpi.matches", official) : "", scrims ? tn("wr.kpi.scrims", scrims) : ""].filter(Boolean)
+    return parts.length ? parts.join(" · ") : null
 }
 
 /** The report's headline in the active language (the save keeps the English one). */
