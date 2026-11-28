@@ -1,11 +1,12 @@
 /**
  * Weekly inbox digest (Phase 4.9).
  *
- * Low-value notices (level-ups, milestones, booking confirmations, match-day
- * reminders, tournament registrations, a player back from injury…) are folded
- * into one "Club round-up" message per week instead of each taking an inbox
- * row. Messages the manager needs (offers, contracts, injuries, the board,
- * scouting reports, sponsor deals, results that matter) stay on their own.
+ * Low-value notices (player and staff level-ups, milestones, booking
+ * confirmations, match-day reminders, tournament registrations, a player back
+ * from injury…) are folded into one "Club round-up" message per week instead
+ * of each taking an inbox row. Messages the manager needs (offers, contracts,
+ * injuries, the board, scouting reports, sponsor deals, results that matter,
+ * a manager level-up and what it opened) stay on their own.
  *
  * The digest rolls: while it is unread, later weeks add to it; once read, the
  * next fold starts a new one. Folded events stay in the log (read, tagged
@@ -40,7 +41,6 @@ export function isDigestible(e: GameEventSaveData): boolean {
     switch (type) {
         case "PLAYER_LEVEL_UP":
         case "STAFF_LEVEL_UP":
-        case "MANAGER_LEVEL_UP":
         case "MILESTONE":
         case "TRAINING_START":
         case "TRAINING_CANCEL":
@@ -51,6 +51,9 @@ export function isDigestible(e: GameEventSaveData): boolean {
         case "TEAM_UPDATE": return !id.startsWith("activity_unaffordable_")
         // Follower milestones (fan requests carry choices).
         case "FAN": return true
+        // A manager level-up (MANAGER_LEVEL_UP) keeps its own row: it says what the
+        // level opened. Old tick level-ups saved as CAREER_UPDATE still fold, and
+        // events already folded in an older save stay in their round-up.
         case "CAREER_UPDATE": return id.startsWith("mgr_lvl_")
         // Match-day reminders and "the tournament has started".
         case "TOURNAMENT": return id.startsWith("upcoming_match_") || id.startsWith("tourney_start_")
