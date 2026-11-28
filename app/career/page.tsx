@@ -18,7 +18,8 @@ import { AchievementsCard } from "@/components/career/AchievementsCard"
 import { LegacyGoalsPanel } from "@/components/career/LegacyGoalsPanel"
 import { ClubTimelinePanel, ReputationPanel, stintTitles } from "@/components/career/ManagerRecord"
 import { ProCareerPanel } from "@/components/pro/ProCareerPanel"
-import { managerXpBlocked, managerXpProgress } from "@/engine/manager-progression"
+import { managerXpProgress } from "@/engine/manager-progression"
+import { careerLevelPanel } from "@/components/career/career-level-panel"
 import { levelLadderRows } from "@/engine/manager-unlocks"
 import { unlockLabel } from "@/lib/level-unlock-text"
 import type { SaveSlotMetadata } from "@/engine/save-types"
@@ -47,7 +48,7 @@ export default function CareerPage() {
     const router = useRouter()
     const {
         playerTeamId, currentWeek, eventsLog, saveId: currentSaveId,
-        listSaves, switchSave, deleteSaveInSlot, managerDetails, teams, hydrated, isLoading, proActive, xpBlocked,
+        listSaves, switchSave, deleteSaveInSlot, managerDetails, teams, hydrated, isLoading, proActive, levelPanel,
     } = useGameStore(useShallow(state => ({
         hydrated: state._hasHydrated,
         isLoading: state.isLoading,
@@ -63,7 +64,8 @@ export default function CareerPage() {
         // Audit 17 MODES-15: a pro is not the manager: no manager level, reputation or legacy goals.
         proActive: !!state.proCareer && state.proCareer.retiredWeek == null,
         // A sandbox career earns no manager XP: no XP bar or "XP to level" promise, the ladder stays.
-        xpBlocked: managerXpBlocked(state),
+        // A Draft Cup or Weekly Challenge run has no level panel at all (components/career/career-level-panel.ts).
+        levelPanel: careerLevelPanel(state),
     })))
 
     const [saves, setSaves] = useState<SaveSlotMetadata[]>([])
@@ -131,6 +133,7 @@ export default function CareerPage() {
     const level = xpProgress.level
     const team = teams.find(t => t.id === playerTeamId)
     const seasons = Math.max(1, Math.floor((currentWeek - 1) / 52) + 1)
+    const xpBlocked = levelPanel !== "full"
 
     return (
         <div className="mx-auto max-w-[1600px] space-y-5 pb-16">
@@ -151,7 +154,7 @@ export default function CareerPage() {
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_440px]">
                 <div className="min-w-0 space-y-4">
-                    {proActive ? <ProCareerPanel /> : <Panel title={t("car.levelN", { level })} actions={xpBlocked && !xpProgress.atCap ? undefined : <span className="text-xs tabular-nums text-ink-3">{xpProgress.atCap ? t("car.levelCap") : t("car.xpToLevel", { xp: xpProgress.xpToNext.toLocaleString(intlLocale()), level: level + 1 })}</span>}>
+                    {proActive ? <ProCareerPanel /> : levelPanel === "none" ? null : <Panel title={t("car.levelN", { level })} actions={xpBlocked && !xpProgress.atCap ? undefined : <span className="text-xs tabular-nums text-ink-3">{xpProgress.atCap ? t("car.levelCap") : t("car.xpToLevel", { xp: xpProgress.xpToNext.toLocaleString(intlLocale()), level: level + 1 })}</span>}>
                         {!xpBlocked && <Meter value={xpProgress.pct} label={t("car.xpNextAria")} tone="neutral" showValue={false} trackClassName="w-full h-2" />}
                         <p className={cn("text-xs text-ink-3", !xpBlocked && "mt-2")}>{t(xpBlocked ? "car.xpSandbox" : "car.xpNote")}</p>
                         <ol aria-label={t("car.ladderAria")} className="mt-3 space-y-1 border-t border-line pt-3">
