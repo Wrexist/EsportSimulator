@@ -12,6 +12,7 @@ import { useGameStore } from "@/store/game-store"
 import { Panel } from "@/src/components/ui/Panel"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { weekNumberText } from "@/lib/season-week"
 import { nextTalkWeek, talkBlock, talkMemory, TALK_KINDS, type TalkKind, type TalkOutcome } from "@/engine/player-talks"
 import type { PlayerSaveData } from "@/engine/save-types"
 
@@ -30,6 +31,8 @@ export function TalkPanel({ player }: { player: PlayerSaveData }) {
     const remembered = memory[memory.length - 1]
     const next = nextTalkWeek(player)
     const waiting = currentWeek < next
+    /** Weeks as the calendar shows them (HOME-22): the season's week, the season named when it differs. */
+    const nextText = weekNumberText(next, currentWeek)
 
     const talk = (kind: TalkKind) => {
         const result = talkToPlayer(player.id, kind)
@@ -43,17 +46,17 @@ export function TalkPanel({ player }: { player: PlayerSaveData }) {
     ].filter(Boolean).join(" · ")
 
     return (
-        <Panel title={t("talk.title")} actions={<span className="text-xs text-ink-3">{waiting ? t("talk.nextWeek", { week: next }) : t("talk.ready")}</span>}>
+        <Panel title={t("talk.title")} actions={<span className="text-xs text-ink-3">{waiting ? t("talk.nextWeek", { week: nextText }) : t("talk.ready")}</span>}>
             <p className="text-sm text-ink-2">{t("talk.intro", { name: player.nickname })}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
                 {TALK_KINDS.map(kind => {
                     const block = talkBlock(player, kind, team.id, team.rosterIds, currentWeek)
                     return (
                         <Button key={kind} variant="outline" disabled={!!block} onClick={() => talk(kind)}
-                            title={block ? t(`talk.block.${block}`, { week: next }) : t(`talk.kind.${kind}.hint`)}
+                            title={block ? t(`talk.block.${block}`, { week: nextText }) : t(`talk.kind.${kind}.hint`)}
                             className="h-auto flex-col items-start gap-0.5 px-3 py-2.5 text-left">
                             <span className="text-sm font-semibold text-ink-1">{t(`talk.kind.${kind}`)}</span>
-                            <span className="whitespace-normal text-xs font-normal text-ink-3">{block ? t(`talk.block.${block}`, { week: next }) : t(`talk.kind.${kind}.hint`)}</span>
+                            <span className="whitespace-normal text-xs font-normal text-ink-3">{block ? t(`talk.block.${block}`, { week: nextText }) : t(`talk.kind.${kind}.hint`)}</span>
                         </Button>
                     )
                 })}
@@ -67,7 +70,7 @@ export function TalkPanel({ player }: { player: PlayerSaveData }) {
             )}
             {!last && remembered && (
                 <p className="mt-4 border-t border-line pt-3 text-xs text-ink-3">
-                    {t("talk.remembers", { talk: t(`talk.kind.${remembered.kind}`), week: remembered.week, reaction: t(`talk.reaction.${remembered.reaction}`) })}
+                    {t("talk.remembers", { talk: t(`talk.kind.${remembered.kind}`), week: weekNumberText(remembered.week, currentWeek), reaction: t(`talk.reaction.${remembered.reaction}`) })}
                 </p>
             )}
             <p className="mt-3 text-xs leading-relaxed text-ink-3">{t("talk.rules")}</p>
