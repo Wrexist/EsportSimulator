@@ -3,6 +3,7 @@
  * testable logic behind SQUAD-76, NEWPLAYER-17 and NEWPLAYER-18.
  */
 import { historyEventName, historyStageName } from "@/components/player/PlayerMatchHistory"
+import { keptMarketSelection } from "@/components/transfer/MarketBoard"
 
 jest.mock("@/engine/worker/week-processor-bridge", () => ({ weekProcessorBridge: {} }))
 
@@ -21,5 +22,17 @@ describe("SQUAD-76: the profile's match history names the event", () => {
         expect(historyStageName("Semi-final 2")).toBe("Semi-finals")
         expect(historyStageName("Swiss Round 3 (0-2)")).toBe("Swiss round 3 (0–2)")
         expect(historyStageName("CIS Division 4 · Round 7")).toBe("CIS Division 4 · Round 7")
+    })
+})
+
+describe("NEWPLAYER-17: the deal panel drops a pick the new filters leave out", () => {
+    const onMarket = (id: string) => id !== "retired"
+    test("kept under the same filters, or while the player is still listed; dropped otherwise", () => {
+        const pick = { id: "braza", filters: "|ALL|all" }
+        expect(keptMarketSelection(pick, "|ALL|all", onMarket, () => false)).toBe("braza")
+        expect(keptMarketSelection(pick, "|SUPPORT|free", onMarket, () => true)).toBe("braza")
+        expect(keptMarketSelection(pick, "|SUPPORT|free", onMarket, () => false)).toBeNull()
+        expect(keptMarketSelection({ id: "retired", filters: "x" }, "x", onMarket, () => true)).toBeNull()
+        expect(keptMarketSelection(null, "x", onMarket, () => true)).toBeNull()
     })
 })
