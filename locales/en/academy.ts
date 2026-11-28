@@ -14,7 +14,7 @@ export const ACADEMY = {
     "ac.drill.clutch_pit": "1v1 Duels",
     "ac.drill.zen_rest": "Active Recovery",
     "ac.level.1": "Youth Camp",
-    "ac.level.2": "Development Center",
+    "ac.level.2": "Development Centre",
     "ac.level.3": "Elite Academy",
     "ac.level.4": "Esports Institute",
     "ac.level.5": "Legacy Factory",

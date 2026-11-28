@@ -139,9 +139,9 @@ export const SETTINGS = {
     "settings.deleteAllConfirm": "Delete all careers",
     "settings.deleteAllButton": "Delete all…",
     "settings.aboutHint": "Credits and the open-source components the game is built with.",
-    "settings.licenses": "Licenses",
-    "settings.licensesTitle": "Third-party licenses",
-    "settings.licensesBody": "Built with these open-source components. Full license texts ship in <file>THIRD_PARTY_LICENSES.txt</file> next to the executable.",
+    "settings.licenses": "Licences",
+    "settings.licensesTitle": "Third-party licences",
+    "settings.licensesBody": "Built with these open-source components. Full licence texts ship in <file>THIRD_PARTY_LICENSES.txt</file> next to the executable.",
     "common.close": "Close",
 
     "settings.toast.copied": "Copied",

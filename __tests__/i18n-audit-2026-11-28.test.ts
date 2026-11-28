@@ -128,3 +128,23 @@ describe("I18N-14: English screens say squad, not roster", () => {
         expect(storedText("issues the standard squad shake-up warning")).toBe(files.de["dl.c.losing_run"])
     })
 })
+
+describe("I18N-15: English uses British spelling", () => {
+    test("centre, organisation, defence, licence", () => {
+        const en = EN as Record<string, string>
+        expect(en["ac.level.2"]).toBe("Development Centre")
+        expect(en["fac.TRAINING.name"]).toBe("Performance Centre")
+        expect(en["job.titleFolded"]).toBe("Organisation dissolved")
+        expect(en["settings.licensesTitle"]).toBe("Third-party licences")
+        // The shipped file keeps its name.
+        expect(en["settings.licensesBody"]).toContain("THIRD_PARTY_LICENSES.txt")
+        const american = Object.entries(en).filter(([k, v]) => !k.startsWith("svd.") && /\b(Center|[Oo]rganization|Defense|[Ll]icenses?)\b/.test(v.replace(/<file>[^<]*<\/file>/g, ""))).map(([k]) => k)
+        expect(american).toEqual([])
+    })
+
+    test("a ledger line saved with the old spelling still translates", () => {
+        setLocale("de")
+        expect(storedText("Performance Center: construction")).toBe(storedText("Performance Centre: construction"))
+        expect(storedText("Performance Center: construction")).toContain(files.de["fac.TRAINING.name"])
+    })
+})

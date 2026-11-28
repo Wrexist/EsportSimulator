@@ -37,7 +37,7 @@ export const FEED = {
     "commentary.ROUND_WIN_T.11": "Round goes the way of the attackers.",
     "commentary.ROUND_WIN_CT.0": "Round won by Counter-Terrorists.",
     "commentary.ROUND_WIN_CT.1": "CTs hold the line.",
-    "commentary.ROUND_WIN_CT.2": "Defense stands strong.",
+    "commentary.ROUND_WIN_CT.2": "Defence stands strong.",
     "commentary.ROUND_WIN_CT.3": "The Counter-Terrorists lock it down.",
     "commentary.ROUND_WIN_CT.4": "CT side shuts the door.",
     "commentary.ROUND_WIN_CT.5": "The defence holds firm for the round.",
@@ -46,7 +46,7 @@ export const FEED = {
     "commentary.ROUND_WIN_CT.8": "The defenders read it perfectly.",
     "commentary.ROUND_WIN_CT.9": "CTs put another round on the board.",
     "commentary.ROUND_WIN_CT.10": "The retake pays off for the CT side.",
-    "commentary.ROUND_WIN_CT.11": "Defense wins this exchange.",
+    "commentary.ROUND_WIN_CT.11": "Defence wins this exchange.",
 
     "feed.roundEnd": "{{team}} · {{line}}",
     "feed.buy": "{{team}}: {{buy}}",

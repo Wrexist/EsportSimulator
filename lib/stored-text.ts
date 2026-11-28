@@ -94,7 +94,7 @@ const RULES: Rule[] = [
     [/^Youth Academy — Upgrade to Level (\d+)$/, m => t("svd.p.academyUpgrade", { level: m[1] })],
     [/^(\w+) Facility — Upgrade to Level (\d+)$/, m => t("svd.p.facilityUpgrade", { facility: known(`fac.${m[1]}.name`, m[1]), level: m[2] })],
     [/^(\w+) Facility — Construction$/, m => t("svd.p.facilityBuild", { facility: known(`fac.${m[1]}.name`, m[1]) })],
-    // SQUAD-26: rows since then keep the English the key gives ("Performance Center: construction").
+    // SQUAD-26: rows since then keep the English the key gives ("Performance Centre: construction").
     [/^(.+): upgrade to level (\d+)$/, m => t("svd.p.facilityUpgrade", { facility: segment(m[1]), level: m[2] })],
     [/^(.+): construction$/, m => t("svd.p.facilityBuild", { facility: segment(m[1]) })],
     [/^Activity income: (.+)$/, m => t("svd.p.activityIncome", { name: segment(m[1]) })],
@@ -194,6 +194,8 @@ const LEGACY_CHOICES: Record<string, string> = {
     "Roster Shakeup Warning": "rnd.c.shakeup",
     // Deadline consequence written before "roster" became "squad" (I18N-14).
     "issues the standard roster shakeup warning": "dl.c.losing_run",
+    // Ledger lines written before the British spelling (I18N-15): "Performance Center: construction".
+    "Performance Center": "fac.TRAINING.name",
     "Host Fan Meetup": "rnd.c.fanMeet",
     "Social Media Campaign": "rnd.c.social",
     "Focus purely on practice": "rnd.c.practice",

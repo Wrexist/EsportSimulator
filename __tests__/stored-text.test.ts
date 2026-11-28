@@ -45,7 +45,7 @@ describe("storedText", () => {
         const role = tRefEn({ key: "svd.p.roleTraining", params: { name: "glib86rus", role: { key: "tr.role.entry" } } })
         const drill = tRefEn({ key: "svd.p.weaponDrill", params: { drill: { key: "tr.w.drill.PISTOL_HEADSHOTS" }, name: "glib86rus" } })
         expect([build, gear, role, drill]).toEqual([
-            "Performance Center: construction",
+            "Performance Centre: construction",
             "Equipment purchase: Standard Gaming Mouse",
             "Role training: glib86rus → Entry fragger",
             "Weapon drill: Pistol Precision (glib86rus)",
