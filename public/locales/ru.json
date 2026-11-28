@@ -7724,5 +7724,6 @@
  "ach.UNLUCKY.name": "Разбитое сердце",
  "ach.UNLUCKY.desc": "Проиграй гранд-финал на карте, которая закончилась 14-16 в овертайме",
  "ach.REDEMPTION.name": "Искупление",
- "ach.REDEMPTION.desc": "Выиграй Major в сезоне после поражения в гранд-финале Major"
+ "ach.REDEMPTION.desc": "Выиграй Major в сезоне после поражения в гранд-финале Major",
+ "player.profileAria": "Профиль: {{name}}"
 }

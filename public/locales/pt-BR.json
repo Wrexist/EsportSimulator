@@ -7482,5 +7482,6 @@
  "ach.UNLUCKY.name": "Coração partido",
  "ach.UNLUCKY.desc": "Perca uma grande final em um mapa que termina 14-16 na prorrogação",
  "ach.REDEMPTION.name": "Redenção",
- "ach.REDEMPTION.desc": "Vença um Major na temporada seguinte a uma derrota em grande final de Major"
+ "ach.REDEMPTION.desc": "Vença um Major na temporada seguinte a uma derrota em grande final de Major",
+ "player.profileAria": "Perfil de {{name}}"
 }

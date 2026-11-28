@@ -388,4 +388,5 @@ export const PLAYER = {
     "player.biddersNone": "No club can afford his fee and wage right now, so no bids will come until that changes.",
     "player.bidders.one": "{{count}} club could bid for him this week.",
     "player.bidders.other": "{{count}} clubs could bid for him this week.",
+    "player.profileAria": "{{name}} profile",
 } as const

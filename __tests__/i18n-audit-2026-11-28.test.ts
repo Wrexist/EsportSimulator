@@ -8,6 +8,9 @@ import { liveText, registerLocale, setLocale, t } from "@/lib/i18n"
 import { storedText } from "@/lib/stored-text"
 import { ACHIEVEMENTS } from "@/engine/steam-service"
 import { EN } from "@/locales/en"
+import React from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { Flag } from "@/src/components/ui/Flag"
 
 const LANGS = ["de", "es", "fr", "pl", "pt-BR", "ru"] as const
 const locale = (code: string) => JSON.parse(readFileSync(join(__dirname, "..", "public", "locales", `${code}.json`), "utf8")) as Record<string, string>
@@ -52,5 +55,19 @@ describe("I18N-01: achievement names and descriptions are translated", () => {
         setLocale("ru")
         expect(storedText(message)).toBe("Достижение открыто: Первая победа")
         expect(t("ach.UNDERDOG.desc")).toBe(files.ru["ach.UNDERDOG.desc"])
+    })
+})
+
+describe("I18N-12: smaller hard-coded English", () => {
+    test("the player profile's accessible name and a region flag's tooltip follow the language", () => {
+        setLocale("de")
+        expect(t("player.profileAria", { name: "gl3ro" })).toBe("Profil von gl3ro")
+        const asia = renderToStaticMarkup(React.createElement(Flag, { code: "ASIA" }))
+        expect(asia).toContain(`title="${files.de["tm.region.ASIA"]}"`)
+        expect(renderToStaticMarkup(React.createElement(Flag, { code: "OCE", showName: true }))).toContain(files.de["tm.region.OCEANIA"])
+        // A country keeps its country name.
+        expect(renderToStaticMarkup(React.createElement(Flag, { code: "Sweden" }))).toContain('title="Schweden"')
+        setLocale("en")
+        expect(renderToStaticMarkup(React.createElement(Flag, { code: "ASIA" }))).toContain(`title="${EN["tm.region.ASIA"]}"`)
     })
 })
