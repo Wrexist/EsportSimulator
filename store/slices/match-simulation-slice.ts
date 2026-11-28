@@ -75,7 +75,7 @@ import {
 } from "@/store/utils/helpers"
 
 import { persistCommittedMatch } from "@/lib/live-checkpoint-store"
-import { divisionRef, eventText, newsText } from "@/lib/news-ref"
+import { cupRunRef, divisionRef, eventText, newsText } from "@/lib/news-ref"
 import { eventDisplayName } from "@/lib/tournament-instances"
 import { sideScore } from "@/lib/week-changes"
 import { matchFatigueCost } from "@/lib/balance-tuning"
@@ -626,7 +626,8 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
                 // The body names the competition (HOME-10): "… in CIS Division 5".
                 const division = match.tournamentId?.startsWith("league_") ? match.stage?.split(" · ")[0]?.trim() : undefined
                 const eventTournament = state.tournaments.find(tm => tm.id === match.tournamentId)
-                const event: TextParam | undefined = division ? divisionRef(division) : eventTournament?.name ? eventDisplayName(eventTournament.name) : undefined
+                // SMOKEB-01: a cup run's own cup is named in the reader's language.
+                const event: TextParam | undefined = division ? divisionRef(division) : cupRunRef(eventTournament) ?? (eventTournament?.name ? eventDisplayName(eventTournament.name) : undefined)
                 state.newsFeed.unshift({
                     id: nextDeterministicId(state, "news_match"),
                     ...newsText(title, event ? { key: "nw.match.cIn", params: { ...names, event } } : { key: "nw.match.c", params: names }),

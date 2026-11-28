@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { getDynamicTournamentName } from "@/lib/utils-extended"
 import { matchEventName, recordEventName, seasonStartWeek } from "@/lib/tournament-instances"
 import { getSeasonFromWeek } from "@/engine/circuit-engine"
+import { cupDisplayName } from "@/lib/weekly-text"
 import { Panel } from "@/src/components/ui/Panel"
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { BookScrimModal } from "@/components/schedule/BookScrimModal"
@@ -358,7 +359,7 @@ export default function SchedulePage() {
                           key={proj.id}
                           teams={teams as any}
                           playerTeamId={playerTeamId || ""}
-                          projected={{ stage: proj.stage, tournamentName: proj.tournamentName, tournamentId: proj.tournamentId, week: proj.week, reason: proj.reason }}
+                          projected={{ stage: proj.stage, tournamentName: cupDisplayName(proj.tournamentId, proj.tournamentName), tournamentId: proj.tournamentId, week: proj.week, reason: proj.reason }}
                         />
                       ))}
                       {projected.length > 2 && <p className="px-1 text-[11px] text-ink-3">{t("sch.moreForecast", { n: projected.length - 2 })}</p>}

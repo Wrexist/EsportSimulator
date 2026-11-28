@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { DRAFT_CUP_DIFFICULTIES, type DraftCupDifficulty } from "@/engine/draft-cup"
-import { weeklyRunParts } from "@/lib/weekly-text"
+import { cupDisplayName, weeklyRunParts } from "@/lib/weekly-text"
 import Link from "next/link"
 import { debug } from "@/lib/debug-logger"
 import { intlLocale, t, tn } from "@/lib/i18n"
@@ -94,9 +94,11 @@ function seasonWeek(week: number | null | undefined) {
 function RecentTitles({ trophies }: { trophies: SaveSlotMetadata["trophies"] }) {
     if (!trophies?.length) return null
     const recent = trophies.slice(-5)
+    // SMOKEB-01: a cup run's title by its mode, in the reader's language.
+    const names = recent.map(tr => cupDisplayName(tr.tournamentId, tr.tournamentName))
     return (
-        <span className="flex items-center gap-0.5" title={recent.map(tr => tr.tournamentName).join(" · ")}>
-            <span className="sr-only">{t("lg.recentTitles", { list: recent.map(tr => tr.tournamentName).join(", ") })}</span>
+        <span className="flex items-center gap-0.5" title={names.join(" · ")}>
+            <span className="sr-only">{t("lg.recentTitles", { list: names.join(", ") })}</span>
             {recent.map((tr, i) => {
                 const art = trophyArtFor(trophyArtKind(tr))
                 return <Image key={`${tr.tournamentId}-${tr.week}-${i}`} src={art.src} alt="" aria-hidden="true" width={28} height={28} className="h-7 w-7 object-contain" />

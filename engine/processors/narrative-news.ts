@@ -27,7 +27,7 @@ import type { SaveIndexes } from "@/store/indexes"
 import { getMatchTone } from "@/lib/match-stakes"
 import { finalPreview } from "../storylines/narrative"
 import { LIST_REF, type TextParam, type TextRef } from "@/lib/i18n"
-import { divisionRef, newsText } from "@/lib/news-ref"
+import { cupRunRef, divisionRef, newsText } from "@/lib/news-ref"
 import { sideScore } from "@/lib/week-changes"
 import { weekOfSeason } from "@/lib/season-week"
 import { isOfficialMatch } from "../personality"
@@ -81,7 +81,7 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
                 ?? save.tournaments.find(t => t.id === finalsMatch.tournamentId)
             // Phase 5.3: the line comes from the club's active storyline (or
             // its real form), not a canned quote.
-            const preview = finalPreview(save, playerTeam, finalsMatch, tournament?.name || { key: "nw.final.anEvent" })
+            const preview = finalPreview(save, playerTeam, finalsMatch, cupRunRef(tournament) ?? (tournament?.name || { key: "nw.final.anEvent" }))
             save.newsFeed.unshift({
                 id: `match_preview_${finalsMatch.id}`,
                 ...preview,
@@ -142,8 +142,9 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
                 ? sideScore(match.result, winnerIsHome)
                 : winnerIsHome ? `${homeScore}–${awayScore}` : `${awayScore}–${homeScore}`
             const division = match.stage?.split(" · ")[0]?.trim()
-            const competition: TextParam = tournament?.name
-                || (match.tournamentId.startsWith("league_") ? (division ? divisionRef(division) : { key: "nw.head.regionalLeague" }) : { key: "nw.head.tournamentPlay" })
+            // SMOKEB-01: a cup run's own cup is named in the reader's language.
+            const competition: TextParam = cupRunRef(tournament) ?? (tournament?.name
+                || (match.tournamentId.startsWith("league_") ? (division ? divisionRef(division) : { key: "nw.head.regionalLeague" }) : { key: "nw.head.tournamentPlay" }))
             const isUpset = (loser?.elo || 0) > (winner?.elo || 0) + 100
 
             const names = { winner: winner.name, loser: loser.name }

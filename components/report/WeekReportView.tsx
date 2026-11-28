@@ -27,6 +27,7 @@ export function useReportMode(): ReportMode {
 }
 const KPI_COLUMNS: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5" }
 import { stageName } from "@/lib/display-names"
+import { cupDisplayName } from "@/lib/weekly-text"
 
 const TONE_TEXT: Record<Tone, string> = { up: "text-positive", down: "text-negative", neutral: "text-ink-2" }
 
@@ -148,7 +149,7 @@ export function WeekReportView({ report }: { report: WeekReport }) {
                         <p className="px-4 py-3 text-sm text-ink-3">{t("wr.noMatches")}</p>
                     ) : (
                         <ul className="divide-y divide-line">
-                            {report.matches.map(m => { const competitionText = m.forfeit ? t("wr.forfeit") : m.competition === "Scrim" ? t("wr.scrim") : m.competition === "Match" ? t("wr.match") : stageName(m.competition); return (
+                            {report.matches.map(m => { const competitionText = m.forfeit ? t("wr.forfeit") : m.competition === "Scrim" ? t("wr.scrim") : m.competition === "Match" ? t("wr.match") : cupDisplayName(null, stageName(m.competition)); return (
                                 <li key={m.id}>
                                     <Link href={`/match/${m.id}/result`} className="flex h-10 items-center gap-3 px-4 hover:bg-raised">
                                         <FormGuide results={[m.won ? "W" : "L"]} />
