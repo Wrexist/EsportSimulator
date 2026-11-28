@@ -7488,6 +7488,7 @@
  "upNext.split.toPlay.other": "{{count}} Runden zu spielen",
  "upNext.split.board": "Vorstand: {{objective}} · jetzt {{now}}",
  "upNext.career.toUnlock": "Stufe {{target}}: {{unlock}}",
+ "upNext.career.slots": "Stufe {{target}}: {{slots}} Slots/Woche",
  "upNext.career.toLevel": "{{xp}} XP bis Stufe {{target}}",
  "upNext.career.opens": "Jetzt Stufe {{level}} · ab Stufe {{target}}: {{list}} · noch {{xp}} XP",
  "upNext.career.legacy": "Vermächtnis: {{ask}} · {{value}} von {{target}}",

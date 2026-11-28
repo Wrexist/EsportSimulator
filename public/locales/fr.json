@@ -7743,6 +7743,7 @@
  "upNext.split.toPlay.other": "{{count}} journées à jouer",
  "upNext.split.board": "Direction : {{objective}} · actuellement {{now}}",
  "upNext.career.toUnlock": "Niveau {{target}} : {{unlock}}",
+ "upNext.career.slots": "Niveau {{target}} : {{slots}} créneaux/sem.",
  "upNext.career.toLevel": "{{xp}} XP avant le niveau {{target}}",
  "upNext.career.opens": "Niveau {{level}} actuellement · niveau {{target}} : {{list}} · encore {{xp}} XP",
  "upNext.career.legacy": "Héritage : {{ask}} · {{value}} sur {{target}}",

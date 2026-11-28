@@ -92008,8 +92008,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "c7971c8d52c7c4f5324e12d7fb6015ac4edee97fa88cff4170e45c41337a60e0",
-      "bytes": 460413,
+      "sha256": "4515e8ec790791f9e5bc1766e499e5ec12898143fe805e842ec60a93aca96578",
+      "bytes": 460480,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92224,13 +92224,18 @@
           "date": "2026-11-28",
           "previousSha256": "de66df72fdc401ce2548c5665568d9f8968c34af3cc78873724fa12c53526b2b",
           "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c7971c8d52c7c4f5324e12d7fb6015ac4edee97fa88cff4170e45c41337a60e0",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "90322409c351ce0ace3d2724eeeef979945bd777d364864dc342e437a7ca0c58",
-      "bytes": 484585,
+      "sha256": "bd5bde8431650ec8af6fe159f64c0344e4331503d1834972d4e64d5baa5644bd",
+      "bytes": 484656,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92440,13 +92445,18 @@
           "date": "2026-11-28",
           "previousSha256": "73b9521940161711f66c908b7ab18bb31ae14bc14d68fa746a709588d0c896d8",
           "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "90322409c351ce0ace3d2724eeeef979945bd777d364864dc342e437a7ca0c58",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "a389692d6afa8f9608450d59431dd041de9d12c83e2f7aa2838e92cbb647af1e",
-      "bytes": 494578,
+      "sha256": "02db5c7b9bf632ad3cdd9be4f1b4728b7018765ae44db19325f7af0da4fbf92f",
+      "bytes": 494650,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92656,13 +92666,18 @@
           "date": "2026-11-28",
           "previousSha256": "a29431d7e6cbf5044af10ae6e60f0621dcc76743bed19060b47ff23f124b6cc7",
           "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "a389692d6afa8f9608450d59431dd041de9d12c83e2f7aa2838e92cbb647af1e",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "86b69431ed379e035bbb3bf5c26c09b14f6b57522a3992bebc7d978ec3cb6799",
-      "bytes": 492996,
+      "sha256": "a66bb7f5ebbf4ef64cdacde441520550f517d5dcb1d08ae1afeeec033d34217a",
+      "bytes": 493066,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92867,13 +92882,18 @@
           "date": "2026-11-28",
           "previousSha256": "2b245e48c093b35e9f215baf6ba6eabd68aa795edf165a72eceeb9bc10e7bdcc",
           "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "86b69431ed379e035bbb3bf5c26c09b14f6b57522a3992bebc7d978ec3cb6799",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "8d790f2f49ed1e5000db88dd86223d7b59feecb07d133acb878fff287ed1c8bd",
-      "bytes": 478033,
+      "sha256": "079f68300a6040687be46f297befc6fcfa24d8b3e604a3a84ac7a66df356a0e4",
+      "bytes": 478104,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93078,13 +93098,18 @@
           "date": "2026-11-28",
           "previousSha256": "fad734f60a06ae2a025761acf38b85b2b025b192498f861775c0e80e24ec8a4f",
           "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8d790f2f49ed1e5000db88dd86223d7b59feecb07d133acb878fff287ed1c8bd",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "28970250f7fbbaa78c601c423f351fb98cdec1d19756c7f47ff820dbf9467551",
-      "bytes": 674796,
+      "sha256": "b58e4e64e8c13af90683db17186b7b7bb9342cfad9dcaae6548d9f22f366ffb7",
+      "bytes": 674881,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93288,6 +93313,11 @@
         {
           "date": "2026-11-28",
           "previousSha256": "9f396d06cb30c5dbf958f98e4f36443b631774a9e8fb3052e4958c72732f22e9",
+          "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "28970250f7fbbaa78c601c423f351fb98cdec1d19756c7f47ff820dbf9467551",
           "change": "Progression update: wording fixes after the smoke test. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]

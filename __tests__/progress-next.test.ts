@@ -12,6 +12,9 @@ import { newFirstSession, reviewFirstSession } from "@/lib/first-session"
 import { careerLine, splitLine, weekLine } from "@/components/dashboard/up-next-text"
 import { unlockLabel } from "@/lib/level-unlock-text"
 import { tableSituation } from "@/components/league/league-view"
+import { registerLocale, setLocale } from "@/lib/i18n"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
 
 function save(): GameSave {
     const s = createLaunchFixture("first-week", 7101)
@@ -237,8 +240,30 @@ describe("career", () => {
         const step = nextUnlockStep(1)!
         const cell = careerCell(src(s))!
         expect(cell).toMatchObject({ kind: "level", level: 1, targetLevel: step.level, unlocks: step.unlocks, xpToTarget: xpTo(step.level), pct: 0, href: "/career" })
-        expect(careerLine(cell).text).toBe(`${unlockLabel(step.unlocks[0])} at level ${step.level}`)
+        // SMOKEC-05: training slots take the short line; the tooltip keeps the full sentence.
+        expect(step.unlocks[0]).toEqual({ kind: "trainingSlots", slots: 11 })
+        expect(careerLine(cell).text).toBe(`Level ${step.level}: 11 slots a week`)
         expect(careerLine(cell).title).toBe(`Level 1 now · level ${step.level} opens ${step.unlocks.map(u => unlockLabel(u)).join(" · ")} · ${xpTo(step.level).toLocaleString("en")} XP to go`)
+    })
+    test("SMOKEC-05: an unlock other than training slots keeps its name; the short slots line in every language", () => {
+        const scouting = { kind: "level" as const, level: 4, targetLevel: 5, unlocks: [{ kind: "scouting" as const, tier: "REGIONAL" as const }], xpToTarget: 900, pct: 10, href: "/career" }
+        expect(careerLine(scouting as never).text).toBe(`${unlockLabel(scouting.unlocks[0] as never)} at level 5`)
+        const slots = { kind: "level" as const, level: 1, targetLevel: 3, unlocks: [{ kind: "trainingSlots" as const, slots: 11 }], xpToTarget: 500, pct: 0, href: "/career" }
+        const want: Record<string, string> = {
+            de: "Stufe 3: 11 Slots/Woche", es: "Nivel 3: 11 sesiones/semana", fr: "Niveau 3 : 11 créneaux/sem.",
+            pl: "Poziom 3: 11 slotów/tydz.", "pt-BR": "Nível 3: 11 horários/sem.", ru: "Уровень 3: 11 слотов/нед.",
+        }
+        try {
+            for (const [lang, text] of Object.entries(want)) {
+                registerLocale(lang, JSON.parse(readFileSync(join(process.cwd(), "public", "locales", `${lang}.json`), "utf8")))
+                setLocale(lang)
+                const line = careerLine(slots as never)
+                expect(line.text).toBe(text)
+                // The full sentence (every unlock, XP to go) stays in the tooltip.
+                expect(line.title.length).toBeGreaterThan(line.text.length)
+                expect(line.title).toContain("500")
+            }
+        } finally { setLocale("en") }
     })
     test("2. the meter runs from the last level that opened something to the target", () => {
         const s = save()

@@ -101,7 +101,11 @@ export function careerLine(cell: CareerCell): UpNextLine {
             const text = t("upNext.career.toLevel", { xp, target: cell.targetLevel })
             return { label, text, title: text, href: cell.href, pct: cell.pct }
         }
-        const text = t("upNext.career.toUnlock", { unlock: unlockLabel(cell.unlocks[0]), target: cell.targetLevel })
+        // Training slots get the short form: the long one is cut off in the strip's narrow cell.
+        const first = cell.unlocks[0]
+        const text = first.kind === "trainingSlots"
+            ? t("upNext.career.slots", { slots: first.slots, target: cell.targetLevel })
+            : t("upNext.career.toUnlock", { unlock: unlockLabel(first), target: cell.targetLevel })
         const title = t("upNext.career.opens", { level: cell.level, target: cell.targetLevel, list: cell.unlocks.map(unlockLabel).join(" · "), xp })
         return { label, text, title, href: cell.href, pct: cell.pct }
     }

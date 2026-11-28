@@ -7743,6 +7743,7 @@
  "upNext.split.toPlay.other": "{{count}} rodadas a jogar",
  "upNext.split.board": "Diretoria: {{objective}} · agora {{now}}",
  "upNext.career.toUnlock": "Nível {{target}}: {{unlock}}",
+ "upNext.career.slots": "Nível {{target}}: {{slots}} horários/sem.",
  "upNext.career.toLevel": "{{xp}} XP para o nível {{target}}",
  "upNext.career.opens": "Nível {{level}} agora · o nível {{target}} libera {{list}} · faltam {{xp}} XP",
  "upNext.career.legacy": "Legado: {{ask}} · {{value}} de {{target}}",
