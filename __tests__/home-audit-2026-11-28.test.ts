@@ -27,8 +27,8 @@ const match = (id: string, won: boolean, competition = "Europe Division 8", scor
 
 describe("HOME-01: the routine weekly settlement is not headline news", () => {
     test("a −$114 net on $110k funds is dropped; a loss that matters still shows", () => {
-        expect(weekHeadline(report({ changes: [settle(-114)] }))).toBe("A quiet week: nothing on your club changed.")
-        expect(weekHeadline(report({ changes: [settle(-1_500)], kpis: { budget: [110_000, 108_500] } }))).toBe("A quiet week: nothing on your club changed.")
+        expect(weekHeadline(report({ changes: [settle(-114)] }))).toBe("Training week")
+        expect(weekHeadline(report({ changes: [settle(-1_500)], kpis: { budget: [110_000, 108_500] } }))).toBe("Training week")
         // 2% of $108.5k is $2,170: a $3k loss is news.
         expect(weekHeadline(report({ changes: [settle(-3_000)], kpis: { budget: [110_000, 107_000] } }))).toContain("finances −⁠$3.0k")
         // Small funds: the $1,000 floor applies.
@@ -55,7 +55,7 @@ describe("HOME-04 / NEWPLAYER-08: scrims are not counted as results", () => {
     })
     test("a scrims-only week is a training week with no record", () => {
         const r = report({ matches: [scrim("s1", true), scrim("s2", false)] })
-        expect(weekHeadline(r)).toBe("A quiet week: nothing on your club changed.")
+        expect(weekHeadline(r)).toBe("Training week")
         expect(resultsLabel(r)).toBe("No matches")
         expect(matchCountText(r)).toBe("2 scrims")
         expect(matchCountText(report())).toBeNull()

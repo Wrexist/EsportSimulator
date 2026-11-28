@@ -389,7 +389,9 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
         const first = clauses[0] && matches.length > 0 && en ? lowerFirst(clauses[0]) : clauses[0]
         return first ? t("wr.h.storyAnd", { story, clause: first }) : t("wr.h.storyOnly", { story })
     }
-    if (clauses.length === 0) return t("wr.h.quiet")
+    // SMOKEC-03: "nothing changed" only when nothing did (no entry, no match or scrim);
+    // a week of small changes is a training week.
+    if (clauses.length === 0) return report.changes.length === 0 && report.matches.length === 0 ? t("wr.h.quiet") : t("wr.kpi.trainingWeek")
     // Without a match the sentence leads with the week type, so a player's
     // nickname is never re-capitalized as the first word.
     if (matches.length === 0) return t("wr.h.trainingWeek", { clauses: join(clauses) })
