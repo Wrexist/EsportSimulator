@@ -102,3 +102,72 @@ describe("COMP-01: the managed club gets the ranking places it earns", () => {
         expect(s.tournaments.find(t => t.id === "blast_spring_showdown_s1")!.teamIds).not.toContain("me")
     })
 })
+
+describe("COMP-02/08: the event page shows what was paid", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { updateStandings, paidPlacements, computePrizeAwards, prizeSplit } = require("../engine/processors/standings-processor") as typeof import("../engine/processors/standings-processor")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { runMigrationLadder } = require("../engine/save-migrations") as typeof import("../engine/save-migrations")
+    const TID = "cup_s1"
+    const TEAMS = Array.from({ length: 16 }, (_, i) => `t${String(i + 1).padStart(2, "0")}`)
+    const bm = (id: string, stage: string, home: string, away: string) =>
+        ({ id: `${TID}_${id}`, tournamentId: TID, stage, homeTeamId: home, awayTeamId: away, isCompleted: true, winnerId: home, loserId: away, week: 5, sourceMatchIds: [] })
+    function sixteen(): GameSave {
+        const bracket = [
+            ...Array.from({ length: 8 }, (_, i) => bm(`r16_${i + 1}`, `Round of 16 Match ${i + 1}`, TEAMS[i], TEAMS[15 - i])),
+            ...Array.from({ length: 4 }, (_, i) => bm(`qf_${i + 1}`, `Quarter-final ${i + 1}`, TEAMS[i], TEAMS[7 - i])),
+            bm("sf_1", "Semi-final 1", TEAMS[0], TEAMS[3]), bm("sf_2", "Semi-final 2", TEAMS[1], TEAMS[2]),
+            bm("grand_final", "Grand Final", TEAMS[0], TEAMS[1]),
+        ]
+        const completed = bracket.map(b => ({ id: b.id, homeTeamId: b.homeTeamId, awayTeamId: b.awayTeamId, tournamentId: TID, stage: b.stage, week: 5, day: 5,
+            result: { homeScore: 2, awayScore: 0, winnerId: b.homeTeamId, maps: [] } }))
+        return {
+            currentWeek: 6, gameStartDate: "2026-11-02T00:00:00.000Z", playerTeamId: "t16", lastRngSeed: 1,
+            teams: TEAMS.map((id, i) => ({ id, name: id, rosterIds: [], reputation: 50, trophies: [], followers: 0, budget: 0, elo: 1600 - i * 10 })),
+            players: [], contracts: [], staff: [], scheduledMatches: [], completedMatches: completed, financeLedger: [], eventsLog: [],
+            tournamentQualifications: [], circuitPoints: [],
+            tournaments: [{ id: TID, name: "Cup 2027", shortName: "Cup", tier: "B_TIER", region: "EU", teamIds: TEAMS, format: "bracket", currentStage: "Grand Final",
+                standings: [], prizePool: 250_000, startWeek: 5, duration: 1, endWeek: 6, playoffBracket: bracket }],
+        } as unknown as GameSave
+    }
+
+    test("places are stored as paid, and later Elo changes do not move them", () => {
+        const s = sixteen()
+        updateStandings(s)
+        const cup = s.tournaments[0]
+        expect(cup.finalPlacements).toHaveLength(16)
+        for (const p of cup.finalPlacements!) {
+            const ledger = s.financeLedger.find(e => e.teamId === p.teamId && e.category === "PRIZE")
+            expect([p.teamId, p.prize]).toEqual([p.teamId, ledger?.amount ?? 0])
+        }
+        // Weeks later the Round-of-16 losers' Elo order flips: the stored places stand.
+        const before = paidPlacements(s, cup).map(p => [p.teamId, p.position, p.prize])
+        for (const team of s.teams) team.elo = 1000 + Number(team.id.slice(1)) * 10
+        expect(paidPlacements(s, cup).map(p => [p.teamId, p.position, p.prize])).toEqual(before)
+        expect(paidPlacements(s, { ...cup, finalPlacements: undefined }).map(p => [p.teamId, p.position])).not.toEqual(before.map(b => b.slice(0, 2)))
+    })
+
+    test("an event from an older save (no stored places) loads and is recounted with the payout's rounding", () => {
+        const s = sixteen()
+        updateStandings(s)
+        const old = JSON.parse(JSON.stringify(s))
+        delete old.tournaments[0].finalPlacements
+        const loaded = runMigrationLadder(old) as unknown as GameSave
+        const cup = loaded.tournaments.find(t => t.id === TID)!
+        expect(cup.finalPlacements).toBeUndefined()
+        const recount = paidPlacements(loaded, cup)
+        expect(recount).toHaveLength(16)
+        // The same Elo as on payday: the recount matches the ledger to the dollar.
+        for (const p of recount) expect([p.teamId, p.prize]).toEqual([p.teamId, s.financeLedger.find(e => e.teamId === p.teamId && e.category === "PRIZE")?.amount ?? 0])
+        // A settled event is not settled again.
+        updateStandings(loaded)
+        expect(loaded.tournaments.find(t => t.id === TID)!.finalPlacements).toBeUndefined()
+    })
+
+    test("a 12-club event's listed places use the payout's rounding and add up to the pool (COMP-08)", () => {
+        const split = prizeSplit(12)
+        const amounts = computePrizeAwards(250_000, Object.keys(split).map(place => ({ teamId: place, position: Number(place) })))
+        expect(amounts.find(a => a.position === 1)?.amount).toBe(93_749)
+        expect(amounts.reduce((sum, a) => sum + a.amount, 0)).toBe(250_000)
+    })
+})

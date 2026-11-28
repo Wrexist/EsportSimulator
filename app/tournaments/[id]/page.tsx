@@ -36,7 +36,7 @@ type DisplayTournament = TournamentDefinition & {
 import { FULL_TOURNAMENT_CALENDAR, getQualifiersFor, getTournamentById, getEntryTypeLabel } from "@/data/tournament-calendar"
 import { QualificationEngine } from "@/engine/tournament-qualification"
 import { TournamentManager } from "@/engine/tournament-manager"
-import { prizeSplit } from "@/engine/processors/standings-processor"
+import { computePrizeAwards, paidPlacements, prizeSplit } from "@/engine/processors/standings-processor"
 import { buildInstanceId, getSeasonFromTournamentId, getSeasonFromWeek, isQualificationForTournament } from "@/engine/circuit-engine"
 import { instanceName, instanceSeason, instancesOfSeries, seasonStartWeek } from "@/lib/tournament-instances"
 import { seasonOfWeek, weekLabel, weekNumberText, weekOfSeason } from "@/lib/season-week"
@@ -72,7 +72,7 @@ import { EmptyState } from "@/src/components/ui/EmptyState"
 // shows 12 paid places and the whole pool (COMP-11).
 const prizeSplitFor = (fieldSize: number | undefined) => prizeSplit(fieldSize ?? 0)
 /** Collapse equal consecutive shares into rows like "5th–8th · 4% each". */
-function splitRows(split: Record<number, number>): { label: string; pct: number; count: number }[] {
+function splitRows(split: Record<number, number>): { label: string; pct: number; count: number; from: number }[] {
     const places = Object.keys(split).map(Number).sort((a, b) => a - b)
     const rows: { from: number; to: number; pct: number }[] = []
     for (const place of places) {
@@ -80,7 +80,7 @@ function splitRows(split: Record<number, number>): { label: string; pct: number;
         if (last && last.pct === split[place] && place > 2) last.to = place
         else rows.push({ from: place, to: place, pct: split[place] })
     }
-    return rows.map(r => ({ label: r.from === r.to ? ordinalLabel(r.from) : `${ordinalLabel(r.from)}–${ordinalLabel(r.to)}`, pct: r.pct, count: r.to - r.from + 1 }))
+    return rows.map(r => ({ label: r.from === r.to ? ordinalLabel(r.from) : `${ordinalLabel(r.from)}–${ordinalLabel(r.to)}`, pct: r.pct, count: r.to - r.from + 1, from: r.from }))
 }
 
 // Format display helper
@@ -448,6 +448,9 @@ export default function TournamentDetailPage() {
     )
     const prizePool = displayTournament.prizePool || 0
     const split = prizeSplitFor(Math.min(displayTournament.slots || 0, tournament?.teamIds.length || displayTournament.slots || 0))
+    // Each place's amount with the engine's own rounding (drift on 1st), so
+    // the panel shows what the prize ledger pays (COMP-08).
+    const placeAmounts = new Map(computePrizeAwards(prizePool, Object.keys(split).map(place => ({ teamId: place, position: Number(place) }))).map(a => [a.position, a.amount]))
 
     // Check if player was eliminated from this bracket tournament
     const isPlayerEliminated = !!playerTeamId && definition?.format === "bracket" && completedMatches.some(
@@ -508,7 +511,7 @@ export default function TournamentDetailPage() {
                                         <tr key={row.label} className="h-9 border-b border-line last:border-b-0">
                                             <td className="pl-4 text-sm text-ink-2">{row.label}</td>
                                             <td className="text-right text-xs tabular-nums text-ink-3">{row.count > 1 ? t("tm.pctEach", { pct: Math.round(row.pct * 100) }) : `${Math.round(row.pct * 100)}%`}</td>
-                                            <td className="pr-4 text-right font-display text-lg font-bold tabular-nums text-ink-1">{formatCurrency(Math.round(prizePool * row.pct), "$", false)}</td>
+                                            <td className="pr-4 text-right font-display text-lg font-bold tabular-nums text-ink-1">{formatCurrency(placeAmounts.get(row.from) ?? Math.round(prizePool * row.pct), "$", false)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -644,8 +647,10 @@ export default function TournamentDetailPage() {
                                 // Teams knocked out in the same round share a place
                                 // ("5–8"); the prize column still shows what each was paid.
                                 const standings: { team: any, place: number, tiedFrom?: number, tiedThrough?: number }[] = []
+                                // As the event paid out (COMP-02); an older save's event is recounted.
+                                const paid = tournament ? paidPlacements({ teams }, tournament) : []
                                 if (displayTournament?.format !== "league") {
-                                    const placements = tournament ? TournamentManager.calculatePlacements({ teams } as any, tournament) : []
+                                    const placements = paid
                                     placements.forEach(p => {
                                         const team = teamsById.get(p.teamId)
                                         if (team) standings.push({ team, place: p.position, tiedFrom: p.tiedFrom, tiedThrough: p.tiedThrough })
@@ -659,6 +664,7 @@ export default function TournamentDetailPage() {
                                     ordered.forEach((team: any, idx: number) => { if (team) standings.push({ team, place: idx + 1 }) })
                                 }
                                 standings.sort((a, b) => a.place - b.place)
+                                const prizeOf = new Map(paid.map(p => [p.teamId, p.prize]))
                                 const qSlots = advanceSlots
                                 return (
                                     <Panel title={t("tm.finalStandings")} padded={false} actions={<span className="text-xs text-ink-3">{isQualifierEvent ? tn("tm.topQualify", qSlots || 1) : t("tm.prizeByPlace")}</span>}>
@@ -672,7 +678,7 @@ export default function TournamentDetailPage() {
                                             </thead>
                                             <tbody>
                                                 {standings.map(s => {
-                                                    const prize = Math.round(prizePool * (split[s.place] ?? 0))
+                                                    const prize = prizeOf.get(s.team.id) ?? 0
                                                     const own = s.team.id === playerTeamId
                                                     return (
                                                         <tr key={s.team.id} data-slot="table-row" className={cn("h-11 border-b border-line last:border-b-0", own && "bg-gold/[0.05] shadow-[inset_2px_0_0_var(--gold)]")}>
