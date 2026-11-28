@@ -52,11 +52,13 @@ type MenuItemProps = {
 function MenuItem({ label, hint, onClick, href, external, disabled }: MenuItemProps) {
     const inner = (
         <>
-            <span className="font-display text-[26px] font-semibold uppercase leading-none tracking-[0.02em]">{label}</span>
-            {hint && <span className="ml-auto text-xs font-medium normal-case tracking-normal text-ink-3">{hint}</span>}
+            <span className="shrink-0 font-display text-[26px] font-semibold uppercase leading-none tracking-[0.02em]">{label}</span>
+            {/* WEEKLY-05 / START-79 / I18N-03 (audit 28): a long hint wraps to two lines inside the row, never past it. */}
+            {hint && <span title={hint} className="ml-auto line-clamp-2 min-w-0 whitespace-normal text-right text-xs font-medium normal-case leading-tight tracking-normal text-ink-3">{hint}</span>}
         </>
     )
-    const className = "relative h-14 w-full justify-start gap-3 px-4 before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:rounded-full before:bg-gold before:opacity-0 before:transition-opacity hover:bg-raised/80 hover:before:opacity-100 focus-visible:before:opacity-100"
+    // START-75 (audit 28): shorter rows in a short window, so Settings, Quit and the footer fit at 1024x640.
+    const className = "relative h-14 w-full justify-start gap-3 px-4 [@media(max-height:760px)]:h-12 before:absolute before:inset-y-3 before:left-0 before:w-0.5 before:rounded-full before:bg-gold before:opacity-0 before:transition-opacity hover:bg-raised/80 hover:before:opacity-100 focus-visible:before:opacity-100"
     if (href && external) {
         return <Button asChild variant="ghost" className={className}><a href={href} target="_blank" rel="noreferrer">{inner}</a></Button>
     }
@@ -100,7 +102,11 @@ export default function MainMenuPage() {
 
     // listSaves() is sorted newest first; corrupted and cloud-only slots go through Load.
     const careers = saves.filter(s => !s.isEmpty && s.saveId)
-    const latest = careers.find(s => !s.isCorrupted && s.teamName)
+    // NEWPLAYER-01 (audit 28): a finished Draft Cup or Weekly Challenge run is a result to look at in
+    // Load game, not something to continue: Continue opens the newest save that can still be played.
+    const latest = careers.find(s => !s.isCorrupted && s.teamName && !s.draftCup?.finish)
+    // The Load game hint counts careers, as it says; cup runs are listed there too but are not careers.
+    const careerCount = careers.filter(s => !s.draftCup).length
 
     const handleContinue = async () => {
         if (!latest?.saveId || isContinuing) return
@@ -129,10 +135,10 @@ export default function MainMenuPage() {
             {/* Project-made key art (public/key-art); the menu side stays near-solid ink. */}
             <TitleHero />
 
-            <div className="relative z-10 flex min-h-dvh w-full max-w-[560px] flex-col px-16 py-14 animate-in fade-in duration-200">
+            <div className="relative z-10 flex min-h-dvh w-full max-w-[560px] flex-col px-16 py-14 animate-in fade-in duration-200 [@media(max-height:760px)]:py-6">
                 <header>
                     <h1>
-                        <Logotype size="hero" subtitle="FPS" label="Esports Manager: FPS" />
+                        <Logotype size="hero" subtitle="FPS" label="Esports Manager: FPS" className="[@media(max-height:760px)]:h-[100px] [@media(max-height:760px)]:w-auto" />
                     </h1>
                     {IS_DEMO && (
                         <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-gold/60 px-3 py-1 text-xs font-semibold text-ink-2">
@@ -142,7 +148,7 @@ export default function MainMenuPage() {
                     )}
                 </header>
 
-                <nav aria-label={t("menu.label")} className="mt-auto mb-auto w-full max-w-[400px] space-y-1.5 pt-16">
+                <nav aria-label={t("menu.label")} className="mt-auto mb-auto w-full max-w-[400px] space-y-1.5 pt-16 [@media(max-height:760px)]:pt-4">
                     {!savesLoaded ? (
                         <div className="h-[76px] w-full animate-pulse rounded-md bg-panel" aria-hidden="true" />
                     ) : latest ? (
@@ -179,7 +185,7 @@ export default function MainMenuPage() {
                     <MenuItem
                         label={t("menu.loadGame")}
                         href="/load-game"
-                        hint={savesLoaded ? (careers.length === 0 ? t("menu.noSaves") : tn("menu.saves", careers.length)) : undefined}
+                        hint={savesLoaded ? (careerCount === 0 ? t("menu.noSaves") : tn("menu.saves", careerCount)) : undefined}
                     />
                     {IS_DEMO && <MenuItem label={t("menu.fullGame")} href={FULL_GAME_STORE_URL} external />}
                     <MenuItem label={t("menu.settings")} onClick={() => setIsSettingsOpen(true)} />
