@@ -19,6 +19,7 @@ import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { soundManager } from "@/lib/sound-manager"
 import { ActiveDealsTable, OffersTable, TierTag, tierLabel, type OfferRowState } from "@/components/sponsorships/SponsorTables"
 import { storedText } from "@/lib/stored-text"
+import { lockedOffersText, sponsorTierGates, tierLocked } from "@/components/sponsorships/sponsor-tiers"
 
 const MAX_SPONSORS = 3
 const RESIGN_COOLDOWN_WEEKS = 16 // engine/processors/sponsor-goals-processor.ts
@@ -69,11 +70,8 @@ export default function SponsorshipsPage() {
       if (match.homeTeamId !== playerTeamId && match.awayTeamId !== playerTeamId) return false
       return !!match.tournamentId && tournamentsById.get(match.tournamentId)?.tier === "S_TIER"
     })
-    const ranking = team.worldRanking || 999
     return {
-      ranking,
-      premiumOpen: ranking <= 30,
-      eliteOpen: ranking <= 10 || hasMajorTrophy || hasMajorParticipation,
+      ...sponsorTierGates({ worldRanking: team.worldRanking, hasMajorTrophy, hasMajorAppearance: hasMajorParticipation }),
       occupied: new Set(activeSponsors.map(s => String(s.tier).replace("BASIC", "STANDARD"))),
       names: new Set(activeSponsors.map(s => s.name)),
       cooldowns: team.sponsorCooldowns ?? {},
@@ -104,7 +102,10 @@ export default function SponsorshipsPage() {
     return null
   }
 
-  const offerRows: OfferRowState[] = sponsorOffers.map(offer => ({
+  // Progression A4 (NEWPLAYER-14): offers of a tier the club can't sign yet fold into one row that says what opens it.
+  const lockedOffers = sponsorOffers.filter(offer => tierLocked(offer, gates))
+  const lockedLine = lockedOffersText(lockedOffers.length, gates)
+  const offerRows: OfferRowState[] = sponsorOffers.filter(offer => !tierLocked(offer, gates)).map(offer => ({
     offer,
     incomeChange: EconomyEngine.calculateSponsorIncome({ ...team, sponsors: [...activeSponsors, offer] }) - weeklyIncome,
     lockReason: lockReason(offer),
@@ -154,7 +155,13 @@ export default function SponsorshipsPage() {
           <Panel title={t("sp.offers")} actions={<span className="text-xs text-ink-3">{t("sp.newWeekly")}</span>} padded={false}>
             {offerRows.length > 0
               ? <OffersTable rows={offerRows} slotsFull={slotsFull} onAccept={handleAccept} onDecline={handleDecline} />
-              : <p className="px-4 py-6 text-sm text-ink-3">{t("sp.noOffers")}</p>}
+              : !lockedLine && <p className="px-4 py-6 text-sm text-ink-3">{t("sp.noOffers")}</p>}
+            {lockedLine && (
+              <p className="flex items-center gap-2 px-4 py-3 text-xs text-ink-3" data-testid="sp-locked-offers">
+                <Lock size={12} className="shrink-0" aria-hidden="true" />
+                <span className="min-w-0 truncate tabular-nums" title={lockedLine}>{lockedLine}</span>
+              </p>
+            )}
           </Panel>
         </div>
 
