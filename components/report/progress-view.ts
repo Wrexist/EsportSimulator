@@ -6,7 +6,8 @@
  */
 
 import type { ManagerXpSource } from "@/engine/save-types"
-import { levelUnlocks, type LevelUnlock } from "@/engine/manager-unlocks"
+import { levelUnlocks } from "@/engine/manager-unlocks"
+import { unlockLabel } from "@/lib/level-unlock-text"
 import { clubGoalTitleRef } from "@/engine/club-goals"
 import { intlLocale, ordinalLabel, t, tRef } from "@/lib/i18n"
 import type { ReportProgress } from "@/lib/week-progress"
@@ -29,14 +30,6 @@ export interface ProgressLine {
 export const PROGRESS_OVR_SHOWN = 3
 
 const SOURCE_ORDER: ManagerXpSource[] = ["promotion", "divisionTitle", "title", "objective", "legacy", "clubChapter", "clubGoal", "match", "scrim"]
-
-function unlockText(u: LevelUnlock): string {
-    switch (u.kind) {
-        case "trainingSlots": return t("wr.prog.unlock.slots", { n: u.slots })
-        case "scouting": return u.tier === "REGIONAL" ? t("wr.prog.unlock.scoutRegional") : t("wr.prog.unlock.scoutInternational")
-        case "clubs": return t("wr.prog.unlock.clubs", { n: u.minReputation })
-    }
-}
 
 const part = (text: string, tone: ProgressTone = "normal"): ProgressPart => ({ text, tone })
 
@@ -63,7 +56,7 @@ export function progressLines(report: Pick<WeekReport, "progress" | "names">, mo
         lines.push({ id: "xp", parts })
         if (x.from != null && x.level > x.from) {
             const opened: string[] = []
-            for (let l = x.from + 1; l <= x.level; l++) for (const u of levelUnlocks(l)) opened.push(unlockText(u))
+            for (let l = x.from + 1; l <= x.level; l++) for (const u of levelUnlocks(l)) opened.push(unlockLabel(u))
             if (opened.length) lines.push({ id: "opened", parts: [part(t("wr.prog.opened", { list: opened.join(" · ") }), "gold")] })
         }
     }
