@@ -1,0 +1,56 @@
+/**
+ * I18N / crosscut audit 2026-11-28: text that showed English in every language,
+ * percent formatting and English source wording.
+ */
+import { readFileSync } from "fs"
+import { join } from "path"
+import { liveText, registerLocale, setLocale, t } from "@/lib/i18n"
+import { storedText } from "@/lib/stored-text"
+import { ACHIEVEMENTS } from "@/engine/steam-service"
+import { EN } from "@/locales/en"
+
+const LANGS = ["de", "es", "fr", "pl", "pt-BR", "ru"] as const
+const locale = (code: string) => JSON.parse(readFileSync(join(__dirname, "..", "public", "locales", `${code}.json`), "utf8")) as Record<string, string>
+const files = Object.fromEntries(LANGS.map(code => [code, locale(code)])) as Record<(typeof LANGS)[number], Record<string, string>>
+
+beforeAll(() => {
+    for (const code of LANGS) registerLocale(code, files[code])
+})
+afterEach(() => setLocale("en"))
+
+describe("I18N-01: achievement names and descriptions are translated", () => {
+    const ids = Object.keys(ACHIEVEMENTS)
+
+    test("every achievement has a name and a description in English and in all six languages", () => {
+        expect(ids.length).toBeGreaterThanOrEqual(31)
+        const en = EN as Record<string, string>
+        for (const id of ids) {
+            expect(en[`ach.${id}.name`]).toBe(ACHIEVEMENTS[id].name)
+            expect(typeof en[`ach.${id}.desc`]).toBe("string")
+            for (const code of LANGS) {
+                expect(files[code][`ach.${id}.name`]?.trim()).toBeTruthy()
+                expect(files[code][`ach.${id}.desc`]?.trim()).toBeTruthy()
+            }
+        }
+        // The English screen text keeps the Steam description, except the one that said "roster" (I18N-14).
+        for (const id of ids) if (id !== "LOYAL_TEAM") expect(en[`ach.${id}.desc`]).toBe(ACHIEVEMENTS[id].description)
+        expect(en["ach.LOYAL_TEAM.desc"]).toBe("Maintain the same 5-player squad for 3+ years")
+    })
+
+    test("no translated name is left in English", () => {
+        for (const code of LANGS) {
+            const english = ids.filter(id => files[code][`ach.${id}.desc`] === ACHIEVEMENTS[id].description)
+            expect({ code, english }).toEqual({ code, english: [] })
+        }
+    })
+
+    test("the unlock toast names the achievement in the active language", () => {
+        const message = liveText({ key: "lv.achievement", params: { name: { key: "ach.FIRST_WIN.name" } } })
+        expect(message).toBe("Achievement unlocked: First Victory")
+        setLocale("de")
+        expect(storedText(message)).toBe("Erfolg freigeschaltet: Erster Sieg")
+        setLocale("ru")
+        expect(storedText(message)).toBe("Достижение открыто: Первая победа")
+        expect(t("ach.UNDERDOG.desc")).toBe(files.ru["ach.UNDERDOG.desc"])
+    })
+})

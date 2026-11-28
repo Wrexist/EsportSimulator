@@ -195,8 +195,8 @@ export default function SettingsPage() {
           <Icon size={17} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cn("block truncate text-sm font-semibold", achievement.unlocked ? "text-ink-1" : "text-ink-2")}>{secret ? t("achievements.secret") : achievement.name}</span>
-          <span className="block text-xs leading-snug text-ink-3">{secret ? t("achievements.secretHint") : achievement.description}</span>
+          <span className={cn("block truncate text-sm font-semibold", achievement.unlocked ? "text-ink-1" : "text-ink-2")}>{secret ? t("achievements.secret") : t(`ach.${achievement.id}.name`)}</span>
+          <span className="block text-xs leading-snug text-ink-3">{secret ? t("achievements.secretHint") : t(`ach.${achievement.id}.desc`)}</span>
         </span>
       </li>
     )
