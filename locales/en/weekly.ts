@@ -29,4 +29,7 @@ export const WEEKLY = {
     "wch.res.copyFailed": "Could not copy the result.",
     "wch.res.again": "Try again",
     "wch.share": "Weekly Challenge, {{week}} ({{rule}}): {{finish}} with {{team}}, {{score}} points. Esports Manager: FPS",
+    "wch.newWeek": "A new week has started, with a new rule and a new pool, so your earlier picks are gone.",
+    "wch.res.bestOf": "{{week}} on this device",
+    "wch.res.thisWeek": "Play this week's challenge",
 } as const

@@ -97,7 +97,7 @@ import { createSandboxSlice } from "@/store/slices/sandbox-slice"
 import { createProCareerSlice } from "@/store/slices/pro-career-slice"
 import { createDraftCupSlice } from "@/store/slices/draft-cup-slice"
 import { draftCupOutcome } from "@/engine/draft-cup"
-import { setupDraftCup } from "@/engine/draft-cup-setup"
+import { checkWeeklySetup, setupDraftCup } from "@/engine/draft-cup-setup"
 import { createDressingRoomSlice } from "@/store/slices/dressing-room-slice"
 import { createPlayerDevelopmentSlice } from "@/store/slices/player-development-slice"
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
@@ -1141,6 +1141,9 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
 
           // Initialize Steam Achievements
           steamAchievements.initialize(achievementToast(get))
+
+          // CODE-01/02: a weekly run is the week's own deal (checked before the world is touched); community data is marked.
+          if (draftCup?.setup.weekly) draftCup.setup.weekly = checkWeeklySetup(draftCup.world, draftCup.setup, snapshotLoader.getSnapshot()?.description)
 
           // Create new save from snapshot
           // A world the club picker built and previewed is used as it is (START-01/02).

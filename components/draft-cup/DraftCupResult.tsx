@@ -15,7 +15,7 @@ import { draftCupOutcome } from "@/engine/draft-cup"
 import { stageName } from "@/lib/display-names"
 import { loadDraftCupRuns, type DraftCupRunRecord } from "@/lib/draft-cup-runs"
 import { weeklyRunsFor } from "@/lib/weekly-runs"
-import { weeklyChallengeForKey } from "@/engine/weekly-challenge"
+import { weeklyChallengeOfRun } from "@/engine/weekly-challenge"
 import { weeklyLabel, weeklyRuleName } from "@/lib/weekly-text"
 import { toast } from "@/lib/toast"
 import { Button } from "@/components/ui/button"
@@ -43,7 +43,7 @@ export function DraftCupResult() {
         .filter(m => m.tournamentId === draftCup.tournamentId && (m.homeTeamId === draftCup.teamId || m.awayTeamId === draftCup.teamId))
         .sort((a, b) => a.week - b.week || (a.day ?? 0) - (b.day ?? 0))
     const champion = outcome.finish === "champion"
-    const challenge = weeklyKey ? weeklyChallengeForKey(weeklyKey) : null
+    const challenge = draftCup.weekly ? weeklyChallengeOfRun(draftCup.weekly) : null
     const ruleName = challenge ? weeklyRuleName(challenge.rule) : ""
     const copyResult = async () => {
         if (!challenge) return

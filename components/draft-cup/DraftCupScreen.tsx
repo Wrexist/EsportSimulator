@@ -118,7 +118,7 @@ export function DraftCupScreen({ weekly = false }: { weekly?: boolean }) {
             if (cancelled) return
             setWorld(w)
             const playerIds = new Set(w.players.map(p => p.id)), teamIds = new Set(w.teams.map(tm => tm.id))
-            if (dealFitsWorld(stored, playerIds, teamIds)) {
+            if (dealFitsWorld(stored, playerIds, teamIds, challenge && { world: w, challenge })) {
                 setOpponentIds(stored.opponentIds)
                 setPool(stored.pool)
                 setPicks(picksOf(stored))

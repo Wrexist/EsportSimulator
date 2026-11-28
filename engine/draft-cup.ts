@@ -101,8 +101,11 @@ export interface DraftCupState {
     budget: number
     picks: DraftPick[]
     startWeek: number
-    /** Set on a Weekly Challenge run: the ISO week ("2026-W50") and its rule. */
-    weekly?: { key: string; rule: string }
+    /**
+     * Set on a Weekly Challenge run: the ISO week ("2026-W50"), the rule it is
+     * played under, and `modded` when community data built the world (CODE-02).
+     */
+    weekly?: { key: string; rule: string; modded?: boolean }
     /** Set once when the run ends (store: settleDraftCup). */
     result?: DraftCupOutcome & { finishedWeek: number }
 }
