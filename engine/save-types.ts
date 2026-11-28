@@ -904,6 +904,8 @@ export interface PlayerPromise {
     baselineRank?: number
     /** START: official matches in a row he has sat out (fit) since the promise. */
     benchedRun?: number
+    /** START: official matches he has started since the promise (absent on older saves: kept at the deadline as before). */
+    starts?: number
 }
 
 /** Official appearances at his current club (morale v2 playing time). */

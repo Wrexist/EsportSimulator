@@ -90,6 +90,9 @@ export const createDressingRoomSlice: SliceCreator<DressingRoomActions> = (set, 
     talkToPlayer: (playerId, kind) => {
         let result: ReturnType<DressingRoomActions["talkToPlayer"]> = { success: false, block: "NO_CLUB" }
         set((state) => {
+            // Only a manager talks to his squad: not as a pro, not in a Draft Cup, not after the sack,
+            // and not while the week is being computed (its commit would overwrite the talk).
+            if (state.proCareer || state.draftCup || state.gameOverReason || state.isLoading) return
             const team = state.teams.find(t => t.id === state.playerTeamId)
             const player = state.players.find(p => p.id === playerId)
             if (!team || !player) return

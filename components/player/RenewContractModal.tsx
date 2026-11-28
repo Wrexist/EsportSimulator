@@ -17,6 +17,7 @@ import { ArrowRight } from "lucide-react"
 import { formatCurrency } from "@/lib/utils-extended"
 import { ARCHETYPE_INFO, getArchetype, renewalMultiplier, renewalSalary } from "@/engine/personality"
 import { AI_SQUAD_TUNING } from "@/lib/balance-tuning"
+import { weekNumberText } from "@/lib/season-week"
 
 interface RenewContractModalProps {
     player: PlayerSaveData
@@ -98,7 +99,7 @@ export function RenewContractModal({ player, currentSalary, currentEndWeek, curr
                 </div>
 
                 <p className="text-sm text-ink-2">
-                    {t("renew.runs", { week: currentEndWeek + 52, amount: formatCurrency(needed, "$", false) })}
+                    {t("renew.runs", { week: weekNumberText(currentEndWeek + 52, currentWeek), amount: formatCurrency(needed, "$", false) })}
                 </p>
                 {fundsBlock && <p className="text-sm text-negative">{fundsBlock}</p>}
 

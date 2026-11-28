@@ -63,7 +63,7 @@ export const PERSONALITY = {
     "tr.req.bench.other": "He has sat out {{count}} official matches in a row and wants to play.",
     "tr.req.morale": "His morale has been below {{n}} for weeks and he doubts the project.",
     "tr.req.contract": "His contract ends in Week {{week}} and no new deal was offered.",
-    "tr.req.ruleStart": "A promise to start is broken if he sits out {{limit}} official matches in a row within {{weeks}} weeks.",
+    "tr.req.ruleStart": "A promise to start is broken if he sits out {{limit}} official matches in a row within {{weeks}} weeks. It is kept if he has started at least one by then, and lapses if he never had the chance.",
     "tr.req.ruleCompete": "A promise to compete is kept by a trophy or a climb of {{gain}} world-ranking places within {{weeks}} weeks.",
     "tr.req.accept": "Accept: transfer-list him",
     "tr.req.promise": "Promise: “{{promise}}”",
