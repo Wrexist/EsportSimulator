@@ -1,6 +1,6 @@
 /**
  * Progression update (2026-11-28), league builder:
- *  B4  every promotion pays (eight-level central payment and prize pool),
+ *  B4  every promotion pays (nine-level central payment and prize pool),
  *      the league card's next-rung line and the moment's pay hint;
  *  A4  the Sponsors screen's folded locked-tier row (NEWPLAYER-14).
  */
@@ -20,12 +20,12 @@ const OLD_POOL = [120_000, 60_000, 35_000, 20_000, 12_000]
 const old = (table: number[], level: number) => table[Math.min(table.length, level) - 1]
 
 describe("B4: every promotion pays", () => {
-    test("both tables have eight levels, rise with every step up, and keep the old bottom", () => {
+    test("both tables have nine levels (Europe's deepest), rise with every step up, and keep the old bottom", () => {
         const central = [...LEAGUE_TUNING.CENTRAL_PAYMENT_BY_LEVEL]
         const pool = [...LEAGUE_TUNING.SPLIT_PRIZE_POOL_BY_LEVEL]
-        expect(central).toEqual([9_000, 7_000, 5_500, 4_500, 3_700, 3_200, 2_800, 2_500])
-        expect(pool).toEqual([120_000, 60_000, 35_000, 22_000, 18_000, 15_000, 13_000, 12_000])
-        for (let i = 1; i < 8; i++) {
+        expect(central).toEqual([9_000, 7_000, 5_500, 4_500, 3_700, 3_200, 2_800, 2_650, 2_500])
+        expect(pool).toEqual([120_000, 60_000, 35_000, 22_000, 18_000, 15_000, 13_000, 12_500, 12_000])
+        for (let i = 1; i < 9; i++) {
             expect(central[i - 1]).toBeGreaterThan(central[i])
             expect(pool[i - 1]).toBeGreaterThan(pool[i])
         }
@@ -37,8 +37,9 @@ describe("B4: every promotion pays", () => {
         expect(central.at(-1)).toBe(LEAGUE_TUNING.CENTRAL_PAYMENT_FALLBACK)
     })
 
-    test("the last value still applies to a region deeper than eight divisions", () => {
-        for (const level of [8, 9, 10, 14]) {
+    test("SMOKEB-05: Division 9 to 8 pays more; the last value still applies to a region deeper than nine divisions", () => {
+        expect(divisionPay(8)).toEqual({ level: 8, centralPayment: 2_650, prizePool: 12_500, firstPrize: 5_000 })
+        for (const level of [9, 10, 14]) {
             expect(leagueCentralPayment(level)).toBe(2_500)
             expect(divisionPay(level).prizePool).toBe(12_000)
         }
@@ -66,12 +67,12 @@ describe("A4: the league card names the next rung", () => {
     test("Division 8: top 2 go up to Division 7, its pay and the rise, the last round's week", () => {
         const { own, split } = divisionAt(8)
         const target = promotionTarget(own, split!)
-        expect(target).toMatchObject({ kind: "promotion", count: 2, payRise: 300, to: { level: 7, centralPayment: 2_800, prizePool: 13_000 } })
+        expect(target).toMatchObject({ kind: "promotion", count: 2, payRise: 150, to: { level: 7, centralPayment: 2_800, prizePool: 13_000 } })
         const last = Math.max(...own.fixtures.map(f => f.week))
         expect(target.lastWeek).toBe(((last - 1) % 52) + 1)
         expect(target.lastWeek).toBeLessThanOrEqual(24)
         const text = promotionTargetText(target)
-        expect(text.text).toBe("Top 2 go up to Division 7 · $2,800 a week (+$300)")
+        expect(text.text).toBe("Top 2 go up to Division 7 · $2,800 a week (+$150)")
         expect(text.title).toContain(`The last round is in week ${target.lastWeek}.`)
         expect(text.title).toContain("$13,000 split prize pool")
     })
@@ -84,6 +85,9 @@ describe("A4: the league card names the next rung", () => {
         const target = promotionTarget(deep.own, deep.split!)
         expect(target).toMatchObject({ kind: "promotion", payRise: 0 })
         expect(promotionTargetText(target).text).toBe("Top 2 go up to Division 9 · $2,500 a week")
+        // Division 9 (Europe's deepest in the real world) climbs to a better-paid Division 8.
+        const nine = divisionAt(9)
+        expect(promotionTarget(nine.own, nine.split!)).toMatchObject({ kind: "promotion", payRise: 150, to: { level: 8, centralPayment: 2_650, prizePool: 12_500 } })
     })
 
     test("never mentions relegation (the bottom division has none, the others show it on the table)", () => {
