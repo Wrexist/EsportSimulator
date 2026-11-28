@@ -534,6 +534,24 @@ describe("club goals: ticked at the action, not a week later", () => {
         expect(s.toasts.map(t => t.message).join(" ")).toContain("Hire a coach")
     })
 
+    test("SMOKEA-06: while the first-session guide runs a goal is recorded and paid without its toast; a level-up it pays is still toasted", () => {
+        const offer = { id: "o1", name: "Acme", tier: "STANDARD", weeklyPayout: 2700, remainingWeeks: 12, requirements: "None" }
+        const h = harness(career({ sponsorOffers: [offer], firstSession: newFirstSession(), managerDetails: { name: "M", level: 1, xp: 280, reputation: 50, careerWins: 0, careerLosses: 0, championships: 0, tenureStartWeek: 1 } }))
+        const slice = createTeamFacilitiesSlice(h.set as never, h.getter)
+        expect(slice.signSponsor(ME, { id: "o1", name: "Acme", tier: "STANDARD" } as never).success).toBe(true)
+        const s = h.get() as unknown as GameSave & S
+        expect(s.clubGoals!.done.sponsor).toBe(10)
+        expect(s.managerDetails.xpLog).toEqual([{ week: 10, source: "clubGoal", amount: PROGRESSION_TUNING.CLUB_GOAL_XP }])
+        expect(s.toasts.map(t => t.type)).toEqual(["level_up"])
+        expect(s.toasts[0].message).toMatch(/^Manager level 2\b/)
+        // The weekly report still lists it.
+        expect(clubGoalsDoneInWeek(s, 10)).toEqual(["sponsor"])
+        // A finished or skipped guide: the toast is back.
+        const done = harness(career({ sponsorOffers: [offer], firstSession: { ...newFirstSession(), status: "dismissed" } }))
+        createTeamFacilitiesSlice(done.set as never, done.getter).signSponsor(ME, { id: "o1", name: "Acme", tier: "STANDARD" } as never)
+        expect((done.get() as unknown as S).toasts.map(t => t.message).join(" ")).toContain("Sign a sponsor")
+    })
+
     test("SMOKEA-04: starting a scouting mission ticks the scout goal; a refused one changes nothing", () => {
         const scout = { id: "s1", name: "Ana", role: "scout", level: 2, salaryPerWeek: 800, teamId: ME, stats: { accuracy: 60 } }
         const target = { id: "fa1", nickname: "Target" }

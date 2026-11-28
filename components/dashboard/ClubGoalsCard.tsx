@@ -32,7 +32,7 @@ export function ClubGoalsCard() {
     const guideActive = restoreFirstSession(s.guide).status === "active"
     const view = useMemo(() => clubGoalsView(s as unknown as GameSave), [s])
 
-    // Goals completed away from the actions that check them (a signing, a scouting report) tick when Home opens;
+    // Goals completed away from the actions that check them (a scouting report done in the week) tick when Home opens;
     // an older career gets its first, quiet check here.
     const ready = s.initialized && !s.loading && !s.active && s.advancing == null
     useEffect(() => {

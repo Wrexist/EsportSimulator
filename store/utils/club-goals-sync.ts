@@ -12,6 +12,7 @@ import type { GameSave } from "@/engine/save-types"
 import { applyClubGoals, checkClubGoals, clubChapterTitleRef, clubGoalTitleRef, CLUB_GOAL_CHAPTERS, CLUB_GOALS, type ClubGoalsApplied } from "@/engine/club-goals"
 import { JOIN_REF, liveText, type TextRef } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
+import { restoreFirstSession } from "@/lib/first-session"
 import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 
 type ToastType = "achievement" | "info"
@@ -19,6 +20,7 @@ interface ClubGoalsHost {
     addToast?: (toast: { message: string; type: ToastType | "level_up"; duration?: number }) => void
     eventsLog?: Array<{ id: string; type: string; acknowledged?: boolean; data?: unknown }>
     acknowledgeEvent?: (eventId: string) => void
+    firstSession?: unknown
 }
 
 /**
@@ -79,6 +81,10 @@ function runCheck<S extends ClubGoalsHost>(get: () => S, set: (recipe: (draft: S
     set(draft => { applied = applyClubGoals(draft as unknown as GameSave) })
     const done = applied as ClubGoalsApplied | null
     if (!done || done.silent) return done
+    // While the first-session guide runs, the Club goals card is not on Home yet: the goal is
+    // recorded and paid, but not toasted (the card shows it ticked once the guide ends). A
+    // level-up it pays is still toasted (syncClubGoals). SMOKEA-06.
+    if (restoreFirstSession(get().firstSession).status === "active") return done
     const toasts = clubGoalToastRefs(done, goalChapter)
     toasts.forEach((toast, i) => {
         // The XP of the whole check rides on its last line: one ref, so the toast translates as a whole.
