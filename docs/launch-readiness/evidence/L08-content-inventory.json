@@ -92003,8 +92003,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
-      "bytes": 435622,
+      "sha256": "7107659216042a2f99425cbbd82005c51d2b23f0920c2aa500c38629706ad318",
+      "bytes": 440954,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92194,13 +92194,18 @@
           "date": "2026-11-28",
           "previousSha256": "528dd10d8bdfd084144a0e1dc2cb436b2843df9908f3bd4aa7613bf9f050d8e3",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
-      "bytes": 458668,
+      "sha256": "dc0fdb4bc9b2008555a4909b0c0a049c3a5f5d0220e4777902d57c7370cdcb6b",
+      "bytes": 463919,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92385,13 +92390,18 @@
           "date": "2026-11-28",
           "previousSha256": "057096bcccd5b7dd6d1496a02e6cc686d2623f6b2a77711cd12def8bbd091251",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
-      "bytes": 467952,
+      "sha256": "b6c3a8513eee8ce7d7289aaaf21b33b6b7b12a953a4c2fc8c6efd4c4ccfac032",
+      "bytes": 473365,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92576,13 +92586,18 @@
           "date": "2026-11-28",
           "previousSha256": "2b4f0cd7e86839b9df8287e4f5c9670ee898c47a6cfc917011505931cdd4da57",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
-      "bytes": 467226,
+      "sha256": "85df9995887d376b85a6fead992cc8ef5e3e1fdf975d6d9e842bb208daaea9c5",
+      "bytes": 472474,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92762,13 +92777,18 @@
           "date": "2026-11-28",
           "previousSha256": "f92725b6974d15cf350cf81af8b3696f1ee42b89f7f6dbf30aa9b0336730fba5",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
-      "bytes": 452311,
+      "sha256": "8883780122c8ff8dc4ab2994b1dfa6928aefeec2985a94a47c2d05639468b74d",
+      "bytes": 457470,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92948,13 +92968,18 @@
           "date": "2026-11-28",
           "previousSha256": "fa1f676821377ba8af2345e107c0f003275ebb78e6a91bfca0e31aecfaadb73a",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
-      "bytes": 638855,
+      "sha256": "babf0010baeb61ba3b3857501ce2b3f13d02be76168749981de1c1b3dae3190d",
+      "bytes": 646071,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93134,6 +93159,11 @@
           "date": "2026-11-28",
           "previousSha256": "dd9846137872bc22202ed3bd9055c5038236dac708337e090840f743a1e6e4e9",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
