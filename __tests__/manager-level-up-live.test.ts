@@ -94,3 +94,55 @@ test("SMOKED-01: a level-up paid by the club goal a live match completes is toas
     spy.mockRestore()
     await debouncedStorage.flush()
 }, 180_000)
+
+describe("SMOKED-08: an older career's spare XP is settled once when it is loaded", () => {
+    const { saveManager } = jest.requireActual("@/engine")
+    const { debouncedStorage } = jest.requireActual("@/engine/storage-adapter")
+    const { managerXpProgress } = jest.requireActual("@/engine/manager-progression")
+    afterEach(async () => { jest.restoreAllMocks(); await debouncedStorage.flush() })
+
+    // Level 3 with 1,500 XP under the old curve: the new one takes 700 to level 4, then 900 to level 5.
+    const oldShape = (extra: Record<string, unknown> = {}) => ({
+        ...saveManager.createSave("Old curve", { teams: [{ id: "player", name: "P", budget: 1000, rosterIds: [], staffIds: [], maxTrainingSlots: 10 }], players: [], contracts: [], staff: [], playerTeamId: "player" }),
+        currentWeek: 30,
+        managerDetails: { name: "M", level: 3, xp: 1500, reputation: 40, careerWins: 10, careerLosses: 5, championships: 0 },
+        ...extra,
+    })
+    const load = async (save: Record<string, unknown>) => {
+        jest.spyOn(saveManager, "loadGame").mockResolvedValue({ save: structuredClone(save) } as never)
+        useGameStore.setState({ toasts: [] } as never)
+        await useGameStore.getState().loadGame(save.saveId as string)
+        return useGameStore.getState()
+    }
+
+    test("level and slots settle at load with one message and one toast; a second load changes nothing", async () => {
+        const s = await load(oldShape())
+        expect(s.managerDetails.level).toBe(4)
+        expect(s.managerDetails.xp).toBe(800)
+        expect(managerXpProgress(s.managerDetails).xpToNext).toBe(100)
+        const levelUps = s.eventsLog.filter(e => e.type === "MANAGER_LEVEL_UP")
+        expect(levelUps.map(e => e.id)).toEqual(["mgr_levelup_30_4"])
+        expect(levelUps[0].acknowledged).toBe(true)
+        expect(s.toasts.filter(t => t.type === "level_up")).toHaveLength(1)
+        expect(s.teams.find(t => t.id === "player")!.maxTrainingSlots).toBe(managerTrainingSlotsFor(4))
+        // The settled career saved and loaded again: nothing more happens.
+        const again = await load({ ...oldShape(), managerDetails: s.managerDetails, eventsLog: s.eventsLog, teams: s.teams })
+        expect(again.managerDetails).toMatchObject({ level: 4, xp: 800 })
+        expect(again.eventsLog.filter(e => e.type === "MANAGER_LEVEL_UP")).toHaveLength(1)
+        expect(again.toasts.filter(t => t.type === "level_up")).toHaveLength(0)
+    })
+
+    test("not in a Draft Cup run or an active pro career; a damaged manager record still loads", async () => {
+        const cup = await load(oldShape({ draftCup: { tournamentId: "dc", teamId: "player", difficulty: "normal" } }))
+        expect(cup.managerDetails).toMatchObject({ level: 3, xp: 1500 })
+        const pro = await load(oldShape({ proCareer: { playerId: "p", startWeek: 1, clubs: [] } }))
+        expect(pro.managerDetails).toMatchObject({ level: 3, xp: 1500 })
+        const damaged = await load(oldShape({ managerDetails: { name: "M", level: "x", xp: "lots" } }))
+        expect(damaged.isInitialized).toBe(true)
+        expect(damaged.eventsLog.some(e => e.type === "MANAGER_LEVEL_UP")).toBe(false)
+    })
+})
+
+function managerTrainingSlotsFor(level: number): number {
+    return jest.requireActual("@/engine/training-manager").managerTrainingSlots(level)
+}

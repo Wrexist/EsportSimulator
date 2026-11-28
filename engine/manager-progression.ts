@@ -190,6 +190,37 @@ export function settleManagerLevel(game: GameLike): { leveledUp: boolean, newLev
     return ManagerProgression.gainXP(game, 0)
 }
 
+type LoadSettleSave = GameLike & { proCareer?: { retiredWeek?: number | null } | null }
+
+/**
+ * True when a loaded career holds XP for more levels than it has (spare XP an
+ * older career kept from the slower curve) or fewer training slots than its
+ * level gives. Never in a Draft Cup run or an active pro career.
+ */
+export function managerLevelSettleDue(save: LoadSettleSave): boolean {
+    const md = save.managerDetails
+    if (!md || save.draftCup || (save.proCareer && save.proCareer.retiredWeek == null)) return false
+    const level = md.level || 1
+    if (level < MANAGER_LEVEL_CAP && (md.xp || 0) >= ManagerProgression.getXPForLevel(level + 1)) return true
+    const team = save.playerTeamId ? save.teams?.find(t => t.id === save.playerTeamId) : undefined
+    return !!team && (team.maxTrainingSlots ?? 10) < managerTrainingSlots(level)
+}
+
+/**
+ * Once when a career is loaded, what the week tick does at its end: spare XP
+ * becomes levels (one combined message) and the club books the training
+ * slots the level gives. Does nothing where managerLevelSettleDue is false, so
+ * a second load changes nothing.
+ */
+export function settleManagerLevelOnLoad(save: LoadSettleSave): { leveledUp: boolean, newLevel: number, fromLevel: number } | null {
+    if (!managerLevelSettleDue(save)) return null
+    const result = settleManagerLevel(save)
+    const team = save.playerTeamId ? save.teams?.find(t => t.id === save.playerTeamId) : undefined
+    const slots = managerTrainingSlots(save.managerDetails.level)
+    if (team && (team.maxTrainingSlots ?? 10) < slots) team.maxTrainingSlots = slots
+    return result
+}
+
 /** Event id of the level-up message for reaching `level` in `week`. */
 export function managerLevelUpEventId(week: number, level: number): string {
     return `mgr_levelup_${week}_${level}`

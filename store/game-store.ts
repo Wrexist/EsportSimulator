@@ -91,7 +91,7 @@ import { checkLegacyGoals, LEGACY_INIT_ID } from "@/engine/legacy-goals"
 import { startClubGoals } from "@/engine/club-goals"
 import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
-import { awardLegacyLevelXp } from "@/engine/manager-progression"
+import { awardLegacyLevelXp, managerLevelSettleDue, settleManagerLevelOnLoad } from "@/engine/manager-progression"
 import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 import { recalculateAllSynergy } from "@/engine/processors/team-synergy-recalc"
 import { createTrainingSlice } from "@/store/slices/training-slice"
@@ -1835,6 +1835,18 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           const loadedState = get()
           set(buildEntityIndexes(loadedState.teams, loadedState.players, loadedState.contracts, loadedState.staff, loadedState.completedMatches))
           markCareerSaved(get())
+          // An older career's spare XP (slower curve) becomes its levels now, as
+          // the week tick would, so no screen shows "0 XP to level N". Counts as
+          // unsaved progress; a failure here never fails the load.
+          try {
+            if (managerLevelSettleDue(get() as unknown as GameSave)) {
+              const levelUpsBefore = levelUpEventIds(get())
+              set(s => { settleManagerLevelOnLoad(s as unknown as GameSave) })
+              toastNewLevelUps(get, levelUpsBefore)
+            }
+          } catch (settleErr) {
+            logger.error("[loadGame] manager level settle failed", settleErr)
+          }
 
           // Welcome back toast if player was away for 24+ hours
           const lastPlayed = hydratedSave.lastPlayedAt
