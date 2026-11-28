@@ -16,8 +16,12 @@ import {
 import { PERSONALITY_TUNING } from "@/lib/balance-tuning"
 import type { PlayerSaveData, TeamSaveData } from "@/engine/save-types"
 import { storedText } from "@/lib/stored-text"
+import { weekNumberText } from "@/lib/season-week"
 
 const AUTO = "__auto__"
+
+/** A loss with a real minus sign ("−20"), as the talk panel prints it. */
+const minus = (v: number) => (v < 0 ? `−${Math.abs(v)}` : String(v))
 
 /**
  * Captain, mentors and open promises for the managed club. Every line states
@@ -124,12 +128,17 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
                             return (
                                 <li key={p.id} className="flex items-center justify-between gap-2">
                                     <span className="min-w-0 truncate text-ink-1">{p.nickname}: “{PROMISE_LABEL[pr.kind].promise}”</span>
-                                    <span className="shrink-0 text-xs tabular-nums text-ink-3">{t("dressing.promiseDue", { week: pr.deadlineWeek, left: t("common.weeksShort", { count: Math.max(0, pr.deadlineWeek - currentWeek) }) })}</span>
+                                    <span className="shrink-0 text-xs tabular-nums text-ink-3">{t("dressing.promiseDue", { week: weekNumberText(pr.deadlineWeek, currentWeek), left: t("common.weeksShort", { count: Math.max(0, pr.deadlineWeek - currentWeek) }) })}</span>
                                 </li>
                             )
                         })}
                     </ul>
-                    <p className="text-xs text-ink-3">{t("dressing.promiseRules", { keptMorale: PERSONALITY_TUNING.PROMISE_KEPT_MORALE, keptLoyalty: PERSONALITY_TUNING.PROMISE_KEPT_LOYALTY, brokenMorale: PERSONALITY_TUNING.PROMISE_BROKEN_MORALE, brokenLoyalty: PERSONALITY_TUNING.PROMISE_BROKEN_LOYALTY })}</p>
+                    <p className="text-xs leading-relaxed text-ink-3">
+                        {/* SQUAD-68: the rule that settles each kind of promise, then what keeping or breaking it does. */}
+                        {promises.some(p => p.personality!.promise!.kind === "START") && <>{t("tr.req.ruleStart", { limit: PERSONALITY_TUNING.PROMISE_START_BENCH_LIMIT, weeks: PERSONALITY_TUNING.PROMISE_START_WEEKS })} </>}
+                        {promises.some(p => p.personality!.promise!.kind === "COMPETE") && <>{t("tr.req.ruleCompete", { gain: PERSONALITY_TUNING.PROMISE_COMPETE_RANK_GAIN, weeks: PERSONALITY_TUNING.PROMISE_COMPETE_WEEKS })} </>}
+                        {t("dressing.promiseRules", { keptMorale: PERSONALITY_TUNING.PROMISE_KEPT_MORALE, keptLoyalty: PERSONALITY_TUNING.PROMISE_KEPT_LOYALTY, brokenMorale: minus(PERSONALITY_TUNING.PROMISE_BROKEN_MORALE), brokenLoyalty: minus(PERSONALITY_TUNING.PROMISE_BROKEN_LOYALTY) })}
+                    </p>
                 </section>
             )}
         </Panel>
