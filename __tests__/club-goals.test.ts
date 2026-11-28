@@ -2,7 +2,10 @@ import {
     applyClubGoals, checkClubGoals, CLUB_GOALS, CLUB_GOAL_CHAPTERS, CLUB_GOALS_DONE_SHOW_WEEKS, clubGoalsDoneInWeek,
     clubGoalTitleRef, clubGoalsView, startClubGoals, type ClubGoalsState,
 } from "@/engine/club-goals"
-import { clubGoalToastRefs } from "@/store/utils/club-goals-sync"
+import { clubGoalToastRefs, syncClubGoals } from "@/store/utils/club-goals-sync"
+import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
+import { levelUpToastText } from "@/lib/level-unlock-text"
+import { levelUpUnlocks } from "@/engine/manager-unlocks"
 import { buildSaveSnapshot, type SaveSnapshotState } from "@/store/utils/build-save-snapshot"
 import { DURABLE_CAREER_KEYS } from "@/lib/unsaved-changes"
 import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
@@ -377,7 +380,11 @@ describe("club goals: ticked at the action, not a week later", () => {
     function harness(initial: Over) {
         let state = { ...initial, toasts: [] } as unknown as S
         const set = (patch: unknown) => { state = typeof patch === "function" ? produce(state, patch as (s: S) => void) : { ...state, ...(patch as object) } }
-        const get = () => ({ ...state, addToast: (t: { message: string; type: string }) => { state = { ...state, toasts: [...state.toasts, t] } } }) as never
+        const get = () => ({
+            ...state,
+            addToast: (t: { message: string; type: string }) => { state = { ...state, toasts: [...state.toasts, t] } },
+            acknowledgeEvent: (id: string) => set((d: S) => { const e = (d.eventsLog as Array<{ id: string; acknowledged: boolean }>).find(x => x.id === id); if (e) e.acknowledged = true }),
+        }) as never
         return { get: () => state, set, getter: get }
     }
     const career = (over: Over = {}) => ({
@@ -394,6 +401,39 @@ describe("club goals: ticked at the action, not a week later", () => {
         expect(s.toasts).toHaveLength(1)
         expect(s.toasts[0].message).toContain("Sign a sponsor")
         expect(s.toasts[0].message).toContain(`+${PROGRESSION_TUNING.CLUB_GOAL_XP} manager XP`)
+    })
+
+    test("SMOKED-01: a level-up paid by a club goal is toasted at the action, once, and marked read", () => {
+        const offer = { id: "o1", name: "Acme", tier: "STANDARD", weeklyPayout: 2700, remainingWeeks: 12, requirements: "None" }
+        const h = harness(career({ sponsorOffers: [offer], managerDetails: { name: "M", level: 1, xp: 280, reputation: 50, careerWins: 0, careerLosses: 0, championships: 0, tenureStartWeek: 1 } }))
+        const slice = createTeamFacilitiesSlice(h.set as never, h.getter)
+        expect(slice.signSponsor(ME, { id: "o1", name: "Acme", tier: "STANDARD" } as never).success).toBe(true)
+        const s = h.get() as unknown as GameSave & S
+        expect(s.managerDetails.level).toBe(2)
+        const ev = s.eventsLog.find(e => e.type === "MANAGER_LEVEL_UP")!
+        expect(ev.id).toBe("mgr_levelup_10_2")
+        expect(ev.acknowledged).toBe(true)
+        expect(s.toasts.map(t => t.type)).toEqual(["info", "level_up"])
+        expect(s.toasts[1].message).toMatch(/^Manager level 2\b/)
+        // Nothing new: no second toast from the next check.
+        syncClubGoals(h.getter, h.set as never)
+        expect((h.get() as unknown as S).toasts).toHaveLength(2)
+    })
+
+    test("SMOKED-01: several level-ups at once are one climb and one toast", () => {
+        const ev = (level: number, fromLevel: number) => ({ id: `mgr_levelup_9_${level}`, type: "MANAGER_LEVEL_UP", week: 9, acknowledged: false, data: { newLevel: level, fromLevel, unlocks: levelUpUnlocks(fromLevel, level) } })
+        const h = harness({ eventsLog: [{ id: "old", type: "MANAGER_LEVEL_UP", week: 2, acknowledged: false, data: { newLevel: 2, fromLevel: 1, unlocks: [] } }] })
+        const before = levelUpEventIds(h.getter() as never)
+        h.set((d: S) => { (d.eventsLog as unknown[]).unshift(ev(5, 3), ev(3, 2)) })
+        toastNewLevelUps(h.getter, before)
+        const s = h.get() as unknown as GameSave & S
+        expect(s.toasts).toEqual([{ type: "level_up", message: levelUpToastText({ newLevel: 5, unlocks: levelUpUnlocks(2, 5) }) }])
+        expect(s.toasts[0].message).toBe("Manager level 5. Now open: 11 training slots a week, Regional scouting and clubs with reputation 40+.")
+        expect(s.eventsLog.filter(e => e.acknowledged).map(e => e.id).sort()).toEqual(["mgr_levelup_9_3", "mgr_levelup_9_5"])
+        // The event that was there before is left alone.
+        expect(s.eventsLog.find(e => e.id === "old")!.acknowledged).toBe(false)
+        toastNewLevelUps(h.getter, before)
+        expect((h.get() as unknown as S).toasts).toHaveLength(1)
     })
 
     test("hiring a coach ticks the goal; a failed hire changes nothing", () => {

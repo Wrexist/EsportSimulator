@@ -12,10 +12,13 @@ import type { GameSave } from "@/engine/save-types"
 import { applyClubGoals, checkClubGoals, clubChapterTitleRef, clubGoalTitleRef, CLUB_GOAL_CHAPTERS, CLUB_GOALS, type ClubGoalsApplied } from "@/engine/club-goals"
 import { liveText, type TextRef } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
+import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 
 type ToastType = "achievement" | "info"
 interface ClubGoalsHost {
-    addToast?: (toast: { message: string; type: ToastType; duration?: number }) => void
+    addToast?: (toast: { message: string; type: ToastType | "level_up"; duration?: number }) => void
+    eventsLog?: Array<{ id: string; type: string; acknowledged?: boolean; data?: unknown }>
+    acknowledgeEvent?: (eventId: string) => void
 }
 
 /** The toasts for one check: one per finished chapter, then one for the other goals it completed. */
@@ -41,10 +44,18 @@ export function clubGoalToastRefs(applied: Pick<ClubGoalsApplied, "silent" | "go
  * Check the career's club goals and record what is new. Returns what this
  * check did (null when nothing changed or club goals do not apply here).
  * Never throws: a failed check must not undo the action that called it.
+ *
+ * The XP a goal pays can raise the manager's level: that level-up is toasted
+ * here (lib/level-unlock-text.ts wording, then marked read), unless the
+ * caller passes `toastLevelUps: false` because it toasts every level-up of
+ * the same moment itself, as one (the match result, the week tick).
  */
-export function syncClubGoals<S extends ClubGoalsHost>(get: () => S, set: (recipe: (draft: S) => void) => void): ClubGoalsApplied | null {
+export function syncClubGoals<S extends ClubGoalsHost>(get: () => S, set: (recipe: (draft: S) => void) => void, opts: { toastLevelUps?: boolean } = {}): ClubGoalsApplied | null {
     try {
-        return runCheck(get, set)
+        const before = opts.toastLevelUps === false ? null : levelUpEventIds(get())
+        const applied = runCheck(get, set)
+        if (before && applied && !applied.silent) toastNewLevelUps(get, before)
+        return applied
     } catch (err) {
         logger.error("[clubGoals] check failed", err)
         return null

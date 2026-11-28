@@ -53,3 +53,42 @@ test("a live-match level-up to level 3 carries the training-slot line", async ()
     spy.mockRestore()
     await debouncedStorage.flush()
 }, 180_000)
+
+test("SMOKED-01: a level-up paid by the club goal a live match completes is toasted once, then read", async () => {
+    const { createLaunchFixture } = jest.requireActual("@/scripts/launch/fixtures")
+    const { saveManager } = jest.requireActual("@/engine")
+    const { debouncedStorage } = jest.requireActual("@/engine/storage-adapter")
+    const { startClubGoals, CLUB_GOALS } = jest.requireActual("@/engine/club-goals")
+    const save = createLaunchFixture("first-week")
+    save.currentWeek = 8
+    save.timeMode = "WEEKLY"
+    save.currentDay = 6
+    const me = save.playerTeamId
+    const opp = save.teams.find((t: { id: string; rosterIds: string[] }) => t.id !== me && t.rosterIds.length >= 5)!.id
+    // Level 2 with 300 of 500: the match alone (a win, +100) does not level up; the
+    // first official win (+50) and chapter 1 (+150) it completes do.
+    save.managerDetails = { ...save.managerDetails, level: 2, xp: 300, xpLog: [] }
+    const done: Record<string, number> = { ...(startClubGoals({ ...save, completedMatches: [] })?.done ?? {}) }
+    for (const g of CLUB_GOALS) if (g.chapter === 1) done[g.id] = 3
+    delete done.officialWin
+    save.clubGoals = { done }
+    const fixture = { id: "m_goal", homeTeamId: me, awayTeamId: opp, week: 8, day: 6, format: "BO1", seed: 11, tournamentId: "league_s1_p1_europe_d8", stage: "Europe Division 8 · Round 7" }
+    useGameStore.setState({
+        ...useGameStore.getState(), ...structuredClone({ ...save, scheduledMatches: [fixture], completedMatches: [] }), league: undefined, boardState: undefined,
+        weekReports: null, continueRun: null, advanceStop: null, advanceSeenKeys: [], weekReportOpen: null, weekReportToast: null, toasts: [],
+        isLoading: false, isInitialized: true, _completedMatchIds: new Set(), activeMatchId: null, activeMatchState: null,
+    } as never)
+    const spy = jest.spyOn(saveManager, "saveGame").mockResolvedValue({ success: true })
+
+    expect(await useGameStore.getState().prepAndSimMatch("m_goal")).toBe(true)
+    const s = useGameStore.getState()
+    expect(s.completedMatches.find(m => m.id === "m_goal")!.result!.winnerId).toBe(me)
+    expect(s.clubGoals!.done.officialWin).toBe(8)
+    expect(s.managerDetails.xpLog?.map(e => e.source)).toEqual(expect.arrayContaining(["match", "clubGoal", "clubChapter"]))
+    expect(s.managerDetails.level).toBe(3)
+    const levelToasts = s.toasts.filter(t => t.type === "level_up")
+    expect(levelToasts.map(t => t.message)).toEqual(["Manager level 3. Now open: 11 training slots a week."])
+    expect(s.eventsLog.find(e => e.id === "mgr_levelup_8_3")!.acknowledged).toBe(true)
+    spy.mockRestore()
+    await debouncedStorage.flush()
+}, 180_000)

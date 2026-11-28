@@ -92,7 +92,7 @@ import { startClubGoals } from "@/engine/club-goals"
 import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
 import { awardLegacyLevelXp } from "@/engine/manager-progression"
-import { levelUpToastText } from "@/lib/level-unlock-text"
+import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 import { recalculateAllSynergy } from "@/engine/processors/team-synergy-recalc"
 import { createTrainingSlice } from "@/store/slices/training-slice"
 import { createTeamSettingsSlice } from "@/store/slices/team-settings-slice"
@@ -2195,6 +2195,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             // ENGINE-03), so the save is frozen once below with a faster walk.
             const committed = processedSave as GameSave & { currentDay: number; selectedWeeklyActivity: null }
             const live = get()
+            const levelUpsBeforeTick = levelUpEventIds(live)
             // Keys the old producer read from the merged draft fall back to the
             // live value if the worker result ever omitted them.
             for (const key of ["completedMatches", "eventsLog", "financeLedger", "playerTeamId", "transferHistory", "newsFeed", "academyMatchHistory", "academyWeeklyReports", "league", "timeMode"] as const) {
@@ -2308,13 +2309,15 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
               logger.error("[advanceWeek] legacy goal check failed", lgErr)
             }
             // Club goals (engine/club-goals.ts): record, pay and toast what the week completed (never throws).
-            syncClubGoals(get, set)
+            syncClubGoals(get, set, { toastLevelUps: false })
             phase("09_milestones")
 
             // Route transient (one-shot UI) events to in-game toasts and
             // auto-acknowledge so they don't pile up in the inbox.
+            // Manager level-ups of the whole tick (matches, titles, club goals): one climb, one toast.
+            toastNewLevelUps(get, levelUpsBeforeTick)
             const freshState = get()
-            const toastEventTypes = ["TRAINING_COMPLETE", "SPONSOR_OFFER", "MANAGER_LEVEL_UP", "PLAYER_LEVEL_UP"]
+            const toastEventTypes = ["TRAINING_COMPLETE", "SPONSOR_OFFER", "PLAYER_LEVEL_UP"]
             const toastEvents = freshState.eventsLog.filter(
               e => e.week === freshState.currentWeek
                 && !e.acknowledged
@@ -2329,15 +2332,14 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
               const data = event.data as { title?: string; description?: string; message?: string; playerName?: string; newLevel?: number; isPromotion?: boolean; isRelegation?: boolean }
               const etype = event.type as string
               const message =
-                (etype === "MANAGER_LEVEL_UP" ? levelUpToastText(data) : null) ??
-                (etype === "PLAYER_LEVEL_UP" && !data.message && data.playerName
+                etype === "PLAYER_LEVEL_UP" && !data.message && data.playerName
                   ? `${data.playerName} reached Level ${data.newLevel}!`
                   : data.title
                     ? `${data.title}${data.message ? ` — ${data.message}` : ""}`
-                    : data.description || data.message || "Event notification")
+                    : data.description || data.message || "Event notification"
               get().addToast({
                 message,
-                type: etype === "TRAINING_COMPLETE" || etype === "MANAGER_LEVEL_UP" || etype === "PLAYER_LEVEL_UP" ? "level_up"
+                type: etype === "TRAINING_COMPLETE" || etype === "PLAYER_LEVEL_UP" ? "level_up"
                   : etype === "SPONSOR_OFFER" ? "achievement"
                   : data.isPromotion ? "achievement"
                   : data.isRelegation ? "warning"
