@@ -7337,5 +7337,6 @@
  "why.odds.setbackPlain": "Nach Ranglistenpunkten warst du mit {{pct}} % Favorit, also fallen Moral und Form stärker als nach einer ausgeglichenen Niederlage.",
  "why.odds.strongerPlain": "Nach Ranglistenpunkten hattest du {{pct}} %, also kostet die Niederlage weniger Moral und Form als eine ausgeglichene.",
  "terms.runwayLong": "2+ Jahre",
- "history.showingLatest": "Angezeigt werden die letzten {{shown}} von {{total}} erfassten Spielen."
+ "history.showingLatest": "Angezeigt werden die letzten {{shown}} von {{total}} erfassten Spielen.",
+ "prep.cupNoPrep": "Bezahlte Vorbereitung ist nicht Teil dieses Laufs. Es geht um die fünf, die du gedraftet hast."
 }

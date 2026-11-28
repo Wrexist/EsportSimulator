@@ -253,6 +253,8 @@ export default function TacticalHQPage() {
     const weeklyCup = useGameStore(state => !!state.draftCup?.weekly)
     // C10: in a pro career the coach picks the lineup, so prep offers no swap.
     const coachPicksLineup = useGameStore(state => !!state.proCareer && state.proCareer.retiredWeek == null)
+    // Owner decision B4 (MODES-01): a Draft Cup or Weekly Challenge run has no paid prep.
+    const cupRun = useGameStore(state => !!state.draftCup)
     // A live match that was started and left: its prep is locked, so the hub
     // offers only "Resume match" (with where it stands), not a new veto.
     const liveProgress = useGameStore(useShallow(state => {
@@ -820,7 +822,7 @@ export default function TacticalHQPage() {
 
                     {/* R3: their habits (shown by the VOD review) and the counters for this match */}
                     {/* MODES-09 (audit 28): a pro can't buy the VOD review this panel needs. */}
-                    {!isCompleted && !(coachPicksLineup && !vodReviewed) && (
+                    {!isCompleted && !((coachPicksLineup || cupRun) && !vodReviewed) && (
                         <Panel title={t("prep.antiStratPrep")} actions={<span className="text-xs text-ink-3">{vodReviewed ? t("prep.fromVod") : t("prep.needsVod")}</span>}>
                             {!vodReviewed ? (
                                 <p className="text-sm text-ink-3">{t("prep.needsVodBody")}</p>
@@ -1013,6 +1015,10 @@ export default function TacticalHQPage() {
                     {coachPicksLineup ? (
                         <Panel title={t("prep.preparation")}>
                             <p className="text-sm text-ink-2" data-testid="prep-pro-staff">{t("lv.proStaffRun")}</p>
+                        </Panel>
+                    ) : cupRun ? (
+                        <Panel title={t("prep.preparation")}>
+                            <p className="text-sm text-ink-2" data-testid="prep-cup-none">{t("prep.cupNoPrep")}</p>
                         </Panel>
                     ) : (
                     <Panel title={t("prep.preparation")} actions={<span className="text-xs text-ink-3">{t("prep.paidOnce")}</span>}>

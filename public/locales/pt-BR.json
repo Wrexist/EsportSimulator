@@ -7584,5 +7584,6 @@
  "why.odds.setbackPlain": "Pelos pontos de ranking você era favorito com {{pct}}%, então moral e forma caem mais do que após uma derrota equilibrada.",
  "why.odds.strongerPlain": "Os pontos de ranking davam {{pct}}% para você, então a derrota custa menos moral e forma do que uma equilibrada.",
  "terms.runwayLong": "2+ anos",
- "history.showingLatest": "Mostrando as {{shown}} partidas mais recentes de {{total}} registradas."
+ "history.showingLatest": "Mostrando as {{shown}} partidas mais recentes de {{total}} registradas.",
+ "prep.cupNoPrep": "A preparação paga não faz parte desta partida. O que conta são os cinco que você escolheu no draft."
 }

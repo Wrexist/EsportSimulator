@@ -7831,5 +7831,6 @@
  "why.odds.setbackPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma spadają bardziej niż po wyrównanej porażce.",
  "why.odds.strongerPlain": "Punkty rankingowe dawały ci {{pct}}%, więc porażka kosztuje mniej morale i formy niż wyrównana.",
  "terms.runwayLong": "2+ lata",
- "history.showingLatest": "Ostatnie mecze: {{shown}} z {{total}} zapisanych."
+ "history.showingLatest": "Ostatnie mecze: {{shown}} z {{total}} zapisanych.",
+ "prep.cupNoPrep": "Płatne przygotowanie nie jest częścią tej rozgrywki. Liczy się piątka wybrana w drafcie."
 }

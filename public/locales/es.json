@@ -7584,5 +7584,6 @@
  "why.odds.setbackPlain": "Los puntos de ranking te daban como favorito con un {{pct}} %, así que la moral y la forma bajan más que tras una derrota igualada.",
  "why.odds.strongerPlain": "Los puntos de ranking te daban un {{pct}} %, así que la derrota cuesta menos moral y forma que una igualada.",
  "terms.runwayLong": "2+ años",
- "history.showingLatest": "Se muestran los últimos {{shown}} de {{total}} partidos registrados."
+ "history.showingLatest": "Se muestran los últimos {{shown}} de {{total}} partidos registrados.",
+ "prep.cupNoPrep": "La preparación de pago no forma parte de esta partida. Aquí cuentan los cinco que elegiste en el draft."
 }
