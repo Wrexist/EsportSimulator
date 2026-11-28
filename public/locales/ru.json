@@ -5084,7 +5084,7 @@
  "story.outcome.SETTLED": "Улажено",
  "story.outcome.LINGERS": "Тлеет",
  "story.outcome.over": "Завершён",
- "shell.dcBlocked": "Не входит в Draft Cup",
+ "shell.dcBlocked": "Не входит в этот забег",
  "shell.dcBlockedBody": "Этот забег — про пятёрку, выбранную на драфте. Тренируй их, настрой плейбук и готовься к следующему сопернику.",
  "shell.backHome": "На главную",
  "sb.title": "Редактор-песочница",

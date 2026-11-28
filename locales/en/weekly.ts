@@ -33,6 +33,6 @@ export const WEEKLY = {
     "wch.res.bestOf": "{{week}} on this device",
     "wch.res.thisWeek": "Play this week's challenge",
     "wch.noRun": "No run yet",
-    "wch.res.newBest": "New best this week (was {{was}})",
-    "wch.res.bestIs": "Best this week: {{best}}",
+    "wch.res.newBest": "New best for the week (was {{was}})",
+    "wch.res.bestIs": "Best for the week: {{best}}",
 } as const

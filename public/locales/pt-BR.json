@@ -4950,7 +4950,7 @@
  "story.outcome.SETTLED": "Resolvido",
  "story.outcome.LINGERS": "Segue em aberto",
  "story.outcome.over": "Encerrado",
- "shell.dcBlocked": "Fora da Draft Cup",
+ "shell.dcBlocked": "Fora desta partida",
  "shell.dcBlockedBody": "Esta partida gira em torno dos cinco que você escolheu no draft. Treine-os, ajuste o playbook e prepare-se para o próximo adversário.",
  "shell.backHome": "Voltar ao início",
  "sb.title": "Editor sandbox",
