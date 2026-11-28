@@ -138,3 +138,24 @@ describe("HOME-10: other clubs' wide-gap upsets no longer flood the news", () =>
         expect([...keys].sort()).toEqual(["nw.head.cUpset", "nw.head.cUpset1", "nw.head.cUpset2"])
     })
 })
+
+describe("I18N-13: the training cause follows the reading language", () => {
+    test("archetype and coach factor are stored in English and shown in the active language", () => {
+        const de = JSON.parse(readFileSync(`${process.cwd()}/public/locales/de.json`, "utf8")) as Record<string, string>
+        const ru = JSON.parse(readFileSync(`${process.cwd()}/public/locales/ru.json`, "utf8")) as Record<string, string>
+        registerLocale("de", de)
+        registerLocale("ru", ru)
+        const src = readFileSync(`${process.cwd()}/engine/processors/training-processor.ts`, "utf8")
+        expect(src).toContain("tRefEn({ key: `arch.${archetype}.label` })")
+        setLocale("ru")
+        try {
+            const shown = storedText("Aim training · coach ×1.15 · Professional +20%")
+            expect(shown).toContain(ru["arch.PROFESSIONAL.label"])
+            expect(shown).toContain("1,15")
+            expect(shown).not.toContain("Professional")
+        } finally {
+            setLocale("en")
+        }
+        expect(storedText("Aim training · coach ×1.15 · Professional +20%")).toBe("Aim training · coach ×1.15 · Professional +20%")
+    })
+})

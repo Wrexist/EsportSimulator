@@ -30,7 +30,7 @@ describe("storedText", () => {
         setLocale("de")
         expect(storedText("Player wages")).toBe("Spielergehälter")
         expect(storedText("Recovered from Wrist Strain")).toBe("Erholt von: Handgelenkszerrung")
-        expect(storedText("Aim training · coach ×1.10 · training facility L2")).toBe("Aim-Training · Coach ×1.10 · Leistungszentrum St. 2")
+        expect(storedText("Aim training · coach ×1.10 · training facility L2")).toBe("Aim-Training · Coach ×1,10 · Leistungszentrum St. 2") // I18N-13: German decimal mark
         expect(storedText("Leadership")).toBe("Führung")
         expect(storedText("Transfer Fee: s1mplee")).toBe("Ablöse: s1mplee")
         expect(storedText("Unanswered: Unhappy player (ace)")).toBe("Unbeantwortet: Unzufriedener Spieler (ace)")
@@ -75,12 +75,12 @@ describe("weekHeadline in another language", () => {
     }
 
     test("English matches the saved wording", () => {
-        expect(weekHeadline(report)).toBe("Beat Nemesis 2–1 and climbed 2 places to #14.")
+        expect(weekHeadline(report)).toBe("Beat Nemesis 2\u2060–\u20601 and climbed 2 places to #14.") // HOME-03: word joiners around the dash
     })
 
     test("German builds the same sentence from the same data", () => {
         setLocale("de")
-        expect(weekHeadline(report)).toBe("Sieg gegen Nemesis 2–1 und 2 Plätze hoch auf #14.")
+        expect(weekHeadline(report)).toBe("Sieg gegen Nemesis 2\u2060–\u20601 und 2 Plätze hoch auf #14.")
     })
 })
 
