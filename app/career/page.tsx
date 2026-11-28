@@ -14,6 +14,7 @@ import { Kpi, KpiStrip } from "@/src/components/ui/Kpi"
 import { Meter } from "@/src/components/ui/Meter"
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { CareerLegacyCard } from "@/components/career/CareerLegacyCard"
+import { AchievementsCard } from "@/components/career/AchievementsCard"
 import { LegacyGoalsPanel } from "@/components/career/LegacyGoalsPanel"
 import { ClubTimelinePanel, ReputationPanel, stintTitles } from "@/components/career/ManagerRecord"
 import { ProCareerPanel } from "@/components/pro/ProCareerPanel"
@@ -153,6 +154,7 @@ export default function CareerPage() {
                     </Panel>}
 
                     <ClubTimelinePanel />
+                    <AchievementsCard />
 
                     {!proActive && <LegacyGoalsPanel />}
 
