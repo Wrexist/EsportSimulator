@@ -1015,11 +1015,14 @@ export default function TournamentDetailPage() {
                                         const uniqueStages = [...new Set(bracketMatches.map((m: any) => m.stage).filter(Boolean))] as string[]
                                         const bracketIds = new Set(bracketMatches.flatMap((m: any) => [m.homeTeamId, m.awayTeamId]))
                                         const bracketOvrs = teamOvrMap(teams.filter(t => bracketIds.has(t.id)), players)
+                                        // Confetti for a final played this week or last, not on every visit to an old title (COMP-10).
+                                        const recentFinal = bracketMatches.some(m => m.stage === "Grand Final" && (m.week ?? 0) >= currentWeek - 1)
                                         return (
                                             <TournamentBracket
                                                 matches={bracketMatches.map((m: any) => mapToBracketMatch(m, teams, completedMatches, bracketOvrs))}
                                                 rounds={uniqueStages.length > 0 ? uniqueStages : ["Quarter-Finals", "Semi-Finals", "Grand Final"]}
                                                 playerTeamId={playerTeamId || undefined}
+                                                celebrate={recentFinal}
                                                 onMatchClick={matchId => { if (completedMatches.some(m => m.id === matchId)) router.push(`/match/${matchId}/result`) }}
                                             />
                                         )
