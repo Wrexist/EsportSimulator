@@ -384,7 +384,13 @@ export class SponsorGenerator {
     }
 
     const allCategories: (keyof typeof SponsorGenerator.SPONSOR_NAMES)[] = ["TECH", "ENERGY", "BETTING", "LIFESTYLE"]
-    const usedNames = new Set<string>()
+    // MARKET-18 (2026-11-28): no offer from a brand the club already has, or
+    // one still on its re-sign cooldown: signSponsor would refuse it.
+    const baseName = (n: string) => n.replace(/ (Esports|Global)$/, "")
+    const usedNames = new Set<string>([
+      ...(team.sponsors ?? []).map(sp => baseName(sp.name)),
+      ...Object.entries(team.sponsorCooldowns ?? {}).filter(([, until]) => until > currentWeek).map(([n]) => baseName(n)),
+    ])
 
     const offers: SponsorSaveData[] = tiers.map((tier, index) => {
       const offerRng = new SeededRNG(rng.int(1, 2147483646))
