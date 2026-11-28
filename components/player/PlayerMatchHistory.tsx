@@ -10,6 +10,28 @@ import { weekLabelShort, weekNumberText } from "@/lib/season-week"
 import { useGameStore } from "@/store/game-store"
 import { useShallow } from "zustand/react/shallow"
 import { cn } from "@/lib/utils"
+import { matchEventName } from "@/lib/tournament-instances"
+import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
+import { isLeagueMatchId } from "@/engine/season/regional-league"
+
+/**
+ * SQUAD-76 (audit 28): a stage as the history shows it: no bracket match
+ * index ("Quarter-final 1" → the quarter-finals) and an en dash in a Swiss record.
+ */
+export function historyStageName(stored: string): string {
+    const s = stored.trim()
+        .replace(/^(Quarter-final|Semi-final) \d+$/, "$1")
+        .replace(/^(Swiss Round \d+ \(\d+)-(\d+\))$/, "$1–$2")
+    return stageName(s)
+}
+
+/** SQUAD-76: the event a tournament match belongs to, named as on its result screen (none for league rounds and scrims). */
+export function historyEventName(tournaments: ReadonlyArray<{ id: string; name?: string }> | undefined, tournamentId: string | null | undefined, week: number, gameStartDate?: string | null): string | undefined {
+    if (!tournamentId || tournamentId === "SCRIM" || isLeagueMatchId(tournamentId)) return undefined
+    const baseId = tournamentId.replace(/_s\d+$/, "")
+    const def = FULL_TOURNAMENT_CALENDAR.find(d => d.id === tournamentId || d.id === baseId)
+    return matchEventName(tournaments?.find(x => x.id === tournamentId)?.name, def?.name, tournamentId, week, gameStartDate)
+}
 
 export interface RecordedPerformance {
     matchId: string
@@ -19,6 +41,8 @@ export interface RecordedPerformance {
     opponentId?: string
     opponentName: string
     event: string
+    /** SQUAD-76: the tournament it was played in (none for league rounds, which name their league in the stage). */
+    eventName?: string
     won: boolean
     ownScore: number
     oppScore: number
@@ -35,12 +59,15 @@ export interface RecordedPerformance {
  * roster membership is only a fallback for older saves.
  */
 export function usePlayerPerformances(playerId: string): RecordedPerformance[] {
-    const { completedMatches, teams } = useGameStore(useShallow(state => ({
+    const { completedMatches, teams, tournaments, gameStartDate } = useGameStore(useShallow(state => ({
         completedMatches: state.completedMatches,
         teams: state.teams,
+        tournaments: state.tournaments,
+        gameStartDate: state.gameStartDate,
     })))
     return useMemo(() => {
         const teamById = new Map(teams.map(t => [t.id, t]))
+        const eventNameOf = (tournamentId: string | null | undefined, week: number) => historyEventName(tournaments, tournamentId, week, gameStartDate)
         const rows: (RecordedPerformance & { order: number })[] = []
         for (const [order, match] of completedMatches.entries()) {
             const stats = match.result?.playerStats?.[playerId]
@@ -61,6 +88,7 @@ export function usePlayerPerformances(playerId: string): RecordedPerformance[] {
                 opponentId,
                 opponentName: teamById.get(opponentId)?.name ?? t("common.unknown"),
                 event,
+                eventName: match.isScrim ? undefined : eventNameOf(match.tournamentId, match.week),
                 won: ownScore > oppScore,
                 ownScore,
                 oppScore,
@@ -75,7 +103,7 @@ export function usePlayerPerformances(playerId: string): RecordedPerformance[] {
         return rows
             .sort((a, b) => b.week - a.week || (b.day ?? 6) - (a.day ?? 6) || b.order - a.order)
             .map(({ order: _order, ...row }) => row)
-    }, [completedMatches, teams, playerId])
+    }, [completedMatches, teams, tournaments, gameStartDate, playerId])
 }
 
 interface PlayerMatchHistoryProps {
@@ -136,7 +164,11 @@ export const PlayerMatchHistory = memo(function PlayerMatchHistory({ playerId, l
                                 <span className="ml-2 text-xs text-ink-3">{playedOn(r)}</span>
                             </td>
                             <td className="max-w-[220px] truncate px-3 text-sm font-semibold text-ink-1">{r.opponentName}</td>
-                            <td className="px-3 text-sm text-ink-3">{r.event === "SCRIM" ? t("common.scrim") : r.event === "TOURNAMENT" ? t("history.tournament") : r.event === "MATCH" ? t("common.match") : stageName(r.event)}</td>
+                            {(() => {
+                                const stage = r.event === "SCRIM" ? t("common.scrim") : r.event === "TOURNAMENT" ? (r.eventName ? "" : t("history.tournament")) : r.event === "MATCH" ? t("common.match") : historyStageName(r.event)
+                                const label = [r.eventName, stage].filter(Boolean).join(" · ")
+                                return <td className="max-w-[320px] truncate px-3 text-sm text-ink-3" title={label}>{label}</td>
+                            })()}
                             <td className="px-3 text-center text-sm tabular-nums">
                                 <span className={cn("mr-2 font-semibold", r.won ? "text-positive" : "text-ink-3")}>{r.won ? t("common.win.short") : t("common.loss.short")}</span>
                                 <span className="text-ink-2">{r.ownScore}–{r.oppScore}</span>
