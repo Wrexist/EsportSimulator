@@ -99,6 +99,7 @@ import { createDraftCupSlice } from "@/store/slices/draft-cup-slice"
 import { draftCupOutcome } from "@/engine/draft-cup"
 import { setupDraftCup } from "@/engine/draft-cup-setup"
 import { createDressingRoomSlice } from "@/store/slices/dressing-room-slice"
+import type { TalkKind } from "@/engine/player-talks"
 import { createPlayerDevelopmentSlice } from "@/store/slices/player-development-slice"
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
 import { createTeamFacilitiesSlice } from "@/store/slices/team-facilities-slice"
@@ -757,6 +758,7 @@ function weekRecordedActions(set: unknown, get: unknown) {
   const settings = slice(createTeamSettingsSlice as never) as ReturnType<typeof createTeamSettingsSlice>
   const ops = slice(createMatchOperationsSlice as never) as ReturnType<typeof createMatchOperationsSlice>
   const transfers = slice(createTransferContractSlice as never) as ReturnType<typeof createTransferContractSlice>
+  const dressing = slice(createDressingRoomSlice as never) as ReturnType<typeof createDressingRoomSlice>
 
   return {
     // The ranking refreshes after the managed match: its rank move is split
@@ -785,6 +787,11 @@ function weekRecordedActions(set: unknown, get: unknown) {
     releasePlayer: recordWeekChanges(g, s, transfers.releasePlayer, (st, playerId: string) =>
       ({ type: "transfer", label: `Released ${store(st).players.find(p => p.id === playerId)?.nickname ?? "a player"}` })),
     acceptTransferOffer: recordWeekChanges(g, s, transfers.acceptTransferOffer, () => ({ type: "transfer", label: "Transfer offer accepted" })),
+    // HOME-09: a one-to-one talk is its own cause ("Praise his form"), not "Your decisions this week". A blocked talk changes nothing.
+    talkToPlayer: recordWeekChanges(g, s, dressing.talkToPlayer, (_st, _playerId: string, kind: TalkKind) => {
+      const ref: TextRef = { key: `talk.kind.${kind}` }
+      return { type: "dressing_room", label: tRefEn(ref), ref }
+    }),
   }
 }
 
