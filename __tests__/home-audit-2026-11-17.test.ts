@@ -49,7 +49,7 @@ describe("HOME-22 / SQUAD-57 / SQUAD-42: one season-week helper", () => {
     })
     test("decision notes use the season week", () => {
         const rule = { family: "x", defaultChoiceId: null, consequence: "skips it" } as never
-        expect(unansweredNote(rule, 60, null)).toBe("If you don't answer by Week 8, the club skips it.")
+        expect(unansweredNote(rule, 60, null)).toBe("If you don't answer by week 8, the club skips it.")
     })
 })
 

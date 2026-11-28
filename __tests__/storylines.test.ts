@@ -145,7 +145,7 @@ describe("slump", () => {
         normalizeDecisions(save)
         const arc = arcOf(save, "SLUMP")!
         const e = eventOf(save, arc)!
-        expect(String(e.data.ifUnanswered)).toBe(`If you don't answer by Week ${save.currentWeek + S.DECISION_WINDOW}, the club gives p1 a rest week.`)
+        expect(String(e.data.ifUnanswered)).toBe(`If you don't answer by week ${save.currentWeek + S.DECISION_WINDOW}, the club gives p1 a rest week.`)
         const { morale, fatigue } = P_(save, "p1")
         save.currentWeek += S.DECISION_WINDOW + 1
         expireDecisions(save)
@@ -595,7 +595,7 @@ describe("press conferences", () => {
         expect(press.questions.map(q => q.topic)).toEqual(["MATCH", "FORM"])
         expect(press.questions[1].text).toBe("2 wins from your last 3 official matches. Is the momentum with you?")
         normalizeDecisions(save)
-        expect(e.data.ifUnanswered).toBe("If you don't answer by Week 10, the club sends no one to the press conference: no effect.")
+        expect(e.data.ifUnanswered).toBe("If you don't answer by week 10, the club sends no one to the press conference: no effect.")
         const before = JSON.stringify([save.players, save.teams, save.boardState])
         save.currentWeek = 11
         expireDecisions(save)

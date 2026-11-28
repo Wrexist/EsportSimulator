@@ -296,7 +296,7 @@ export function getEventSubject(event: GameEventSaveData, ctx: InboxContext): st
 
 /**
  * Plain-text body of an event message. An open decision ends with what the
- * club does if it goes unanswered ("If you don't answer by Week 9, ...").
+ * club does if it goes unanswered ("If you don't answer by week 9, ...").
  */
 export function getEventBody(event: GameEventSaveData, ctx: InboxContext): string {
     const body = eventBodyText(event, ctx)

@@ -5,6 +5,10 @@
 import { buildWeekReport, officialMatches, weekHeadline, type WeekReport } from "@/lib/week-report"
 import type { ChangeEntry, ClubSnapshot } from "@/lib/week-changes"
 import { matchCountText, resultsLabel, teamRows } from "@/components/report/report-model"
+import { unansweredNote } from "@/engine/decision-deadlines"
+import { storedText } from "@/lib/stored-text"
+import { registerLocale, setLocale } from "@/lib/i18n"
+import { readFileSync } from "fs"
 
 type ReportOver = Partial<Omit<WeekReport, "kpis">> & { kpis?: Partial<WeekReport["kpis"]> }
 const report = (over: ReportOver = {}): WeekReport => ({
@@ -72,5 +76,19 @@ describe("MODES-02 (pro career): no board row and no money clause", () => {
         const retired = build({ retiredWeek: 2 })
         expect(retired.moneyless).toBeUndefined()
         expect(retired.headline).toContain("finances −⁠$10k")
+    })
+})
+
+describe("HOME-11: the unanswered note says 'week' mid-sentence", () => {
+    test("new notes lower case; an old save's 'Week' still translates", () => {
+        expect(unansweredNote({ family: "x", defaultChoiceId: null, consequence: "lets the offer lapse" } as never, 16, null)).toBe("If you don't answer by week 16, the club lets the offer lapse.")
+        registerLocale("de", JSON.parse(readFileSync(`${process.cwd()}/public/locales/de.json`, "utf8")))
+        setLocale("de")
+        try {
+            expect(storedText("If you don't answer by Week 16, the club lets it lapse.")).toMatch(/^Ohne Antwort bis Woche 16/)
+            expect(storedText("If you don't answer by week 16, the club lets it lapse.")).toMatch(/^Ohne Antwort bis Woche 16/)
+        } finally {
+            setLocale("en")
+        }
     })
 })
