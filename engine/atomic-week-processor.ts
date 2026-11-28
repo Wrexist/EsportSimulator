@@ -75,7 +75,7 @@ import { buildQualificationGraph, getSeasonFromTournamentId, isQualificationForT
 import { buildEventField } from "./tournament/event-field"
 import { RANKING_PLACE, earnsRankingPlace, hasRankedInvites, hasRankingPlaces, inviteClash, inviteLeadWeeks, withdrawFromQualifiers, type ClubEvent } from "./tournament/qualification-path"
 import { eventDisplayName, instanceName } from "@/lib/tournament-instances"
-import { ManagerProgression } from "./manager-progression"
+import { settleManagerLevel } from "./manager-progression"
 import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } from "./career-stats"
 import { processWeeklyBoard } from "./board-expectations"
 import { drawDueLeagueSplit, processLeagueWeek } from "./season/regional-league"
@@ -631,21 +631,12 @@ export class AtomicWeekProcessor {
                 ? { type: "stability", label: "Settled roster" }
                 : { type: "other", label: "End of week" })
 
-            // Manager Level Up Check (uses ManagerProgression XP table)
+            // Manager level: every XP gain levels up where it is given
+            // (awardManagerXp, the one level-up routine and message). Here,
+            // spare XP an older career kept from the slower curve becomes its
+            // levels, with one combined message.
             if (save.managerDetails) {
-                const currentLevel = save.managerDetails.level || 1
-                const xp = save.managerDetails.xp || 0
-                let newLevel = currentLevel
-                let remainingXp = xp
-                while (newLevel < 20 && remainingXp >= ManagerProgression.getXPForLevel(newLevel + 1)) {
-                    remainingXp -= ManagerProgression.getXPForLevel(newLevel + 1)
-                    newLevel++
-                }
-                save.managerDetails.xp = remainingXp
-
-                if (newLevel > currentLevel) {
-                    save.managerDetails.level = newLevel
-                }
+                settleManagerLevel(save)
 
                 // Manager level scales the player team's max training slots —
                 // 10 baseline + 1 per 3 manager levels (→ 16 at the L20 cap).
@@ -656,25 +647,8 @@ export class AtomicWeekProcessor {
                 // Synced every week so existing saves heal on first tick.
                 const playerTeam = save.teams.find(t => t.id === config.playerTeamId)
                 const derivedMaxSlots = managerTrainingSlots(save.managerDetails.level)
-                const oldMaxSlots = playerTeam?.maxTrainingSlots ?? 10
-                const slotIncreased = playerTeam && oldMaxSlots < derivedMaxSlots
-                if (playerTeam && slotIncreased) {
+                if (playerTeam && (playerTeam.maxTrainingSlots ?? 10) < derivedMaxSlots) {
                     playerTeam.maxTrainingSlots = derivedMaxSlots
-                }
-
-                if (newLevel > currentLevel) {
-                    save.eventsLog.push({
-                        id: `mgr_lvl_${save.currentWeek}_${Math.floor(rng.next() * 1_000_000_000).toString(36)}`,
-                        type: "CAREER_UPDATE",
-                        week: save.currentWeek,
-                        acknowledged: false,
-                        data: {
-                            ...eventText({ key: "evn.mgrLevel.t" }, slotIncreased
-                                ? { key: "evn.mgrLevel.slots", params: { level: newLevel, slots: derivedMaxSlots } }
-                                : { key: "evn.mgrLevel.m", params: { level: newLevel } }),
-                            severity: "success"
-                        }
-                    })
                 }
             }
 

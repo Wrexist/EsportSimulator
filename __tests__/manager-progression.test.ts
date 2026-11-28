@@ -4,7 +4,8 @@
  * tier-locked job-offer flow and the manager level shown in the UI.
  *
  * Coverage:
- *   getXPForLevel: cumulative table for levels 1-10, linear past 10
+ *   getXPForLevel: step costs from PROGRESSION_TUNING for levels 2-10,
+ *                  +LEVEL_STEP_GROWTH_AFTER_10 a step past 10
  *   getManagerLevel: read with safe fallback to 1
  *   gainXP: accumulates, levels up multiple times in one call,
  *           caps at 20, surfaces MANAGER_LEVEL_UP event
@@ -12,7 +13,8 @@
  *   isTeamUnlocked: tier × level gating contract
  */
 
-import { ManagerProgression, ManagerTier } from "@/engine/manager-progression"
+import { ManagerProgression, ManagerTier, managerTotalXp } from "@/engine/manager-progression"
+import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
 import type { GameSave } from "@/engine/save-types"
 
 function makeGame(overrides: Partial<GameSave["managerDetails"]> = {}): GameSave {
@@ -35,22 +37,29 @@ function makeGame(overrides: Partial<GameSave["managerDetails"]> = {}): GameSave
 }
 
 describe("getXPForLevel", () => {
-    test("level <= 0 returns 500 (smallest first-level cost)", () => {
-        expect(ManagerProgression.getXPForLevel(0)).toBe(500)
-        expect(ManagerProgression.getXPForLevel(-1)).toBe(500)
+    // Updated 2026-11-28 (progression update): the curve now reads PROGRESSION_TUNING.
+    test("level <= 0 returns the smallest step (300)", () => {
+        expect(ManagerProgression.getXPForLevel(0)).toBe(300)
+        expect(ManagerProgression.getXPForLevel(-1)).toBe(300)
     })
 
-    test("level 1-10 returns the cumulative XP table value", () => {
-        // table = [0, 500, 1200, 2000, 3500, 5000, 7500, 10000, 15000, 20000]
+    test("levels 2-10 cost the tuning steps; level 1 costs nothing", () => {
         expect(ManagerProgression.getXPForLevel(1)).toBe(0)
-        expect(ManagerProgression.getXPForLevel(2)).toBe(500)
-        expect(ManagerProgression.getXPForLevel(5)).toBe(3500)
-        expect(ManagerProgression.getXPForLevel(10)).toBe(20000)
+        expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(l => ManagerProgression.getXPForLevel(l))).toEqual([...PROGRESSION_TUNING.LEVEL_STEP_XP])
+        expect(ManagerProgression.getXPForLevel(2)).toBe(300)
+        expect(ManagerProgression.getXPForLevel(5)).toBe(900)
+        expect(ManagerProgression.getXPForLevel(10)).toBe(3000)
     })
 
-    test("level > 10 uses linear formula: 20000 + (level - 10) * 5000", () => {
-        expect(ManagerProgression.getXPForLevel(11)).toBe(25000)
-        expect(ManagerProgression.getXPForLevel(20)).toBe(70000)
+    test("past level 10 each step costs 600 more: 3,600 for level 11 … 9,000 for level 20", () => {
+        expect(ManagerProgression.getXPForLevel(11)).toBe(3600)
+        expect(ManagerProgression.getXPForLevel(12)).toBe(4200)
+        expect(ManagerProgression.getXPForLevel(20)).toBe(9000)
+    })
+
+    test("cumulative: level 5 at 2,400 XP, level 10 at 12,400", () => {
+        expect(managerTotalXp({ level: 5, xp: 0 })).toBe(2400)
+        expect(managerTotalXp({ level: 10, xp: 0 })).toBe(12400)
     })
 })
 
@@ -81,31 +90,32 @@ describe("gainXP", () => {
         expect((g.managerDetails as any).level).toBe(3)
     })
 
-    test("REGRESSION: level 1 → level 2 takes 500 XP (was 20000 before fix)", () => {
+    test("REGRESSION: level 1 → level 2 takes the first step (300 XP), not 20000", () => {
         // Pre-fix bug: getXPForLevel(level) used `|| 20000` which masked
         // table[0]=0 to 20000, and gainXP asked for getXPForLevel(currentLevel)
         // instead of (currentLevel + 1). Combined effect: level-1 players
         // needed 20000 XP (200 wins!) to reach level 2. Now correct.
         const g = makeGame({ level: 1, xp: 0 })
-        const res = ManagerProgression.gainXP(g, 500)
+        expect(ManagerProgression.gainXP(makeGame({ level: 1, xp: 0 }), 299).leveledUp).toBe(false)
+        const res = ManagerProgression.gainXP(g, 300)
         expect(res.leveledUp).toBe(true)
         expect(res.newLevel).toBe(2)
     })
 
-    test("level 2 → level 3 takes 1200 XP", () => {
-        const g = makeGame({ level: 2, xp: 1100 })
+    test("level 2 → level 3 takes 500 XP", () => {
+        const g = makeGame({ level: 2, xp: 400 })
         const res = ManagerProgression.gainXP(g, 200)
         expect(res.leveledUp).toBe(true)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((g.managerDetails as any).level).toBe(3)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        expect((g.managerDetails as any).xp).toBe(100) // 1100 + 200 - 1200 = 100
+        expect((g.managerDetails as any).xp).toBe(100) // 400 + 200 - 500 = 100
     })
 
     test("levels up MULTIPLE times in one call when bulk XP is granted", () => {
-        // Start at level 1, gain 500 + 1200 + 2000 = 3700 → level 4 exactly.
+        // Start at level 1, gain 300 + 500 + 700 = 1500 → level 4 exactly.
         const g = makeGame({ level: 1, xp: 0 })
-        const res = ManagerProgression.gainXP(g, 3700)
+        const res = ManagerProgression.gainXP(g, 1500)
         expect(res.leveledUp).toBe(true)
         expect(res.newLevel).toBe(4)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -125,15 +135,18 @@ describe("gainXP", () => {
     })
 
     test("surfaces a MANAGER_LEVEL_UP event on level-up", () => {
-        // Level 2 needs 1200 XP to advance to 3 (table[2]).
-        const g = makeGame({ level: 2, xp: 1100 })
+        // Level 2 needs 500 XP to advance to 3.
+        const g = makeGame({ level: 2, xp: 400 })
         ManagerProgression.gainXP(g, 200)
         const evt = g.eventsLog.find(e => e.id.startsWith("mgr_levelup_"))
         expect(evt).toBeDefined()
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         expect((evt as any).type).toBe("MANAGER_LEVEL_UP")
+        // Updated 2026-11-28: the message is saved as keys and names what opened.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        expect((evt as any).data.description).toContain("Level 3")
+        expect((evt as any).data.newLevel).toBe(3)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        expect((evt as any).data.message).toContain("Manager level 3.")
     })
 
     test("no event fired when XP is gained without a level-up", () => {
