@@ -65,3 +65,25 @@ describe("I18N-08: the top bar leaves room for the hub labels below 80rem", () =
         expect(topBar).toMatch(/hubsFit \? "px-2 @max-\[80rem\]\/topbar:px-1\.5 2xl:px-3"/)
     })
 })
+
+describe("CROSSCUT-06: the desktop log is not rewritten for every screen change after boot", () => {
+    const src = read("electron/main.js")
+    const between = (a: string, b: string) => src.slice(src.indexOf(a), src.indexOf(b, src.indexOf(a)))
+    test("in-place navigations after boot are not logged; routine lines are flushed on a timer", () => {
+        const nav = between("on('did-start-navigation'", "on('dom-ready'")
+        expect(nav).toMatch(/if \(isInPlace && bootCompleted\) return;/)
+        expect(nav).toContain("if (bootCompleted) scheduleDebugFlush(); else flushDebugLog();")
+        // The boot grace still arms on the first app navigation (electron-boot-grace.test.ts).
+        expect(nav).toContain("armBootWatchdog(NAVIGATION_GRACE_MS)")
+        const consoleMessage = between("on('console-message'", "on('did-fail-load'")
+        expect(consoleMessage).toContain("if (bootCompleted) scheduleDebugFlush(); else flushDebugLog();")
+    })
+    test("a pending write is never lost: a direct flush clears the timer, quitting writes it", () => {
+        const flush = between("const flushDebugLog = () => {", "};")
+        expect(flush).toMatch(/clearTimeout\(debugFlushTimer\); debugFlushTimer = null;/)
+        expect(src).toMatch(/app\.on\('will-quit', \(\) => \{ if \(debugFlushTimer\) flushDebugLog\(\); \}\);/)
+        // Crash and failure paths keep their immediate flush.
+        expect(between("on('render-process-gone'", "if (!bootCompleted && !bootFailed)")).toContain("flushDebugLog();")
+        expect(between("const failBoot = (reason, detail) => {", "showErrorPage(")).toContain("flushDebugLog();")
+    })
+})
