@@ -77,6 +77,11 @@ const money = (value: number) => formatCurrency(value, "$", false)
  * Kept for the session only (a full reload starts the talks again).
  */
 const agreedFees = new Map<string, { fee: number; clubId: string }>()
+/**
+ * MARKET-03 (2026-11-28): the counter-offers made this week, by the same key,
+ * so the odds stay honest when the panel is reopened (session only, like agreedFees).
+ */
+const weekCounters = new Map<string, { fee: number | null; wage: { value: number; key: string } | null }>()
 
 export function formatWeeksAsYears(weeks: number): string {
     const years = weeks / 52
@@ -239,8 +244,9 @@ export function useNegotiation(playerId: string | null, active = true) {
             setDurationOfferRaw(openingWeeks)
             setClausesRaw(NO_CLAUSES)
             setNegotiationLog([])
-            setFeeCounter(null)
-            setWageCounter(null)
+            const counters = weekCounters.get(sessionKey)
+            setFeeCounter(counters?.fee ?? null)
+            setWageCounter(counters?.wage ?? null)
             setFailureMessage(null)
             setPendingDeal(null)
             setAgreedFee(null)
@@ -308,6 +314,7 @@ export function useNegotiation(playerId: string | null, active = true) {
             // when even its lowest price is beyond it, say so.
             const { counter, reachable } = feeCounterOffer(minPrice * ACCEPT_WITHIN, feeRange[1], feeLimit, getNegotiationRng("BUYOUT_COUNTER").range(1.02, 1.1))
             setFeeCounter(counter)
+            weekCounters.set(sessionKey, { fee: counter, wage: weekCounters.get(sessionKey)?.wage ?? null })
             const line = t("nego.log.feeRejected", { fee: money(sanitizedBuyoutOffer), club: currentTeam?.name ?? t("nego.log.theClub"), counter: money(counter) })
             setNegotiationLog(prev => [...prev, reachable ? line : `${line} ${t("nego.log.feeOverLimit", { max: money(feeLimit) })}`])
         }
@@ -344,7 +351,9 @@ export function useNegotiation(playerId: string | null, active = true) {
             // MARKET-07: a counter-offer at this length and these clauses, never the exact minimum.
             const sure = wageRangeFor(wageBeforeClauses(sanitizedDuration), clauses)[1]
             const counter = counterOffer(minimumSalary * ACCEPT_WITHIN, sure, getNegotiationRng("CONTRACT_COUNTER").range(1.02, 1.1))
-            setWageCounter({ value: counter, key: termsKey(sanitizedDuration) })
+            const wage = { value: counter, key: termsKey(sanitizedDuration) }
+            setWageCounter(wage)
+            weekCounters.set(sessionKey, { fee: weekCounters.get(sessionKey)?.fee ?? null, wage })
             setNegotiationLog(prev => [...prev, t("nego.log.wageRejected", { wage: money(sanitizedSalary), counter: money(counter) })])
         }
     }
@@ -379,6 +388,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         )
         if (result.success) {
             agreedFees.delete(sessionKey)
+            weekCounters.delete(sessionKey)
             setNegotiationLog(prev => [...prev, t("nego.log.signed")])
             setStage("SUCCESS")
             celebrateSigning({
