@@ -95,6 +95,20 @@ describe("the level-up message", () => {
         expect(levelUps(g)).toHaveLength(1)
     })
 
+    test("the week-end settle waits during an active pro career and a Draft Cup run (Codex review on #118)", () => {
+        const pro = career(3, 800, { proCareer: { retiredWeek: null } } as unknown as Partial<GameSave>)
+        expect(settleManagerLevel(pro).leveledUp).toBe(false)
+        expect(pro.managerDetails.level).toBe(3)
+        expect(levelUps(pro)).toHaveLength(0)
+        const cup = career(3, 800, { draftCup: {} } as unknown as Partial<GameSave>)
+        settleManagerLevel(cup)
+        expect(cup.managerDetails.level).toBe(3)
+        // After retirement the held XP becomes levels as usual.
+        const retired = career(3, 800, { proCareer: { retiredWeek: 14 } } as unknown as Partial<GameSave>)
+        expect(settleManagerLevel(retired).leveledUp).toBe(true)
+        expect(retired.managerDetails.level).toBe(4)
+    })
+
     test("levels never go down and the cap holds", () => {
         const g = career(9, 0)
         ManagerProgression.gainXP(g, 0)

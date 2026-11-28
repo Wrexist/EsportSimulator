@@ -193,6 +193,12 @@ export function awardLegacyLevelXp(game: GameLike): { leveledUp: boolean, newLev
  * into levels, with one combined message.
  */
 export function settleManagerLevel(game: GameLike): { leveledUp: boolean, newLevel: number, fromLevel: number } {
+    // Never in a Draft Cup run or an active pro career (same rule as managerLevelSettleDue):
+    // the manager career is paused there, so held XP waits until it resumes.
+    if (game.draftCup || (game.proCareer && game.proCareer.retiredWeek == null)) {
+        const level = game.managerDetails?.level || 1
+        return { leveledUp: false, newLevel: level, fromLevel: level }
+    }
     return ManagerProgression.gainXP(game, 0)
 }
 
