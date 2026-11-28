@@ -115,6 +115,17 @@ function noteNewWeek(board: DraftCupBoard): void {
 }
 
 /**
+ * WEEKLY-06 / NEWPLAYER-12 (audit 28): what a Weekly Challenge keeps when its
+ * cup starts: the side (manager, team name, tag, colours), no deal. "Try
+ * again" then opens the setup with the same side, and the draft deals the
+ * week's fixed pool again.
+ */
+export function sideOnlyBoard(board: DraftCupBoard): DraftCupBoard {
+    const { version, worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls } = board
+    return { version, step: "setup", worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls }
+}
+
+/**
  * True when every option and opponent of a stored deal exists in the rebuilt
  * world. For a Weekly Challenge board (`weekly`), the deal must also be the
  * week's own deal from its seeds (CODE-01: a pool or prices edited in

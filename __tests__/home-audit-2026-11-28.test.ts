@@ -64,9 +64,10 @@ describe("HOME-04 / NEWPLAYER-08: scrims are not counted as results", () => {
 
 describe("MODES-02 (pro career): no board row and no money clause", () => {
     const board: ChangeEntry = { kind: "board", subjectId: "t", label: "Board confidence", delta: 2, cause: { type: "match", label: "Beat X" } } as ChangeEntry
-    test("teamRows leaves the board out when asked", () => {
+    test("teamRows leaves the board out in a pro career", () => {
         expect(teamRows(report({ changes: [board] })).map(r => r.label)).toEqual(["Board confidence"])
-        expect(teamRows(report({ changes: [board] }), false)).toEqual([])
+        expect(teamRows(report({ changes: [board] }), "club").map(r => r.label)).toEqual(["Board confidence"])
+        expect(teamRows(report({ changes: [board] }), "pro")).toEqual([])
     })
     test("an active pro career builds a moneyless report; a retired one does not", () => {
         const snap = { teamId: "t", week: 3, budget: 100_000, players: [], ledger: [], contracts: {} } as unknown as ClubSnapshot

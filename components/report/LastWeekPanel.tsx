@@ -9,9 +9,18 @@
 import { useGameStore } from "@/store/game-store"
 import { Panel } from "@/src/components/ui/Panel"
 import { cn } from "@/lib/utils"
-import { formatMoney, moneyLines, reportHeadline, resultsLabel, topPlayerChanges } from "./report-model"
-import { t } from "@/lib/i18n"
+import { formatMoney, moneyLines, reportHeadline, resultsLabel, topPlayerChanges, type ReportMode } from "./report-model"
 import { useReportMode } from "./WeekReportView"
+import { t } from "@/lib/i18n"
+
+type StatId = "money" | "results" | "rank" | "board"
+/** MODES-02 (audit 28): a Draft Cup run has no money, world rank or board, so its card shows the results only; a pro player has no club money or board. */
+const STATS_BY_MODE: Record<ReportMode, readonly StatId[]> = {
+    club: ["money", "results", "rank", "board"],
+    pro: ["results", "rank"],
+    cup: ["results"],
+}
+const GRID_COLS: Record<number, string> = { 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" }
 
 export function LastWeekPanel({ className }: { className?: string }) {
     const report = useGameStore(s => s.weekReports?.history?.[0] ?? null)
@@ -32,14 +41,13 @@ export function LastWeekPanel({ className }: { className?: string }) {
     const rankMove = r0 != null && r1 != null ? r0 - r1 : 0
     const boardMove = b0 != null && b1 != null ? Math.round(b1 - b0) : 0
     const top = topPlayerChanges(report, 3)
-    // MODES-02: Money and Board only where they are the player's (not in a pro career).
-    const allStats: { label: string; value: string; tone?: "up" | "down"; club?: true }[] = [
-        { label: t("lastWeek.money"), value: formatMoney(net, true), tone: net > 0 ? "up" : net < 0 ? "down" : undefined, club: true },
-        { label: t("lastWeek.results"), value: resultsLabel(report) },
-        { label: t("lastWeek.rank"), value: r1 != null ? `#${r1}${rankMove ? ` ${rankMove > 0 ? "▲" : "▼"}${Math.abs(rankMove)}` : ""}` : "—", tone: rankMove > 0 ? "up" : rankMove < 0 ? "down" : undefined },
-        { label: t("home.board"), value: b1 != null ? `${Math.round(b1)}${boardMove ? ` ${boardMove > 0 ? "+" : "−"}${Math.abs(boardMove)}` : ""}` : "—", tone: boardMove > 0 ? "up" : boardMove < 0 ? "down" : undefined, club: true },
+    const allStats: { id: StatId; label: string; value: string; tone?: "up" | "down" }[] = [
+        { id: "money", label: t("lastWeek.money"), value: formatMoney(net, true), tone: net > 0 ? "up" : net < 0 ? "down" : undefined },
+        { id: "results", label: t("lastWeek.results"), value: resultsLabel(report) },
+        { id: "rank", label: t("lastWeek.rank"), value: r1 != null ? `#${r1}${rankMove ? ` ${rankMove > 0 ? "▲" : "▼"}${Math.abs(rankMove)}` : ""}` : "—", tone: rankMove > 0 ? "up" : rankMove < 0 ? "down" : undefined },
+        { id: "board", label: t("home.board"), value: b1 != null ? `${Math.round(b1)}${boardMove ? ` ${boardMove > 0 ? "+" : "−"}${Math.abs(boardMove)}` : ""}` : "—", tone: boardMove > 0 ? "up" : boardMove < 0 ? "down" : undefined },
     ]
-    const stats = allStats.filter(s => mode === "club" || !s.club)
+    const stats = allStats.filter(s => STATS_BY_MODE[mode].includes(s.id))
 
     return (
         <Panel
@@ -56,7 +64,7 @@ export function LastWeekPanel({ className }: { className?: string }) {
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("common.week", { n: ((report.week - 1) % 52) + 1 })}</p>
                 <p className="mt-1 text-sm font-semibold leading-snug text-ink-1">{reportHeadline(report)}</p>
             </div>
-            <dl className={cn("grid divide-x divide-line border-y border-line", stats.length === 4 ? "grid-cols-4" : stats.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+            <dl className={cn("grid divide-x divide-line border-y border-line", GRID_COLS[stats.length])}>
                 {stats.map(s => (
                     <div key={s.label} className="min-w-0 px-3 py-2">
                         <dt className="text-[11px] text-ink-3">{s.label}</dt>

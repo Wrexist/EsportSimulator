@@ -154,13 +154,14 @@ export function AdvanceControl() {
                 {/* Wide screens: secondary actions inline. */}
                 <div className="hidden items-center gap-1.5 @min-[110rem]/topbar:flex">
                     {secondary.map(a => (
-                        <Button key={a.id} variant="outline" onClick={a.run} disabled={locked} className="h-10 px-2.5 text-xs font-semibold" title={a.title}>
+                        // MODES-07 (audit 28): a locked button says why, as Continue does.
+                        <Button key={a.id} variant="outline" onClick={a.run} disabled={locked} className="h-10 px-2.5 text-xs font-semibold" title={locked && lockedTitle ? lockedTitle : a.title}>
                             {a.label}
                         </Button>
                     ))}
                 </div>
                 {/* Narrower screens: one menu keeps the header from overflowing. */}
-                <SecondaryMenu actions={secondary} disabled={locked} />
+                <SecondaryMenu actions={secondary} disabled={locked} lockedTitle={lockedTitle} />
                 <Button
                     variant="continue"
                     onClick={step(continueToNextDecision)}
@@ -197,7 +198,7 @@ export function AdvanceControl() {
 }
 
 /** Next day / Skip week behind one button on a narrower top bar (TopBar size container). */
-function SecondaryMenu({ actions, disabled }: { actions: { id: string; label: string; title: string; run: () => void }[]; disabled: boolean }) {
+function SecondaryMenu({ actions, disabled, lockedTitle }: { actions: { id: string; label: string; title: string; run: () => void }[]; disabled: boolean; lockedTitle?: string }) {
     const [open, setOpen] = useState(false)
     const ref = useRef<HTMLDivElement>(null)
     useEffect(() => {
@@ -219,7 +220,7 @@ function SecondaryMenu({ actions, disabled }: { actions: { id: string; label: st
                 aria-label={t("advance.moreOptions")}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                title={actions.map(a => a.label).join(" / ")}
+                title={disabled && lockedTitle ? lockedTitle : actions.map(a => a.label).join(" / ")}
             >
                 {t("advance.more")}
                 <ChevronDown size={14} />

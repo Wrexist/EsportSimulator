@@ -762,4 +762,5 @@ export const MATCH = {
     "roster.seriesTitle": "Kills, deaths, assists and ADR over the whole series so far, not only this map.",
     "veto.comfortYou": "You: {{label}}",
     "veto.comfortThem": "Them: {{label}}",
+    "result.cupNoRanking": "This run has no ranking points or prize money: the run score counts.",
 } as const

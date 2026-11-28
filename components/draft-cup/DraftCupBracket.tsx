@@ -28,7 +28,8 @@ export function DraftCupBracket() {
     const team = (id?: string) => teams.find(t => t.id === id)
 
     return (
-        <Panel eyebrow="Draft Cup" title={t("bracket.title")} padded={false}>
+        // HOME-21 / WEEKLY-11 / I18N-12 (audit 28): the mode's own name, translated.
+        <Panel eyebrow={draftCup.weekly ? t("wch.title") : t("dc.title")} title={t("bracket.title")} padded={false}>
             <div className="divide-y divide-line">
                 {ROUNDS.map(round => {
                     const matches = bracket.filter(m => round.match.test(m.stage)).sort((a, b) => a.id.localeCompare(b.id))

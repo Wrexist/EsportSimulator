@@ -1383,7 +1383,7 @@ export interface SaveSlotMetadata {
     /** The career has no club right now (job market open); teamName holds a label. */
     betweenClubs?: boolean
     /** G7: a Draft Cup run (its difficulty, and the finish and score once settled). */
-    draftCup?: { difficulty: string; finish?: string; score?: number; round?: "quarter" | "semi" | "final"; /** A Weekly Challenge run. */ weekly?: boolean }
+    draftCup?: { difficulty: string; finish?: string; score?: number; round?: "quarter" | "semi" | "final"; /** A Weekly Challenge run: its ISO week and rule id (WEEKLY-11, audit 28). */ weekly?: { key: string; rule: string } }
     /** C9: the sandbox editor is on for this save (no achievements). */
     sandbox?: boolean
     /** C10: a pro career; the pro's nickname. */

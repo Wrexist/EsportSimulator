@@ -12,7 +12,7 @@ import { Activity, AlertTriangle, FileWarning, Wallet } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { officialMatches, type WeekReport } from "@/lib/week-report"
 import { FormGuide } from "@/src/components/ui/FixtureBanner"
-import { formatMoney, matchCountText, moneyLines, playerGroups, resultsLabel, teamRows, unansweredRows, warningText, type Tone } from "./report-model"
+import { formatMoney, matchCountText, moneyLines, playerGroups, resultsLabel, teamRows, unansweredRows, warningText, type ReportMode, type Tone } from "./report-model"
 import { t, tn } from "@/lib/i18n"
 import { weekLabelShort } from "@/lib/season-week"
 import { useGameStore } from "@/store/game-store"
@@ -22,7 +22,7 @@ import { useGameStore } from "@/store/game-store"
  * money, world rank or board to speak of; in a pro career the staff run the
  * money and the board judges them, not the player.
  */
-export function useReportMode(): "club" | "pro" | "cup" {
+export function useReportMode(): ReportMode {
     return useGameStore(s => s.draftCup ? "cup" : s.proCareer && s.proCareer.retiredWeek == null ? "pro" : "club")
 }
 const KPI_COLUMNS: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5" }
@@ -85,8 +85,8 @@ export function WeekReportView({ report }: { report: WeekReport }) {
     const players = playerGroups(report)
     const money = moneyLines(report)
     const mode = useReportMode()
-    // MODES-02: the board row only where the board is the player's (not a pro career or a cup).
-    const team = teamRows(report, mode === "club")
+    // MODES-02: the board row only where the board is the player's (not a pro career or a cup, NO_BOARD_MODES).
+    const team = teamRows(report, mode)
     const unanswered = unansweredRows(report)
     // A scrims-only week: "2 scrims" rather than "No matches" over two rows.
     const matchesAside = officialMatches(report).length === 0 && report.matches.length > 0 ? matchCountText(report) : resultsLabel(report)

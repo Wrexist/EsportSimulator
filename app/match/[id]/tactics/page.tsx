@@ -182,7 +182,8 @@ function ActionCard({ icon, title, cost, effect, done, doneLabel, disabled, onCl
     )
 }
 
-function TeamBlock({ team, ovr, rank, align }: { team: any; ovr: number; rank?: number; align: "left" | "right" }) {
+/** `drafted`: a Draft Cup side, which has no world ranking (MATCHDAY-07, audit 28). */
+function TeamBlock({ team, ovr, rank, align, drafted = false }: { team: any; ovr: number; rank?: number; align: "left" | "right"; drafted?: boolean }) {
     return (
         <div className={cn("flex min-w-0 flex-1 items-center gap-3 xl:gap-5", align === "right" && "flex-row-reverse text-right")}>
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-raised xl:h-20 xl:w-20">
@@ -192,7 +193,7 @@ function TeamBlock({ team, ovr, rank, align }: { team: any; ovr: number; rank?: 
                 {/* Below 1280 px the name gets a smaller size and may wrap to a second line instead of being cut (CROSSCUT-11). */}
                 <h2 className="line-clamp-2 font-display text-[30px] font-bold uppercase leading-none text-ink-1 [overflow-wrap:anywhere] xl:text-[40px]" title={team.name}><TeamLink id={team.id}>{team.name}</TeamLink></h2>
                 <div className={cn("mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3", align === "right" && "justify-end")}>
-                    <span className="whitespace-nowrap"><Trans k="prep.worldRank" params={{ rank: rank || "—" }} tags={{ b: v => <span className="font-semibold tabular-nums text-ink-2">{v}</span> }} /></span>
+                    <span className="whitespace-nowrap">{drafted ? t("home.draftedSide") : <Trans k="prep.worldRank" params={{ rank: rank || "—" }} tags={{ b: v => <span className="font-semibold tabular-nums text-ink-2">{v}</span> }} />}</span>
                     <span className="h-3 w-px bg-line-strong" aria-hidden="true" />
                     <span className="flex items-center gap-1.5 whitespace-nowrap">{t("common.teamOvr")} <RatingChip value={ovr} size="sm" bare /></span>
                 </div>
@@ -643,7 +644,7 @@ export default function TacticalHQPage() {
             {/* Broadcast header */}
             <section className="overflow-hidden rounded-[10px] border border-line bg-panel" aria-label={t("prep.versus", { a: myTeam.name, b: opponent.name })}>
                 <div className="flex items-center gap-5 px-6 py-6 xl:gap-8 xl:px-8">
-                    <TeamBlock team={myTeam} ovr={avgOvr(myLineup)} rank={myTeam.worldRanking} align="left" />
+                    <TeamBlock team={myTeam} ovr={avgOvr(myLineup)} rank={myTeam.worldRanking} align="left" drafted={liveTournament?.seriesId === "draft_cup"} />
                     <div className="flex w-[240px] shrink-0 flex-col items-center text-center xl:w-[300px]">
                         <div className="flex items-center gap-2">
                             {/* MODES-06 (audit 17): the Draft Cup's tier is internal, not a C-Tier event. */}
