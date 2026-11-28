@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils"
 import { snapshotLoader } from "@/data"
 import type { GameSave } from "@/engine/save-types"
 import { randomizeWorld } from "@/engine/random-world"
+import { reconcileAllRoles } from "@/engine/role-reconciler"
 import { difficultyStartingCash, previewClubStart, type ClubStartPreview } from "@/lib/career-start-preview"
 import { calculateTeamTier, type TierLevel } from "@/engine/tier-system"
 import { resolvePlayerRole } from "@/engine/role-determination"
@@ -178,10 +179,13 @@ export default function TeamSelectionPage() {
 
     // The randomised world is dealt from the previewed one (seeded by its
     // save id), so the picker shows the shuffled rosters the career gets.
+    // START-72 / NEWPLAYER-03: and the roles it starts with (initializeNewGame
+    // runs the same sweep, which then changes nothing).
     const startWorld = useMemo(() => {
         if (!world || !randomWorld) return world
         const shuffled = structuredClone(world)
         randomizeWorld(shuffled)
+        reconcileAllRoles(shuffled.teams, shuffled.players)
         return shuffled
     }, [world, randomWorld])
 

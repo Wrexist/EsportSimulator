@@ -104,3 +104,38 @@ test("NEWPLAYER-09: the New Career switch starts on, and a player's 'off' surviv
     expect(normalizeCareerDraft({ version: 1, managerName: "Neo", randomWorld: false })!.randomWorld).toBe(false)
     expect(normalizeCareerDraft({ version: 1, managerName: "Neo" })!.randomWorld).toBeUndefined()
 })
+
+// START-72 / NEWPLAYER-03: the jitter used to push specialists below their
+// role's criteria, so the role sweep at the career start demoted them (a
+// third of the clubs started with no IGL, and the picker showed other roles).
+// NEWPLAYER-02: rosters were dealt across the whole B tier (#52 to #198), so a
+// bottom-ranked club could start with a top roster.
+test("START-72 / NEWPLAYER-02: specialists keep their roles and every club keeps about its strength", () => {
+    const { reconcileAllRoles } = jest.requireActual("@/engine/role-reconciler") as typeof import("@/engine/role-reconciler")
+    const { teamOvr } = jest.requireActual("@/lib/team-ovr") as typeof import("@/lib/team-ovr")
+    const hasIgl = (w: GameSave, t: GameSave["teams"][number]) => t.rosterIds.some(id => w.players.find(p => p.id === id)?.role === "IGL")
+    const iglClubs = base.teams.filter(t => hasIgl(base, t)).map(t => t.id)
+    const bound = RANDOM_WORLD_TUNING.SHUFFLE_OVR_BAND + RANDOM_WORLD_TUNING.STAT_JITTER
+    for (let i = 0; i < 10; i++) {
+        const world = structuredClone(base)
+        world.saveId = `roles_${i}`
+        randomizeWorld(world)
+        const specialists = new Map(world.players.filter(p => p.role !== "RIFLER").map(p => [p.id, p.role]))
+        reconcileAllRoles(world.teams, world.players)
+        // The sweep may give an open role to a rifler, never take one away.
+        for (const p of world.players) if (specialists.has(p.id)) expect([p.id, p.role]).toEqual([p.id, specialists.get(p.id)])
+        for (const t of world.teams) if (iglClubs.includes(t.id)) expect([t.name, hasIgl(world, t)]).toEqual([t.name, true])
+        for (const t of world.teams) {
+            const before = teamOvr(base.teams.find(b => b.id === t.id), base.players)
+            const after = teamOvr(t, world.players)
+            if (before == null || after == null) continue
+            expect([t.name, Math.abs(after - before) <= bound]).toEqual([t.name, true])
+        }
+    }
+})
+
+test("START-72: the club picker shows the roles the career starts with", () => {
+    const fs = jest.requireActual("node:fs") as typeof import("node:fs")
+    const src = fs.readFileSync("app/new-game/page.tsx", "utf8")
+    expect(src).toMatch(/randomizeWorld\(shuffled\)\s+reconcileAllRoles\(shuffled\.teams, shuffled\.players\)/)
+})
