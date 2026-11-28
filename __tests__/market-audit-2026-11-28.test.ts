@@ -134,3 +134,29 @@ describe("MARKET-01: every club starts with followers", () => {
         }
     }, 60_000)
 })
+
+describe("MARKET-11: a computer club keeps the specialist role it signs a player for", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { commitFreeAgentSigning } = require("@/engine/ai/roster-management") as typeof import("@/engine/ai/roster-management")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { reconcileTeamRoles } = require("@/engine/role-reconciler") as typeof import("@/engine/role-reconciler")
+
+    test("a Star AWPer signed behind the club's AWPer stays an AWPer; a Rifler is not locked", () => {
+        const save = createLaunchFixture("first-week")
+        const team = save.teams.find(t => t.id !== save.playerTeamId && t.rosterIds.length >= 5)!
+        const roster = () => team.rosterIds.map(id => save.players.find(p => p.id === id)!)
+        const incumbent = roster()[0]
+        Object.assign(incumbent, { role: "AWPER", awp: 85, skill: 60, rifle: 60, roleLocked: undefined })
+        const template = roster()[1]
+        const star = { ...structuredClone(template), id: "qa-star", nickname: "qa-star", role: "AWPER", awp: 92, skill: 70, rifle: 70, roleLocked: undefined }
+        const rifler = { ...structuredClone(template), id: "qa-rifler", nickname: "qa-rifler", role: "RIFLER", roleLocked: undefined }
+        save.players.push(star, rifler)
+        commitFreeAgentSigning(team, save, star, 4000)
+        commitFreeAgentSigning(team, save, rifler, 1000)
+        expect(star.roleLocked).toBe(true)
+        expect(rifler.roleLocked).toBeUndefined()
+        reconcileTeamRoles(roster())
+        expect(star.role).toBe("AWPER")
+        expect(incumbent.role).toBe("AWPER")
+    })
+})

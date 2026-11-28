@@ -361,6 +361,8 @@ export function processAIToAITransfers(
         if (!buyer.rosterIds.includes(candidate.player.id)) {
             buyer.rosterIds.push(candidate.player.id)
         }
+        // MARKET-11: the buyer keeps him in his specialist role (see commitFreeAgentSigning).
+        if (candidate.player.role && candidate.player.role !== "RIFLER") candidate.player.roleLocked = true
         buyer.budget -= fee
         candidate.team.budget += fee
         save.financeLedger ??= []
@@ -478,6 +480,8 @@ export function processReleaseClauses(save: GameSave, playerTeamId: string): str
 
         mine.rosterIds = mine.rosterIds.filter(id => id !== player.id)
         buyer.rosterIds.push(player.id)
+        // MARKET-11: the buyer keeps him in his specialist role (see commitFreeAgentSigning).
+        if (player.role && player.role !== "RIFLER") player.roleLocked = true
         mine.budget += fee
         buyer.budget -= fee
         save.financeLedger ??= []
