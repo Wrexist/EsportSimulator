@@ -81,6 +81,7 @@ import { sideScore } from "@/lib/week-changes"
 import { matchFatigueCost } from "@/lib/balance-tuning"
 import { firstWinMilestone, FIRST_WIN_MILESTONE, type MilestoneHit } from "@/engine/milestone-checker"
 import { claimMilestoneToast } from "@/lib/celebration-toasts"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { playerWinChance } from "@/lib/match-win-chance"
 const NEWS_FEED_CAP = 50
 /** Pre-match odds under which the own result gets the upset headline (NEWPLAYER-15). */
@@ -98,6 +99,7 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
     saveMatchResult: (matchId, result) => {
         // NEWPLAYER-12: the first official win, toasted once the result is stored.
         let firstWin: MilestoneHit | null = null
+        const wasRecorded = get().completedMatches.some(m => m.id === matchId)
         set((state) => {
             if (state.completedMatches.some(m => m.id === matchId)) return
             if (!result || result.engineVersion && !isEngineVersion(result.engineVersion)) return
@@ -641,6 +643,8 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
         })
         const hit = firstWin as MilestoneHit | null
         if (hit && claimMilestoneToast(hit.id)) get().addToast({ message: liveText(hit.ref), type: "achievement" })
+        // A match just recorded can complete a club goal now, not at the next week tick.
+        if (!wasRecorded && get().completedMatches.some(m => m.id === matchId)) syncClubGoals(get, set)
     },
 
     prepAndSimMatch: async (matchId: string) => {

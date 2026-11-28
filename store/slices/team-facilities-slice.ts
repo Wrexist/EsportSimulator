@@ -39,6 +39,7 @@ import { FACILITY_TYPES } from "@/engine/organization-effects"
 import { formatCurrency } from "@/lib/utils-extended"
 import { newsText } from "@/lib/news-ref"
 import { proRunsNoClub, proStaffRunRefusal } from "@/store/utils/pro-guard"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 const MAX_FACILITY_LEVEL = 5
 const FACILITY_BUILD_COST = 10_000
 const FACILITY_UPGRADE_BASE_COST = 25_000
@@ -113,7 +114,7 @@ export interface TeamFacilitiesActions {
     toggleMerchItem: (teamId: string, itemType: string) => { success: boolean; message: string }
 }
 
-export const createTeamFacilitiesSlice: SliceCreator<TeamFacilitiesActions> = (set) => ({
+export const createTeamFacilitiesSlice: SliceCreator<TeamFacilitiesActions> = (set, get) => ({
     upgradeFacility: (teamId, facilityType) => {
         let result = { success: false, message: "Upgrade failed." }
         set((state) => {
@@ -230,6 +231,7 @@ export const createTeamFacilitiesSlice: SliceCreator<TeamFacilitiesActions> = (s
             if (state.newsFeed.length > NEWS_FEED_CAP) state.newsFeed.pop()
             result = { success: true, message: liveText({ key: "lv.facBuilt", params: { facility: { key: `fac.${facilityType}.name` } } }) }
         })
+        if (result.success) syncClubGoals(get, set) // club goals tick at the action
         return result
     },
 
@@ -335,6 +337,7 @@ export const createTeamFacilitiesSlice: SliceCreator<TeamFacilitiesActions> = (s
             )
             result = { success: true, message: liveText({ key: "lv.sponsorSigned", params: { sponsor: normalizedSponsor.name } }) }
         })
+        if (result.success) syncClubGoals(get, set) // club goals tick at the action
         return result
     },
 

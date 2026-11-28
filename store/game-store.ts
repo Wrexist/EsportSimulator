@@ -88,6 +88,8 @@ import { evaluatePostTickAchievements } from "@/engine/processors/post-tick-achi
 import { checkMilestones } from "@/engine/milestone-checker"
 import { claimAchievementToast, claimMilestoneToast } from "@/lib/celebration-toasts"
 import { checkLegacyGoals, LEGACY_INIT_ID } from "@/engine/legacy-goals"
+import { startClubGoals } from "@/engine/club-goals"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
 import { recalculateAllSynergy } from "@/engine/processors/team-synergy-recalc"
 import { createTrainingSlice } from "@/store/slices/training-slice"
@@ -361,6 +363,8 @@ export interface GameStoreState extends AdvanceState, MomentsState {
   mapRotation?: import("@/engine/season/map-rotation").MapRotation
   sandbox?: import("@/engine/sandbox").SandboxState
   proCareer?: import("@/engine/pro-career").ProCareerState
+  /** Club goals completed (engine/club-goals.ts); saved with the career. */
+  clubGoals?: import("@/engine/club-goals").ClubGoalsState
 
   // Phase 25: Region Selection
   selectedRegions: string[]
@@ -1030,6 +1034,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
       mapRotation: undefined,
       sandbox: undefined,
       proCareer: undefined,
+      clubGoals: undefined,
 
       // Phase 25
       selectedRegions: ["EU", "NA"], // Default regions
@@ -1286,6 +1291,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
 
           // Initial Save
           newSave.firstSession = get().showTutorialOnNewGame && !draftCup ? newFirstSession() : { ...newFirstSession(), status: "dismissed" }
+          newSave.clubGoals = startClubGoals(newSave) // what the club already meets counts as done, quietly
           newSave.selectedWeeklyActivity = null
           const initialSaveResult = await saveManager.saveGame(newSave)
           if (!initialSaveResult.success) throw new Error(initialSaveResult.error || "Could not save the new career. Free disk space and retry.")
@@ -1304,6 +1310,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             mapRotation: newSave.mapRotation, // nor its season map pool (C6)
             sandbox: undefined, // nor its sandbox switch (C9)
             proCareer: undefined, // nor its pro career (C10)
+            clubGoals: newSave.clubGoals, // nor its club goals
             draftCup: newSave.draftCup ?? null, // G7: set only on a Draft Cup run
             availableEquipment: initialEquipment,
             playerTeamId: teamId, // We assume the user controls the team they selected
@@ -1595,6 +1602,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
 
           // Do not open a career whose first durable write failed.
           newSave.firstSession = get().showTutorialOnNewGame ? newFirstSession() : { ...newFirstSession(), status: "dismissed" }
+          newSave.clubGoals = startClubGoals(newSave)
           newSave.selectedWeeklyActivity = null
           const initialSaveResult = await saveManager.saveGame(newSave)
           if (!initialSaveResult.success) throw new Error(initialSaveResult.error || "Could not save the new career. Free disk space and retry.")
@@ -1614,6 +1622,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             mapRotation: undefined,
             sandbox: undefined,
             proCareer: undefined,
+            clubGoals: newSave.clubGoals,
             availableEquipment: [
               { id: "mouse_001", name: "Basic Gaming Mouse", type: "MOUSE", weeklyCost: 0, tier: 1, purchasedWeek: 0, bonus: { stat: "skill", value: 1 } },
             ],
@@ -1779,6 +1788,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             mapRotation: hydratedSave.mapRotation,
             sandbox: hydratedSave.sandbox,
             proCareer: hydratedSave.proCareer,
+            clubGoals: hydratedSave.clubGoals,
             activeMatchId: resumedLiveMatch ? resumedLiveMatch.matchId : hydratedSave.activeMatchId ?? null,
             activeMatchState: resumedLiveMatch ?? hydratedSave.activeMatchState ?? null,
             physicalMatchPreview: hydratedSave.physicalMatchPreview ?? null,
@@ -2294,6 +2304,8 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             } catch (lgErr) {
               logger.error("[advanceWeek] legacy goal check failed", lgErr)
             }
+            // Club goals (engine/club-goals.ts): record, pay and toast what the week completed (never throws).
+            syncClubGoals(get, set)
             phase("09_milestones")
 
             // Route transient (one-shot UI) events to in-game toasts and
