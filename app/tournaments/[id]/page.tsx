@@ -40,7 +40,7 @@ import { computePrizeAwards, paidPlacements, prizeSplit } from "@/engine/process
 import { buildInstanceId, getSeasonFromTournamentId, getSeasonFromWeek, isQualificationForTournament } from "@/engine/circuit-engine"
 import { instanceName, instanceSeason, instancesOfSeries, seasonStartWeek } from "@/lib/tournament-instances"
 import { seasonOfWeek, weekLabel, weekNumberText, weekOfSeason } from "@/lib/season-week"
-import { DECLINED_INVITE, registerBlockText } from "@/engine/tournament/qualification-path"
+import { DECLINED_INVITE, WITHDRAWN, canWithdraw, registerBlockText } from "@/engine/tournament/qualification-path"
 import {
     Trophy,
     Calendar,
@@ -216,7 +216,7 @@ function mapToBracketMatch(m: any, teams: any[], completedMatches: any[], ovrs?:
 export default function TournamentDetailPage() {
     const { id } = useParams()
     const router = useRouter()
-    const { tournaments, teams, players, currentWeek, scheduledMatches, completedMatches, playerTeamId, tournamentQualifications, circuitPoints, registerForTournament } = useGameStore(useShallow(state => ({
+    const { tournaments, teams, players, currentWeek, scheduledMatches, completedMatches, playerTeamId, tournamentQualifications, circuitPoints, registerForTournament, withdrawFromTournament } = useGameStore(useShallow(state => ({
         tournaments: state.tournaments,
         teams: state.teams,
         players: state.players,
@@ -227,6 +227,7 @@ export default function TournamentDetailPage() {
         tournamentQualifications: state.tournamentQualifications,
         circuitPoints: state.circuitPoints,
         registerForTournament: state.registerForTournament,
+        withdrawFromTournament: state.withdrawFromTournament,
     })))
 
     const gameStartDate = useGameStore(state => state.gameStartDate)
@@ -399,7 +400,7 @@ export default function TournamentDetailPage() {
                 isCurrent: index === currentIndex,
                 incomingQualifierCount: getQualifiersFor(entry.id).length,
                 // A turned-down invite says so, not "eliminated" (owner decision 3).
-                playerStatus: playerRow?.qualifiedVia === DECLINED_INVITE ? "DECLINED" : playerRow?.status || null,
+                playerStatus: playerRow?.qualifiedVia === DECLINED_INVITE ? "DECLINED" : playerRow?.qualifiedVia === WITHDRAWN ? "WITHDRAWN" : playerRow?.status || null,
             }
         })
     }, [currentWeek, definition, displaySeason, playerTeamId, tournamentQualifications, tournaments, scheduledMatches, completedMatches])
@@ -572,7 +573,13 @@ export default function TournamentDetailPage() {
                         </div>
                         {!isStarted && (
                             isRegistered ? (
-                                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-positive"><CheckCircle2 size={16} aria-hidden="true" /> {t("tm.status.registered")}</span>
+                                <span className="inline-flex items-center gap-3">
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-positive"><CheckCircle2 size={16} aria-hidden="true" /> {t("tm.status.registered")}</span>
+                                    {/* Until the event starts; a place won in a qualifier stays (COMP-03). */}
+                                    {playerTeamId && canWithdraw({ tournamentQualifications, tournaments }, playerTeamId, displayTournament.id) && (
+                                        <Button variant="ghost" size="sm" onClick={() => withdrawFromTournament(displayTournament.id)}>{t("tm.withdraw")}</Button>
+                                    )}
+                                </span>
                             ) : canRegister ? (
                                 <Button onClick={() => registerForTournament(displayTournament?.id || definition?.id || (id as string))} className="h-11 px-6 text-base">
                                     {t("tm.registerTeam")}

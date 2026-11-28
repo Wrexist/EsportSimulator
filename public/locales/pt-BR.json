@@ -7347,6 +7347,8 @@
  "tm.block.declined": "Você recusou o convite para o {{event}}",
  "tm.qual.DECLINED": "convite recusado",
  "tm.path.invited": "Os convites foram para o top {{n}} mundial",
+ "tm.withdraw": "Desistir",
+ "tm.qual.WITHDRAWN": "inscrição retirada",
  "menu.weekly": "Desafio da semana",
  "menu.weeklyBest": "{{rule}} · recorde {{score}}",
  "wch.title": "Desafio da semana",

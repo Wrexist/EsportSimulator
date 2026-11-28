@@ -7105,6 +7105,8 @@
  "tm.block.declined": "Du hast die Einladung zu {{event}} abgelehnt",
  "tm.qual.DECLINED": "Einladung abgelehnt",
  "tm.path.invited": "Die Einladungen gingen an die Top {{n}} der Welt",
+ "tm.withdraw": "Abmelden",
+ "tm.qual.WITHDRAWN": "abgemeldet",
  "menu.weekly": "Wochen-Challenge",
  "menu.weeklyBest": "{{rule}} · Bestwert {{score}}",
  "wch.title": "Wochen-Challenge",

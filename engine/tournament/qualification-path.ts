@@ -21,6 +21,13 @@ const ENTERED: ReadonlySet<QualificationStatus["status"]> = new Set(["QUALIFIED"
 /** `qualifiedVia` of an invite the managed club turned down (owner decision 3); its status is ELIMINATED. */
 export const DECLINED_INVITE = "Declined invite"
 
+/**
+ * `qualifiedVia` of a sign-up the managed club took back (COMP-03); its
+ * status is ELIMINATED, so automatic entry does not sign it up again. The
+ * Register button may still sign it up again.
+ */
+export const WITHDRAWN = "Withdrawn"
+
 function definition(id: string): TournamentDefinition | undefined {
     return FULL_TOURNAMENT_CALENDAR.find(d => d.id === id)
 }
@@ -316,7 +323,7 @@ export function earnsRankingPlace(
 }
 
 /** May the club still pull out of this event: entered, not through a qualifier, and not started? */
-function canWithdraw(save: Pick<GameSave, "tournamentQualifications" | "tournaments">, teamId: string, instanceId: string): boolean {
+export function canWithdraw(save: Pick<GameSave, "tournamentQualifications" | "tournaments">, teamId: string, instanceId: string): boolean {
     const instance = save.tournaments.find(t => t.id === instanceId)
     if (instance && (instance.isCompleted || instance.currentStage !== "Registration")) return false
     const rows = (save.tournamentQualifications ?? []).filter(q => q.teamId === teamId && ENTERED.has(q.status) && isQualificationForTournament(q, instanceId))
@@ -353,15 +360,17 @@ export function inviteClash(
 
 /**
  * The manager skips an event it was invited or signed up to (owner decision
- * 3): an invite is marked declined (its place goes to the next club in the
- * ranking, and the club stays out of the event's qualifiers), a sign-up is
- * removed. False, with nothing changed, once the club can no longer pull out.
+ * 3, COMP-03): an invite is marked declined (its place goes to the next club
+ * in the ranking, and the club stays out of the event's qualifiers), a
+ * sign-up is marked withdrawn. False, with nothing changed, once the club can
+ * no longer pull out.
  */
 export function withdrawFromEvent(save: GameSave, teamId: string, instanceId: string): boolean {
     if (!canWithdraw(save, teamId, instanceId)) return false
     save.tournamentQualifications = save.tournamentQualifications.flatMap(q => {
         if (q.teamId !== teamId || !ENTERED.has(q.status) || !isQualificationForTournament(q, instanceId)) return [q]
-        return q.qualifiedVia === "Direct Invite" || q.qualifiedVia === RANKING_PLACE ? [{ ...q, status: "ELIMINATED" as const, qualifiedVia: DECLINED_INVITE }] : []
+        const invite = q.qualifiedVia === "Direct Invite" || q.qualifiedVia === RANKING_PLACE
+        return [{ ...q, status: "ELIMINATED" as const, qualifiedVia: invite ? DECLINED_INVITE : WITHDRAWN }]
     })
     const instance = save.tournaments.find(t => t.id === instanceId)
     if (instance) instance.teamIds = instance.teamIds.filter(id => id !== teamId)

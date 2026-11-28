@@ -7589,6 +7589,8 @@
  "tm.block.declined": "Twoja drużyna odrzuciła zaproszenie na {{event}}",
  "tm.qual.DECLINED": "zaproszenie odrzucone",
  "tm.path.invited": "Zaproszenia dostał top {{n}} rankingu",
+ "tm.withdraw": "Wycofaj zgłoszenie",
+ "tm.qual.WITHDRAWN": "zgłoszenie wycofane",
  "menu.weekly": "Wyzwanie tygodnia",
  "menu.weeklyBest": "{{rule}} · rekord {{score}}",
  "wch.title": "Wyzwanie tygodnia",

@@ -7589,6 +7589,8 @@
  "tm.block.declined": "Твоя команда отказалась от приглашения на {{event}}",
  "tm.qual.DECLINED": "приглашение отклонено",
  "tm.path.invited": "Приглашения получил топ-{{n}} рейтинга",
+ "tm.withdraw": "Отозвать заявку",
+ "tm.qual.WITHDRAWN": "заявка отозвана",
  "menu.weekly": "Испытание недели",
  "menu.weeklyBest": "{{rule}} · рекорд {{score}}",
  "wch.title": "Испытание недели",

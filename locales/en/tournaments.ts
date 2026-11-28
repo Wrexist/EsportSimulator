@@ -236,4 +236,6 @@ export const TOURNAMENTS: Record<string, string> = {
     "tm.block.declined": "You turned down the invite to {{event}}",
     "tm.qual.DECLINED": "invite declined",
     "tm.path.invited": "The invites went to the world top {{n}}",
+    "tm.withdraw": "Withdraw",
+    "tm.qual.WITHDRAWN": "withdrawn",
 }

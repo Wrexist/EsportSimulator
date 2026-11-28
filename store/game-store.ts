@@ -601,6 +601,7 @@ interface GameStoreActions extends PhysicalPreviewActions, AdvanceActions, Momen
 
   // Phase 20: Tournament System
   registerForTournament: (tournamentId: string) => { success: boolean; message: string }
+  withdrawFromTournament: (instanceId: string) => boolean
   checkTournamentEligibility: (tournamentId: string) => { eligible: boolean; reason: string } // New action
   qualifyForTournament: (tournamentId: string, via: string) => void
   awardCircuitPoints: (teamId: string, tournamentId: string, placement: number) => void

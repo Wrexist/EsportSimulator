@@ -193,3 +193,58 @@ describe("COMP-07: invites name the event with its year", () => {
         expect(clash.choices?.[1].text ?? JSON.stringify(clash.choices?.[1])).toContain(instanceName(def("thunderpick_wc"), 1, c.gameStartDate))
     })
 })
+
+describe("COMP-03: a sign-up can be taken back before the event starts", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { produce } = require("immer") as typeof import("immer")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { createTournamentSlice } = require("../store/slices/tournament-slice") as typeof import("../store/slices/tournament-slice")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { applyAutoRegistration } = require("../engine/processors/auto-registration-processor") as typeof import("../engine/processors/auto-registration-processor")
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { WITHDRAWN, canWithdraw } = require("../engine/tournament/qualification-path") as typeof import("../engine/tournament/qualification-path")
+
+    function harness(currentWeek: number) {
+        const roster = ["p1", "p2", "p3", "p4", "p5"]
+        let state = {
+            ...world(currentWeek, 40),
+            players: roster.map(id => ({ id, nickname: id })),
+            contracts: roster.map(id => ({ playerId: id, teamId: "me", startWeek: 1, endWeek: 200 })),
+            circuitPoints: [], eventsLog: [], lastRngSeed: 1,
+        } as unknown as GameSave & Record<string, unknown>
+        state.teams = state.teams.map(t => t.id === "me" ? { ...t, rosterIds: roster, leagueTier: "B_TIER" } : t)
+        const set = (patch: unknown) => { state = typeof patch === "function" ? produce(state, patch as (s: typeof state) => void) : { ...state, ...(patch as object) } }
+        const slice = createTournamentSlice(set as never, (() => state) as never, undefined as never)
+        return { slice, state: () => state }
+    }
+
+    test("withdraw, stay out of automatic entry, and sign up again", () => {
+        const h = harness(22)
+        expect(h.slice.registerForTournament("dreamhack_open_s1").success).toBe(true)
+        expect(canWithdraw(h.state(), "me", "dreamhack_open_s1")).toBe(true)
+        expect(h.slice.withdrawFromTournament("dreamhack_open_s1")).toBe(true)
+        expect(mine(h.state(), "dreamhack_open_s1")).toMatchObject({ status: "ELIMINATED", qualifiedVia: WITHDRAWN })
+        // Automatic entry does not sign the club up again.
+        const after = JSON.parse(JSON.stringify(h.state())) as GameSave
+        applyAutoRegistration(after, { playerTeamId: "me", nextId: (_s, prefix) => `${prefix}_x` })
+        expect(after.tournamentQualifications.filter(q => q.teamId === "me" && q.instanceId === "dreamhack_open_s1")).toHaveLength(1)
+        expect(mine(after, "dreamhack_open_s1")?.qualifiedVia).toBe(WITHDRAWN)
+        // The Register button may sign it up again.
+        expect(h.slice.registerForTournament("dreamhack_open_s1").success).toBe(true)
+        expect(h.state().tournamentQualifications.filter(q => q.teamId === "me" && q.instanceId === "dreamhack_open_s1").map(q => q.status)).toEqual(["REGISTERED"])
+    })
+
+    test("a place won in a qualifier, or a started event, cannot be left", () => {
+        const h = harness(10)
+        const s = h.state()
+        s.tournamentQualifications = [{ tournamentId: "major_copenhagen_s1", instanceId: "major_copenhagen_s1", teamId: "me", status: "QUALIFIED", qualifiedVia: "Via EU RMR" } as QualificationStatus]
+        expect(canWithdraw(s, "me", "major_copenhagen_s1")).toBe(false)
+        expect(h.slice.withdrawFromTournament("major_copenhagen_s1")).toBe(false)
+        expect(mine(h.state(), "major_copenhagen_s1")?.status).toBe("QUALIFIED")
+        const started = {
+            tournamentQualifications: [{ tournamentId: "dreamhack_open_s1", instanceId: "dreamhack_open_s1", teamId: "me", status: "REGISTERED" } as QualificationStatus],
+            tournaments: [{ id: "dreamhack_open_s1", currentStage: "Round of 16", isCompleted: false, teamIds: ["me"] }] as never,
+        }
+        expect(canWithdraw(started, "me", "dreamhack_open_s1")).toBe(false)
+    })
+})
