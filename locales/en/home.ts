@@ -332,4 +332,6 @@ export const HOME = {
     "rivalry.intensity.FIERCE": "fierce",
     "topbar.moreHubs": "More sections",
     "decisions.offerDetailOne": "Answer it in your inbox",
+    "home.runwayLong": "Runway 2+ years",
+    "home.onPace": "on pace for {{value}}",
 } as const

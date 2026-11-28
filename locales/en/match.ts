@@ -10,7 +10,7 @@ export const MATCH = {
     "stage.group": "Group {{letter}}",
     "stage.groupStage": "Group stage",
     "stage.practice": "Practice",
-    "stage.preseasonFriendly": "Preseason friendly",
+    "stage.preseasonFriendly": "Practice match",
     "stage.leagueMatch": "League match",
     "stage.phase.Opening": "Opening",
     "stage.phase.Upper Semi": "Upper semi-final",
