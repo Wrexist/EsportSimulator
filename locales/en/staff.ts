@@ -189,7 +189,7 @@ export const STAFF: Record<string, string> = {
     "stf.err.employed": "This staff member is already employed.",
     "stf.err.terms": "Those contract terms are not valid.",
     "stf.err.funds": "Not enough money: the sign-on fee is {{amount}}.",
-    "stf.err.full": "Staff roster full: at most {{max}} staff.",
+    "stf.err.full": "Your staff is full: at most {{max}} people.",
     "stf.err.role": "You already have someone in the {{role}} role.",
     "stf.err.inactive": "This staff contract is no longer active. Hire them from the market instead.",
     "stf.err.reserve": "Not enough cash in reserve for the higher weekly staff wage.",

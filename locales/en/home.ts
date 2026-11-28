@@ -99,7 +99,7 @@ export const HOME = {
     "home.schedule": "Calendar",
     "home.noMatchesPlayed": "No matches played yet.",
     "home.news": "News",
-    "home.openRosterBuilder": "Open the roster builder",
+    "home.openRosterBuilder": "Open the squad builder",
 
     // Decisions panel (components/dashboard/ActionCenter.tsx)
     "decisions.title": "Decisions",
@@ -208,7 +208,7 @@ export const HOME = {
     "demo.tour.training.label": "Train the squad",
     "demo.tour.training.detail": "Drills, roles and weapon work that shape how your five play.",
     "demo.tour.market.label": "Scout and sign a player",
-    "demo.tour.market.detail": "Hunt the market for the piece your roster is missing.",
+    "demo.tour.market.detail": "Hunt the market for the piece your squad is missing.",
     "demo.tour.league.label": "Climb the league table",
     "demo.tour.league.detail": "Your division, the promotion race and the world ranking.",
     "demo.tour.draftCup.label": "Try a Draft Cup run",

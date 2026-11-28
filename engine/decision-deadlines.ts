@@ -83,7 +83,7 @@ const PREFIX_RULES: Array<[prefix: string, rule: DecisionRule]> = [
     ["workload_", rule({ family: "workload", label: "Workload warning", window: 0, cooldown: 3, defaultChoiceId: "play", consequence: "plays {name} at the stated injury risk" })],
     ["knock_", rule({ family: "knock", label: "Minor knock", window: 0, cooldown: 0, defaultChoiceId: "rest", consequence: "rests {name} for the stated weeks" })],
     ["streak_win_", rule({ family: "win_streak", label: "Win streak", window: 1, cooldown: 0, defaultChoiceId: "focus", consequence: "tells the squad to stay focused", deferrable: true })],
-    ["streak_loss_", rule({ family: "losing_run", label: "Losing run", window: 1, cooldown: 0, defaultChoiceId: "shakeup", consequence: "issues the standard roster shakeup warning", deferrable: true })],
+    ["streak_loss_", rule({ family: "losing_run", label: "Losing run", window: 1, cooldown: 0, defaultChoiceId: "shakeup", consequence: "issues the standard squad shake-up warning", deferrable: true })],
     ["legend_coach_opportunity_", rule({ family: "legend_coach", label: "Legend coach offer", window: 2, cooldown: 0, defaultChoiceId: "decline", consequence: "declines the coaching offer" })],
     // Phase 5.2: a player's transfer request (engine/processors/dressing-room.ts
     // spaces them out and caps them per season itself).

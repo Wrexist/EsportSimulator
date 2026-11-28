@@ -109,3 +109,22 @@ describe("I18N-05: percentages and factors use the language's number style", () 
         }
     })
 })
+
+describe("I18N-14: English screens say squad, not roster", () => {
+    test("no English value outside the stored-save table says roster", () => {
+        const stored = readFileSync(join(__dirname, "..", "locales", "en", "stored.ts"), "utf8")
+        const storedKeys = new Set([...stored.matchAll(/^\s*"([^"]+)":/gm)].map(m => m[1]))
+        const hits = Object.entries(EN as Record<string, string>)
+            .filter(([k, v]) => !storedKeys.has(k) && /roster/i.test(v.replace(/\{\{roster\}\}/g, "")))
+            .map(([k]) => k)
+        expect(hits).toEqual([])
+        expect(EN["rnd.c.shakeup"]).toContain("shake-up")
+        expect(EN["dl.c.losing_run"]).toContain("shake-up")
+    })
+
+    test("a deadline saved with the old wording still reads in the player's language", () => {
+        setLocale("de")
+        expect(storedText("issues the standard roster shakeup warning")).toBe(files.de["dl.c.losing_run"])
+        expect(storedText("issues the standard squad shake-up warning")).toBe(files.de["dl.c.losing_run"])
+    })
+})

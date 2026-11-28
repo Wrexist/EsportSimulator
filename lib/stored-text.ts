@@ -192,6 +192,8 @@ const LEGACY_CHOICES: Record<string, string> = {
     "Stay Focused": "rnd.c.focus",
     "Crisis Meeting": "rnd.c.crisis",
     "Roster Shakeup Warning": "rnd.c.shakeup",
+    // Deadline consequence written before "roster" became "squad" (I18N-14).
+    "issues the standard roster shakeup warning": "dl.c.losing_run",
     "Host Fan Meetup": "rnd.c.fanMeet",
     "Social Media Campaign": "rnd.c.social",
     "Focus purely on practice": "rnd.c.practice",

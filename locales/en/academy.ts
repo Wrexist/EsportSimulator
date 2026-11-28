@@ -151,7 +151,7 @@ export const ACADEMY = {
     "ac.replaces": " · replaces {{name}}",
     "ac.focusAria": "{{name}} development focus",
     "ac.promoteTitle": "Promote {{name}}?",
-    "ac.promoteBody": "Joins the senior squad on {{salary}}/wk for {{weeks}} weeks ({{total}} in total, nothing up front). The roster holds 7 players, and any roster change costs a little chemistry.",
+    "ac.promoteBody": "Joins the senior squad on {{salary}}/wk for {{weeks}} weeks ({{total}} in total, nothing up front). The squad holds 7 players, and any squad change costs a little chemistry.",
     "ac.promote": "Promote",
     "ac.notReady": "Not ready yet",
     "ac.releaseTitle": "Release {{name}}?",
