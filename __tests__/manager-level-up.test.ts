@@ -84,9 +84,9 @@ describe("the level-up message", () => {
         // An older career: 3,000 XP held at level 4 under the old curve.
         const g = career(4, 3_000)
         settleManagerLevel(g)
-        // 3,000 - 900 (to 5) - 1,200 (to 6) = 900 held, 1,500 needed for 7.
+        // 3,000 - 900 (to 5) - 2,000 (to 6) = 100 held, 3,000 needed for 7.
         expect(g.managerDetails.level).toBe(6)
-        expect(g.managerDetails.xp).toBe(900)
+        expect(g.managerDetails.xp).toBe(100)
         expect(levelUps(g)).toHaveLength(1)
         expect(message(g)).toBe("Manager level 6, up from 4. You can now book 12 training slots a week. Now open: Regional scouting and clubs with reputation 40+. Next: level 9 opens 13 training slots a week.")
         expect(g.teams[0].maxTrainingSlots).toBe(12)
