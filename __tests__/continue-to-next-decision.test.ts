@@ -61,6 +61,8 @@ test("weekly mode: nothing to decide stops at the four-week safety cap and opens
     expect(store().advanceStop).toMatchObject({ kind: "cap", reason: "4 weeks passed with nothing needing you" })
     expect(store().weekReportOpen).toBe(save.currentWeek + 3)
     expect(store().weekReports?.history.map(r => r.week)).toEqual([4, 3, 2, 1].map(n => save.currentWeek + n - 1))
+    // HOME-20 (2026-11-28): the notice knows how many weeks the run played (the report says so).
+    expect(store().advanceStop?.weeksPlayed).toBe(4)
 })
 
 test("an expiring contract stops the run with its reason; pressing again goes on", async () => {
