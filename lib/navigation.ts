@@ -214,8 +214,12 @@ export const navHubs: NavHub[] = [
 /** C10: club-running screens a pro career leaves to the staff. */
 export const PRO_HIDDEN_HREFS: ReadonlySet<string> = new Set(["/staff", "/academy", "/transfers", "/scouting", "/finances", "/sponsorships", "/basecamp", "/career/board"])
 
-/** G7: club-running screens a Draft Cup side has no use for (no market, staff, money or facilities). */
-export const DRAFT_CUP_HIDDEN_HREFS: ReadonlySet<string> = new Set(["/transfers", "/academy", "/sponsorships", "/finances", "/scouting", "/staff", "/basecamp"])
+/**
+ * G7: club-running screens a Draft Cup side has no use for (no market, staff, money or facilities).
+ * MODES-04 (audit 28): nor the career's world record: the drafted side plays no league, has no world
+ * ranking and makes no Hall of Fame (after the run these tabs only showed the result card).
+ */
+export const DRAFT_CUP_HIDDEN_HREFS: ReadonlySet<string> = new Set(["/transfers", "/academy", "/sponsorships", "/finances", "/scouting", "/staff", "/basecamp", "/league", "/rankings", "/hall-of-fame"])
 
 const pathMatches = (pathname: string, route: string) => pathname === route || pathname.startsWith(`${route}/`)
 

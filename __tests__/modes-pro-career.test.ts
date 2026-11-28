@@ -118,8 +118,15 @@ describe("MODES-14 / MODES-28: menus follow what the mode can open", () => {
     test("a Draft Cup run drops the screens it blocks, and the Recruitment hub with them", () => {
         const hrefs = navHubsFor(false, true).flatMap(h => h.items.map(i => i.href))
         for (const blocked of ["/transfers", "/scouting", "/finances", "/sponsorships", "/basecamp", "/staff", "/academy"]) expect(hrefs).not.toContain(blocked)
-        expect(hrefs).toEqual(expect.arrayContaining(["/squad", "/training", "/match", "/league"]))
+        expect(hrefs).toEqual(expect.arrayContaining(["/squad", "/training", "/match", "/tournaments", "/trophies"]))
         expect(navHubsFor(false, true).some(h => h.id === "recruitment")).toBe(false)
+    })
+
+    test("Audit 28 MODES-04: a Draft Cup run has no League, Rankings or Hall of Fame tab; a manager keeps them", () => {
+        const cup = navHubsFor(false, true).find(h => h.id === "competition")!.items.map(i => i.href)
+        expect(cup).toEqual(["/tournaments", "/trophies"])
+        const career = navHubsFor(false).find(h => h.id === "competition")!.items.map(i => i.href)
+        expect(career).toEqual(expect.arrayContaining(["/league", "/rankings", "/hall-of-fame"]))
     })
 
     test("between clubs only the screens that still open are listed", () => {
