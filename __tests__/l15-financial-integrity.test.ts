@@ -188,6 +188,8 @@ test("win and MVP bonuses pay only eligible participants and cannot be replayed"
 test("weekly match integration pays contractual bonuses once and reconciles the managed club", async () => {
     const save = createLaunchFixture("first-week")
     for (const c of save.contracts) { c.matchWinBonus = 100; c.mvpBonus = 50 }
+    const mine = new Set(save.teams.find(t => t.id === save.playerTeamId)!.rosterIds)
+    for (const p of save.players) if (mine.has(p.id)) p.skill = p.rifle = p.awp = p.pistol = p.tactic = 99
     const opening = save.teams[0].budget
     const processor = new AtomicWeekProcessor(new SaveManager(new FixtureStorage()))
     const result = await processor.processWeek(save, { playerTeamId: save.playerTeamId, trainingFocus: new Map() }, new SeededRNG(save.lastRngSeed))
@@ -195,11 +197,11 @@ test("weekly match integration pays contractual bonuses once and reconciles the 
     // The managed club's one match (other clubs may play the week-2 open qualifier).
     expect(save.completedMatches.filter(m => m.homeTeamId === save.playerTeamId || m.awayTeamId === save.playerTeamId)).toHaveLength(1)
     const bonuses = save.financeLedger.filter(e => e.id.startsWith("contract_bonus_") && e.teamId === save.playerTeamId)
-    // The seeded result decides what is owed: five win bonuses, plus the MVP bonus when the MVP is ours.
+    // The managed five are far stronger here, so the seeded match is won: five win bonuses, plus the MVP bonus when the MVP is ours.
     const played = save.completedMatches.find(m => m.homeTeamId === save.playerTeamId || m.awayTeamId === save.playerTeamId)!
-    const won = played.winnerId === save.playerTeamId
-    const ourMvp = won && save.contracts.some(c => c.teamId === save.playerTeamId && c.playerId === (played as { mvpPlayerId?: string }).mvpPlayerId)
-    expect(bonuses.reduce((n, e) => n + e.amount, 0)).toBe(won ? 500 + (ourMvp ? 50 : 0) : 0)
+    expect(played.result?.winnerId).toBe(save.playerTeamId)
+    const ourMvp = save.contracts.some(c => c.teamId === save.playerTeamId && c.playerId === played.result?.mvpPlayerId)
+    expect(bonuses.reduce((n, e) => n + e.amount, 0)).toBe(500 + (ourMvp ? 50 : 0))
     const net = save.financeLedger.filter(e => e.teamId === save.playerTeamId).reduce((n, e) => n + (e.type === "INCOME" ? e.amount : -e.amount), 0)
     expect(save.teams[0].budget).toBe(opening + net)
 })
