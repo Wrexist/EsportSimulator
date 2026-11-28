@@ -1428,7 +1428,7 @@
  "settings.bugButton": "Botón de informe de errores",
  "settings.bugButtonHint": "Botón flotante para enviar un informe de errores.",
  "settings.colorVision": "Visión del color",
- "settings.colorVisionHint": "Ajusta los colores para el daltonismo o activa el alto contraste.",
+ "settings.colorVisionHint": "Muestra los resultados buenos y malos en colores que puedas distinguir, o activa el alto contraste.",
  "settings.color.off": "Desactivado",
  "settings.color.deuteranopia": "Deuteranopía (rojo-verde)",
  "settings.color.protanopia": "Protanopía (ceguera al rojo)",

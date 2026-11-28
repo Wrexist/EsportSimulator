@@ -1467,7 +1467,7 @@
  "settings.bugButton": "Przycisk zgłaszania błędów",
  "settings.bugButtonHint": "Pływający przycisk do wysyłania zgłoszenia błędu.",
  "settings.colorVision": "Widzenie barw",
- "settings.colorVisionHint": "Dostosowuje kolory do zaburzeń widzenia barw albo włącza wysoki kontrast.",
+ "settings.colorVisionHint": "Pokazuje dobre i złe wyniki w kolorach, które łatwo odróżnić, albo włącza wysoki kontrast.",
  "settings.color.off": "Wyłączone",
  "settings.color.deuteranopia": "Deuteranopia (czerwony-zielony)",
  "settings.color.protanopia": "Protanopia (ślepota na czerwień)",

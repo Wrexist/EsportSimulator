@@ -76,7 +76,7 @@ export const SETTINGS = {
     "settings.bugButtonHint": "Floating button for sending a bug report.",
 
     "settings.colorVision": "Colour vision",
-    "settings.colorVisionHint": "Adjusts colours for colour vision deficiency, or switches to high contrast.",
+    "settings.colorVisionHint": "Shows good and bad results in colours you can tell apart, or switches to high contrast.",
     "settings.color.off": "Off",
     "settings.color.deuteranopia": "Deuteranopia (red-green)",
     "settings.color.protanopia": "Protanopia (red-blind)",

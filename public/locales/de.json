@@ -1389,7 +1389,7 @@
  "settings.bugButton": "Fehlerbericht-Schaltfläche",
  "settings.bugButtonHint": "Schwebende Schaltfläche zum Senden eines Fehlerberichts.",
  "settings.colorVision": "Farbsehen",
- "settings.colorVisionHint": "Passt die Farben bei Farbsehschwäche an oder schaltet auf hohen Kontrast.",
+ "settings.colorVisionHint": "Zeigt gute und schlechte Ergebnisse in Farben, die du auseinanderhalten kannst, oder schaltet auf hohen Kontrast.",
  "settings.color.off": "Aus",
  "settings.color.deuteranopia": "Deuteranopie (Rot-Grün)",
  "settings.color.protanopia": "Protanopie (Rotblindheit)",

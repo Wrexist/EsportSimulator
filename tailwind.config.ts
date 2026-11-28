@@ -14,6 +14,10 @@ const config: Config = {
     extend: {
       colors: {
         ...tokens.colors,
+        // The good/bad pair reads a CSS variable, so the colour-vision modes can
+        // swap it (app/globals.css, CROSSCUT-01). Same values as tokens.colors.
+        positive: "var(--status-positive)",
+        negative: "var(--status-negative)",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
