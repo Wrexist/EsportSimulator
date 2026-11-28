@@ -70,6 +70,9 @@ function credits(): CreditSection[] {
 
 export default function CreditsPage() {
     const router = useRouter()
+    // SMOKEB-02 (same class): the page is prerendered at build time, so the year comes from the clock only after hydration.
+    const [year, setYear] = React.useState(2026)
+    React.useEffect(() => setYear(new Date().getFullYear()), [])
 
     return (
         <div className="mx-auto max-w-[880px] space-y-5 pb-16">
@@ -99,7 +102,7 @@ export default function CreditsPage() {
             </div>
 
             <p className="text-xs leading-relaxed text-ink-3">
-                {t("cr.legal", { year: new Date().getFullYear() })}
+                {t("cr.legal", { year })}
             </p>
         </div>
     )
