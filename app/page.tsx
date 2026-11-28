@@ -602,7 +602,8 @@ export default function Page() {
                           {/* The opponent's name wins the space; a long league label truncates (HOME-15). */}
                           <span className="min-w-[6rem] flex-1 truncate text-sm font-semibold text-ink-1">{opp?.name ?? t("common.unknown")}</span>
                           <span className="hidden min-w-0 max-w-[45%] truncate text-xs text-ink-3 sm:inline" title={`${comp} · ${weekLabelShort(m.week, currentWeek)}`}>{comp} · {weekLabelShort(m.week, currentWeek)}</span>
-                          <span className="w-12 text-right font-display text-lg font-bold tabular-nums text-ink-1">{sideScore(m.result, m.homeTeamId === playerTeamId)}</span>
+                          {/* HOME-05: never squeezed below its width, so "13–11" stays on one line at 1280. */}
+                          <span className="min-w-12 shrink-0 whitespace-nowrap text-right font-display text-lg font-bold tabular-nums text-ink-1">{sideScore(m.result, m.homeTeamId === playerTeamId)}</span>
                         </Link>
                       </li>
                     )
