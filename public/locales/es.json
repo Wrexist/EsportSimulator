@@ -7349,6 +7349,8 @@
  "tm.path.invited": "Las invitaciones fueron para el top {{n}} mundial",
  "tm.withdraw": "Retirarse",
  "tm.qual.WITHDRAWN": "inscripción retirada",
+ "tm.archived.t": "Detalles de partidos archivados",
+ "tm.archived.m": "Las listas de partidos y las estadísticas solo se guardan para los eventos recientes. El cuadro, las tablas y la clasificación final de este evento se mantienen.",
  "menu.weekly": "Desafío semanal",
  "menu.weeklyBest": "{{rule}} · mejor {{score}}",
  "wch.title": "Desafío semanal",

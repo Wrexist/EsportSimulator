@@ -7591,6 +7591,8 @@
  "tm.path.invited": "Zaproszenia dostał top {{n}} rankingu",
  "tm.withdraw": "Wycofaj zgłoszenie",
  "tm.qual.WITHDRAWN": "zgłoszenie wycofane",
+ "tm.archived.t": "Szczegóły meczów zarchiwizowane",
+ "tm.archived.m": "Listy meczów i statystyki są przechowywane tylko dla ostatnich turniejów. Drabinka, tabele i końcowa klasyfikacja tego turnieju zostają.",
  "menu.weekly": "Wyzwanie tygodnia",
  "menu.weeklyBest": "{{rule}} · rekord {{score}}",
  "wch.title": "Wyzwanie tygodnia",

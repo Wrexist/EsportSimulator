@@ -497,6 +497,11 @@ export default function TournamentDetailPage() {
         </Panel>
     )
 
+    // A finished event whose matches have left the capped match list (they
+    // keep about the last year): say so instead of "no matches" (COMP-09).
+    const matchesArchived = !!isCompleted && tournamentMatches.length === 0
+    const archivedBlock = () => emptyBlock(History, t("tm.archived.t"), t("tm.archived.m"))
+
     const prizeSplitPanel = (
                     <Panel title={isQualifierEvent ? t("tm.qualification") : t("tm.prizeSplit")} padded={false} actions={!isQualifierEvent || prizePool > 0 ? <span className="text-xs text-ink-3">{t("tm.total", { amount: formatCurrency(prizePool, "$", false) })}</span> : undefined}>
                         {isQualifierEvent && (
@@ -1028,7 +1033,7 @@ export default function TournamentDetailPage() {
                 )}
 
                 {activeTab === "schedule" && (
-                    isStarted ? (() => {
+                    matchesArchived ? archivedBlock() : isStarted ? (() => {
                         // This season's instance only (other seasons and the
                         // qualifiers have their own pages).
                         const isMatchForThis = (m: any) => m.tournamentId === displayTournament.id
@@ -1096,7 +1101,7 @@ export default function TournamentDetailPage() {
                     )
                 )}
 
-                {activeTab === "history" && (() => {
+                {activeTab === "history" && (matchesArchived ? archivedBlock() : (() => {
                     const isOwn = (m: { tournamentId?: string | null; homeTeamId: string; awayTeamId: string }) =>
                         isMatchForTournament(m.tournamentId, displayTournament.id) && (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId)
                     const playerMatches = completedMatches
@@ -1198,9 +1203,9 @@ export default function TournamentDetailPage() {
                         )}
                         </div>
                     )
-                })()}
+                })())}
 
-                {activeTab === "stats" && (
+                {activeTab === "stats" && (matchesArchived ? archivedBlock() :
                     <TournamentStats
                         tournamentId={displayTournament.id}
                         completedMatches={completedMatches}
@@ -1241,7 +1246,11 @@ function MatchCardComponent({
 
     const team1 = matchData ? teams.find((t: any) => t.id === matchData.homeTeamId) : undefined
     const team2 = matchData ? teams.find((t: any) => t.id === matchData.awayTeamId) : undefined
-    const result = matchData?.result
+    // An older match has left the capped match list: its bracket row keeps
+    // the score and the winner (COMP-09).
+    const result = matchData?.result ?? (matchData?.isCompleted && matchData.homeScore !== undefined && matchData.awayScore !== undefined
+        ? { homeScore: matchData.homeScore, awayScore: matchData.awayScore }
+        : undefined)
     const isCompleted = !!matchData && (matchData.isCompleted || !!result)
     const isPlayerMatch = !!playerTeamId && !!matchData && (matchData.homeTeamId === playerTeamId || matchData.awayTeamId === playerTeamId)
 

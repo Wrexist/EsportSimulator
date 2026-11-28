@@ -7107,6 +7107,8 @@
  "tm.path.invited": "Die Einladungen gingen an die Top {{n}} der Welt",
  "tm.withdraw": "Abmelden",
  "tm.qual.WITHDRAWN": "abgemeldet",
+ "tm.archived.t": "Matchdetails archiviert",
+ "tm.archived.m": "Matchlisten und Statistiken werden nur für jüngere Events aufbewahrt. Turnierbaum, Tabellen und Endstand dieses Events bleiben erhalten.",
  "menu.weekly": "Wochen-Challenge",
  "menu.weeklyBest": "{{rule}} · Bestwert {{score}}",
  "wch.title": "Wochen-Challenge",
