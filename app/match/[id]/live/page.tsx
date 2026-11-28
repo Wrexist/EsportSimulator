@@ -22,7 +22,7 @@ import { RoundEndBanner } from "@/components/match/live/RoundEndBanner"
 import type { MomentCalloutData } from "@/components/match/live/MomentCallout"
 import { IntermissionCard, type HalfStat } from "@/components/match/live/IntermissionCard"
 import { CoachCallBanner, CoachCallBar } from "@/components/match/live/CoachCallBar"
-import { holdSiteCheck, roundTIds } from "@/engine/match/coach-calls"
+import { holdSiteCheck, roundDecidedAt, roundTIds } from "@/engine/match/coach-calls"
 import { motion, AnimatePresence } from "framer-motion"
 import { CustomTactics, LivePlayerState, MapId, Team } from "@/types"
 import { liveRoundMap } from "@/lib/live-round-script"
@@ -333,7 +333,7 @@ export default function LiveMatchPage() {
     // R2: the managed team's side in the round on screen, and its call bar.
     const ownCT = isPlayerHome ? homeIsCT : !homeIsCT
     const coachBar = roundLive && gameState.status === "IN_PROGRESS" && !decisionOverlay && roundView != null && roundView.key === coachRoundKey
-        ? <CoachCallBar ct={ownCT} calls={coachCalls} clock={liveClock} planted={isBombPlanted} roundEnd={liveClock.end} onCall={callCoach} siteUnderAttack={holdCheck} />
+        ? <CoachCallBar ct={ownCT} calls={coachCalls} clock={liveClock} planted={isBombPlanted} roundEnd={liveClock.end} onCall={callCoach} siteUnderAttack={holdCheck} decidedAt={roundScript ? roundDecidedAt(roundScript.script) : undefined} />
         : null
     const ownOriginal = isPlayerHome ? originalHomeMap : originalAwayMap
     const ownBudget = Math.floor(Object.values(ownEconomy).reduce((s, p) => s + (p?.cash || 0), 0))

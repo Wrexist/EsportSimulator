@@ -20,7 +20,7 @@ import {
     type LegacySeriesState,
     type ManagerStrategy,
 } from "@/engine/match/legacy-series"
-import { coachCallLabel, coachCallBlocked, holdSiteCheck, roundTIds, type CoachCallKind, type CoachCallRecord } from "@/engine/match/coach-calls"
+import { coachCallLabel, coachCallBlocked, holdSiteCheck, roundDecidedAt, roundTIds, type CoachCallKind, type CoachCallRecord } from "@/engine/match/coach-calls"
 import { forgetLastRoundCalls } from "@/engine/match/round-sim"
 import { prepareLegacySeries, buildManagementRecord } from "@/engine/match/legacy-prepare"
 import { soundManager } from "@/lib/sound-manager"
@@ -1376,7 +1376,7 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
             ct: round.ctTeam === runtime.ctx.managedTeamId,
             calls: start.calls,
             planted: plantT !== undefined && plantT <= at,
-            over: at >= liveClock.end - 0.5,
+            over: at >= liveClock.end - 0.5 || at >= (roundDecidedAt(live.script) ?? Infinity),
             noSite: !!siteUnderAttack && !siteUnderAttack(at),
         })
         if (blocked) return blocked

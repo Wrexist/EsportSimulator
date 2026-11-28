@@ -11,7 +11,7 @@
 
 import { t } from "@/lib/i18n"
 import type { RoundResult } from "@/types"
-import type { RoundMap } from "./round-script-types"
+import type { RoundMap, RoundScript } from "./round-script-types"
 import { navGraphFor } from "./round-script-nav"
 import { expandLegs, type RoundMoves } from "./round-sim/moves"
 import { COACH_HOLD_REACH } from "./round-sim/sight"
@@ -111,6 +111,27 @@ export function holdSiteCheck(round: Pick<RoundResult, "moves" | "events">, map:
         for (const p of track) { if (p.t > at) break; node = p.node }
         return sites.some(s => g.dist(node, s) <= COACH_HOLD_REACH)
     })
+}
+
+/**
+ * SMOKEA-02: the round second the round is decided on the radar: the bomb
+ * defused or exploded, the CTs all dead, or the Ts all dead before a plant.
+ * Undefined while it runs to time. From then on every call reads "The round
+ * is over", not "No site under attack yet".
+ */
+export function roundDecidedAt(script: Pick<RoundScript, "bomb" | "deaths" | "sides">): number | undefined {
+    const at: number[] = []
+    if (script.bomb.defuse?.success) at.push(script.bomb.defuse.tEnd)
+    if (script.bomb.explodeAt !== undefined) at.push(script.bomb.explodeAt)
+    const plantT = script.bomb.plant?.t
+    for (const side of ["CT", "T"] as const) {
+        const ids = Object.keys(script.sides).filter(id => script.sides[id] === side)
+        const deaths = ids.map(id => script.deaths.find(d => d.victimId === id)?.t)
+        if (!ids.length || deaths.some(d => d === undefined)) continue
+        const wiped = Math.max(...(deaths as number[]))
+        if (side === "CT" || plantT === undefined || wiped < plantT) at.push(wiped)
+    }
+    return at.length ? Math.min(...at) : undefined
 }
 
 /** Whole seconds until the next call is allowed after the last one, or null when there is no wait. */
