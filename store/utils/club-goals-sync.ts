@@ -21,17 +21,27 @@ interface ClubGoalsHost {
     acknowledgeEvent?: (eventId: string) => void
 }
 
-/** The toasts for one check: one per finished chapter, then one for the other goals it completed. */
-export function clubGoalToastRefs(applied: Pick<ClubGoalsApplied, "silent" | "goals" | "chapters" | "xp">, goalChapter: (id: string) => number): Array<{ ref: TextRef; type: ToastType }> {
+/**
+ * The toasts for one check: one per finished chapter, then one for the other
+ * goals it completed. Chapters can finish out of order (a later chapter's
+ * goals are recorded early), so "next" is the first chapter the record does
+ * not hold as finished, the one the Home card shows, and "all done" needs
+ * every chapter finished. Several chapters finished in one check that end the
+ * table give the one "all done" line.
+ */
+export function clubGoalToastRefs(applied: Pick<ClubGoalsApplied, "silent" | "goals" | "chapters" | "xp" | "state">, goalChapter: (id: string) => number): Array<{ ref: TextRef; type: ToastType }> {
     if (applied.silent) return []
     const out: Array<{ ref: TextRef; type: ToastType }> = []
-    for (const c of applied.chapters) {
-        out.push({
-            type: "achievement",
-            ref: c >= CLUB_GOAL_CHAPTERS
-                ? { key: "goals.toast.allDone" }
-                : { key: "goals.toast.chapter", params: { n: c, name: clubChapterTitleRef(c), next: c + 1, nextName: clubChapterTitleRef(c + 1) } },
-        })
+    const finished = applied.state.chapters ?? {}
+    let next = 0
+    for (let c = 1; c <= CLUB_GOAL_CHAPTERS; c++) {
+        if (finished[String(c)] === undefined) { next = c; break }
+    }
+    if (applied.chapters.length && next === 0) out.push({ type: "achievement", ref: { key: "goals.toast.allDone" } })
+    else {
+        for (const c of applied.chapters) {
+            out.push({ type: "achievement", ref: { key: "goals.toast.chapter", params: { n: c, name: clubChapterTitleRef(c), next, nextName: clubChapterTitleRef(next) } } })
+        }
     }
     // A goal that finished a chapter is said by the chapter's toast.
     const rest = applied.goals.filter(id => !applied.chapters.includes(goalChapter(id)))

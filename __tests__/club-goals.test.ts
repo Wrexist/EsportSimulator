@@ -288,8 +288,33 @@ describe("club goals: checking and rewards", () => {
     })
 
     test("the last chapter says all goals are done", () => {
-        expect(clubGoalToastRefs({ silent: false, goals: ["premium"], chapters: [4], xp: 200 }, id => goal(id).chapter))
+        const all = { "1": 3, "2": 5, "3": 9, "4": 12 }
+        expect(clubGoalToastRefs({ silent: false, goals: ["premium"], chapters: [4], xp: 200, state: { done: {}, chapters: all } }, id => goal(id).chapter))
             .toEqual([{ type: "achievement", ref: { key: "goals.toast.allDone" } }])
+    })
+
+    test("SMOKED-02: chapters finished out of order name the chapter the card shows next, and all done needs every chapter", () => {
+        const chapterToast = (n: number, next: number) => ({ type: "achievement", ref: { key: "goals.toast.chapter", params: { n, name: { key: `goals.chapter.${n}` }, next, nextName: { key: `goals.chapter.${next}` } } } })
+        // Chapter 4 before chapter 3: not "all done"; the card shows chapter 3.
+        expect(clubGoalToastRefs({ silent: false, goals: ["premium"], chapters: [4], xp: 200, state: { done: {}, chapters: { "1": 3, "2": 5, "4": 12 } } }, id => goal(id).chapter))
+            .toEqual([chapterToast(4, 3)])
+        // Chapter 1 after chapter 2: next is chapter 3, not the finished chapter 2.
+        expect(clubGoalToastRefs({ silent: false, goals: ["officialWin"], chapters: [1], xp: 200, state: { done: {}, chapters: { "1": 12, "2": 5 } } }, id => goal(id).chapter))
+            .toEqual([chapterToast(1, 3)])
+        // The last open chapter is chapter 3, finished after 4: all four are done.
+        expect(clubGoalToastRefs({ silent: false, goals: ["trophy"], chapters: [3], xp: 200, state: { done: {}, chapters: { "1": 3, "2": 5, "3": 14, "4": 12 } } }, id => goal(id).chapter))
+            .toEqual([{ type: "achievement", ref: { key: "goals.toast.allDone" } }])
+        // Two chapters ending the table in one check: one line.
+        expect(clubGoalToastRefs({ silent: false, goals: ["trophy", "premium"], chapters: [3, 4], xp: 400, state: { done: {}, chapters: { "1": 3, "2": 5, "3": 14, "4": 14 } } }, id => goal(id).chapter))
+            .toEqual([{ type: "achievement", ref: { key: "goals.toast.allDone" } }])
+        // From a real check: chapter 4 done while chapter 3 is open.
+        const ch = (c: number) => CLUB_GOALS.filter(g => g.chapter === c).map(g => g.id)
+        const done = Object.fromEntries([...ch(1), ...ch(2), ...ch(4).filter(id => id !== "premium")].map(id => [id, 3]))
+        const s = checked({}, { sponsors: [{ tier: "PREMIUM" }] }, { done, chapters: { "1": 3, "2": 3 } })
+        const applied = applyClubGoals(s)!
+        expect(applied.chapters).toEqual([4])
+        expect(clubGoalToastRefs(applied, id => goal(id).chapter)).toEqual([chapterToast(4, 3)])
+        expect(clubGoalsView(s)!.chapter).toBe(3)
     })
 })
 
