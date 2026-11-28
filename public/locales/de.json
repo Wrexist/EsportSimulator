@@ -7178,5 +7178,11 @@
  "talk.reply.CHECK_IN.low": "Nicht so toll. Es bedeutet mir viel, dass du fragst.",
  "talk.reply.CHECK_IN.form": "Mein Aim fühlt sich komisch an. Ich grinde, um es zurückzubekommen.",
  "talk.reply.PROMISE_START.promise": "Genau das wollte ich hören. Ich enttäusche dich nicht.",
- "talk.reply.PROMISE_START.doubt": "Ich glaube es, wenn mein Name in der Aufstellung steht."
+ "talk.reply.PROMISE_START.doubt": "Ich glaube es, wenn mein Name in der Aufstellung steht.",
+ "coach.blocked.noSite": "Noch keine Seite unter Angriff",
+ "feed.finalLost": "Endstand: {{team}} verliert {{series}} gegen {{opponent}} ({{maps}})",
+ "why.odds.upsetPlain": "Nach Ranglistenpunkten hattest du nur {{pct}} %, also steigen Moral und Form stärker als nach einem ausgeglichenen Sieg.",
+ "why.odds.expectedPlain": "Nach Ranglistenpunkten warst du mit {{pct}} % Favorit, also steigen Moral und Form weniger als nach einem ausgeglichenen Sieg.",
+ "why.odds.setbackPlain": "Nach Ranglistenpunkten warst du mit {{pct}} % Favorit, also fallen Moral und Form stärker als nach einer ausgeglichenen Niederlage.",
+ "why.odds.strongerPlain": "Nach Ranglistenpunkten hattest du {{pct}} %, also kostet die Niederlage weniger Moral und Form als eine ausgeglichene."
 }

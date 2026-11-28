@@ -7420,5 +7420,11 @@
  "talk.reply.CHECK_IN.low": "Não muito bem. Significa muito você perguntar.",
  "talk.reply.CHECK_IN.form": "Minha mira está estranha. Estou treinando pesado para recuperar.",
  "talk.reply.PROMISE_START.promise": "Era tudo o que eu queria ouvir. Não vou te decepcionar.",
- "talk.reply.PROMISE_START.doubt": "Vou acreditar quando vir meu nome na escalação."
+ "talk.reply.PROMISE_START.doubt": "Vou acreditar quando vir meu nome na escalação.",
+ "coach.blocked.noSite": "Nenhum bomb sob ataque ainda",
+ "feed.finalLost": "Fim: {{team}} perde por {{series}} para {{opponent}} ({{maps}})",
+ "why.odds.upsetPlain": "Os pontos de ranking davam só {{pct}}% para você, então moral e forma sobem mais do que após uma vitória equilibrada.",
+ "why.odds.expectedPlain": "Pelos pontos de ranking você era favorito com {{pct}}%, então moral e forma sobem menos do que após uma vitória equilibrada.",
+ "why.odds.setbackPlain": "Pelos pontos de ranking você era favorito com {{pct}}%, então moral e forma caem mais do que após uma derrota equilibrada.",
+ "why.odds.strongerPlain": "Os pontos de ranking davam {{pct}}% para você, então a derrota custa menos moral e forma do que uma equilibrada."
 }

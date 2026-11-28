@@ -7420,5 +7420,11 @@
  "talk.reply.CHECK_IN.low": "Pas terrible. Ça compte beaucoup que tu demandes.",
  "talk.reply.CHECK_IN.form": "Mon aim n'est pas là. Je grind pour le retrouver.",
  "talk.reply.PROMISE_START.promise": "C'est tout ce que je voulais entendre. Je ne te décevrai pas.",
- "talk.reply.PROMISE_START.doubt": "J'y croirai quand je verrai mon nom dans le cinq de départ."
+ "talk.reply.PROMISE_START.doubt": "J'y croirai quand je verrai mon nom dans le cinq de départ.",
+ "coach.blocked.noSite": "Aucun site attaqué pour l'instant",
+ "feed.finalLost": "Fin : {{team}} perd {{series}} contre {{opponent}} ({{maps}})",
+ "why.odds.upsetPlain": "Les points de classement ne te donnaient que {{pct}} %, le moral et la forme montent donc plus qu'après une victoire équilibrée.",
+ "why.odds.expectedPlain": "Les points de classement te donnaient favori à {{pct}} %, le moral et la forme montent donc moins qu'après une victoire équilibrée.",
+ "why.odds.setbackPlain": "Les points de classement te donnaient favori à {{pct}} %, le moral et la forme baissent donc plus qu'après une défaite équilibrée.",
+ "why.odds.strongerPlain": "Les points de classement te donnaient {{pct}} %, la défaite coûte donc moins de moral et de forme qu'une défaite équilibrée."
 }

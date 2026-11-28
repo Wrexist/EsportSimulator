@@ -762,4 +762,5 @@ export const MATCH = {
     "roster.seriesTitle": "Kills, deaths, assists and ADR over the whole series so far, not only this map.",
     "veto.comfortYou": "You: {{label}}",
     "veto.comfortThem": "Them: {{label}}",
+    "coach.blocked.noSite": "No site under attack yet",
 } as const

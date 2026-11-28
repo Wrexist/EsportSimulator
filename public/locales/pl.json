@@ -7662,5 +7662,11 @@
  "talk.reply.CHECK_IN.low": "Nie najlepiej. Dużo dla mnie znaczy, że pytasz.",
  "talk.reply.CHECK_IN.form": "Aim nie siedzi. Ciężko trenuję, żeby go odzyskać.",
  "talk.reply.PROMISE_START.promise": "Na to czekam. Nie zawiodę.",
- "talk.reply.PROMISE_START.doubt": "Uwierzę, kiedy zobaczę swoje nazwisko w składzie."
+ "talk.reply.PROMISE_START.doubt": "Uwierzę, kiedy zobaczę swoje nazwisko w składzie.",
+ "coach.blocked.noSite": "Żaden bombsite nie jest jeszcze atakowany",
+ "feed.finalLost": "Koniec: {{team}} przegrywa {{series}} z {{opponent}} ({{maps}})",
+ "why.odds.upsetPlain": "Punkty rankingowe dawały ci tylko {{pct}}%, więc morale i forma rosną bardziej niż po wyrównanej wygranej.",
+ "why.odds.expectedPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma rosną mniej niż po wyrównanej wygranej.",
+ "why.odds.setbackPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma spadają bardziej niż po wyrównanej porażce.",
+ "why.odds.strongerPlain": "Punkty rankingowe dawały ci {{pct}}%, więc porażka kosztuje mniej morale i formy niż wyrównana."
 }

@@ -171,4 +171,9 @@ export const FEED = {
     "feed.finalMap": "Final: {{team}} win {{score}} on {{map}}",
     "insight.style.advantageCapped": "Playstyle {{style}} countered the scouted opponent style, but staff bonuses already fill the +10% cap, so it added nothing.",
     "insight.style.disadvantageCapped": "Playstyle {{style}} was countered by the scouted opponent style, but staff bonuses above the +10% cap absorbed it, so it cost nothing.",
+    "feed.finalLost": "Final: {{team}} lose {{series}} to {{opponent}} ({{maps}})",
+    "why.odds.upsetPlain": "Ranking points gave you only {{pct}}%, so morale and form rise more than after an even win.",
+    "why.odds.expectedPlain": "Ranking points made you {{pct}}% favourites, so morale and form rise less than after an even win.",
+    "why.odds.setbackPlain": "Ranking points made you {{pct}}% favourites, so morale and form drop more than after an even defeat.",
+    "why.odds.strongerPlain": "Ranking points gave you {{pct}}%, so the defeat costs less morale and form than an even one.",
 } as const
