@@ -203,7 +203,8 @@ export const navHubs: NavHub[] = [
             { icon: Building2, key: "nav.facilities", label: "Facilities", href: "/basecamp", keywords: "gear equipment basecamp" },
             // The board employs the manager: objectives, confidence, warnings.
             { icon: Landmark, key: "nav.board", label: "Board", href: "/career/board", keywords: "objectives confidence expectations warning notice dismissal job security" },
-            { icon: UserRound, key: "nav.manager", label: "Manager", href: "/career", keywords: "career profile saves" },
+            // HOME-14: no "saves" keyword: "save" + Enter must run the Save game command, not open this screen.
+            { icon: UserRound, key: "nav.manager", label: "Manager", href: "/career", keywords: "career profile" },
         ],
         // `/equipment` redirects into Facilities → Gear.
         prefixes: ["/equipment"],

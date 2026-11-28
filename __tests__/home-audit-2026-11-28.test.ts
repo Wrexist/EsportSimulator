@@ -9,6 +9,8 @@ import { unansweredNote } from "@/engine/decision-deadlines"
 import { storedText } from "@/lib/stored-text"
 import { registerLocale, setLocale } from "@/lib/i18n"
 import { readFileSync } from "fs"
+import { menuGroupsFor, settingsItem } from "@/lib/navigation"
+import { screenSearchFilter } from "@/lib/search-filter"
 
 type ReportOver = Partial<Omit<WeekReport, "kpis">> & { kpis?: Partial<WeekReport["kpis"]> }
 const report = (over: ReportOver = {}): WeekReport => ({
@@ -90,5 +92,15 @@ describe("HOME-11: the unanswered note says 'week' mid-sentence", () => {
         } finally {
             setLocale("en")
         }
+    })
+})
+
+describe("HOME-14: 'save' finds the Save game command, not a screen", () => {
+    test("no screen matches 'save'", () => {
+        const groups = menuGroupsFor(false)
+        expect(groups.length).toBeGreaterThan(0)
+        const hits = [...groups.flatMap(g => g.items.map(i => ({ i, g }))), { i: settingsItem, g: { label: "Preferences" } }]
+            .filter(({ i, g }) => screenSearchFilter(`${i.label} · ${g.label}`, "save", i.keywords?.split(" ")) > 0)
+        expect(hits.map(h => h.i.label)).toEqual([])
     })
 })
