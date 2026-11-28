@@ -151,6 +151,8 @@ export interface ReportStateSource {
     weekReports?: { history?: Array<Pick<WeekReport, "week" | "teamId" | "story">> } | null
     /** Set while a Draft Cup runs (the report then talks no money). */
     draftCup?: unknown
+    /** MODES-02: an active pro career; the staff run the money, so the report talks none. */
+    proCareer?: { retiredWeek?: number | null } | null
 }
 
 export interface BuildReportInput {
@@ -280,7 +282,7 @@ export function buildWeekReport(input: BuildReportInput): WeekReport {
         ...(unanswered.length ? { unanswered } : {}),
         ...(story ? { story } : {}),
         ...(tracker?.partial || !trackerValid ? { partial: true } : {}),
-        ...(state.draftCup ? { moneyless: true as const } : {}),
+        ...(state.draftCup || (state.proCareer && state.proCareer.retiredWeek == null) ? { moneyless: true as const } : {}),
     }
     report.headline = weekHeadline(report)
     return report
@@ -323,16 +325,28 @@ const ONE_OFF_MONEY = new Set(["prize", "transfer", "board"])
 /** English words that start a beat and are not names, so they read lower case after "Label:" (HOME-14). */
 const PLAIN_FIRST_WORD = /^(You|The|A|An|His|Her|Their|No|Your)\b/
 
+/** A weekly loss the headline names: at least this much and this share of the funds (HOME-01). */
+export const HEADLINE_MIN_LOSS = 1000
+export const HEADLINE_LOSS_SHARE = 0.02
+
+/** Report matches that are not scrims (scrims are stored with the competition "Scrim"). */
+export function officialMatches<M extends Pick<ReportMatch, "competition">>(report: { matches: M[] }): M[] {
+    return report.matches.filter(m => m.competition !== "Scrim")
+}
+
 /** One sentence built from the week's biggest real changes, in the active language. */
 export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     const en = getLocale() === "en"
     const clauses: string[] = []
-    const { matches } = report
+    // HOME-04 / NEWPLAYER-08: scrims are practice, like on Home's season record;
+    // the Matches list still shows them with their tag.
+    const matches = officialMatches(report)
     if (matches.length === 1) {
         const m = matches[0]
         clauses.push(m.forfeit
             ? t(m.won ? "wr.h.forfeitWon" : "wr.h.forfeitLost", { opp: m.opponentName })
-            : t(m.won ? "wr.h.beat" : "wr.h.lostTo", { opp: m.opponentName, score: m.score }))
+            // HOME-03: word joiners keep "11–13" on one line (the en dash is a break opportunity).
+            : t(m.won ? "wr.h.beat" : "wr.h.lostTo", { opp: m.opponentName, score: m.score.replace("–", "\u2060–\u2060") }))
     } else if (matches.length > 1) {
         const w = matches.filter(m => m.won).length
         clauses.push(t("wr.h.wonOf", { w, n: matches.length }))
@@ -360,8 +374,10 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     // (prize money, a transfer, a board grant) is.
     const net = moneyNet(report)
     const oneOff = report.changes.some(e => e.kind === "money" && ONE_OFF_MONEY.has(e.cause.type))
+    // HOME-01: a loss is news only when it matters (the usual −$114 settlement on $110k is not).
+    const bigLoss = net < 0 && Math.abs(net) >= Math.max(HEADLINE_MIN_LOSS, HEADLINE_LOSS_SHARE * Math.abs(report.kpis.budget[1]))
     // SMOKE-B-21: a word joiner keeps the sign on the amount's line ("−" and "$" are both break opportunities).
-    if (!report.moneyless && clauses.length < 3 && Math.abs(net) >= 1 && (net < 0 || oneOff)) clauses.push(t("wr.h.finances", { amount: formatMoney(net, true).replace(/^([+−])/, "$1\u2060") }))
+    if (!report.moneyless && clauses.length < 3 && Math.abs(net) >= 1 && (bigLoss || oneOff)) clauses.push(t("wr.h.finances", { amount: formatMoney(net, true).replace(/^([+−])/, "$1\u2060") }))
 
     const join = listJoin
     const lowerFirst = (x: string) => x.charAt(0).toLowerCase() + x.slice(1)

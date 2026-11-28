@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { WeekReportKpis, WeekReportView } from "./WeekReportView"
 import { reportHeadline } from "./report-model"
-import { t } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 import { stopActionText, stopReasonText } from "@/lib/advance-stops"
 
 export function WeekReportModal() {
@@ -42,6 +42,17 @@ export function WeekReportModal() {
         // control has focus (the focused close button closes natively).
         const onKey = (e: KeyboardEvent) => {
             if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); return }
+            // HOME-17: ← / → page through the saved reports, like the chevrons.
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                if ((e.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable='true']")) return
+                const st = useGameStore.getState()
+                const reports = st.weekReports?.history ?? []
+                const i = reports.findIndex(r => r.week === st.weekReportOpen)
+                const target = i < 0 ? undefined : e.key === "ArrowLeft" ? reports[i + 1] : i > 0 ? reports[i - 1] : undefined
+                e.preventDefault(); e.stopPropagation()
+                if (target) open(target.week)
+                return
+            }
             if (e.key !== " " && e.key !== "Enter") return
             e.stopPropagation()
             if ((e.target as HTMLElement | null)?.closest("a, button")) return
@@ -50,7 +61,7 @@ export function WeekReportModal() {
         }
         document.addEventListener("keydown", onKey)
         return () => { clearTimeout(timer); document.removeEventListener("keydown", onKey) }
-    }, [isOpen, close])
+    }, [isOpen, close, open])
 
     if (!report || !history) return null
     const index = history.indexOf(report)
@@ -60,6 +71,7 @@ export function WeekReportModal() {
     const weekInSeason = ((Math.max(1, report.week) - 1) % 52) + 1
     // The stop belongs to the run that just ended, shown on the latest report only.
     const showStop = !!stop && index === 0 && stop.kind !== "cancelled"
+    const runWeeks = index === 0 ? stop?.weeksPlayed ?? 0 : 0
 
     return (
         <div
@@ -78,6 +90,12 @@ export function WeekReportModal() {
                     <div className="min-w-0">
                         <p className="premium-eyebrow">{t("wr.eyebrow", { season, week: weekInSeason })}{report.partial ? ` · ${t("wr.partial")}` : ""}</p>
                         <h2 id="week-report-title" className="font-display text-[26px] font-bold leading-tight text-ink-1">{reportHeadline(report)}</h2>
+                        {/* HOME-20: a Continue run of several weeks opens its last report; the earlier ones are one click back. */}
+                        {runWeeks > 1 && older && (
+                            <button type="button" onClick={() => open(older.week)} className="mt-1 text-xs font-semibold text-ink-3 hover:text-ink-1 hover:underline">
+                                {tn("wr.runWeeks", runWeeks, { week: ((older.week - 1) % 52) + 1 })}
+                            </button>
+                        )}
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
                         <button type="button" onClick={() => older && open(older.week)} disabled={!older} aria-label={t("wr.prev")} title={older ? t("common.week", { n: ((older.week - 1) % 52) + 1 }) : undefined} className="flex h-8 w-8 items-center justify-center rounded text-ink-3 hover:bg-raised hover:text-ink-1 disabled:opacity-30">

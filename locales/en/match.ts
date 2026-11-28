@@ -579,7 +579,7 @@ export const MATCH = {
     "result.advancedTo": "Advanced to {{stage}}",
     "result.advancedNext": "Advanced to the next round",
     "result.eliminated": "Eliminated",
-    "result.backToDashboard": "Back to dashboard",
+    "result.backToDashboard": "Back to Home",
     "result.schedule": "Calendar",
     "result.leagueTable": "League table",
     "result.playNext": "Play next match",

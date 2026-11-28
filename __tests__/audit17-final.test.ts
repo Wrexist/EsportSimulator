@@ -57,7 +57,7 @@ describe("Home season record vs the league card record", () => {
     const json = (lang: string) => JSON.parse(fs.readFileSync(path.join(process.cwd(), "public/locales", `${lang}.json`), "utf8")) as Record<string, string>
 
     test("the labels name what each counts", () => {
-        expect(en("home.ts")).toContain('"home.seasonRecord": "Season, all matches"')
+        expect(en("home.ts")).toContain('"home.seasonRecord": "Season, official matches"') // NEWPLAYER-08 (2026-11-28): scrims are left out
         expect(en("league.ts")).toContain('"leagueCard.record": "League record"')
         for (const lang of ["de", "es", "fr", "pl", "pt-BR", "ru"]) {
             const t = json(lang)

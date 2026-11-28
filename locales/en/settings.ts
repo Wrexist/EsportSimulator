@@ -92,7 +92,7 @@ export const SETTINGS = {
     "shortcuts.openLoad": "Open load game screen",
     "shortcuts.fullscreen": "Toggle fullscreen",
     "shortcuts.showShortcuts": "Show keyboard shortcuts",
-    "shortcuts.home": "Home (dashboard)",
+    "shortcuts.home": "Home",
     "shortcuts.openInbox": "Open inbox",
     "shortcuts.toggleInbox": "Open / close inbox",
     "shortcuts.squad": "Squad",

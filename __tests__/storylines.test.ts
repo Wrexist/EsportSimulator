@@ -276,9 +276,12 @@ describe("rising star", () => {
         processStorylines(save)
         const arc = arcOf(save, "RISING_STAR")!
         expect(save.newsFeed[0].content).toContain("p2 is rated 1.26 over his last 6 official maps for US, at 20.")
+        // HOME-2026-11-28-02: the beat (it can lead the week report) reads as a sentence.
+        expect(arc.log[0].text).toBe("p2, 20, is rated 1.26 over his last 6 maps.")
         nextWeek(save)
         const e = eventOf(save, arc)!
         expect(save.newsFeed[0].title).toBe("The market notices p2")
+        expect(arc.log.at(-1)!.text).toMatch(/^p2's market value is \$[\d,.]+k?; (no|\d+) higher-ranked clubs? could pay it\.$/)
         expect(answer(save, e, "promise")).toBe(true)
         expect(P_(save, "p2").personality?.promise).toMatchObject({ kind: "START", madeWeek: save.currentWeek })
         // The promise settles (Phase 5.2 dressing room); the arc reads the verdict.
@@ -690,6 +693,6 @@ describe("news and the weekly report", () => {
 
     test("the headline leads with the week's storyline beat", () => {
         const report = { v: 1, week: 10, teamId: "us", changes: [], warnings: [], names: {}, kpis: { rank: [30, 30] }, matches: [{ id: "m", opponentId: "them", opponentName: "THEM", won: false, score: "0–2", competition: "Cup" }], story: { kind: "SLUMP", label: "Slump", text: "p1 rated 0.81 over his last 5 maps." } } as unknown as Omit<WeekReport, "headline">
-        expect(weekHeadline(report)).toBe("Slump: p1 rated 0.81 over his last 5 maps; lost to THEM 0–2.")
+        expect(weekHeadline(report)).toBe("Slump: p1 rated 0.81 over his last 5 maps; lost to THEM 0\u2060–\u20602.")
     })
 })
