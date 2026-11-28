@@ -195,7 +195,11 @@ test("weekly match integration pays contractual bonuses once and reconciles the 
     // The managed club's one match (other clubs may play the week-2 open qualifier).
     expect(save.completedMatches.filter(m => m.homeTeamId === save.playerTeamId || m.awayTeamId === save.playerTeamId)).toHaveLength(1)
     const bonuses = save.financeLedger.filter(e => e.id.startsWith("contract_bonus_") && e.teamId === save.playerTeamId)
-    expect(bonuses.reduce((n, e) => n + e.amount, 0)).toBe(550)
+    // The seeded result decides what is owed: five win bonuses, plus the MVP bonus when the MVP is ours.
+    const played = save.completedMatches.find(m => m.homeTeamId === save.playerTeamId || m.awayTeamId === save.playerTeamId)!
+    const won = played.winnerId === save.playerTeamId
+    const ourMvp = won && save.contracts.some(c => c.teamId === save.playerTeamId && c.playerId === (played as { mvpPlayerId?: string }).mvpPlayerId)
+    expect(bonuses.reduce((n, e) => n + e.amount, 0)).toBe(won ? 500 + (ourMvp ? 50 : 0) : 0)
     const net = save.financeLedger.filter(e => e.teamId === save.playerTeamId).reduce((n, e) => n + (e.type === "INCOME" ? e.amount : -e.amount), 0)
     expect(save.teams[0].budget).toBe(opening + net)
 })

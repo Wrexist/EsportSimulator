@@ -6959,8 +6959,8 @@
     },
     {
       "path": "data/snapshot-loader.ts",
-      "sha256": "75c66b6a183bad44ba26eed47355e4075cb924d405a7a2833429328cacabbe16",
-      "bytes": 27350,
+      "sha256": "0707661e3a07ee6542deb68c03a538a9b72c77ad49692046c439146ba7f1acf2",
+      "bytes": 27738,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -7026,6 +7026,11 @@
           "date": "2026-11-18",
           "previousSha256": "15006f20bcd1f0c637d47779247d812034fa1fa0a324f4a5470896bcba5e8f01",
           "change": "Audit 2026-11-17 fixes: opening contracts priced with the market wage model (SQUAD-39). Code only: no new names, media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "75c66b6a183bad44ba26eed47355e4075cb924d405a7a2833429328cacabbe16",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -92003,8 +92008,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
-      "bytes": 435622,
+      "sha256": "ef33f685e294d40e0ad2053d7f771611ed8434ac8c40539f6aa84e79ce18fbb2",
+      "bytes": 449073,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92194,13 +92199,18 @@
           "date": "2026-11-28",
           "previousSha256": "528dd10d8bdfd084144a0e1dc2cb436b2843df9908f3bd4aa7613bf9f050d8e3",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
-      "bytes": 458668,
+      "sha256": "34592e1cdff5474776cfda0a5226a0dfaebbf519c4acd46ec14480bc952f9e02",
+      "bytes": 472584,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92385,13 +92395,18 @@
           "date": "2026-11-28",
           "previousSha256": "057096bcccd5b7dd6d1496a02e6cc686d2623f6b2a77711cd12def8bbd091251",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
-      "bytes": 467952,
+      "sha256": "d14e9fd4dc8b32d777cc8511dfc8d126cdf4b8e799ec3ccbd289a3654e99f6d8",
+      "bytes": 482206,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92576,13 +92591,18 @@
           "date": "2026-11-28",
           "previousSha256": "2b4f0cd7e86839b9df8287e4f5c9670ee898c47a6cfc917011505931cdd4da57",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
-      "bytes": 467226,
+      "sha256": "da4b90cd2067c45758e8985a9888c28b0763b83eb6a57bb569f7cde666fab418",
+      "bytes": 480920,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92762,13 +92782,18 @@
           "date": "2026-11-28",
           "previousSha256": "f92725b6974d15cf350cf81af8b3696f1ee42b89f7f6dbf30aa9b0336730fba5",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
-      "bytes": 452311,
+      "sha256": "fb358e3ded9ddb7b3d60b0e20e31c4bafb2f53f9943e238c1cd2640b62893082",
+      "bytes": 466054,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92948,13 +92973,18 @@
           "date": "2026-11-28",
           "previousSha256": "fa1f676821377ba8af2345e107c0f003275ebb78e6a91bfca0e31aecfaadb73a",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
-      "bytes": 638855,
+      "sha256": "725e73f7f7c5528a58d0308d7ebec2225a609eef2ea2c64aeb639430e5c2a77e",
+      "bytes": 658667,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93134,6 +93164,11 @@
           "date": "2026-11-28",
           "previousSha256": "dd9846137872bc22202ed3bd9055c5038236dac708337e090840f743a1e6e4e9",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
