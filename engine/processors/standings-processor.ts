@@ -113,6 +113,32 @@ export function computePrizeAwards(prizePool: number, placements: { teamId: stri
     return awards.map(a => ({ teamId: a.p.teamId, position: a.p.position, amount: a.amount }))
 }
 
+type PaidPlacement = NonNullable<TournamentSaveData["finalPlacements"]>[number]
+
+function withPrizes(
+    placements: { teamId: string; position: number; tiedFrom?: number; tiedThrough?: number }[],
+    awards: { teamId: string; amount: number }[],
+): PaidPlacement[] {
+    const paid = new Map(awards.map(a => [a.teamId, a.amount]))
+    return placements.map(p => ({
+        teamId: p.teamId, position: p.position,
+        ...(p.tiedFrom !== undefined ? { tiedFrom: p.tiedFrom } : {}),
+        ...(p.tiedThrough !== undefined ? { tiedThrough: p.tiedThrough } : {}),
+        prize: paid.get(p.teamId) ?? 0,
+    }))
+}
+
+/**
+ * Final places of a finished event with what each club was paid (COMP-02):
+ * stored when the rewards were granted. An event from an older save has
+ * none and is recounted with the same split and rounding as the payout.
+ */
+export function paidPlacements(save: Pick<GameSave, "teams">, tournament: TournamentSaveData): PaidPlacement[] {
+    if (tournament.finalPlacements) return tournament.finalPlacements
+    const placements = TournamentManager.calculatePlacements(save as GameSave, tournament)
+    return withPrizes(placements, computePrizeAwards(tournament.prizePool, placements))
+}
+
 /** Followers a title adds for a club at this (post-title) reputation. */
 function titleFanGain(tier: string, reputation: number): number {
     const mult = TIER_FAN_MULTIPLIER[tier] || 10
@@ -352,6 +378,8 @@ export function updateStandings(
         // pool; rounding drift goes to 1st place so the total matches the
         // pool to the dollar.
         const awards = computePrizeAwards(tournament.prizePool, placements)
+        // The places as paid, for the event page (COMP-02).
+        tournament.finalPlacements = withPrizes(placements, awards)
         if (tournament.prizePool > 0) {
             for (const { teamId, position, amount: prizeAmount } of awards) {
                 const p = { teamId, position }

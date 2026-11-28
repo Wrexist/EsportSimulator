@@ -36,11 +36,12 @@ type DisplayTournament = TournamentDefinition & {
 import { FULL_TOURNAMENT_CALENDAR, getQualifiersFor, getTournamentById, getEntryTypeLabel } from "@/data/tournament-calendar"
 import { QualificationEngine } from "@/engine/tournament-qualification"
 import { TournamentManager } from "@/engine/tournament-manager"
-import { prizeSplit } from "@/engine/processors/standings-processor"
+import { computePrizeAwards, paidPlacements, prizeSplit } from "@/engine/processors/standings-processor"
 import { buildInstanceId, getSeasonFromTournamentId, getSeasonFromWeek, isQualificationForTournament } from "@/engine/circuit-engine"
 import { instanceName, instanceSeason, instancesOfSeries, seasonStartWeek } from "@/lib/tournament-instances"
 import { seasonOfWeek, weekLabel, weekNumberText, weekOfSeason } from "@/lib/season-week"
-import { DECLINED_INVITE, registerBlockText } from "@/engine/tournament/qualification-path"
+import { DECLINED_INVITE, WITHDRAWN, canWithdraw, registerBlockText } from "@/engine/tournament/qualification-path"
+import { clubEliminated } from "@/engine/tournament/club-elimination"
 import {
     Trophy,
     Calendar,
@@ -72,7 +73,7 @@ import { EmptyState } from "@/src/components/ui/EmptyState"
 // shows 12 paid places and the whole pool (COMP-11).
 const prizeSplitFor = (fieldSize: number | undefined) => prizeSplit(fieldSize ?? 0)
 /** Collapse equal consecutive shares into rows like "5th–8th · 4% each". */
-function splitRows(split: Record<number, number>): { label: string; pct: number; count: number }[] {
+function splitRows(split: Record<number, number>): { label: string; pct: number; count: number; from: number }[] {
     const places = Object.keys(split).map(Number).sort((a, b) => a - b)
     const rows: { from: number; to: number; pct: number }[] = []
     for (const place of places) {
@@ -80,7 +81,7 @@ function splitRows(split: Record<number, number>): { label: string; pct: number;
         if (last && last.pct === split[place] && place > 2) last.to = place
         else rows.push({ from: place, to: place, pct: split[place] })
     }
-    return rows.map(r => ({ label: r.from === r.to ? ordinalLabel(r.from) : `${ordinalLabel(r.from)}–${ordinalLabel(r.to)}`, pct: r.pct, count: r.to - r.from + 1 }))
+    return rows.map(r => ({ label: r.from === r.to ? ordinalLabel(r.from) : `${ordinalLabel(r.from)}–${ordinalLabel(r.to)}`, pct: r.pct, count: r.to - r.from + 1, from: r.from }))
 }
 
 // Format display helper
@@ -216,7 +217,7 @@ function mapToBracketMatch(m: any, teams: any[], completedMatches: any[], ovrs?:
 export default function TournamentDetailPage() {
     const { id } = useParams()
     const router = useRouter()
-    const { tournaments, teams, players, currentWeek, scheduledMatches, completedMatches, playerTeamId, tournamentQualifications, circuitPoints, registerForTournament } = useGameStore(useShallow(state => ({
+    const { tournaments, teams, players, currentWeek, scheduledMatches, completedMatches, playerTeamId, tournamentQualifications, circuitPoints, registerForTournament, withdrawFromTournament } = useGameStore(useShallow(state => ({
         tournaments: state.tournaments,
         teams: state.teams,
         players: state.players,
@@ -227,6 +228,7 @@ export default function TournamentDetailPage() {
         tournamentQualifications: state.tournamentQualifications,
         circuitPoints: state.circuitPoints,
         registerForTournament: state.registerForTournament,
+        withdrawFromTournament: state.withdrawFromTournament,
     })))
 
     const gameStartDate = useGameStore(state => state.gameStartDate)
@@ -399,7 +401,7 @@ export default function TournamentDetailPage() {
                 isCurrent: index === currentIndex,
                 incomingQualifierCount: getQualifiersFor(entry.id).length,
                 // A turned-down invite says so, not "eliminated" (owner decision 3).
-                playerStatus: playerRow?.qualifiedVia === DECLINED_INVITE ? "DECLINED" : playerRow?.status || null,
+                playerStatus: playerRow?.qualifiedVia === DECLINED_INVITE ? "DECLINED" : playerRow?.qualifiedVia === WITHDRAWN ? "WITHDRAWN" : playerRow?.status || null,
             }
         })
     }, [currentWeek, definition, displaySeason, playerTeamId, tournamentQualifications, tournaments, scheduledMatches, completedMatches])
@@ -448,13 +450,12 @@ export default function TournamentDetailPage() {
     )
     const prizePool = displayTournament.prizePool || 0
     const split = prizeSplitFor(Math.min(displayTournament.slots || 0, tournament?.teamIds.length || displayTournament.slots || 0))
+    // Each place's amount with the engine's own rounding (drift on 1st), so
+    // the panel shows what the prize ledger pays (COMP-08).
+    const placeAmounts = new Map(computePrizeAwards(prizePool, Object.keys(split).map(place => ({ teamId: place, position: Number(place) }))).map(a => [a.position, a.amount]))
 
-    // Check if player was eliminated from this bracket tournament
-    const isPlayerEliminated = !!playerTeamId && definition?.format === "bracket" && completedMatches.some(
-        (m: any) => (isMatchForTournament(m.tournamentId, definition.id) || isMatchForTournament(m.tournamentId, displayTournament.id || "")) &&
-            (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId) &&
-            m.result && m.result.winnerId && m.result.winnerId !== playerTeamId
-    )
+    // Out of this event: a knockout loss or three Swiss losses, the same rule as the list (COMP-06).
+    const isPlayerEliminated = !!playerTeamId && !!tournament && clubEliminated(tournament, playerTeamId)
     const status: { label: string; tone: string; live?: boolean } = currentWeek < startWeek
         ? { label: tn("tm.startsIn", weeksUntil), tone: "text-ink-2" }
         : isPlayerEliminated && currentWeek <= endWeek
@@ -496,6 +497,11 @@ export default function TournamentDetailPage() {
         </Panel>
     )
 
+    // A finished event whose matches have left the capped match list (they
+    // keep about the last year): say so instead of "no matches" (COMP-09).
+    const matchesArchived = !!isCompleted && tournamentMatches.length === 0
+    const archivedBlock = () => emptyBlock(History, t("tm.archived.t"), t("tm.archived.m"))
+
     const prizeSplitPanel = (
                     <Panel title={isQualifierEvent ? t("tm.qualification") : t("tm.prizeSplit")} padded={false} actions={!isQualifierEvent || prizePool > 0 ? <span className="text-xs text-ink-3">{t("tm.total", { amount: formatCurrency(prizePool, "$", false) })}</span> : undefined}>
                         {isQualifierEvent && (
@@ -508,7 +514,7 @@ export default function TournamentDetailPage() {
                                         <tr key={row.label} className="h-9 border-b border-line last:border-b-0">
                                             <td className="pl-4 text-sm text-ink-2">{row.label}</td>
                                             <td className="text-right text-xs tabular-nums text-ink-3">{row.count > 1 ? t("tm.pctEach", { pct: Math.round(row.pct * 100) }) : `${Math.round(row.pct * 100)}%`}</td>
-                                            <td className="pr-4 text-right font-display text-lg font-bold tabular-nums text-ink-1">{formatCurrency(Math.round(prizePool * row.pct), "$", false)}</td>
+                                            <td className="pr-4 text-right font-display text-lg font-bold tabular-nums text-ink-1">{formatCurrency(placeAmounts.get(row.from) ?? Math.round(prizePool * row.pct), "$", false)}</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -569,7 +575,13 @@ export default function TournamentDetailPage() {
                         </div>
                         {!isStarted && (
                             isRegistered ? (
-                                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-positive"><CheckCircle2 size={16} aria-hidden="true" /> {t("tm.status.registered")}</span>
+                                <span className="inline-flex items-center gap-3">
+                                    <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-positive"><CheckCircle2 size={16} aria-hidden="true" /> {t("tm.status.registered")}</span>
+                                    {/* Until the event starts; a place won in a qualifier stays (COMP-03). */}
+                                    {playerTeamId && canWithdraw({ tournamentQualifications, tournaments }, playerTeamId, displayTournament.id) && (
+                                        <Button variant="ghost" size="sm" onClick={() => withdrawFromTournament(displayTournament.id)}>{t("tm.withdraw")}</Button>
+                                    )}
+                                </span>
                             ) : canRegister ? (
                                 <Button onClick={() => registerForTournament(displayTournament?.id || definition?.id || (id as string))} className="h-11 px-6 text-base">
                                     {t("tm.registerTeam")}
@@ -644,8 +656,10 @@ export default function TournamentDetailPage() {
                                 // Teams knocked out in the same round share a place
                                 // ("5–8"); the prize column still shows what each was paid.
                                 const standings: { team: any, place: number, tiedFrom?: number, tiedThrough?: number }[] = []
+                                // As the event paid out (COMP-02); an older save's event is recounted.
+                                const paid = tournament ? paidPlacements({ teams }, tournament) : []
                                 if (displayTournament?.format !== "league") {
-                                    const placements = tournament ? TournamentManager.calculatePlacements({ teams } as any, tournament) : []
+                                    const placements = paid
                                     placements.forEach(p => {
                                         const team = teamsById.get(p.teamId)
                                         if (team) standings.push({ team, place: p.position, tiedFrom: p.tiedFrom, tiedThrough: p.tiedThrough })
@@ -659,6 +673,7 @@ export default function TournamentDetailPage() {
                                     ordered.forEach((team: any, idx: number) => { if (team) standings.push({ team, place: idx + 1 }) })
                                 }
                                 standings.sort((a, b) => a.place - b.place)
+                                const prizeOf = new Map(paid.map(p => [p.teamId, p.prize]))
                                 const qSlots = advanceSlots
                                 return (
                                     <Panel title={t("tm.finalStandings")} padded={false} actions={<span className="text-xs text-ink-3">{isQualifierEvent ? tn("tm.topQualify", qSlots || 1) : t("tm.prizeByPlace")}</span>}>
@@ -672,7 +687,7 @@ export default function TournamentDetailPage() {
                                             </thead>
                                             <tbody>
                                                 {standings.map(s => {
-                                                    const prize = Math.round(prizePool * (split[s.place] ?? 0))
+                                                    const prize = prizeOf.get(s.team.id) ?? 0
                                                     const own = s.team.id === playerTeamId
                                                     return (
                                                         <tr key={s.team.id} data-slot="table-row" className={cn("h-11 border-b border-line last:border-b-0", own && "bg-gold/[0.05] shadow-[inset_2px_0_0_var(--gold)]")}>
@@ -741,8 +756,8 @@ export default function TournamentDetailPage() {
 
                             {prizeSplitPanel}
 
-                            {/* Past winners */}
-                            {seasonalInstances.some(inst => (inst as any).isCompleted) && (
+                            {/* Past winners: a qualifier has no title, every place that goes through counts the same (COMP-14). */}
+                            {displayTournament.tier !== "QUALIFIER" && seasonalInstances.some(inst => (inst as any).isCompleted) && (
                                 <Panel title={t("tm.pastWinners")} padded={false}>
                                     <ul>
                                         {seasonalInstances.filter(inst => (inst as any).isCompleted).map((inst: any) => {
@@ -1000,11 +1015,14 @@ export default function TournamentDetailPage() {
                                         const uniqueStages = [...new Set(bracketMatches.map((m: any) => m.stage).filter(Boolean))] as string[]
                                         const bracketIds = new Set(bracketMatches.flatMap((m: any) => [m.homeTeamId, m.awayTeamId]))
                                         const bracketOvrs = teamOvrMap(teams.filter(t => bracketIds.has(t.id)), players)
+                                        // Confetti for a final played this week or last, not on every visit to an old title (COMP-10).
+                                        const recentFinal = bracketMatches.some(m => m.stage === "Grand Final" && (m.week ?? 0) >= currentWeek - 1)
                                         return (
                                             <TournamentBracket
                                                 matches={bracketMatches.map((m: any) => mapToBracketMatch(m, teams, completedMatches, bracketOvrs))}
                                                 rounds={uniqueStages.length > 0 ? uniqueStages : ["Quarter-Finals", "Semi-Finals", "Grand Final"]}
                                                 playerTeamId={playerTeamId || undefined}
+                                                celebrate={recentFinal}
                                                 onMatchClick={matchId => { if (completedMatches.some(m => m.id === matchId)) router.push(`/match/${matchId}/result`) }}
                                             />
                                         )
@@ -1018,7 +1036,7 @@ export default function TournamentDetailPage() {
                 )}
 
                 {activeTab === "schedule" && (
-                    isStarted ? (() => {
+                    matchesArchived ? archivedBlock() : isStarted ? (() => {
                         // This season's instance only (other seasons and the
                         // qualifiers have their own pages).
                         const isMatchForThis = (m: any) => m.tournamentId === displayTournament.id
@@ -1086,7 +1104,7 @@ export default function TournamentDetailPage() {
                     )
                 )}
 
-                {activeTab === "history" && (() => {
+                {activeTab === "history" && (matchesArchived ? archivedBlock() : (() => {
                     const isOwn = (m: { tournamentId?: string | null; homeTeamId: string; awayTeamId: string }) =>
                         isMatchForTournament(m.tournamentId, displayTournament.id) && (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId)
                     const playerMatches = completedMatches
@@ -1188,9 +1206,9 @@ export default function TournamentDetailPage() {
                         )}
                         </div>
                     )
-                })()}
+                })())}
 
-                {activeTab === "stats" && (
+                {activeTab === "stats" && (matchesArchived ? archivedBlock() :
                     <TournamentStats
                         tournamentId={displayTournament.id}
                         completedMatches={completedMatches}
@@ -1231,7 +1249,11 @@ function MatchCardComponent({
 
     const team1 = matchData ? teams.find((t: any) => t.id === matchData.homeTeamId) : undefined
     const team2 = matchData ? teams.find((t: any) => t.id === matchData.awayTeamId) : undefined
-    const result = matchData?.result
+    // An older match has left the capped match list: its bracket row keeps
+    // the score and the winner (COMP-09).
+    const result = matchData?.result ?? (matchData?.isCompleted && matchData.homeScore !== undefined && matchData.awayScore !== undefined
+        ? { homeScore: matchData.homeScore, awayScore: matchData.awayScore }
+        : undefined)
     const isCompleted = !!matchData && (matchData.isCompleted || !!result)
     const isPlayerMatch = !!playerTeamId && !!matchData && (matchData.homeTeamId === playerTeamId || matchData.awayTeamId === playerTeamId)
 

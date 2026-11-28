@@ -31,7 +31,8 @@ import {
 } from "@/engine/tournament-qualification"
 import { getSeasonFromWeek, getSeasonFromTournamentId, buildInstanceId, isQualificationForTournament, resolveTournamentIdentity } from "@/engine/circuit-engine"
 import { currentSeasonInstance, instanceName, seasonStartWeek } from "@/lib/tournament-instances"
-import { entryPathText, registerBlockText } from "@/engine/tournament/qualification-path"
+import { canWithdraw, entryPathText, registerBlockText } from "@/engine/tournament/qualification-path"
+import { clubEliminated } from "@/engine/tournament/club-elimination"
 import { CountryFlag } from "@/components/ui/CountryFlag"
 import { TeamLogoDisplay } from "@/components/ui/TeamLogoDisplay"
 import { pressable } from "@/lib/accessibility"
@@ -65,8 +66,8 @@ export default function TournamentsPage() {
         circuitPoints: storeCircuitPoints,
         tournamentQualifications,
         registerForTournament,
+        withdrawFromTournament,
         scheduledMatches,
-        completedMatches
     } = useGameStore(useShallow(state => ({
         tournaments: state.tournaments,
         teams: state.teams,
@@ -76,8 +77,8 @@ export default function TournamentsPage() {
         circuitPoints: state.circuitPoints,
         tournamentQualifications: state.tournamentQualifications,
         registerForTournament: state.registerForTournament,
+        withdrawFromTournament: state.withdrawFromTournament,
         scheduledMatches: state.scheduledMatches,
-        completedMatches: state.completedMatches,
     })))
 
     const router = useRouter()
@@ -215,30 +216,9 @@ export default function TournamentsPage() {
             (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId)
         )
 
-        // Check if player's team was eliminated (format-specific logic)
-        const isEliminated = (() => {
-            if (!playerTeamId) return false
-            const matchesTournament = (m: { tournamentId?: string | null }) => m.tournamentId === instanceId
-            switch (tournament.format) {
-                case "bracket":
-                    // Single elimination: any loss = eliminated
-                    return completedMatches.some(
-                        m => matchesTournament(m) &&
-                            (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId) &&
-                            m.result && m.result.winnerId && m.result.winnerId !== playerTeamId
-                    )
-                case "swiss": {
-                    const standing = liveTournament?.standings?.find((s: { teamId: string }) => s.teamId === playerTeamId)
-                    return (standing?.losses ?? 0) >= 3
-                }
-                case "double_elim": {
-                    const standing = liveTournament?.standings?.find((s: { teamId: string }) => s.teamId === playerTeamId)
-                    return (standing?.losses ?? 0) >= 2
-                }
-                default:
-                    return false
-            }
-        })()
+        // Out of a running event: a knockout loss or three Swiss losses, the
+        // same rule as the event page (COMP-06).
+        const isEliminated = !!playerTeamId && !!liveTournament && clubEliminated(liveTournament, playerTeamId)
         const isTournamentCompleted = liveTournament?.isCompleted === true
 
         const status: RowStatus =
@@ -254,6 +234,9 @@ export default function TournamentsPage() {
         const teamsEntered = liveTournament?.teamIds?.length || 0
         // A live event's field is set: no sign-up once it has started.
         const canRegister = !!eligibility?.canRegister && !entryBlock && !isRegistered && !isQualified && !isPast && !isActive && !isEliminated
+        // A sign-up or invite can be taken back until the event starts, a place won in a qualifier cannot (COMP-03).
+        const canPullOut = !!playerTeam && (isRegistered || isQualified) && !isStarted && !isPast && !isActive
+            && canWithdraw({ tournamentQualifications: qualificationStatuses, tournaments }, playerTeam.id, instanceId)
         // SMOKE-A-10: the name its saved instance carries (a qualifier takes its event's year).
         const name = instanceName(tournament, rowSeason, gameStartDate)
 
@@ -314,6 +297,10 @@ export default function TournamentsPage() {
                     {canRegister ? (
                         <Button size="sm" variant="outline" className="h-8 px-3 text-xs" onClick={() => registerForTournament(displayId)}>
                             {t("tm.register")}
+                        </Button>
+                    ) : canPullOut ? (
+                        <Button size="sm" variant="ghost" className="h-8 px-3 text-xs" onClick={() => withdrawFromTournament(instanceId)}>
+                            {t("tm.withdraw")}
                         </Button>
                     ) : isOnSchedule && !isPast ? (
                         <Button size="sm" variant="ghost" className="h-8 gap-1 px-2 text-xs" onClick={() => router.push("/schedule")}>

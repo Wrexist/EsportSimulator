@@ -1051,6 +1051,13 @@ export interface TournamentSaveData {
     swissStage1?: TournamentStandingSaveData[]
     /** 24-club Major: round number (in match ids) of the first stage-2 round. */
     swissStage2Round?: number
+    /**
+     * Final places and the prize each club was paid, stored when the rewards
+     * are granted (COMP-02): the places of a Round-of-N block are ordered by
+     * the Elo of that day, so a later recount could swap them. Older saves
+     * have none; the event page recounts them.
+     */
+    finalPlacements?: { teamId: string; position: number; tiedFrom?: number; tiedThrough?: number; prize: number }[]
 }
 
 export interface TournamentGroupSaveData {

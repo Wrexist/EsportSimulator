@@ -100,7 +100,7 @@ export const CLUB: Record<string, string> = {
     "rk.title.world": "World rankings",
     "rk.title.division": "{{tier}} division",
     "rk.sub.trophies": "Every title your organisation has won.",
-    "rk.sub.circuit": "Points from tournament placements decide invites to the biggest events.",
+    "rk.sub.circuit": "The 8 clubs with the most circuit points play the Elite World Final. Points lose 25% at each season end.",
     "rk.sub.world": "Ordered by Elo from match results; ties go to reputation. {{n}} weeks until the season ends: then every club moves to the tier its world rank falls in, so any number of clubs can go up or down.",
     "rk.eyebrow": "Season {{n}} · Competition",
     "rk.kpi.world": "World rank",

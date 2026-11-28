@@ -41,9 +41,11 @@ interface TournamentBracketProps {
     rounds: string[]
     onMatchClick?: (matchId: string) => void
     playerTeamId?: string
+    /** False for a title won weeks ago: its bracket opens without the confetti (COMP-10). */
+    celebrate?: boolean
 }
 
-function TournamentBracket({ matches, rounds, onMatchClick, playerTeamId }: TournamentBracketProps) {
+function TournamentBracket({ matches, rounds, onMatchClick, playerTeamId, celebrate = true }: TournamentBracketProps) {
     const confettiTriggeredForId = useRef<string | null>(null)
     const containerRef = useRef<HTMLDivElement>(null)
     const [isDragging, setIsDragging] = useState(false)
@@ -279,13 +281,13 @@ function TournamentBracket({ matches, rounds, onMatchClick, playerTeamId }: Tour
     )
 
     useEffect(() => {
-        if (!grandFinal || !playerWonTournament || confettiTriggeredForId.current === grandFinal.id) return
+        if (!celebrate || !grandFinal || !playerWonTournament || confettiTriggeredForId.current === grandFinal.id) return
         confettiTriggeredForId.current = grandFinal.id
         const colors = ["#F2B53A", "#F2F4F7", "#3DD68C"]
         fireConfetti({ particleCount: 120, spread: 90, origin: { x: 0.3, y: 0.5 }, colors })
         const timer = setTimeout(() => fireConfetti({ particleCount: 120, spread: 90, origin: { x: 0.7, y: 0.5 }, colors }), 200)
         return () => clearTimeout(timer)
-    }, [grandFinal, playerWonTournament])
+    }, [celebrate, grandFinal, playerWonTournament])
 
     // Check if a match involves the player's team
     const isPlayerMatch = (match: BracketMatch) => {
