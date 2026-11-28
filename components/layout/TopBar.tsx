@@ -221,6 +221,8 @@ export function TopBar() {
     }, [getDateForWeek, currentWeek])
     const playerTeam = useCurrentTeam()
     const budget = playerTeam?.budget || 0
+    // MARKET-16 (2026-11-28): funds below zero read red here too, as on /finances.
+    const fundsTone = budget < 0 ? "text-negative" : "text-ink-1"
 
     const managerInitials = useMemo(() => {
         // Trim + collapse whitespace so a trailing space ("Neo ") doesn't
@@ -341,7 +343,7 @@ export function TopBar() {
 
                     {/* Below 80rem (Steam Deck width) the funds stay as one compact value without the label (NEWPLAYER-22). No funds in a Draft Cup: no money to manage (SMOKE-B-09). */}
                     {!hideCareerControls && !betweenClubs && !pro && !draftCup && (
-                        <span suppressHydrationWarning className="whitespace-nowrap text-sm font-semibold tabular-nums text-ink-1 @min-[80rem]/topbar:hidden" title={`${t("topbar.funds")}: ${formatCurrency(budget, "$", false)}`}>
+                        <span suppressHydrationWarning className={cn("whitespace-nowrap text-sm font-semibold tabular-nums @min-[80rem]/topbar:hidden", fundsTone)} title={`${t("topbar.funds")}: ${formatCurrency(budget, "$", false)}`}>
                             {formatCurrency(budget)}
                         </span>
                     )}
@@ -352,10 +354,10 @@ export function TopBar() {
                                 <AnimatedNumber
                                     value={budget}
                                     format={(n) => formatCurrency(Math.round(n), "$", false)}
-                                    className="mt-1 text-sm font-semibold tabular-nums text-ink-1"
+                                    className={cn("mt-1 text-sm font-semibold tabular-nums", fundsTone)}
                                 />
                             ) : (
-                                <span suppressHydrationWarning className="mt-1 text-sm font-semibold tabular-nums text-ink-1">
+                                <span suppressHydrationWarning className={cn("mt-1 text-sm font-semibold tabular-nums", fundsTone)}>
                                     {formatCurrency(budget, "$", false)}
                                 </span>
                             )}
