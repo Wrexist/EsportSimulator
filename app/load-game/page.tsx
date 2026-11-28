@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { DRAFT_CUP_DIFFICULTIES, type DraftCupDifficulty } from "@/engine/draft-cup"
+import { weeklyRunParts } from "@/lib/weekly-text"
 import Link from "next/link"
 import { debug } from "@/lib/debug-logger"
 import { intlLocale, t, tn } from "@/lib/i18n"
@@ -50,11 +51,17 @@ function readNoBackupIds(): Set<string> {
     }
 }
 
-/** G7: "Draft Cup · Pro · Semi-finalists · 455" (or "in progress"). */
-function draftCupSlotLabel(cup: { difficulty: string; finish?: string; score?: number; weekly?: boolean }): string {
+/**
+ * G7: "Draft Cup · Pro · Semi-finalists · 455" (or "in progress").
+ * WEEKLY-11 (audit 28): a Weekly Challenge run is named by its week and rule
+ * ("Weekly Challenge · Week of Dec 7 · Straight draft · Champions · 1833 pts"):
+ * its difficulty comes with the rule.
+ */
+function draftCupSlotLabel(cup: NonNullable<SaveSlotMetadata["draftCup"]>): string {
     const difficulty = DRAFT_CUP_DIFFICULTIES.includes(cup.difficulty as DraftCupDifficulty) ? t(`dc.diff.${cup.difficulty}`) : cup.difficulty
     const finish = cup.finish && ["champion", "final", "semi", "quarter"].includes(cup.finish) ? t(`dc.finish.${cup.finish}`) : undefined
-    return [cup.weekly ? t("wch.title") : t("dc.title"), difficulty, finish ?? t("lg.inProgress"), cup.score != null ? t("lg.pts", { n: cup.score }) : null].filter(Boolean).join(" · ")
+    const mode = cup.weekly ? [t("wch.title"), ...weeklyRunParts(cup.weekly, difficulty)] : [t("dc.title"), difficulty]
+    return [...mode, finish ?? t("lg.inProgress"), cup.score != null ? t("lg.pts", { n: cup.score }) : null].filter(Boolean).join(" · ")
 }
 
 /** Audit 17 MODES-17: the career's difficulty, in the names the new-career pickers use. */
@@ -278,7 +285,7 @@ function LoadGamePageInner() {
             <ScreenHeader
                 eyebrow={t("lg.eyebrow")}
                 title={t("lg.title")}
-                subtitle={`${isLoading ? "" : `${tn("lg.careers", careers.length)} `}${autoSave ? t("lg.autoOn", { n: autoSaveInterval }) : t("lg.autoOff")} ${t("lg.backups")}`}
+                subtitle={`${isLoading ? "" : `${tn("lg.careers", careers.filter(s => !s.draftCup).length)} `}${autoSave ? t("lg.autoOn", { n: autoSaveInterval }) : t("lg.autoOff")} ${t("lg.backups")}`}
                 aside={
                     <>
                         <Button asChild variant="ghost"><Link href="/main-menu">{t("ng.mainMenu")}</Link></Button>

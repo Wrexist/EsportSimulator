@@ -97,6 +97,17 @@ export function clearDraftCupBoard(weekly?: boolean): void {
     try { window.localStorage.removeItem(keyOf(weekly)); if (!weekly) window.sessionStorage.removeItem(KEY) } catch { /* nothing kept */ }
 }
 
+/**
+ * WEEKLY-06 / NEWPLAYER-12 (audit 28): what a Weekly Challenge keeps when its
+ * cup starts: the side (manager, team name, tag, colours), no deal. "Try
+ * again" then opens the setup with the same side, and the draft deals the
+ * week's fixed pool again.
+ */
+export function sideOnlyBoard(board: DraftCupBoard): DraftCupBoard {
+    const { version, worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls } = board
+    return { version, step: "setup", worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls }
+}
+
 /** True when every option and opponent of a stored deal exists in the rebuilt world. */
 export function dealFitsWorld(deal: DraftCupDeal, playerIds: ReadonlySet<string>, teamIds: ReadonlySet<string>): boolean {
     return deal.opponentIds.every(id => teamIds.has(id)) && DRAFT_ROLES.every(role => deal.pool[role].every(o => playerIds.has(o.playerId)))

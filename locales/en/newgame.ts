@@ -257,7 +257,6 @@ export const NEWGAME = {
     "dc.bd.unspent.one": "{{count}} draft point unspent",
     "dc.bd.unspent.other": "{{count}} draft points unspent",
     "dc.bd.difficulty": "{{difficulty}} difficulty ×{{mult}}",
-    "dc.res.summary": "{{series}} series won · maps {{won}}–{{lost}} · rounds {{diff}}",
     "dc.res.runScore": "Run score",
     "dc.res.score": "Score",
     "dc.res.total": "Total",
@@ -322,4 +321,8 @@ export const NEWGAME = {
     "dc.namesShort": "Manager name, team name and tag need two characters or more.",
     "pro.rival": "Your rival: {{name}} · OVR {{ovr}}",
     "pro.noRival": "Nobody in your role is in their starting five yet",
+    "dc.res.summary.one": "{{count}} series won · maps {{won}}–{{lost}} · rounds {{diff}}",
+    "dc.res.summary.other": "{{count}} series won · maps {{won}}–{{lost}} · rounds {{diff}}",
+    "dc.fieldVs": "Opponents average {{field}}, and they have played together longer than your side.",
+    "dc.share": "Draft Cup ({{difficulty}}): {{finish}} with {{team}}, {{score}} points. Five: {{five}}. Esports Manager: FPS",
 } as const

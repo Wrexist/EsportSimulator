@@ -5,6 +5,8 @@ import Image from "next/image"
 import { motion } from "framer-motion"
 import { useShallow } from "zustand/react/shallow"
 import { draftCupOutcome } from "@/engine/draft-cup"
+import { weeklyChallengeForKey } from "@/engine/weekly-challenge"
+import { weeklyLabel, weeklyRuleName } from "@/lib/weekly-text"
 import type { LeagueTitleMoment, TitleMoment } from "@/engine/moments"
 import { isMajorTournament, seasonOfWeek } from "@/engine/official-stats"
 import { trophyArtFor, trophyKindForTournament, type TrophyArtKind } from "@/lib/trophy-art"
@@ -72,14 +74,17 @@ export function TitleMomentView({ moment, onDismiss }: { moment: TitleMoment; on
     const reveal = useReveal()
     const scale = moment.major ? "major" : "minor"
     useTitleConfetti(moment.key, scale)
-    const { financeLedger, playerTeamId, draftCupScore, draftCupTitle, managerName, teamName } = useGameStore(useShallow(s => ({
+    const { financeLedger, playerTeamId, draftCupScore, draftCupTitle, weeklyKey, managerName, teamName } = useGameStore(useShallow(s => ({
         financeLedger: s.financeLedger, playerTeamId: s.playerTeamId,
         managerName: s.managerDetails?.name, teamName: s.teams.find(t => t.id === s.playerTeamId)?.name,
         // G7: a Draft Cup title shows the run score; the run ends here, so no prize or reputation follows.
         draftCupScore: s.draftCup?.tournamentId === moment.tournamentId ? draftCupOutcome(s as never)?.score ?? null : null,
         // MODES-06 (audit 17): the Draft Cup's tier is internal, not a C-Tier event.
         draftCupTitle: s.draftCup?.tournamentId === moment.tournamentId,
+        // WEEKLY-11 (audit 28): a Weekly Challenge title is celebrated as one, with its week and rule.
+        weeklyKey: s.draftCup?.tournamentId === moment.tournamentId ? s.draftCup.weekly?.key : undefined,
     })))
+    const weekly = weeklyKey ? weeklyChallengeForKey(weeklyKey) : null
     // The prize actually booked for this title, once the week tick has paid it.
     const booked = financeLedger.find(e => e.teamId === playerTeamId && e.type === "INCOME" && e.category === "PRIZE" && e.id.startsWith(`prize_${moment.tournamentId}_`))
     const prize = booked?.amount ?? moment.prize
@@ -101,13 +106,14 @@ export function TitleMomentView({ moment, onDismiss }: { moment: TitleMoment; on
             <motion.div {...reveal(0.35)} className="mt-8 flex items-center gap-3">
                 <MomentOverline>{isMajor ? t("mo.majorChampions") : t("mo.champions")}</MomentOverline>
                 {!draftCupTitle && <TierTag tier={moment.tier} />}
+                {weekly && <span className="text-sm font-semibold uppercase tracking-[0.08em] text-ink-3">{weeklyLabel(weekly)} · {weeklyRuleName(weekly.rule)}</span>}
             </motion.div>
             <motion.h2
                 {...reveal(0.45, 22)}
                 id={headlineId}
                 className={cn("mt-3 max-w-5xl font-display font-extrabold uppercase leading-[0.86] text-ink-1", moment.major ? "text-[clamp(64px,8.5vw,128px)]" : "text-[clamp(52px,6.5vw,92px)]")}
             >
-                {moment.tournamentName}
+                {weekly ? t("wch.title") : moment.tournamentName}
             </motion.h2>
             {moment.finalOpponentName && moment.finalScore && (
                 <motion.p {...reveal(0.6)} className="mt-4 text-lg text-ink-2">
