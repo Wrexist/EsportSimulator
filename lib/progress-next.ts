@@ -17,7 +17,9 @@
  *                  step the guide asks for.
  *
  *   This split  1. the club's division while its split is running: the
- *                  table situation (the league card's words) and rounds left
+ *                  table situation (the league card's words; the rounds to
+ *                  play before the first one), rounds left in the tooltip
+ *                  and the split's progress as the meter
  *               2. the first board objective at risk (board order: league,
  *                  ranking, money, trophies), read live like Home's board card
  *               3. outside a split: when the next split is drawn
