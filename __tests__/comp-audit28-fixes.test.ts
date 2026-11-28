@@ -171,3 +171,25 @@ describe("COMP-02/08: the event page shows what was paid", () => {
         expect(amounts.reduce((sum, a) => sum + a.amount, 0)).toBe(250_000)
     })
 })
+
+describe("COMP-07: invites name the event with its year", () => {
+    test("the invite and the clash question use the instance names", () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { instanceName } = require("../lib/tournament-instances") as typeof import("../lib/tournament-instances")
+        const s = world(1, 2)
+        tick(s)
+        const invite = s.eventsLog.find(e => e.id === "invite_notif_blast_spring_showdown_s1")!
+        const event = (invite.data as { messageRef: { params: { event: string } } }).messageRef.params.event
+        expect(event).toBe(instanceName(def("blast_spring_showdown"), 1, s.gameStartDate))
+        expect(event).toMatch(/ 20\d\d$/)
+        // The clash question names both events the same way.
+        const c = world(30, 2)
+        c.tournamentQualifications = [{ tournamentId: "thunderpick_wc_s1", instanceId: "thunderpick_wc_s1", teamId: "me", status: "QUALIFIED", qualifiedVia: "Direct Invite" } as QualificationStatus]
+        tick(c)
+        const clash = c.eventsLog.find(e => e.id === "invite_notif_major_shanghai_s1")!
+        expect((clash.data as { messageRef: { params: Record<string, string> } }).messageRef.params).toMatchObject({
+            event: instanceName(def("major_shanghai"), 1, c.gameStartDate), other: instanceName(def("thunderpick_wc"), 1, c.gameStartDate),
+        })
+        expect(clash.choices?.[1].text ?? JSON.stringify(clash.choices?.[1])).toContain(instanceName(def("thunderpick_wc"), 1, c.gameStartDate))
+    })
+})

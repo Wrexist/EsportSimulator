@@ -71,11 +71,10 @@ import { honoursFor, recordTierMove } from "./official-stats"
 import { closeSeason } from "./season-honours"
 import { queueMoment, seasonReviewMoment } from "./moments"
 import { closeStint } from "./manager-timeline"
-import { buildQualificationGraph, isQualificationForTournament } from "./circuit-engine"
+import { buildQualificationGraph, getSeasonFromTournamentId, isQualificationForTournament } from "./circuit-engine"
 import { buildEventField } from "./tournament/event-field"
 import { RANKING_PLACE, earnsRankingPlace, hasRankedInvites, hasRankingPlaces, inviteClash, inviteLeadWeeks, withdrawFromQualifiers, type ClubEvent } from "./tournament/qualification-path"
-import { eventDisplayName, instanceName, seasonStartWeek } from "@/lib/tournament-instances"
-import { getDynamicTournamentName } from "@/lib/utils-extended"
+import { eventDisplayName, instanceName } from "@/lib/tournament-instances"
 import { ManagerProgression } from "./manager-progression"
 import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } from "./career-stats"
 import { processWeeklyBoard } from "./board-expectations"
@@ -1046,13 +1045,14 @@ export class AtomicWeekProcessor {
             const alreadyNotified = eventIdSet?.has(inviteEventId) ?? save.eventsLog.some(e => e.id === inviteEventId)
 
             if (!alreadyNotified) {
-                const eventName = getDynamicTournamentName(def.name, seasonStartWeek(def, inviteSeason), save.gameStartDate, def.duration)
+                // The instance's name with its year, as the event page calls it (COMP-07).
+                const eventName = instanceName(def, inviteSeason, save.gameStartDate)
                 const weeks = { key: "sl.weeks", count: def.startWeek - weekOfSeason > 0 ? def.startWeek - weekOfSeason : (52 - weekOfSeason) + def.startWeek }
                 // Owner decision 3: an invite in the same weeks as a heavier
                 // or lighter event of the club asks which to play. Computer
                 // clubs pass up the lighter one by themselves.
                 const clash = inviteClash(save, playerTeamId, instanceId)
-                const nameOf = (e: ClubEvent) => getDynamicTournamentName(e.def.name, e.from, save.gameStartDate, e.def.duration)
+                const nameOf = (e: ClubEvent) => instanceName(e.def, getSeasonFromTournamentId(e.id) ?? Math.floor((e.from - 1) / 52) + 1, save.gameStartDate)
                 const other = clash ? (clash.light.id === instanceId ? clash.heavy : clash.light) : null
                 save.eventsLog.push({
                     id: inviteEventId,
