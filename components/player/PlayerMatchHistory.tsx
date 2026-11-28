@@ -1,5 +1,5 @@
 "use client"
-import { stageName } from "@/lib/display-names"
+import { bracketRoundOf, stageName } from "@/lib/display-names"
 import { t } from "@/lib/i18n"
 
 import { useMemo, memo } from "react"
@@ -16,11 +16,11 @@ import { isLeagueMatchId } from "@/engine/season/regional-league"
 
 /**
  * SQUAD-76 (audit 28): a stage as the history shows it: no bracket match
- * index ("Quarter-final 1" → the quarter-finals) and an en dash in a Swiss record.
+ * index ("Quarter-final 1" → the quarter-finals, "Round of 16 Match 1" → the
+ * round of 16, SMOKEA-07) and an en dash in a Swiss record.
  */
 export function historyStageName(stored: string): string {
-    const s = stored.trim()
-        .replace(/^(Quarter-final|Semi-final) \d+$/, "$1")
+    const s = bracketRoundOf(stored)
         .replace(/^(Swiss Round \d+ \(\d+)-(\d+\))$/, "$1–$2")
     return stageName(s)
 }
@@ -181,7 +181,7 @@ export const PlayerMatchHistory = memo(function PlayerMatchHistory({ playerId, l
                 </tbody>
             </table>
             {rows.length > shown.length && (
-                <p className="border-t border-line px-4 py-2.5 text-xs text-ink-3">Showing the latest {shown.length} of {rows.length} recorded matches.</p>
+                <p className="border-t border-line px-4 py-2.5 text-xs text-ink-3">{t("history.showingLatest", { shown: shown.length, total: rows.length })}</p>
             )}
         </div>
     )
