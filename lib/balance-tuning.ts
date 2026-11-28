@@ -867,3 +867,38 @@ export function matchFatigueCost(format: string | undefined, stage?: string | nu
     if (f === "BO3") return MATCH_FATIGUE_TUNING.BO3
     return stage === "League Match" ? MATCH_FATIGUE_TUNING.LEAGUE_BO1 : MATCH_FATIGUE_TUNING.BO1
 }
+
+/**
+ * Manager progression (2026-11-28, "make the game feel progressive").
+ *
+ * Every number the progression update introduces lives here so the owner can
+ * review them in one place. The level curve replaces the old steps (500,
+ * 1,200, 2,000, 3,500, 5,000, 7,500, 10,000, 15,000, 20,000, then +5,000),
+ * which put level 5 about 70 wins away. The sources below make the big
+ * moments move the bar as well as matches.
+ */
+export const PROGRESSION_TUNING = {
+    /** XP that the step to level 2, 3, … 10 costs (index 0 = level 1 → 2). */
+    LEVEL_STEP_XP: [300, 500, 700, 900, 1_200, 1_500, 1_900, 2_400, 3_000] as const,
+    /** Past level 10 each step costs this much more than the one before. */
+    LEVEL_STEP_GROWTH_AFTER_10: 600,
+    /** A match the managed club plays: win / loss (analyst talents still add up to +50%). */
+    WIN_XP: 100,
+    LOSS_XP: 25,
+    /** Share of match XP a scrim gives, so friendlies cannot carry the climb. */
+    SCRIM_XP_FACTOR: 0.25,
+    /** Winning an event, by its tier. */
+    TITLE_XP: { C: 200, B: 400, A: 700, S: 1_200 } as const,
+    /** Going up a division at the end of a split. */
+    PROMOTION_XP: 300,
+    /** Finishing a split first in the division. */
+    DIVISION_TITLE_XP: 400,
+    /** Board review at season end: objectives met / exceeded. */
+    OBJECTIVE_MET_XP: 200,
+    OBJECTIVE_EXCEEDED_XP: 400,
+    /** Reaching a level (bronze, silver, gold) of a legacy goal. */
+    LEGACY_LEVEL_XP: 200,
+    /** Finishing a club goal / the whole chapter. */
+    CLUB_GOAL_XP: 50,
+    CLUB_CHAPTER_XP: 150,
+} as const

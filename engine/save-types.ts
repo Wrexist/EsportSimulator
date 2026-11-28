@@ -98,6 +98,8 @@ export interface GameSave {
     playerTeamId: string
     managerDetails: ManagerDetails
     difficulty?: "easy" | "normal" | "hard" | "legendary"
+    /** Club goals completed so far (absent in older saves and until the first check). */
+    clubGoals?: import("./club-goals").ClubGoalsState
 
     // === ENTITIES ===
     teams: TeamSaveData[]

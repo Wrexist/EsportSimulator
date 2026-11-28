@@ -49,6 +49,15 @@ export function getAnalystXpMultiplier(save: GameSave, playerTeamId: string): nu
 }
 
 /**
+ * Manager XP one match is worth to the managed club: the win or loss base
+ * times the analyst talent bonus. The week tick, the live match and the
+ * result screen all read this, so the number shown is the number given.
+ */
+export function matchManagerXpAmount(save: GameSave, playerTeamId: string, won: boolean, _isScrim = false): number {
+    return Math.round((won ? WIN_XP_BASE : LOSS_XP_BASE) * getAnalystXpMultiplier(save, playerTeamId))
+}
+
+/**
  * Apply post-match manager XP, win/loss, and reputation changes
  * when the player team is involved. No-op for AI-vs-AI matches.
  */
