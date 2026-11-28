@@ -330,7 +330,8 @@ export function digestLine(item: DigestItem, ctx: InboxContext): string {
             return playerLevelLine(d, ctx)
         }
         case "STAFF_LEVEL_UP": return t("ib.digest.level", { name: d.staffName || t("ib.aStaffMember"), level: d.newLevel ?? "?" })
-        case "MANAGER_LEVEL_UP": return t("evn.mgrLevel.m", { level: managerLevelOf(item.id, d) })
+        // What opened and what is next (saved as keys since the progression update); older ones name the level.
+        case "MANAGER_LEVEL_UP": return ref(d.messageRef) || t("evn.mgrLevel.m", { level: managerLevelOf(item.id, d) })
         case "FAN": return ref(d.titleRef) || text(d.title) || ref(d.messageRef) || text(d.message) || t("ib.digest.fan")
         case "INJURY": return getEventSubject(asEvent(), ctx)
         default: {

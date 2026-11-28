@@ -47,6 +47,36 @@ export function nextUnlockStep(level: number): LevelStep | null {
     return null
 }
 
+/**
+ * Everything the levels above `fromLevel` up to `toLevel` opened, for one
+ * combined level-up message: the training slots once (the new total), then the
+ * rest in level order.
+ */
+export function levelUpUnlocks(fromLevel: number, toLevel: number): LevelUnlock[] {
+    const all = levelLadder(fromLevel + 1, toLevel).flatMap(s => s.unlocks)
+    const slots = all.filter(u => u.kind === "trainingSlots").pop()
+    return [...(slots ? [slots] : []), ...all.filter(u => u.kind !== "trainingSlots")]
+}
+
+export interface LadderRow extends LevelStep {
+    /** reached: the manager holds this level; next: the first one above; later: the rest. */
+    state: "reached" | "next" | "later"
+}
+
+/**
+ * The Career page's ladder: every level that opens something up to level 10,
+ * or up to the next one when the manager is already past 10, marked against
+ * the manager's level.
+ */
+export function levelLadderRows(level: number): LadderRow[] {
+    const next = nextUnlockStep(level)
+    const to = Math.max(TIER_THRESHOLDS[ManagerTier.ELITE], next?.level ?? MANAGER_LEVEL_CAP)
+    return levelLadder(2, to).map(step => ({
+        ...step,
+        state: step.level <= level ? "reached" : step.level === next?.level ? "next" : "later",
+    }))
+}
+
 /** Every level from `from` to `to` (inclusive) that opens something, lowest first. */
 export function levelLadder(from = 2, to = MANAGER_LEVEL_CAP): LevelStep[] {
     const steps: LevelStep[] = []

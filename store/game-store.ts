@@ -89,6 +89,8 @@ import { checkMilestones } from "@/engine/milestone-checker"
 import { claimAchievementToast, claimMilestoneToast } from "@/lib/celebration-toasts"
 import { checkLegacyGoals, LEGACY_INIT_ID } from "@/engine/legacy-goals"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
+import { awardLegacyLevelXp } from "@/engine/manager-progression"
+import { levelUpToastText } from "@/lib/level-unlock-text"
 import { recalculateAllSynergy } from "@/engine/processors/team-synergy-recalc"
 import { createTrainingSlice } from "@/store/slices/training-slice"
 import { createTeamSettingsSlice } from "@/store/slices/team-settings-slice"
@@ -2283,6 +2285,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
                   for (const hit of hits) {
                     if (!retro) {
                       adjustManagerReputation(s as unknown as GameSave, hit.reputation, hit.message)
+                      awardLegacyLevelXp(s)
                       s.eventsLog.unshift({ id: hit.id, week: s.currentWeek, type: "MILESTONE", data: { description: hit.message, importance: "HIGH" }, acknowledged: true })
                     }
                     if (!s.acknowledgedEventIds.includes(hit.id)) s.acknowledgedEventIds.push(hit.id)
@@ -2314,11 +2317,12 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
               const data = event.data as { title?: string; description?: string; message?: string; playerName?: string; newLevel?: number; isPromotion?: boolean; isRelegation?: boolean }
               const etype = event.type as string
               const message =
-                etype === "PLAYER_LEVEL_UP" && !data.message && data.playerName
+                (etype === "MANAGER_LEVEL_UP" ? levelUpToastText(data) : null) ??
+                (etype === "PLAYER_LEVEL_UP" && !data.message && data.playerName
                   ? `${data.playerName} reached Level ${data.newLevel}!`
                   : data.title
                     ? `${data.title}${data.message ? ` — ${data.message}` : ""}`
-                    : data.description || data.message || "Event notification"
+                    : data.description || data.message || "Event notification")
               get().addToast({
                 message,
                 type: etype === "TRAINING_COMPLETE" || etype === "MANAGER_LEVEL_UP" || etype === "PLAYER_LEVEL_UP" ? "level_up"
