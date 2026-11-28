@@ -95,6 +95,21 @@ export function progressLines(report: Pick<WeekReport, "progress" | "names">, mo
     return lines
 }
 
+/** Gold lines Home's "Last week" panel shows before the rest fold into "+N more". */
+export const HOME_PROGRESS_SHOWN = 2
+
+/**
+ * The Progress lines for Home's "Last week" panel: only what was reached,
+ * opened or done, at most HOME_PROGRESS_SHOWN, then a muted "+N more" line
+ * when some were cut (the full list is in the report).
+ */
+export function homeProgressLines(report: Pick<WeekReport, "progress" | "names">, mode: ReportMode = "club"): ProgressLine[] {
+    const gold = progressLines(report, mode).filter(line => line.parts.some(p => p.tone === "gold"))
+    const shown = gold.slice(0, HOME_PROGRESS_SHOWN)
+    if (gold.length > shown.length) shown.push({ id: "home-more", parts: [part(t("wr.more", { n: gold.length - shown.length }), "muted")] })
+    return shown
+}
+
 /** A line as plain text (titles, tests). */
 export function progressLineText(line: ProgressLine): string {
     return line.parts.map(p => p.text).join(" · ")

@@ -6,7 +6,7 @@
 import { buildWeekProgress, playerOvr, sanitizeProgress, snapshotProgress, PROGRESS_MAX_OVR_STEPS, type ProgressSnapshot, type ReportProgress, type SnapshotLike } from "@/lib/week-progress"
 import { snapshotClub, WeekChangeRecorder, type ClubSnapshot } from "@/lib/week-changes"
 import { buildWeekReport, pushWeekReport, sanitizeWeekReports, weekHeadline, type WeekReport } from "@/lib/week-report"
-import { progressLines, progressLineText, PROGRESS_OVR_SHOWN } from "@/components/report/progress-view"
+import { homeProgressLines, HOME_PROGRESS_SHOWN, progressLines, progressLineText, PROGRESS_OVR_SHOWN } from "@/components/report/progress-view"
 import { evaluatePlayer } from "@/engine/player-evaluation"
 import { managerTotalXp, managerXpProgress, MANAGER_LEVEL_CAP } from "@/engine/manager-progression"
 import { levelUnlocks, nextUnlockStep } from "@/engine/manager-unlocks"
@@ -174,6 +174,18 @@ describe("Progress block lines", () => {
         // Until the goal table ships its titles, a line never shows a raw key.
         expect(lines.map(progressLineText).every(l => l.startsWith("Club goal done"))).toBe(true)
         expect(lines.map(progressLineText).join()).not.toMatch(/goal\.\w+\.t/)
+    })
+
+    test("SMOKEA-08: Home shows two gold lines and says how many more the report has", () => {
+        const progress = { xp: { gained: 300, level: 3, from: 2 }, goals: ["sponsor", "coach", "scout"], ovr: [{ id: "a", from: 60, to: 61 }] } as ReportProgress
+        const home = homeProgressLines({ progress, names: { a: "A" } }).map(progressLineText)
+        // Gold: level reached, opened, three goals; the OVR line is not gold.
+        expect(home).toHaveLength(HOME_PROGRESS_SHOWN + 1)
+        expect(home[HOME_PROGRESS_SHOWN]).toBe("+3 more")
+        // Nothing cut: no "+N more" line.
+        const two = homeProgressLines({ progress: { goals: ["sponsor", "coach"] } as ReportProgress, names: {} })
+        expect(two.map(progressLineText).some(l => l.endsWith("more"))).toBe(false)
+        expect(two).toHaveLength(2)
     })
 
     test("a quiet week has no block, and so does a Draft Cup run", () => {

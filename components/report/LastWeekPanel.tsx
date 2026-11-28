@@ -11,7 +11,7 @@ import { Panel } from "@/src/components/ui/Panel"
 import { cn } from "@/lib/utils"
 import { formatMoney, moneyLines, reportHeadline, resultsLabel, topPlayerChanges, type ReportMode } from "./report-model"
 import { ProgressLineView, useReportMode } from "./WeekReportView"
-import { progressLines } from "./progress-view"
+import { homeProgressLines } from "./progress-view"
 import { t } from "@/lib/i18n"
 
 type StatId = "money" | "results" | "rank" | "board"
@@ -42,8 +42,9 @@ export function LastWeekPanel({ className }: { className?: string }) {
     const rankMove = r0 != null && r1 != null ? r0 - r1 : 0
     const boardMove = b0 != null && b1 != null ? Math.round(b1 - b0) : 0
     const top = topPlayerChanges(report, 3)
-    // B5: Home keeps the full Progress block for the report; only what was reached, opened or done shows here.
-    const milestones = progressLines(report, mode).filter(line => line.parts.some(p => p.tone === "gold")).slice(0, 2)
+    // B5: Home keeps the full Progress block for the report; only what was reached, opened or done shows here,
+    // with "+N more" when some are cut (SMOKEA-08).
+    const milestones = homeProgressLines(report, mode)
     const allStats: { id: StatId; label: string; value: string; tone?: "up" | "down" }[] = [
         { id: "money", label: t("lastWeek.money"), value: formatMoney(net, true), tone: net > 0 ? "up" : net < 0 ? "down" : undefined },
         { id: "results", label: t("lastWeek.results"), value: resultsLabel(report) },
