@@ -43,7 +43,6 @@ import { recordTitle } from "../official-stats"
 import { divisionRef, eventText, newsText } from "@/lib/news-ref"
 import { ORDINAL_REF, type TextRef } from "@/lib/i18n"
 import { formatCurrency } from "@/lib/utils-extended"
-import { weekOfSeason } from "@/lib/season-week"
 
 export const LEAGUE_ID_PREFIX = "league_"
 const BYE = "__bye__"
