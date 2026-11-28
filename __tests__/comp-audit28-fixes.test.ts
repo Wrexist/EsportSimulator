@@ -263,3 +263,32 @@ describe("COMP-04: the 40-place rule for job offers counts world-ranking places"
         expect(eligible).not.toContain("c43")
     })
 })
+
+describe("COMP-06: one rule says when the club is out of a running event", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { clubEliminated } = require("../engine/tournament/club-elimination") as typeof import("../engine/tournament/club-elimination")
+    const lost = (id: string, loserId = "me") => ({ id, stage: "x", isCompleted: true, loserId, winnerId: "other", tournamentId: "e" })
+    const row = (teamId: string, losses: number) => ({ teamId, wins: 3, losses, matchesPlayed: 3 + losses, mapsWon: 0, mapsLost: 0, points: 9, mapDiff: 0, roundDiff: 0 })
+    const ev = (format: string, playoffBracket: object[], extra: object = {}) => ({ format, playoffBracket, standings: [], ...extra }) as never
+
+    test("a Major: a playoff loss after a 3-0 Swiss stage is out; Swiss losses below three are not", () => {
+        expect(clubEliminated(ev("swiss", [lost("major_s2_swiss_r2_me_x"), lost("major_s2_sf_1")], { standings: [row("me", 1)] }), "me")).toBe(true)
+        expect(clubEliminated(ev("swiss", [lost("major_s2_swiss_r2_me_x")], { standings: [row("me", 2)] }), "me")).toBe(false)
+        expect(clubEliminated(ev("swiss", [], { standings: [row("me", 3)] }), "me")).toBe(true)
+        // Two-stage Major: out in stage 1, not in the stage-2 table.
+        expect(clubEliminated(ev("swiss", [], { standings: [row("x", 0)], swissStage1: [row("me", 3)] }), "me")).toBe(true)
+    })
+
+    test("a double-elimination event: upper and lower-final losses go on, other lower and playoff losses are out", () => {
+        expect(clubEliminated(ev("double_elim", [lost("wc_s1_groupA_upper_final")]), "me")).toBe(false)
+        expect(clubEliminated(ev("double_elim", [lost("wc_s1_groupA_opening_0"), lost("wc_s1_groupA_lower_final")]), "me")).toBe(false)
+        expect(clubEliminated(ev("double_elim", [lost("wc_s1_groupA_lower_semi_1")]), "me")).toBe(true)
+        expect(clubEliminated(ev("double_elim", [lost("wc_s1_groupA_upper_final"), lost("wc_s1_qf_1")]), "me")).toBe(true)
+    })
+
+    test("single elimination: any loss; a league: never", () => {
+        expect(clubEliminated(ev("bracket", [lost("cup_qf_1")]), "me")).toBe(true)
+        expect(clubEliminated(ev("bracket", [lost("cup_qf_1", "other")]), "me")).toBe(false)
+        expect(clubEliminated(ev("league", [lost("l_1")]), "me")).toBe(false)
+    })
+})

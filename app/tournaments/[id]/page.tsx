@@ -41,6 +41,7 @@ import { buildInstanceId, getSeasonFromTournamentId, getSeasonFromWeek, isQualif
 import { instanceName, instanceSeason, instancesOfSeries, seasonStartWeek } from "@/lib/tournament-instances"
 import { seasonOfWeek, weekLabel, weekNumberText, weekOfSeason } from "@/lib/season-week"
 import { DECLINED_INVITE, WITHDRAWN, canWithdraw, registerBlockText } from "@/engine/tournament/qualification-path"
+import { clubEliminated } from "@/engine/tournament/club-elimination"
 import {
     Trophy,
     Calendar,
@@ -453,12 +454,8 @@ export default function TournamentDetailPage() {
     // the panel shows what the prize ledger pays (COMP-08).
     const placeAmounts = new Map(computePrizeAwards(prizePool, Object.keys(split).map(place => ({ teamId: place, position: Number(place) }))).map(a => [a.position, a.amount]))
 
-    // Check if player was eliminated from this bracket tournament
-    const isPlayerEliminated = !!playerTeamId && definition?.format === "bracket" && completedMatches.some(
-        (m: any) => (isMatchForTournament(m.tournamentId, definition.id) || isMatchForTournament(m.tournamentId, displayTournament.id || "")) &&
-            (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId) &&
-            m.result && m.result.winnerId && m.result.winnerId !== playerTeamId
-    )
+    // Out of this event: a knockout loss or three Swiss losses, the same rule as the list (COMP-06).
+    const isPlayerEliminated = !!playerTeamId && !!tournament && clubEliminated(tournament, playerTeamId)
     const status: { label: string; tone: string; live?: boolean } = currentWeek < startWeek
         ? { label: tn("tm.startsIn", weeksUntil), tone: "text-ink-2" }
         : isPlayerEliminated && currentWeek <= endWeek

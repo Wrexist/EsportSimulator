@@ -32,6 +32,7 @@ import {
 import { getSeasonFromWeek, getSeasonFromTournamentId, buildInstanceId, isQualificationForTournament, resolveTournamentIdentity } from "@/engine/circuit-engine"
 import { currentSeasonInstance, instanceName, seasonStartWeek } from "@/lib/tournament-instances"
 import { canWithdraw, entryPathText, registerBlockText } from "@/engine/tournament/qualification-path"
+import { clubEliminated } from "@/engine/tournament/club-elimination"
 import { CountryFlag } from "@/components/ui/CountryFlag"
 import { TeamLogoDisplay } from "@/components/ui/TeamLogoDisplay"
 import { pressable } from "@/lib/accessibility"
@@ -67,7 +68,6 @@ export default function TournamentsPage() {
         registerForTournament,
         withdrawFromTournament,
         scheduledMatches,
-        completedMatches
     } = useGameStore(useShallow(state => ({
         tournaments: state.tournaments,
         teams: state.teams,
@@ -79,7 +79,6 @@ export default function TournamentsPage() {
         registerForTournament: state.registerForTournament,
         withdrawFromTournament: state.withdrawFromTournament,
         scheduledMatches: state.scheduledMatches,
-        completedMatches: state.completedMatches,
     })))
 
     const router = useRouter()
@@ -217,30 +216,9 @@ export default function TournamentsPage() {
             (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId)
         )
 
-        // Check if player's team was eliminated (format-specific logic)
-        const isEliminated = (() => {
-            if (!playerTeamId) return false
-            const matchesTournament = (m: { tournamentId?: string | null }) => m.tournamentId === instanceId
-            switch (tournament.format) {
-                case "bracket":
-                    // Single elimination: any loss = eliminated
-                    return completedMatches.some(
-                        m => matchesTournament(m) &&
-                            (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId) &&
-                            m.result && m.result.winnerId && m.result.winnerId !== playerTeamId
-                    )
-                case "swiss": {
-                    const standing = liveTournament?.standings?.find((s: { teamId: string }) => s.teamId === playerTeamId)
-                    return (standing?.losses ?? 0) >= 3
-                }
-                case "double_elim": {
-                    const standing = liveTournament?.standings?.find((s: { teamId: string }) => s.teamId === playerTeamId)
-                    return (standing?.losses ?? 0) >= 2
-                }
-                default:
-                    return false
-            }
-        })()
+        // Out of a running event: a knockout loss or three Swiss losses, the
+        // same rule as the event page (COMP-06).
+        const isEliminated = !!playerTeamId && !!liveTournament && clubEliminated(liveTournament, playerTeamId)
         const isTournamentCompleted = liveTournament?.isCompleted === true
 
         const status: RowStatus =
