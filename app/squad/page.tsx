@@ -164,8 +164,18 @@ const RosterRow = memo(function RosterRow({
       </td>
       <td className="px-2 text-right text-sm tabular-nums text-ink-2">{formatCurrency(salary, "$", false)}</td>
       {/* SQUAD-01: the actions stay in view when the table scrolls sideways. */}
-      <td className={cn(STICKY_ACTIONS, "pr-4 text-right")} onClick={e => e.stopPropagation()}>
-        <div className="flex items-center justify-end gap-2">
+      {/* SQUAD-78 (audit 28): the opaque sticky cell carries the row's tint on top (swap target, injury), so the row doesn't end in a dark block. */}
+      <td
+        className={cn(
+          STICKY_ACTIONS, "pr-4 text-right",
+          (isSwapTarget || player.injury) && "before:pointer-events-none before:absolute before:inset-0",
+          // Same precedence as the row's own classes: the injury tint wins, the swap hover still shows.
+          player.injury ? "before:bg-negative/5" : isSwapTarget && "before:bg-gold/5",
+          isSwapTarget && "group-hover:before:bg-gold/10",
+        )}
+        onClick={e => e.stopPropagation()}
+      >
+        <div className="relative flex items-center justify-end gap-2">
           {player.injury && player.injury.weeksRemaining > 0 && (
             <ConfirmDialog
               title={t("squad.treat.title")}
