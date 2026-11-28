@@ -246,7 +246,8 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const [maxFee, setMaxFee] = useRouteViewState<number>(saveId, `${prefix}:fee`, 0)
     const [contractMax, setContractMax] = useRouteViewState<number>(saveId, `${prefix}:contract`, 0)
     const [region, setRegion] = useRouteViewState<string>(saveId, `${prefix}:region`, "ALL")
-    const [sort, setSort] = useRouteViewState<SortField>(saveId, `${prefix}:sort`, mode === "scouting" ? "ovr" : "value")
+    // MARKET-20 (2026-11-28): with no report yet every rating is hidden, so OVR would sort by name; open on value then.
+    const [sort, setSort] = useRouteViewState<SortField>(saveId, `${prefix}:sort`, mode === "scouting" && scoutedPlayers.length > 0 ? "ovr" : "value")
     const [dir, setDir] = useRouteViewState<"asc" | "desc">(saveId, `${prefix}:dir`, "desc")
     const [page, setPage] = useRouteViewState(saveId, `${prefix}:page`, 0)
     const [showFilters, setShowFilters] = useState(false)
@@ -326,7 +327,7 @@ export function MarketBoard({ mode }: { mode: Mode }) {
             const weeks = contractWeeks.get(r.player.id)
             const reason = !r.team ? "free" : r.player.forSale ? "listed" : weeks !== undefined && weeks <= MARQUEE_CONTRACT_WEEKS ? "expiring" : null
             if (!reason) continue
-            picks.push({ player: r.player, team: r.team, standing, value: r.value, reason, contractWeeksLeft: weeks })
+            picks.push({ player: r.player, team: r.team, standing, value: r.value, wage: r.wage, reason, contractWeeksLeft: weeks })
         }
         picks.sort((a, b) => Number(reachable(b)) - Number(reachable(a)) || STANDING_ORDER[a.standing] - STANDING_ORDER[b.standing] || b.value - a.value || a.player.id.localeCompare(b.player.id))
         return picks.slice(0, MARQUEE_COUNT).map(p => ({

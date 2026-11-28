@@ -200,5 +200,6 @@ export const STAFF: Record<string, string> = {
     "stf.leftBody": "{{name}} is no longer on the staff as {{role}}. The search for a replacement begins.",
     "st.released": "{{name}} released",
     "st.releasedPaid": "{{name}} released · {{amount}} severance paid",
+    "st.neg.short": "The sign-on fee is {{fee}}; your funds are {{funds}} ({{short}} short).",
 }
 

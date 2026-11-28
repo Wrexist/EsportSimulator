@@ -237,7 +237,8 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
                         <span className="text-xs text-ink-3">{t("terms.length")}</span>
-                        <span className="text-sm font-semibold tabular-nums text-ink-1">{t("terms.lengthValue", { weeks: n.durationOffer, length: formatWeeksAsYears(n.durationOffer) })}</span>
+                        {/* MARKET-02 (2026-11-28): under a year the two parts said the same ("35 wks · 35 weeks"). */}
+                        <span className="text-sm font-semibold tabular-nums text-ink-1">{n.durationOffer < 52 ? formatWeeksAsYears(n.durationOffer) : t("terms.lengthValue", { weeks: n.durationOffer, length: formatWeeksAsYears(n.durationOffer) })}</span>
                     </div>
                     <Slider
                         aria-label={t("terms.contractLength")}

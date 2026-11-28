@@ -425,4 +425,5 @@ export const STORED = {
     "svd.p.otherResultsWeek": "Other clubs' results this week",
     "svd.p.yourResults": "Your results: {{list}}",
     "svd.yourResults": "Your results",
+    "svd.p.releaseClause": "Release clause: {{name}}",
 } as const

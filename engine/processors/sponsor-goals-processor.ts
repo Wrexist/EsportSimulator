@@ -84,8 +84,8 @@ export function processWeeklySponsorGoals(
                 })
             }
 
-            // B7: apply the brand's per-week non-cash side-effects (clamped,
-            // non-farmable). Runs once/week per sponsor via the lastProcessedWeek
+            // B7: apply the brand's per-week non-cash side-effects (clamped;
+            // once a week). Runs once/week per sponsor via the lastProcessedWeek
             // guard above. Followers respect the same 2M cap as fanbase growth.
             const fx = sponsor.brandEffect
             if (fx) {
@@ -133,10 +133,12 @@ export function processWeeklySponsorGoals(
             }
         })
 
-        // MARKET-05: checkpoint after every brand's follower boost, so the
-        // followers a sponsor hands out never count as "gained" toward any
-        // sponsor's "Gain Followers" goal next week.
-        processedThisWeek.forEach(sponsor => { sponsor.followerCheckpoint = team.followers || 0 })
+        // MARKET-09 (2026-11-28): checkpoint at the count read before this
+        // tick's brand boosts, so next week's delta includes them. A "Gain N
+        // followers" goal then counts every follower the club gained, sponsor
+        // boosts included, as its text says (the old post-boost checkpoint
+        // left a +300/wk deal's 1,000 goal out of reach within its term).
+        processedThisWeek.forEach(sponsor => { sponsor.followerCheckpoint = followers })
         team.sponsors = activeSponsors
     })
 }

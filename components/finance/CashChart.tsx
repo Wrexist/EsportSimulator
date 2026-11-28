@@ -25,6 +25,26 @@ const H = PAD_T + LINE_H + GAP + BAR_H + 22
 const short = (v: number) => formatCurrency(v, "$", true)
 
 /**
+ * MARKET-17 (2026-11-28): axis ticks on a round step (1, 2 or 5 × 10^n) inside
+ * [lo, hi], about `target` of them; 0 is one of them whenever the range crosses it.
+ */
+export function niceTicks(lo: number, hi: number, target = 4): number[] {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return [Math.round(lo)]
+    const raw = (hi - lo) / Math.max(1, target - 1)
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)))
+    const steps = [1, 2, 5, 10].map(m => m * pow)
+    for (let i = steps.length - 1; i >= 0; i--) {
+        // The largest round step that still gives at least `target - 1` ticks in range (2 at the least).
+        const step = steps[i]
+        const first = Math.ceil(lo / step) * step
+        const ticks: number[] = []
+        for (let v = first; v <= hi + step * 1e-9; v += step) ticks.push(Math.round(v / step) * step)
+        if (ticks.length >= Math.max(2, target - 1) || i === 0) return ticks.map(v => (Object.is(v, -0) ? 0 : v))
+    }
+    return [Math.round(lo)]
+}
+
+/**
  * Balance (gold line) over weekly net (neutral bars), history solid and
  * projection dashed/lighter, sharing one week axis. Plain SVG: no chart lib.
  */
@@ -61,7 +81,8 @@ export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: n
         .map((p, i) => `${i === 0 ? "M" : "L"}${x(i + from).toFixed(1)},${yB(p.balance).toFixed(1)}`).join(" ")
 
     // One gridline per distinct label: a flat range would print "$1.4M" three times (SMOKE-A-13).
-    const ticks = [dataHi, (dataHi + dataLo) / 2, dataLo].map(v => Math.round(v))
+    // MARKET-17 (2026-11-28): round values within the data's range, top first (not its max, middle and min).
+    const ticks = niceTicks(dataLo, dataHi).reverse()
         .filter((v, i, all) => all.findIndex(o => short(o) === short(v)) === i)
     const nowIndex = points.findIndex(p => p.week === nowWeek)
     const labelEvery = n > 16 ? 4 : 2

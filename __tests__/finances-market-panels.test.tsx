@@ -55,7 +55,9 @@ describe('/finances page panels', () => {
     })
 
     test('MARKET-19: the store upgrade states its weekly gain and a payback in years when it is slow', () => {
-        const { save } = careerSave()
+        const { save, team } = careerSave()
+        // MARKET-06 (2026-11-28): a following whose payback is years, not decades.
+        team.followers = 400_000
         load(save)
         const html = text(renderToStaticMarkup(<FinancesPage />))
         const m = html.match(/Level 2 adds about \$([\d,]+)\/wk with its new line on sale: it pays for itself in ([\d.]+)y\./)
@@ -65,6 +67,26 @@ describe('/finances page panels', () => {
         // $50,000 at a few dollars a week: decades, not weeks.
         expect(Number(m![2])).toBeCloseTo(Math.ceil(50_000 / gain) / 52, 1)
         expect(renderToStaticMarkup(<FinancesPage />)).toMatch(/text-caution[^"]*">Level 2 adds about/)
+    })
+
+    test('MARKET-06 (2026-11-28): a payback of decades reads as "adds almost nothing", with the weekly gain', () => {
+        const { save } = careerSave()
+        load(save)
+        const html = text(renderToStaticMarkup(<FinancesPage />))
+        expect(html).toMatch(/Level 2 adds almost nothing at your current following \(about \$\d+\/wk\)\./)
+        expect(html).not.toMatch(/pays for itself in/)
+    })
+
+    test('MARKET-05 (2026-11-28): the upgrade button opens a confirmation instead of spending at once', () => {
+        const { save, team } = careerSave()
+        team.budget = 57_505
+        load(save)
+        const spend = jest.spyOn(useGameStore.getState(), 'upgradeMerchStore')
+        const html = renderToStaticMarkup(<FinancesPage />)
+        // The trigger is an alert-dialog trigger (Radix), not a direct click handler.
+        const button = html.split('<button').find(b => b.includes('Upgrade to level 2'))!
+        expect(button).toContain('aria-haspopup="dialog"')
+        expect(spend).not.toHaveBeenCalled()
     })
 
     test('MARKET-26: staff payroll rows have the player row height, a portrait and a link to /staff', () => {

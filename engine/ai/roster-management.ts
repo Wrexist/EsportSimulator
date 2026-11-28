@@ -141,6 +141,10 @@ export function commitFreeAgentSigning(team: TeamSaveData, save: GameSave, targe
     // contain this player.
     if (team.rosterIds.includes(target.id)) return
     team.rosterIds.push(target.id)
+    // MARKET-11: the club signed him for his specialist role, as the manager's
+    // signings are (transfer-contract-slice): the role reconciler keeps it
+    // instead of turning a Star AWPer into a Rifler behind the incumbent.
+    if (target.role && target.role !== "RIFLER") target.roleLocked = true
     applyRosterChangePenalty(team, save.currentWeek, 1)
 
     // Free agency has no transfer fee, exactly as in the human signing flow.

@@ -89,6 +89,8 @@ const RULES: Rule[] = [
     [/^Signing Bonus: (.+)$/, m => t("svd.p.signingBonus", { name: m[1] })],
     [/^Transfer Received: (.+)$/, m => t("svd.p.transferReceived", { name: m[1] })],
     [/^Sell-on owed: (.+)$/, m => t("svd.p.sellOnOwed", { name: m[1] })],
+    // I18N-06 (2026-11-28): another club paid a release clause (engine/ai/transfer-market.ts).
+    [/^Release clause: (.+)$/, m => t("svd.p.releaseClause", { name: m[1] })],
     [/^Sell-on: (.+)$/, m => t("svd.p.sellOn", { name: m[1] })],
     [/^Contract settlement: (.+) \((\d+) weeks\)$/, m => t("svd.p.settlement", { name: m[1], weeks: m[2] })],
     [/^Specialist treatment for (.+)$/, m => t("svd.p.treatment", { name: m[1] })],
@@ -258,12 +260,18 @@ function segment(s: string): string {
     return stageName(text)
 }
 
-/** The stored English label in the active language (unchanged in English). */
+/**
+ * The stored English label in the active language. MARKET-13 (2026-11-28):
+ * English runs the same table, so old engine wording ("Transfer Fee: X",
+ * "Hired X (scout) - Sign-on Fee") reads as the polished English keys do;
+ * text no entry or pattern knows stays as stored.
+ */
 export function storedText(s: string | null | undefined): string {
     if (!s) return s ?? ""
-    if (getLocale() === "en") return s
     const live = liveTextRef(s)
     if (live) return tRef(live)
+    // English keeps a segment exactly as stored (spacing included) unless an entry or pattern rewords it.
+    if (getLocale() === "en") return s.split(" · ").map(part => { const out = segment(part); return out === part.trim() ? part : out }).join(" · ")
     return s.split(" · ").map(segment).join(" · ")
 }
 
