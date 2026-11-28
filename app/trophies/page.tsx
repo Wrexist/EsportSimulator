@@ -86,14 +86,27 @@ export default function TrophyRoomPage() {
     }, [team?.trophies, players, startDate, tournaments, draftCup])
 
     // The cabinet: every title on the calendar, gold only where you've won it.
+    // MODES-04 (audit 28): a Draft Cup run can win one title only, its cup: the cabinet is that one card.
     const cabinet = useMemo(() => {
+        if (draftCup) {
+            const cupTier = tournaments.find(t => t.id === draftCup.tournamentId)?.tier ?? "C_TIER"
+            return [{
+                id: draftCup.tournamentId,
+                name: draftCup.weekly ? tr("wch.title") : tr("dc.title"),
+                tier: cupTier as string,
+                tierText: tr(`dc.diff.${draftCup.difficulty}`),
+                logo: undefined as string | undefined,
+                art: trophyArtFor(trophyArtKind({ tournamentId: draftCup.tournamentId, tier: cupTier })),
+                won: (team?.trophies ?? []).filter(x => x.tournamentId === draftCup.tournamentId).length,
+            }]
+        }
         const wins = new Map<string, number>()
         for (const t of titles) if (t.calId) wins.set(t.calId, (wins.get(t.calId) ?? 0) + 1)
         return FULL_TOURNAMENT_CALENDAR
             .filter(c => c.tier !== "QUALIFIER")
-            .map(c => ({ id: c.id, name: displayName(c.name), tier: c.tier as string, logo: c.logoPath, art: trophyArtFor(trophyKindForTournament(c.tier, { major: isMajorTournament(c.id) })), won: wins.get(c.id) ?? 0 }))
+            .map(c => ({ id: c.id, name: displayName(c.name), tier: c.tier as string, tierText: tierLabel(c.tier), logo: c.logoPath as string | undefined, art: trophyArtFor(trophyKindForTournament(c.tier, { major: isMajorTournament(c.id) })), won: wins.get(c.id) ?? 0 }))
             .sort((a, b) => TIER_ORDER.indexOf(a.tier as typeof TIER_ORDER[number]) - TIER_ORDER.indexOf(b.tier as typeof TIER_ORDER[number]) || b.won - a.won)
-    }, [titles])
+    }, [titles, draftCup, tournaments, team?.trophies])
 
     const stats = useMemo(() => {
         const teamMap = new Map(teams.map(t => [t.id, t]))
@@ -155,7 +168,7 @@ export default function TrophyRoomPage() {
             <ScreenHeader
                 eyebrow={tr("hof.eyebrow", { season })}
                 title={tr("tro.title")}
-                subtitle={tr("tro.subtitle", { club: team?.name ?? tr("tro.yourClub") })}
+                subtitle={draftCup ? undefined : tr("tro.subtitle", { club: team?.name ?? tr("tro.yourClub") })}
                 leading={team ? (
                     <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
                         <TeamLogoDisplay team={team} size={52} />
@@ -187,7 +200,7 @@ export default function TrophyRoomPage() {
                             <p className={cn("mt-2 line-clamp-2 min-h-[2.5em] text-xs font-semibold leading-tight", c.won > 0 ? "text-ink-1" : "text-ink-3")}>{c.name}</p>
                             <p className="mt-1 flex items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-ink-3">
                                 {c.logo && <span className="relative h-3.5 w-3.5 shrink-0"><Image src={c.logo} alt="" fill sizes="14px" className="object-contain" /></span>}
-                                {tierLabel(c.tier)}
+                                {c.tierText}
                             </p>
                             <p className={cn("mt-1.5 text-xs font-semibold tabular-nums", c.won > 0 ? "text-gold" : "text-ink-3")}>{c.won > 0 ? tr("tro.wonTimes", { n: c.won }) : tr("tro.notWon")}</p>
                         </div>

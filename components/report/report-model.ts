@@ -145,7 +145,12 @@ export function moneyLines(report: WeekReport): { income: MoneyLine[]; expenses:
 
 export interface TeamRow { label: string; change: string; cause: string; tone: Tone }
 
-export function teamRows(report: WeekReport): TeamRow[] {
+/** Which club figures a report shows (WeekReportView's useReportMode): a club career, a pro career or a Draft Cup run. */
+export type ReportMode = "club" | "pro" | "cup"
+/** MODES-02 (audit 28): the modes whose report leaves out the board (a cup run has none). */
+const NO_BOARD_MODES: ReadonlySet<ReportMode> = new Set(["cup"])
+
+export function teamRows(report: WeekReport, mode: ReportMode = "club"): TeamRow[] {
     const club = report.changes.filter(e => e.subjectId === report.teamId && e.kind !== "money")
     const rows: TeamRow[] = []
     const group = (kind: string, label: string) => club.filter(e => e.kind === kind && e.label === label)
@@ -161,6 +166,7 @@ export function teamRows(report: WeekReport): TeamRow[] {
         rows.push({ label: t("svd.elo"), change: Math.abs(net) < 0.5 ? "±0" : signedDelta(Math.round(net)), cause: causeParts(elo, elo.length > 1), tone: toneOf("elo", net) })
     }
     for (const [kind, label, key] of [["board", "Board confidence", "svd.boardConfidence"], ["chemistry", "Chemistry", "svd.chemistry"], ["reputation", "Reputation", "svd.reputation"]] as const) {
+        if (kind === "board" && NO_BOARD_MODES.has(mode)) continue
         const list = group(kind, label)
         if (!list.length) continue
         const net = list.reduce((s, e) => s + e.delta, 0)

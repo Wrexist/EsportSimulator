@@ -28,6 +28,9 @@ const FOLLOWER_TIERS = [100_000, 500_000, 1_000_000]
 const STREAK_TIERS = [3, 5, 10]
 
 export function checkMilestones(save: GameSave, firedIds: Set<string>): MilestoneHit[] {
+    // MODES-03 (audit 28): a Draft Cup or Weekly Challenge run is a new save each time, not a
+    // career: its wins and its cup are not "your first win" or "your first trophy".
+    if (save.draftCup) return []
     const team = save.teams.find(t => t.id === save.playerTeamId)
     if (!team) return []
 

@@ -12,7 +12,7 @@ import { Activity, AlertTriangle, FileWarning, Wallet } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { WeekReport } from "@/lib/week-report"
 import { FormGuide } from "@/src/components/ui/FixtureBanner"
-import { formatMoney, moneyLines, playerGroups, resultsLabel, teamRows, unansweredRows, warningText, type Tone } from "./report-model"
+import { formatMoney, moneyLines, playerGroups, resultsLabel, teamRows, unansweredRows, warningText, type ReportMode, type Tone } from "./report-model"
 import { t, tn } from "@/lib/i18n"
 import { weekLabelShort } from "@/lib/season-week"
 import { useGameStore } from "@/store/game-store"
@@ -22,7 +22,7 @@ import { useGameStore } from "@/store/game-store"
  * money, world rank or board to speak of; in a pro career the staff run the
  * money and the board judges them, not the player.
  */
-function useReportMode(): "club" | "pro" | "cup" {
+export function useReportMode(): ReportMode {
     return useGameStore(s => s.draftCup ? "cup" : s.proCareer && s.proCareer.retiredWeek == null ? "pro" : "club")
 }
 const KPI_COLUMNS: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5" }
@@ -84,9 +84,9 @@ export function WeekReportKpis({ report }: { report: WeekReport }) {
 export function WeekReportView({ report }: { report: WeekReport }) {
     const players = playerGroups(report)
     const money = moneyLines(report)
-    const team = teamRows(report)
-    const unanswered = unansweredRows(report)
     const mode = useReportMode()
+    const team = teamRows(report, mode)
+    const unanswered = unansweredRows(report)
     const [showAllRows, setShowAllRows] = useState(readShowAllRows)
     const hiddenRows = players.reduce((n, g) => n + g.rows.length - 1, 0)
     const setRows = (all: boolean) => { setShowAllRows(all); writeShowAllRows(all) }

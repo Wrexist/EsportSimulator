@@ -67,6 +67,9 @@ export default function MatchResultPage() {
     const [match, setMatch] = useState<CompletedMatchSaveData | null>(null)
     // NEWPLAYER-12: this match was the club's first official win (recorded with the result).
     const firstWin = useGameStore(state => state.eventsLog.some(e => e.id === FIRST_WIN_MILESTONE && (e.data as { matchId?: string } | undefined)?.matchId === id))
+    // NEWPLAYER-13 / MATCHDAY-07 / MODES-02 (audit 28): a Draft Cup or Weekly Challenge side has no
+    // world ranking and no money; the run score is what counts.
+    const inCup = useGameStore(state => !!state.draftCup)
     const [activeTab, setActiveTab] = useState<"overview" | "analysis">("overview")
     const [selectedMapIndex, setSelectedMapIndex] = useState(0)
     const confettiTriggered = useRef(false)
@@ -409,7 +412,9 @@ export default function MatchResultPage() {
             <div className="min-w-0">
                 <p className={cn("line-clamp-2 font-display text-[28px] font-bold uppercase leading-none [overflow-wrap:anywhere] xl:text-[36px]", won ? "text-ink-1" : "text-ink-2")} title={team?.name}><TeamLink id={team?.id}>{team?.name}</TeamLink></p>
                 <p className={cn("mt-2 flex items-center gap-2 text-sm text-ink-3", align === "right" && "justify-end")}>
-                    {t("intro.world")} <span className="font-semibold tabular-nums text-ink-2">#{team?.worldRanking || "—"}</span>
+                    {inCup && team?.id === playerTeamId
+                        ? t("home.draftedSide")
+                        : <>{t("intro.world")} <span className="font-semibold tabular-nums text-ink-2">#{team?.worldRanking || "—"}</span></>}
                     {isPlayerMatch && <span className="text-xs uppercase tracking-[0.06em]">· {team?.id === match.homeTeamId ? t("result.home") : t("result.away")}</span>}
                 </p>
             </div>
@@ -531,6 +536,8 @@ export default function MatchResultPage() {
                                 {/* NEWPLAYER-18: the same words as the rest of the game; a scrim says it counts for nothing. */}
                                 {match.tournamentId === "SCRIM" ? (
                                     <div className="px-4 py-2.5 text-ink-3" data-testid="practice-no-ranking">{t("result.practiceNoRanking")}</div>
+                                ) : inCup ? (
+                                    <div className="px-4 py-2.5 text-ink-3" data-testid="cup-no-ranking">{t("result.cupNoRanking")}</div>
                                 ) : (
                                     <>
                                         <div className="flex items-center justify-between px-4 py-2.5">
@@ -550,7 +557,7 @@ export default function MatchResultPage() {
                                     <dt className="text-ink-3">{t("result.playerXp")}</dt>
                                     <dd className="font-semibold tabular-nums text-ink-1">+{xpEarned.toLocaleString(intlLocale())}</dd>
                                 </div>
-                                <div className="px-4 py-2.5">
+                                {!inCup && <div className="px-4 py-2.5">
                                     <div className="flex items-center justify-between">
                                         <dt className="text-ink-3">{t("result.money")}</dt>
                                         <dd className={cn("font-semibold tabular-nums", moneyNet > 0 ? "text-positive" : moneyNet < 0 ? "text-ink-1" : "text-ink-3")}>
@@ -569,7 +576,7 @@ export default function MatchResultPage() {
                                     )}
                                     {/* Prize money only exists for a league or an event; a scrim or friendly pays none (MATCHDAY-10). */}
                                     {moneyLines.length === 0 && <p className="mt-1 text-xs text-ink-3">{t("result.noMoney")}{leagueStage ? ` ${t("result.prizeLeague")}` : isTournament ? ` ${t("result.prizeEvent")}` : ""}</p>}
-                                </div>
+                                </div>}
                             </dl>
                         </Panel>
                     )}

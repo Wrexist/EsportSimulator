@@ -625,7 +625,8 @@ export default function Page() {
         <aside className="min-w-0 space-y-4 xl:col-start-2 xl:row-start-2">
           <DemoTour />
           <ActionCenter />
-          <StorylinesPanel />
+          {/* MODES-05 (audit 28): no storyline starts in a cup run. */}
+          {!draftCup && <StorylinesPanel />}
           <LastWeekPanel />
           <Panel title={t("home.news")} padded={false} className="xl:hidden">
             <div className="max-h-[420px] overflow-y-auto">

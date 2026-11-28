@@ -1,4 +1,4 @@
-import { checkMilestones } from "@/engine/milestone-checker"
+import { checkMilestones, firstWinMilestone } from "@/engine/milestone-checker"
 import type { GameSave } from "@/engine/save-types"
 
 function win(week: number, tournamentId = "league_eu") {
@@ -63,5 +63,11 @@ describe("milestone checker", () => {
 
     it("returns nothing for a team with no progress", () => {
         expect(checkMilestones(makeSave(), new Set())).toHaveLength(0)
+    })
+
+    it("MODES-03 (audit 28): a Draft Cup or Weekly Challenge run records no career milestones", () => {
+        const cup = { ...makeSave({ matches: [win(1), win(2), win(3)], trophies: 1 }), draftCup: { teamId: "t1" } } as unknown as GameSave
+        expect(checkMilestones(cup, new Set())).toHaveLength(0)
+        expect(firstWinMilestone(cup, new Set())).toBeNull()
     })
 })
