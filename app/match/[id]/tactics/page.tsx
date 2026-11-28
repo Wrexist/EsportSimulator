@@ -44,7 +44,7 @@ import { PlaybookEditor } from "@/components/tactics/PlaybookEditor"
 import { COUNTER_EFFECT, counterSite, sanitizeHabitState, teamHabits } from "@/engine/match/habits"
 import { formatDecimal, formatPercent, intlLocale, t, tn } from "@/lib/i18n"
 import { Trans } from "@/lib/trans"
-import { stageName } from "@/lib/display-names"
+import { bracketRoundOf, stageName } from "@/lib/display-names"
 import { instanceName, instanceSeason, matchEventName } from "@/lib/tournament-instances"
 import { FirstVisitTip, SCREEN_TIPS } from "@/components/ui/FirstVisitTip"
 import { autoVetoMaps } from "@/lib/auto-veto"
@@ -614,7 +614,9 @@ export default function TacticalHQPage() {
         const dest = getTournamentById(tournamentDef.qualifierFor)
         if (!dest) return null
         const k = Math.min(tournamentDef.qualifierSlots || ((tournamentDef.slots || 16) <= 8 ? 2 : 4), Math.max(1, dest.slots || 1))
-        const teamsInStage = 2 * liveTournament.playoffBracket.filter(m => m.stage === match.stage).length
+        // Stages are stored per match ("Round of 16 Match 1"): count the whole round (NEWPLAYER-07).
+        const round = bracketRoundOf(match.stage)
+        const teamsInStage = 2 * liveTournament.playoffBracket.filter(m => bracketRoundOf(m.stage) === round).length
         const wins = Math.log2(teamsInStage / k)
         if (!Number.isInteger(wins) || wins < 1) return null
         return tn("prep.qualPath", wins, { event: instanceName(dest, instanceSeason(liveTournament), gameStartDate), k })
