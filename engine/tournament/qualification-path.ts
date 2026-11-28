@@ -82,6 +82,19 @@ export function rankedInvitees(def: TournamentDefinition, teams: Pick<TeamSaveDa
         .map(t => t.id)
 }
 
+/**
+ * An event no qualifier feeds whose places past its invites go by world
+ * ranking ("Invites + ranking" / "World ranking": the Showdowns, CCX Online
+ * Finals). There is no sign-up: the managed club gets its place as an invite.
+ */
+export function hasRankingPlaces(def: TournamentDefinition): boolean {
+    return def.entryType === "QUALIFIER" && !def.qualifierFor && def.slots > (def.inviteSlots ?? 0)
+        && !FULL_TOURNAMENT_CALENDAR.some(d => d.qualifierFor === def.id)
+}
+
+/** `qualifiedVia` of the managed club's ranking place in such an event (COMP-01). */
+export const RANKING_PLACE = "Ranking place"
+
 /** Has this event instance handed out its ranked invites yet? */
 export function invitesIssued(rows: QualificationStatus[], instanceId: string): boolean {
     return rows.some(q => q.qualifiedVia === "Direct Invite" && q.status !== "REGISTERED" && isQualificationForTournament(q, instanceId))
@@ -251,12 +264,55 @@ export function entryPathText(
         })
         .sort((a, b) => a.startWeek - b.startWeek || a.id.localeCompare(b.id))[0]
     if (open) return { key: "tm.path.qualify", params: { event: eventName(open), week: open.startWeek } }
+    // The places past the invites go by ranking, as an invite (COMP-01).
+    if (hasRankingPlaces(def)) {
+        return weekInSeason < def.startWeek && earnsRankingPlace(save, def, season, team.id)
+            ? { key: "tm.path.invite", params: { week: Math.max(weekInSeason, def.startWeek - inviteLeadWeeks(def)), n: def.slots } }
+            : { key: "tm.path.rank", params: { n: def.slots, rank: team.worldRanking ?? 999 } }
+    }
     if (hasRankedInvites(def)) {
         return invitesIssued(rows, instanceId)
             ? { key: "tm.path.invited", params: { n: def.inviteSlots ?? 0 } }
             : { key: "tm.path.rank", params: { n: def.inviteSlots ?? 0, rank: team.worldRanking ?? 999 } }
     }
     return null
+}
+
+/**
+ * Does the club's world ranking earn it one of this event's ranking places
+ * (COMP-01)? A club in the world top `slots` always does; otherwise the same
+ * order the field fill uses for computer clubs when the event starts
+ * (event-field.ts): clubs with no other event in its weeks first, each group
+ * by ranking, for the places the invites and entries leave. False once the
+ * club has any entry for the instance (in, invited or declined).
+ */
+export function earnsRankingPlace(
+    save: Pick<GameSave, "tournamentQualifications" | "teams" | "tournaments">,
+    def: TournamentDefinition,
+    season: number,
+    teamId: string,
+): boolean {
+    if (!hasRankingPlaces(def)) return false
+    const team = save.teams.find(t => t.id === teamId)
+    if (!team) return false
+    const instanceId = buildInstanceId(def.id, season)
+    const rows = save.tournamentQualifications ?? []
+    if (rows.some(q => q.teamId === teamId && isQualificationForTournament(q, instanceId))) return false
+    const rank = (t: Pick<TeamSaveData, "worldRanking">) => t.worldRanking ?? 999
+    if (rank(team) <= def.slots) return true
+    const taken = new Set(rows.filter(q => ENTERED.has(q.status) && isQualificationForTournament(q, instanceId)).map(q => q.teamId))
+    if (hasRankedInvites(def) && !invitesIssued(rows, instanceId)) for (const id of rankedInvitees(def, save.teams)) taken.add(id)
+    const places = def.slots - taken.size
+    if (places <= 0) return false
+    const instance = save.tournaments.find(t => t.id === instanceId)
+    const from = instance?.startWeek ?? (season - 1) * 52 + def.startWeek, to = from + Math.max(1, def.duration) - 1
+    const windows = clubEventWindows(save)
+    const busy = (id: string) => Number(clashes(windows.get(id), instanceId, from, to))
+    return save.teams
+        .filter(t => !taken.has(t.id))
+        .sort((a, b) => busy(a.id) - busy(b.id) || rank(a) - rank(b) || a.id.localeCompare(b.id))
+        .slice(0, places)
+        .some(t => t.id === teamId)
 }
 
 /** May the club still pull out of this event: entered, not through a qualifier, and not started? */
@@ -305,7 +361,7 @@ export function withdrawFromEvent(save: GameSave, teamId: string, instanceId: st
     if (!canWithdraw(save, teamId, instanceId)) return false
     save.tournamentQualifications = save.tournamentQualifications.flatMap(q => {
         if (q.teamId !== teamId || !ENTERED.has(q.status) || !isQualificationForTournament(q, instanceId)) return [q]
-        return q.qualifiedVia === "Direct Invite" ? [{ ...q, status: "ELIMINATED" as const, qualifiedVia: DECLINED_INVITE }] : []
+        return q.qualifiedVia === "Direct Invite" || q.qualifiedVia === RANKING_PLACE ? [{ ...q, status: "ELIMINATED" as const, qualifiedVia: DECLINED_INVITE }] : []
     })
     const instance = save.tournaments.find(t => t.id === instanceId)
     if (instance) instance.teamIds = instance.teamIds.filter(id => id !== teamId)
