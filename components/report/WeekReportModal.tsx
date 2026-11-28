@@ -71,7 +71,8 @@ export function WeekReportModal() {
     const weekInSeason = ((Math.max(1, report.week) - 1) % 52) + 1
     // The stop belongs to the run that just ended, shown on the latest report only.
     const showStop = !!stop && index === 0 && stop.kind !== "cancelled"
-    const runWeeks = index === 0 ? stop?.weeksPlayed ?? 0 : 0
+    // Only on the report the run ended with (a later manual advance makes a newer one).
+    const runWeeks = index === 0 && stop && report.week === stop.week - 1 ? stop.weeksPlayed ?? 0 : 0
 
     return (
         <div
