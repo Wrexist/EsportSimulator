@@ -232,6 +232,8 @@ export default function TournamentDetailPage() {
     })))
 
     const gameStartDate = useGameStore(state => state.gameStartDate)
+    // SMOKEC-05: an older event's prizes as booked.
+    const financeLedger = useGameStore(state => state.financeLedger)
     const getDateForWeek = useGameStore(state => state.getDateForWeek)
     const rawId = (Array.isArray(id) ? id[0] : id) || ""
 
@@ -329,6 +331,9 @@ export default function TournamentDetailPage() {
         : null
     const entryBlockText = entryBlock ? t(entryBlock.key, entryBlock.params.region !== undefined ? { region: eventRegionName(entryBlock.params.region) } : entryBlock.params) : null
     const canRegister = !!eligibility?.canRegister && !entryBlock
+    // SMOKEC-04: an invite the club turned down (Withdraw) reads as that in the Entry panel.
+    const declinedInvite = !!playerTeamId && !!displayTournament && (tournamentQualifications ?? []).some(q =>
+        q.teamId === playerTeamId && q.qualifiedVia === DECLINED_INVITE && isQualificationForTournament(q, displayTournament.id, currentWeek))
 
     const pathToEvent = useMemo<PathTimelineNode[]>(() => {
         if (!definition) return []
@@ -657,7 +662,7 @@ export default function TournamentDetailPage() {
                                 // ("5–8"); the prize column still shows what each was paid.
                                 const standings: { team: any, place: number, tiedFrom?: number, tiedThrough?: number }[] = []
                                 // As the event paid out (COMP-02); an older save's event is recounted.
-                                const paid = tournament ? paidPlacements({ teams }, tournament) : []
+                                const paid = tournament ? paidPlacements({ teams, financeLedger }, tournament) : []
                                 if (displayTournament?.format !== "league") {
                                     const placements = paid
                                     placements.forEach(p => {
@@ -742,7 +747,9 @@ export default function TournamentDetailPage() {
                             {/* Registration */}
                             {tournament && !isStarted && !isRegistered && (
                                 <Panel title={t("tm.col.entry")}>
-                                    {canRegister ? (
+                                    {declinedInvite ? (
+                                        <p className="text-sm text-ink-2">{t("tm.block.declined", { event: definition ? instanceName(definition, displaySeason, gameStartDate) : displayTournament.name })}</p>
+                                    ) : canRegister ? (
                                         <p className="text-sm text-ink-2">{t("tm.canEnter", { week: weekNumberText(startWeek, currentWeek) })}</p>
                                     ) : entryBlockText ? (
                                         <p className="text-sm text-ink-2">{entryBlockText}</p>

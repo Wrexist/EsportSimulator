@@ -200,9 +200,10 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         seriesId: "draft_cup",
         instanceId: tournamentId,
         seasonNumber: 1,
-        // Also on a Weekly Challenge run: the cup is a Draft Cup, the week is the mode.
-        name: "Draft Cup",
-        shortName: "Draft Cup",
+        // SMOKEB-01: named by its mode (English, like every saved event name).
+        // Screens show it in the reader's language through cupDisplayName (lib/weekly-text.ts).
+        name: setup.weekly ? "Weekly Challenge" : "Draft Cup",
+        shortName: setup.weekly ? "Weekly Challenge" : "Draft Cup",
         tier: "C_TIER",
         region: "INTERNATIONAL",
         teamIds: [],

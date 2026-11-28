@@ -18,6 +18,7 @@ import { Panel } from "@/src/components/ui/Panel"
 import { RatingChip } from "@/src/components/ui/RatingChip"
 import { leagueStageLabel } from "@/components/league/league-view"
 import { stageName } from "@/lib/display-names"
+import { cupDisplayName } from "@/lib/weekly-text"
 import { Trans } from "@/lib/trans"
 import { matchFatigue } from "./week-preview"
 
@@ -86,7 +87,7 @@ export function WeekFixtures() {
         const league = leagueStageLabel(m)
         if (league) return league
         const tour = s.tournaments.find(x => x.id === m.tournamentId)
-        return [tour?.shortName || tour?.name || t("common.match"), m.stage ? stageName(m.stage) : null].filter(Boolean).join(" · ")
+        return [tour ? cupDisplayName(tour.id, tour.shortName || tour.name) || t("common.match") : t("common.match"), m.stage ? stageName(m.stage) : null].filter(Boolean).join(" · ")
     }
     const when = (m: MatchRow) => formatGameCalendarDate(gameCalendarDate(s.gameStartDate, m.week, m.day ?? 6), { weekday: "short", month: "short", day: "numeric" })
 

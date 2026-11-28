@@ -18,18 +18,21 @@ import { LegacyGoalsPanel } from "@/components/career/LegacyGoalsPanel"
 import { ClubTimelinePanel, ReputationPanel, stintTitles } from "@/components/career/ManagerRecord"
 import { ProCareerPanel } from "@/components/pro/ProCareerPanel"
 import { ManagerProgression } from "@/engine/manager-progression"
-import type { SaveSlotMetadata } from "@/engine/save-types"
+import type { GameEventSaveData, SaveSlotMetadata } from "@/engine/save-types"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
-import { stripEmoji } from "@/components/inbox/inbox-model"
+import { getEventSubject, stripEmoji, type InboxContext } from "@/components/inbox/inbox-model"
 import { formatCurrency } from "@/lib/utils-extended"
 import { t, tn, intlLocale, isTextRef, tRef } from "@/lib/i18n"
 import { storedText } from "@/lib/stored-text"
 import { DIGEST_TYPE, digestItems } from "@/lib/inbox-digest"
 import { weekNumberText, weekOfSeason } from "@/lib/season-week"
 
-/** A log row in the active language: the saved translation key first (as the inbox reads it), else the stored English through stored-text. */
-function eventText(event: { type: string; data?: unknown }): string {
+/**
+ * A log row in the active language: the saved translation key first (as the inbox reads it), else the stored English through stored-text,
+ * else the inbox's subject line for it (SMOKEC-07). Empty when there is nothing to say: such a row is left out.
+ */
+function eventText(event: GameEventSaveData, ctx: InboxContext): string {
     const d = (event.data ?? {}) as Record<string, unknown>
     // The weekly round-up is named as in the inbox (I18N-04), not by its stored English title.
     if (event.type === DIGEST_TYPE) return tn("ib.subj.digest", digestItems(event as Parameters<typeof digestItems>[0]).length)
@@ -37,7 +40,8 @@ function eventText(event: { type: string; data?: unknown }): string {
     const text = isTextRef(d.messageRef) ? tRef(d.messageRef) : isTextRef(d.titleRef) ? tRef(d.titleRef) : typeof stored === "string" ? storedText(stored) : ""
     // Same plain-text rule as the inbox: no emoji headings in UI text.
     if (text.trim()) return stripEmoji(text).replace(/\s+/g, " ").trim()
-    return t("ib.subj.notification")
+    const subject = getEventSubject(event, ctx)
+    return subject === t("ib.subj.notification") ? "" : subject
 }
 
 export default function CareerPage() {
@@ -83,7 +87,22 @@ export default function CareerPage() {
         const t = stintTitles(stint, teams.find(team => team.id === stint.teamId))
         return { titles: sum.titles + t.titles, majors: sum.majors + t.majors }
     }, { titles: 0, majors: 0 }), [managerDetails?.stints, teams])
-    const log = useMemo(() => eventsLog.slice(0, 16), [eventsLog])
+    // SMOKEC-07: rows with no text are left out, and a pro career has no manager levels.
+    const log = useMemo(() => {
+        const ctx: InboxContext = {
+            currentWeek, playerTeamId: playerTeamId ?? null,
+            rosterIds: new Set(teams.find(tm => tm.id === playerTeamId)?.rosterIds ?? []),
+            playerName: id => useGameStore.getState().players.find(p => p.id === id)?.nickname,
+        }
+        const rows: { e: GameEventSaveData; text: string }[] = []
+        for (const e of eventsLog) {
+            if (rows.length >= 16) break
+            if (proActive && e.type === "MANAGER_LEVEL_UP") continue
+            const text = eventText(e, ctx)
+            if (text) rows.push({ e, text })
+        }
+        return rows
+    }, [eventsLog, proActive, currentWeek, playerTeamId, teams])
 
     const loadSaves = useCallback(async () => {
         setLoadingSaves(true)
@@ -169,11 +188,11 @@ export default function CareerPage() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {log.map(e => (
+                                    {log.map(({ e, text }) => (
                                         <tr key={e.id} data-slot="table-row" className="border-b border-line">
                                             <td className="py-2 pl-4 align-top text-sm tabular-nums text-ink-3">{weekNumberText(e.week, currentWeek)}</td>
                                             <td className={cn("py-2 pr-4 text-sm", e.type === "TOURNAMENT_WIN" ? "text-gold" : "text-ink-1")}>
-                                                <span className="line-clamp-2" title={eventText(e)}>{eventText(e)}</span>
+                                                <span className="line-clamp-2" title={text}>{text}</span>
                                             </td>
                                         </tr>
                                     ))}

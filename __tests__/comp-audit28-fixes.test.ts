@@ -43,7 +43,8 @@ describe("COMP-01: the managed club gets the ranking places it earns", () => {
 
     test("world #5 is invited to a Showdown (4 invites + 8 ranking places) and plays it; it is never entered silently", () => {
         const s = world(1, 5)
-        expect(entryPathText(s, s.teams[4], def("blast_spring_showdown"), 1, 1, d => d.name)).toEqual({ key: "tm.path.invite", params: { week: 1, n: 12 } })
+        // SMOKEC-09: in week 1 the invite comes with the tick into week 2.
+        expect(entryPathText(s, s.teams[4], def("blast_spring_showdown"), 1, 1, d => d.name)).toEqual({ key: "tm.path.invite", params: { week: 2, n: 12 } })
         tick(s)
         expect(mine(s, "blast_spring_showdown_s1")).toMatchObject({ status: "QUALIFIED", qualifiedVia: RANKING_PLACE })
         const invite = s.eventsLog.find(e => e.id === "invite_notif_blast_spring_showdown_s1")!

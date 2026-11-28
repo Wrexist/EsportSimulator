@@ -19,6 +19,12 @@ export function choiceText(ref: TextRef): { text: string; ref: TextRef } {
     return { text: tRefEn(ref), ref }
 }
 
+/** SMOKEB-01: a cup run's own cup (Draft Cup or Weekly Challenge) as a translatable value; undefined for any other event. */
+export function cupRunRef(tournament: { id: string; name: string } | undefined): TextRef | undefined {
+    if (!tournament?.id.startsWith("draft_cup_")) return undefined
+    return { key: tournament.name === "Weekly Challenge" ? "wch.title" : "dc.title" }
+}
+
 const REGION_ID: Record<string, string> = { Europe: "EUROPE", CIS: "CIS", Americas: "AMERICAS", "Asia-Pacific": "ASIA_PACIFIC" }
 /** A stored division name ("Europe Division 2") as a translatable value; anything else as stored. */
 export function divisionRef(name: string): TextRef | string {

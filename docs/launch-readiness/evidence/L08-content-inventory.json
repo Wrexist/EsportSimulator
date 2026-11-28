@@ -92008,8 +92008,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "cce59089388565ca63f15c37c1cf7d3f53b875bc262d8dfa31c2ac367186628f",
-      "bytes": 449207,
+      "sha256": "844a82294125728abbb50432faeb58f6293c0f4849287b1e7958b2f54664bb4d",
+      "bytes": 449201,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92209,13 +92209,18 @@
           "date": "2026-11-28",
           "previousSha256": "ef33f685e294d40e0ad2053d7f771611ed8434ac8c40539f6aa84e79ce18fbb2",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "cce59089388565ca63f15c37c1cf7d3f53b875bc262d8dfa31c2ac367186628f",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "c02c1967e0a0d4dd9ef1a3a2e831d49ca11d7e7006bc8ada6127851b7c2eae07",
-      "bytes": 472716,
+      "sha256": "3ac8857d541907ee4bd8ddcf693eb3765fe040f391b6b8e82e69522575aa2e7e",
+      "bytes": 472718,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92410,12 +92415,17 @@
           "date": "2026-11-28",
           "previousSha256": "34592e1cdff5474776cfda0a5226a0dfaebbf519c4acd46ec14480bc952f9e02",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c02c1967e0a0d4dd9ef1a3a2e831d49ca11d7e7006bc8ada6127851b7c2eae07",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "afe831fe5e96b5c6ce8411f0c341bdce0c63a3c00941a46d961e130280dd314b",
+      "sha256": "921f4a29d358994483c12fbf4f0caceaf96608cf8ea9dcc2a75c57c698b08d1d",
       "bytes": 482324,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
@@ -92611,13 +92621,18 @@
           "date": "2026-11-28",
           "previousSha256": "d14e9fd4dc8b32d777cc8511dfc8d126cdf4b8e799ec3ccbd289a3654e99f6d8",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "afe831fe5e96b5c6ce8411f0c341bdce0c63a3c00941a46d961e130280dd314b",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "f7f905e1dc5ae177863bb13c4e0a6e6f73e378f2e54410d18cd6c200d75e1e1c",
-      "bytes": 481031,
+      "sha256": "bdcf5376146622c0252ca01d655b28669e84d47da7bd679ec9fd94ebe143bb3d",
+      "bytes": 481034,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92807,13 +92822,18 @@
           "date": "2026-11-28",
           "previousSha256": "da4b90cd2067c45758e8985a9888c28b0763b83eb6a57bb569f7cde666fab418",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "f7f905e1dc5ae177863bb13c4e0a6e6f73e378f2e54410d18cd6c200d75e1e1c",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "38aded9f49efab04abca63fca479083158fc7e2fca9c92be28af619c1549f3c5",
-      "bytes": 466187,
+      "sha256": "3265d6474e58eebead1167ba49d77b44c0aa6cff71e2ed8e7731ebfc944753ce",
+      "bytes": 466188,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93003,13 +93023,18 @@
           "date": "2026-11-28",
           "previousSha256": "fb358e3ded9ddb7b3d60b0e20e31c4bafb2f53f9943e238c1cd2640b62893082",
           "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "38aded9f49efab04abca63fca479083158fc7e2fca9c92be28af619c1549f3c5",
+          "change": "Smoke fixes 2026-11-28"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "420da6b3d959ab6be84bb5e99575d6a701c9ad262f19bce754d1f6dee0fae071",
-      "bytes": 658810,
+      "sha256": "c0a436680da50c8fedda9bc882a948c2f6570c2ecc27a73a6e32af2f83a535a4",
+      "bytes": 658820,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93198,6 +93223,11 @@
         {
           "date": "2026-11-28",
           "previousSha256": "725e73f7f7c5528a58d0308d7ebec2225a609eef2ea2c64aeb639430e5c2a77e",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "420da6b3d959ab6be84bb5e99575d6a701c9ad262f19bce754d1f6dee0fae071",
           "change": "Smoke fixes 2026-11-28"
         }
       ]

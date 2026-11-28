@@ -5084,7 +5084,7 @@
  "story.outcome.SETTLED": "Załagodzone",
  "story.outcome.LINGERS": "Wciąż się tli",
  "story.outcome.over": "Zakończony",
- "shell.dcBlocked": "To nie jest część Draft Cupu",
+ "shell.dcBlocked": "To nie jest część tej rozgrywki",
  "shell.dcBlockedBody": "Ta rozgrywka toczy się wokół piątki wybranej w drafcie. Trenuj ich, ustaw playbook i przygotuj się na kolejnego rywala.",
  "shell.backHome": "Wróć do startu",
  "sb.title": "Edytor sandbox",

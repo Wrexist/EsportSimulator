@@ -209,7 +209,7 @@ export const SCREENS = {
     "story.outcome.LINGERS": "Lingers",
     "story.outcome.over": "Over",
     // Game shell (components/layout/GameShell.tsx)
-    "shell.dcBlocked": "Not part of the Draft Cup",
+    "shell.dcBlocked": "Not part of this run",
     "shell.dcBlockedBody": "This run is about the five you drafted. Train them, set the playbook and prepare for the next opponent.",
     "shell.backHome": "Back to Home",
     "shell.proBlocked": "The staff run this",
