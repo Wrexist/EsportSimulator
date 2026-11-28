@@ -1,5 +1,5 @@
 import { levelLadder, levelUnlocks, nextUnlockStep } from "@/engine/manager-unlocks"
-import { awardManagerXp, managerTotalXp, managerXpInWeek, managerXpProgress, MANAGER_XP_LOG_CAP, ManagerProgression } from "@/engine/manager-progression"
+import { awardManagerXp, managerTotalXp, managerXpProgress, MANAGER_XP_LOG_CAP, ManagerProgression } from "@/engine/manager-progression"
 import { managerTrainingSlots } from "@/engine/training-manager"
 import type { GameSave } from "@/engine/save-types"
 
@@ -37,8 +37,6 @@ describe("manager XP helpers", () => {
         const res = awardManagerXp(g, 120, "promotion")
         expect(res.amount).toBe(120)
         expect(g.managerDetails.xpLog).toEqual([{ week: 7, source: "promotion", amount: 120 }])
-        expect(managerXpInWeek(g.managerDetails, 7)).toEqual({ total: 120, bySource: { promotion: 120 } })
-        expect(managerXpInWeek(g.managerDetails, 8).total).toBe(0)
     })
     test("zero or negative amounts do nothing", () => {
         const g = game()

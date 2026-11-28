@@ -20,7 +20,7 @@ import { objectiveProgressNow, type ObjectiveProgressSource } from "@/engine/boa
 import { divisionWithPendingResults, playedInSplit, tablePosition } from "@/engine/season/regional-league"
 import { clubGoalsDoneInWeek } from "@/engine/club-goals"
 import { matchRating, overallFromMatchRating } from "@/engine/match-rating"
-import { bottomLevelOf, zoneFor } from "@/components/league/league-view"
+import { bottomLevelOf, zoneFor } from "@/engine/season/league-zones"
 
 /** What the Progress block compares, taken with every report snapshot (saved in the week's baseline). */
 export interface ProgressSnapshot {

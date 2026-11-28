@@ -36,16 +36,6 @@ export function unlockLabel(u: LevelUnlock): string {
     return tRef(unlockRef(u))
 }
 
-/** Several unlocks in the active language, joined as a list ("A, B and C"). */
-export function unlocksSentence(unlocks: readonly LevelUnlock[]): string {
-    return tRef(unlocksListRef(unlocks))
-}
-
-/** "Next: level 5 opens …." in the active language, or "" when nothing is left to open. */
-export function nextUnlockSentence(step: LevelStep | null | undefined): string {
-    return step && step.unlocks.length ? tRef(nextUnlockRef(step)) : ""
-}
-
 /** What a level-up message is built from (kept in the event's data). */
 export interface LevelUpInfo {
     /** The level reached. */

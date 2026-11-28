@@ -92,8 +92,6 @@ export const REPORT = {
     "wr.prog.levelIn": "level {{level}} in {{n}}",
     "wr.prog.levelReached": "level {{level}} reached",
     "wr.prog.source": "{{source}} +{{n}}",
-    "wr.prog.src.match": "Matches",
-    "wr.prog.src.scrim": "Scrims",
     "wr.prog.src.title": "Title",
     "wr.prog.src.promotion": "Promotion",
     "wr.prog.src.divisionTitle": "Division title",

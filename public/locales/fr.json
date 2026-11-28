@@ -7681,8 +7681,6 @@
  "wr.prog.levelIn": "{{n}} avant le niveau {{level}}",
  "wr.prog.levelReached": "niveau {{level}} atteint",
  "wr.prog.source": "{{source}} +{{n}}",
- "wr.prog.src.match": "Matchs",
- "wr.prog.src.scrim": "Scrims",
  "wr.prog.src.title": "Titre",
  "wr.prog.src.promotion": "Montée",
  "wr.prog.src.divisionTitle": "Titre de division",

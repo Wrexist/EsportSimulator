@@ -9,7 +9,7 @@ import { levelLadderRows, levelUpUnlocks } from "@/engine/manager-unlocks"
 import { applyMatchManagerXP, isScrimMatch, matchManagerXpAmount } from "@/engine/processors/match-manager-xp"
 import { drawDueLeagueSplit, processLeagueWeek } from "@/engine/season/regional-league"
 import { processSeasonBoardReview } from "@/engine/board-expectations"
-import { levelUpToastText, unlockLabel, unlocksSentence } from "@/lib/level-unlock-text"
+import { levelUpToastText, unlockLabel, unlocksListRef } from "@/lib/level-unlock-text"
 import { eventToItem, digestLine, type InboxContext } from "@/components/inbox/inbox-model"
 import { PROGRESSION_TUNING as P } from "@/lib/balance-tuning"
 import { tRef, type TextRef } from "@/lib/i18n"
@@ -118,7 +118,7 @@ describe("unlock words for other screens", () => {
     test("labels and lists", () => {
         expect(unlockLabel({ kind: "trainingSlots", slots: 11 })).toBe("11 training slots a week")
         expect(unlockLabel({ kind: "scouting", tier: "INTERNATIONAL" })).toBe("Global scouting")
-        expect(unlocksSentence(levelUpUnlocks(9, 10))).toBe("Global scouting and clubs with reputation 75+")
+        expect(tRef(unlocksListRef(levelUpUnlocks(9, 10)))).toBe("Global scouting and clubs with reputation 75+")
         expect(levelUpUnlocks(2, 6)).toEqual([{ kind: "trainingSlots", slots: 12 }, { kind: "scouting", tier: "REGIONAL" }, { kind: "clubs", minReputation: 40 }])
     })
 

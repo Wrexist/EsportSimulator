@@ -29,7 +29,8 @@ export interface ProgressLine {
 /** OVR steps shown before the rest fold into "+N more". */
 export const PROGRESS_OVR_SHOWN = 3
 
-const SOURCE_ORDER: ManagerXpSource[] = ["promotion", "divisionTitle", "title", "objective", "legacy", "clubChapter", "clubGoal", "match", "scrim"]
+/** The sources named after the gain; match and scrim XP is the gain itself (buildWeekProgress leaves them out). */
+const SOURCE_ORDER: ManagerXpSource[] = ["promotion", "divisionTitle", "title", "objective", "legacy", "clubChapter", "clubGoal"]
 
 const part = (text: string, tone: ProgressTone = "normal"): ProgressPart => ({ text, tone })
 

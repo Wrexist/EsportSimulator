@@ -14,6 +14,7 @@ import type {
     LeagueState,
 } from "@/engine/save-types"
 import { isLeagueMatchId, weekOfSeason } from "@/engine/season/regional-league"
+import { bottomLevelOf, zoneFor, type LeagueZone } from "@/engine/season/league-zones"
 import { LEAGUE_TUNING, leagueCentralPayment } from "@/lib/balance-tuning"
 import { ordinalLabel, t, tn } from "@/lib/i18n"
 import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
@@ -57,25 +58,8 @@ export function leagueDivisionLabel(m: FixtureLike | null | undefined): string |
 
 // ---------------------------------------------------------------- table
 
-export type LeagueZone = "promotion" | "relegation" | null
-
-/** Deepest division level of a region in this split (no relegation from it). */
-export function bottomLevelOf(split: Pick<LeagueSplit, "divisions"> | undefined, region: LeagueRegion): number {
-    const levels = (split?.divisions ?? []).filter(d => d.region === region).map(d => d.level)
-    return levels.length ? Math.max(...levels) : 1
-}
-
-/**
- * Promotion/relegation zone of a table position, with the engine's rules:
- * the top PROMOTED go up unless this is division 1, the bottom RELEGATED go
- * down unless this is the region's lowest division.
- */
-export function zoneFor(position: number, size: number, level: number, bottomLevel: number): LeagueZone {
-    if (position < 1 || position > size) return null
-    if (level > 1 && position <= LEAGUE_TUNING.PROMOTED) return "promotion"
-    if (level < bottomLevel && position > size - LEAGUE_TUNING.RELEGATED) return "relegation"
-    return null
-}
+// The zone rules live in the engine (the week tick's report reads them); re-exported for the screens.
+export { bottomLevelOf, zoneFor, type LeagueZone }
 
 /** One line per zone rule of a division, e.g. "Top 2 promoted to Division 2". */
 export function zoneRules(level: number, bottomLevel: number): string[] {

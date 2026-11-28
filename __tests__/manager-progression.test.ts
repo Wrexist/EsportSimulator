@@ -13,7 +13,7 @@
  *   isTeamUnlocked: tier × level gating contract
  */
 
-import { awardManagerXp, ManagerProgression, ManagerTier, managerTotalXp, managerXpInWeek, noteManagerXp } from "@/engine/manager-progression"
+import { awardManagerXp, ManagerProgression, ManagerTier, managerTotalXp, managerXpLogEntries, noteManagerXp } from "@/engine/manager-progression"
 import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
 import type { GameSave } from "@/engine/save-types"
 
@@ -172,13 +172,13 @@ describe("a damaged XP log (SMOKED-06)", () => {
         expect(game.managerDetails.xp).toBe(100)
         expect(game.managerDetails.xpLog).toEqual([{ week: 5, source: "match", amount: 100 }])
         const md = makeGame({ xpLog: bad as never }).managerDetails
-        expect(managerXpInWeek(md, 5)).toEqual({ total: 0, bySource: {} })
+        expect(managerXpLogEntries(md.xpLog)).toEqual([])
         noteManagerXp(md, 5, "scrim", 6)
         expect(md.xpLog).toEqual([{ week: 5, source: "scrim", amount: 6 }])
     })
     test("bad entries inside a list are skipped when read", () => {
         const md = makeGame({ xpLog: [null, "x", { week: 5, source: "match", amount: 100 }] as never }).managerDetails
-        expect(managerXpInWeek(md, 5)).toEqual({ total: 100, bySource: { match: 100 } })
+        expect(managerXpLogEntries(md.xpLog)).toEqual([{ week: 5, source: "match", amount: 100 }])
     })
 })
 

@@ -12,6 +12,9 @@ import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
 import { HOME } from "@/locales/en/home"
 import type { GameSave, TeamSaveData } from "@/engine/save-types"
 import { produce } from "immer"
+import { readFileSync } from "fs"
+import { join } from "path"
+import { PREMIUM_RANK } from "@/components/sponsorships/sponsor-tiers"
 import { createTeamFacilitiesSlice } from "@/store/slices/team-facilities-slice"
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
 
@@ -155,6 +158,14 @@ describe("club goals: every predicate, true and false", () => {
         expect(met("topHalf", save({ league: { version: 1, history: [split("h1", ten(6))] } }))).toBe(false)
         expect(met("topHalf", save())).toBe(false)
     })
+    test("SMOKED-09: the top 30 goal opens at the rank where Premium sponsors sign (the Sponsors screen's and the store's number)", () => {
+        expect(met("top30", save({}, { worldRanking: PREMIUM_RANK }))).toBe(true)
+        expect(met("top30", save({}, { worldRanking: PREMIUM_RANK + 1 }))).toBe(false)
+        // The store's own threshold is the Sponsors screen's (also checked in progression-league.test.ts).
+        const slice = readFileSync(join(process.cwd(), "store/slices/team-facilities-slice.ts"), "utf8")
+        expect(slice).toMatch(new RegExp(`PREMIUM_TIER_RANK_THRESHOLD = ${PREMIUM_RANK}\\b`))
+    })
+
     test("world rank goals: top 150, top 85, top 30 (unranked never counts)", () => {
         expect(met("top150", save({}, { worldRanking: 150 }))).toBe(true)
         expect(met("top150", save({}, { worldRanking: 151 }))).toBe(false)

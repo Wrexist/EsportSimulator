@@ -120,6 +120,11 @@ describe("Progress block lines", () => {
         expect(text(p)[0]).toMatch(/^Manager XP \+600 · level 4 in [\d,]+ · Promotion \+300 · Board objectives \+200$/)
     })
 
+    test("SMOKED-09: match and scrim XP is the gain itself, never a named source, even in a stored report", () => {
+        const stored = { xp: { gained: 400, level: 3, sources: { match: 100, scrim: 25, promotion: 300 } } } as ReportProgress
+        expect(text(stored)).toEqual(["Manager XP +400 · Promotion +300"])
+    })
+
     test("OVR steps: ups first, drops quiet, unchanged and missing-old values give nothing, the rest folds", () => {
         const start = snap(W, prog(), [{ id: "ace", ovr: 64 }, { id: "drop", ovr: 70 }, { id: "same", ovr: 60 }, { id: "old" }, { id: "big", ovr: 50 }])
         const end = snap(W + 1, prog(), [{ id: "ace", ovr: 65 }, { id: "drop", ovr: 69 }, { id: "same", ovr: 60 }, { id: "old", ovr: 75 }, { id: "big", ovr: 53 }, { id: "new", ovr: 80 }])

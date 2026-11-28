@@ -7932,8 +7932,6 @@
  "wr.prog.levelIn": "{{n}} do poziomu {{level}}",
  "wr.prog.levelReached": "poziom {{level}} osiągnięty",
  "wr.prog.source": "{{source}} +{{n}}",
- "wr.prog.src.match": "Mecze",
- "wr.prog.src.scrim": "Scrimy",
  "wr.prog.src.title": "Tytuł",
  "wr.prog.src.promotion": "Awans",
  "wr.prog.src.divisionTitle": "Tytuł dywizji",

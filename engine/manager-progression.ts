@@ -303,15 +303,3 @@ export function managerTotalXp(md: Pick<ManagerDetails, "level" | "xp"> | null |
     for (let l = 2; l <= level; l++) total += ManagerProgression.getXPForLevel(l)
     return total
 }
-
-/** Manager XP gained in one week, summed per source (empty when nothing was logged). */
-export function managerXpInWeek(md: Pick<ManagerDetails, "xpLog"> | null | undefined, week: number): { total: number, bySource: Partial<Record<ManagerXpSource, number>> } {
-    const bySource: Partial<Record<ManagerXpSource, number>> = {}
-    let total = 0
-    for (const e of managerXpLogEntries(md?.xpLog)) {
-        if (e.week !== week) continue
-        bySource[e.source] = (bySource[e.source] ?? 0) + e.amount
-        total += e.amount
-    }
-    return { total, bySource }
-}

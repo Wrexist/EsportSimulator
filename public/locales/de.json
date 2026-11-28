@@ -7430,8 +7430,6 @@
  "wr.prog.levelIn": "noch {{n}} bis Stufe {{level}}",
  "wr.prog.levelReached": "Stufe {{level}} erreicht",
  "wr.prog.source": "{{source}} +{{n}}",
- "wr.prog.src.match": "Matches",
- "wr.prog.src.scrim": "Scrims",
  "wr.prog.src.title": "Titel",
  "wr.prog.src.promotion": "Aufstieg",
  "wr.prog.src.divisionTitle": "Divisionstitel",

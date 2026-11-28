@@ -7932,8 +7932,6 @@
  "wr.prog.levelIn": "до уровня {{level}} ещё {{n}}",
  "wr.prog.levelReached": "уровень {{level}} достигнут",
  "wr.prog.source": "{{source}} +{{n}}",
- "wr.prog.src.match": "Матчи",
- "wr.prog.src.scrim": "Скримы",
  "wr.prog.src.title": "Титул",
  "wr.prog.src.promotion": "Повышение",
  "wr.prog.src.divisionTitle": "Титул дивизиона",

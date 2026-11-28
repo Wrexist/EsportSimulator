@@ -55,7 +55,11 @@ const GIVEN_FACILITY_IDS = new Set(["room_train", "room_rec"])
 /** The world rank cutoffs of the Semi-Pro and Pro club tiers (engine/tier-system.ts). */
 const SEMI_PRO_RANK = TEAM_TIER_THRESHOLDS.semiPro
 const PRO_RANK = TEAM_TIER_THRESHOLDS.pro
-/** Premium sponsors sign only inside this world rank (store/slices/team-facilities-slice.ts). */
+/**
+ * Premium sponsors sign only inside this world rank (store/slices/team-facilities-slice.ts
+ * PREMIUM_TIER_RANK_THRESHOLD, shown by components/sponsorships/sponsor-tiers.ts PREMIUM_RANK).
+ * Kept here so the engine does not read a screen module; club-goals.test.ts checks the three agree.
+ */
 const PREMIUM_RANK = 30
 
 const owns = (teamId: string) => (m: { homeTeamId?: string; awayTeamId?: string }) => m.homeTeamId === teamId || m.awayTeamId === teamId
@@ -193,7 +197,6 @@ export const CLUB_GOALS: readonly ClubGoal[] = [
     { id: "premium", chapter: 4, href: fixed("/sponsorships"), isMet: (_save, team) => (team.sponsors ?? []).some(s => s.tier === "PREMIUM" || s.tier === "ELITE") },
 ]
 
-const GOAL_IDS = new Set(CLUB_GOALS.map(g => g.id))
 const goalsOfChapter = (chapter: number) => CLUB_GOALS.filter(g => g.chapter === chapter)
 
 /** The managed club when club goals apply to this save; undefined in a cup run, a pro career or between clubs. */
@@ -375,9 +378,4 @@ export function clubGoalsView(save: GameSave): ClubGoalsView | null {
         finishedWeek,
         showAllDone: allDone && finishedWeek !== null && finishedWeek > 0 && save.currentWeek <= finishedWeek + CLUB_GOALS_DONE_SHOW_WEEKS,
     }
-}
-
-/** True for an id from the goal table (stored records may hold ids of goals since removed). */
-export function isClubGoalId(id: string): boolean {
-    return GOAL_IDS.has(id)
 }
