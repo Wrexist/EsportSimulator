@@ -1,15 +1,14 @@
 /**
  * The words of the "Up next" strip (progression B1), put together at render
  * time from the cells lib/progress-next.ts chooses, so they follow the
- * language. Also names a level's unlocks for the season review's "Next
- * season" page.
+ * language.
  */
 
 import { intlLocale, ordinalLabel, t, tn, tRef } from "@/lib/i18n"
 import { formatCurrency } from "@/lib/utils-extended"
 import { formatGameCalendarDate, gameCalendarDate } from "@/lib/game-calendar"
 import { divisionName } from "@/lib/display-names"
-import type { LevelUnlock } from "@/engine/manager-unlocks"
+import { unlockLabel } from "@/lib/level-unlock-text"
 import type { TeamSaveData } from "@/engine/save-types"
 import { LEGACY_GOALS } from "@/engine/legacy-goals"
 import type { CareerCell, SplitCell, WeekCell } from "@/lib/progress-next"
@@ -24,15 +23,6 @@ export interface UpNextLine {
     href: string
     pct?: number
     reached?: boolean
-}
-
-// lead: replace with lib/level-unlock-text.ts
-export function unlockName(u: LevelUnlock): string {
-    switch (u.kind) {
-        case "trainingSlots": return t("wr.prog.unlock.slots", { n: u.slots })
-        case "scouting": return u.tier === "REGIONAL" ? t("wr.prog.unlock.scoutRegional") : t("wr.prog.unlock.scoutInternational")
-        case "clubs": return t("wr.prog.unlock.clubs", { n: u.minReputation })
-    }
 }
 
 /** What a legacy goal's next level asks, with the Career page's words (components/career/LegacyGoalsPanel.tsx goalAsk). */
@@ -111,8 +101,8 @@ export function careerLine(cell: CareerCell): UpNextLine {
             const text = t("upNext.career.toLevel", { xp, target: cell.targetLevel })
             return { label, text, title: text, href: cell.href, pct: cell.pct }
         }
-        const text = t("upNext.career.toUnlock", { unlock: unlockName(cell.unlocks[0]), target: cell.targetLevel })
-        const title = t("upNext.career.opens", { level: cell.level, target: cell.targetLevel, list: cell.unlocks.map(unlockName).join(" · "), xp })
+        const text = t("upNext.career.toUnlock", { unlock: unlockLabel(cell.unlocks[0]), target: cell.targetLevel })
+        const title = t("upNext.career.opens", { level: cell.level, target: cell.targetLevel, list: cell.unlocks.map(unlockLabel).join(" · "), xp })
         return { label, text, title, href: cell.href, pct: cell.pct }
     }
     if (cell.kind === "legacy") {

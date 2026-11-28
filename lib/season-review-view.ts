@@ -44,7 +44,7 @@ import { nextUnlockStep } from "@/engine/manager-unlocks"
 import { divisionPay } from "@/components/league/league-view"
 import { lockedTiersText, sponsorTierGates } from "@/components/sponsorships/sponsor-tiers"
 import { objectiveLabel } from "@/components/career/board-view"
-import { unlockName } from "@/components/dashboard/up-next-text"
+import { unlockLabel } from "@/lib/level-unlock-text"
 import { storyKindName } from "@/lib/story-names"
 import { lineText } from "@/lib/news-text"
 
@@ -516,7 +516,7 @@ export function buildNextSeason(src: ReviewSource, season: number, review: Seaso
             lines.push({
                 id: "level",
                 label: t("sr.ns.level"),
-                text: t("sr.ns.levelOpens", { level: step.level, list: step.unlocks.map(unlockName).join(" · ") }),
+                text: t("sr.ns.levelOpens", { level: step.level, list: step.unlocks.map(u => unlockLabel(u)).join(" · ") }),
                 details: [t("sr.ns.levelXp", { level: progress.level, xp: xp.toLocaleString(intlLocale()) })],
                 tone: "neutral",
             })
