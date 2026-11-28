@@ -128,7 +128,7 @@ export const PLAYER = {
     "prestige.EstablishedPro": "Established Pro",
     "prestige.ProvenCompetitor": "Proven Competitor",
     "prestige.NotableName": "Notable Name",
-    "prestige.RisingTalent": "Rising Talent",
+    "prestige.RisingTalent": "Little-known",
     "attr.skill": "Aim",
     "attr.tag.Duels": "Duels",
     "attr.use.skill": "The base of every duel this player takes; better players also take more of them.",

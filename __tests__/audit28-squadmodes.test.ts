@@ -36,3 +36,18 @@ describe("NEWPLAYER-17: the deal panel drops a pick the new filters leave out", 
         expect(keptMarketSelection(null, "x", onMarket, () => true)).toBeNull()
     })
 })
+
+describe("NEWPLAYER-18: the 10-29 prestige band says what it measures", () => {
+    test("it reads as a fame label, not a young prospect, in every language", () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const en = require("@/locales/en/player").PLAYER as Record<string, string>
+        const { getPrestigeLabel } = jest.requireActual("@/engine/prestige-system") as typeof import("@/engine/prestige-system")
+        expect(`prestige.${getPrestigeLabel(20).replace(/[^A-Za-z]/g, "")}`).toBe("prestige.RisingTalent")
+        expect(en["prestige.RisingTalent"]).toBe("Little-known")
+        for (const lang of ["de", "es", "fr", "pl", "pt-BR", "ru"]) {
+            // eslint-disable-next-line @typescript-eslint/no-require-imports
+            const text = (require(`../public/locales/${lang}.json`) as Record<string, string>)["prestige.RisingTalent"]
+            expect(text).not.toMatch(/talent|talento|талант/i)
+        }
+    })
+})
