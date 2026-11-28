@@ -9,10 +9,11 @@
  *   - season 1 ends around level 4 to 5,
  *   - level 10 is several seasons away.
  *
- * Assumptions, stated once (a club starting near the bottom, Division 8):
- *   - A split is a double round robin of 10 clubs: 18 league BO1 matches
- *     (LEAGUE_TUNING.SPLITS, DIVISION_TARGET_SIZE), 36 a season, plus about
- *     4 event matches (qualifiers) a season.
+ * Assumptions, stated once. The season sizes come from full-season runs of
+ * the real game (2026-11-28), not from the league format alone: a club that
+ * enters every event it may plays far more than its league matches.
+ *   - A low club (Division 3 to 8): about 80 official matches in season 1,
+ *     about 100 a season later. A top club: about 150.
  *   - Season 1 win rate 45%, later seasons 55%. No analyst talents.
  *   - About 10 scrims a season, half of them won.
  *   - The first session is weeks 1 to 4: 3 league matches (2 won), 1 scrim
@@ -49,10 +50,10 @@ const goals = (g: GameSave, n: number, chapter = false) => {
     if (chapter) awardManagerXp(g, P.CLUB_CHAPTER_XP, "clubChapter")
 }
 
-/** One season: 40 official matches at `winRate`, 10 scrims (5 won), plus the season's big moments. */
-function season(g: GameSave, winRate: number, opts: { promotion: boolean }) {
-    const wins = Math.round(40 * winRate)
-    matches(g, wins, 40 - wins)
+/** One season: `played` official matches at `winRate`, 10 scrims (5 won), plus the season's big moments. */
+function season(g: GameSave, winRate: number, opts: { promotion: boolean; played: number }) {
+    const wins = Math.round(opts.played * winRate)
+    matches(g, wins, opts.played - wins)
     matches(g, 5, 5, true)
     awardManagerXp(g, P.LEGACY_LEVEL_XP, "legacy")
     awardManagerXp(g, P.OBJECTIVE_MET_XP, "objective")
@@ -83,37 +84,48 @@ describe("manager level pacing with PROGRESSION_TUNING", () => {
         expect(level(h)).toBe(3)
     })
 
-    test("a plausible first season lands on level 4 to 5", () => {
+    test("a low club's first season (80 matches) ends on level 6 to 7, with level 5 inside the first half", () => {
         const g = career()
         goals(g, 5, true)
-        goals(g, 3)
-        season(g, 0.45, { promotion: false })
-        const total = managerTotalXp(g.managerDetails)
-        // 18 W x 100 + 22 L x 25 + scrims 5 x 25 + 5 x 6 + goals 550 + legacy 200 + board 200
-        expect(total).toBe(3_455)
+        matches(g, 16, 20) // the first split and its events: about 36 matches
         expect(level(g)).toBe(5)
-        // A weaker season (30% wins, only chapter 1 of the goals, no board XP) still reaches level 4.
+        const full = career()
+        goals(full, 5, true)
+        goals(full, 3)
+        season(full, 0.45, { promotion: false, played: 80 })
+        // 36 W x 100 + 44 L x 25 + scrims 5 x 25 + 5 x 6 + goals 550 + legacy 200 + board 200
+        expect(managerTotalXp(full.managerDetails)).toBe(5_805)
+        expect(level(full)).toBe(6)
+        // A weaker season (30% wins, only chapter 1 of the goals, no board XP) still reaches level 5.
         const weak = career()
         goals(weak, 5, true)
-        matches(weak, 12, 28)
-        expect(level(weak)).toBe(4)
+        matches(weak, 24, 56)
+        expect(level(weak)).toBe(5)
     })
 
-    test("level 10 is several seasons away", () => {
+    test("level 10 is several seasons away for a low club and about a season away for a top club", () => {
         const g = career()
         goals(g, 5, true)
         goals(g, 3)
-        season(g, 0.45, { promotion: false })
+        season(g, 0.45, { promotion: false, played: 80 })
         const levels = [level(g)]
         for (let s = 2; s <= 6; s++) {
-            season(g, 0.55, { promotion: true })
+            season(g, 0.55, { promotion: true, played: 100 })
             levels.push(level(g))
         }
         // Levels at the end of seasons 1..6.
-        expect(levels[0]).toBe(5)
-        expect(levels[2]).toBeLessThan(10) // not by the end of season 3
-        expect(levels[3]).toBeGreaterThanOrEqual(10) // season 4
+        expect(levels[1]).toBeLessThan(10) // not by the end of season 2
+        expect(levels[3]).toBeGreaterThanOrEqual(10) // by the end of season 4
         expect(levels.every((l, i) => i === 0 || l >= levels[i - 1])).toBe(true)
+        // A top club winning 70% of 150 matches a season: not inside the first split, but inside two seasons.
+        const top = career()
+        matches(top, 28, 12)
+        expect(level(top)).toBeLessThan(8)
+        matches(top, 77, 33)
+        awardManagerXp(top, P.TITLE_XP.A, "title")
+        awardManagerXp(top, P.TITLE_XP.A, "title")
+        season(top, 0.7, { promotion: false, played: 150 })
+        expect(level(top)).toBeGreaterThanOrEqual(10)
     })
 
     test("a scrim is worth a quarter of a match", () => {

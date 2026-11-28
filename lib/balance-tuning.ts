@@ -888,8 +888,15 @@ export function matchFatigueCost(format: string | undefined, stage?: string | nu
  * moments move the bar as well as matches.
  */
 export const PROGRESSION_TUNING = {
-    /** XP that the step to level 2, 3, … 10 costs (index 0 = level 1 → 2). */
-    LEVEL_STEP_XP: [300, 500, 700, 900, 1_200, 1_500, 1_900, 2_400, 3_000] as const,
+    /**
+     * XP that the step to level 2, 3, … 10 costs (index 0 = level 1 → 2).
+     * The first four steps are quick (level 5 in the first split or two); the
+     * steps past level 5 are long, because a real season has 80 to 150
+     * official matches (measured in full-season runs: about 9,000 XP in a low
+     * club's first season, about 18,000 at a top club). Level 10 lands around
+     * season 3 for a low club and early in season 2 for a top club.
+     */
+    LEVEL_STEP_XP: [300, 500, 700, 900, 2_000, 3_000, 4_000, 5_000, 6_000] as const,
     /** Past level 10 each step costs this much more than the one before. */
     LEVEL_STEP_GROWTH_AFTER_10: 600,
     /** A match the managed club plays: win / loss (analyst talents still add up to +50%). */

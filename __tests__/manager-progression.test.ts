@@ -48,18 +48,18 @@ describe("getXPForLevel", () => {
         expect([2, 3, 4, 5, 6, 7, 8, 9, 10].map(l => ManagerProgression.getXPForLevel(l))).toEqual([...PROGRESSION_TUNING.LEVEL_STEP_XP])
         expect(ManagerProgression.getXPForLevel(2)).toBe(300)
         expect(ManagerProgression.getXPForLevel(5)).toBe(900)
-        expect(ManagerProgression.getXPForLevel(10)).toBe(3000)
+        expect(ManagerProgression.getXPForLevel(10)).toBe(6000)
     })
 
-    test("past level 10 each step costs 600 more: 3,600 for level 11 … 9,000 for level 20", () => {
-        expect(ManagerProgression.getXPForLevel(11)).toBe(3600)
-        expect(ManagerProgression.getXPForLevel(12)).toBe(4200)
-        expect(ManagerProgression.getXPForLevel(20)).toBe(9000)
+    test("past level 10 each step costs 600 more: 6,600 for level 11 … 12,000 for level 20", () => {
+        expect(ManagerProgression.getXPForLevel(11)).toBe(6600)
+        expect(ManagerProgression.getXPForLevel(12)).toBe(7200)
+        expect(ManagerProgression.getXPForLevel(20)).toBe(12000)
     })
 
-    test("cumulative: level 5 at 2,400 XP, level 10 at 12,400", () => {
+    test("cumulative: level 5 at 2,400 XP, level 10 at 22,400", () => {
         expect(managerTotalXp({ level: 5, xp: 0 })).toBe(2400)
-        expect(managerTotalXp({ level: 10, xp: 0 })).toBe(12400)
+        expect(managerTotalXp({ level: 10, xp: 0 })).toBe(22400)
     })
 })
 
