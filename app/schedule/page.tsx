@@ -329,7 +329,7 @@ export default function SchedulePage() {
                             <Trophy size={12} className="mt-px shrink-0 text-gold" />
                             {/* HOME-16: the tier on its own line, so a ~115px cell never splits the name mid-word ("Colo" / "ne…"). */}
                             <span className="flex min-w-0 flex-1 flex-col">
-                              <span className="line-clamp-2 font-semibold text-ink-1">{evName}</span>
+                              <span className="line-clamp-2 break-words font-semibold text-ink-1">{evName}</span>
                               <span className="text-[11px] text-ink-3">{tier}</span>
                             </span>
                           </button>
