@@ -170,15 +170,15 @@ describe("this split", () => {
         expect(cell).toMatchObject({ kind: "race", level: 8, played: 2, total: 6, roundsLeft: 4, pct: 33, href: "/league" })
         if (cell.kind !== "race") throw new Error("race")
         expect(tableSituation(cell.rows, cell.teamId, cell.level)?.text).toBe("In the promotion places")
-        expect(splitLine(cell).text).toBe("In the promotion places · 4 rounds left")
-        expect(splitLine(cell).title).toContain("Division 8")
+        expect(splitLine(cell).text).toBe("In the promotion places")
+        expect(splitLine(cell).title).toBe("Europe Division 8 · In the promotion places · 4 rounds left")
     })
     test("1. before the first round, and the last round", () => {
         const s = save()
         s.league = league(s, 0)
-        expect(splitLine(splitCell(src(s))!).text).toBe("No rounds played yet · 6 rounds left")
+        expect(splitLine(splitCell(src(s))!)).toMatchObject({ text: "6 rounds to play", title: "Europe Division 8 · 6 rounds left" })
         s.league = league(s, 5)
-        expect(splitLine(splitCell(src(s))!).text).toBe("In the promotion places · 1 round left")
+        expect(splitLine(splitCell(src(s))!).title).toBe("Europe Division 8 · In the promotion places · 1 round left")
     })
     test("1. this week's played league match counts before the tick reads it", () => {
         const s = save()
@@ -236,8 +236,8 @@ describe("career", () => {
         const step = nextUnlockStep(1)!
         const cell = careerCell(src(s))
         expect(cell).toMatchObject({ kind: "level", level: 1, targetLevel: step.level, unlocks: step.unlocks, xpToTarget: xpTo(step.level), pct: 0, href: "/career" })
-        expect(careerLine(cell).text).toBe(`Level 1 · ${xpTo(step.level).toLocaleString("en")} XP to ${unlockName(step.unlocks[0])}`)
-        expect(careerLine(cell).title).toContain(`Level ${step.level} opens`)
+        expect(careerLine(cell).text).toBe(`${unlockName(step.unlocks[0])} at level ${step.level}`)
+        expect(careerLine(cell).title).toBe(`Level 1 now · level ${step.level} opens ${step.unlocks.map(unlockName).join(" · ")} · ${xpTo(step.level).toLocaleString("en")} XP to go`)
     })
     test("2. the meter runs from the last level that opened something to the target", () => {
         const s = save()
@@ -263,7 +263,7 @@ describe("career", () => {
         s.managerDetails.xp = 0
         const cell = careerCell(src(s))
         expect(cell).toMatchObject({ kind: "level", targetLevel: level + 1, unlocks: [] })
-        expect(careerLine(cell).text).toMatch(new RegExp(`^Level ${level} · [\\d,]+ XP to level ${level + 1}$`))
+        expect(careerLine(cell).text).toMatch(new RegExp(`^[\\d,]+ XP to level ${level + 1}$`))
     })
     test("1. a growing legacy goal nearly reached takes the cell; the level wins back once it is further along", () => {
         const s = save()

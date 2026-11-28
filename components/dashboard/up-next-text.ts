@@ -87,10 +87,13 @@ function objectiveNow(o: Extract<SplitCell, { kind: "board" }>["objective"]): st
 
 export function splitLine(cell: SplitCell): UpNextLine {
     if (cell.kind === "race") {
-        const situation = tableSituation(cell.rows, cell.teamId, cell.level)?.text
+        // One short line: the table situation (or the rounds to play before the first); the meter shows
+        // the split's progress and the tooltip names the division and the rounds left.
+        const situation = cell.played > 0 ? tableSituation(cell.rows, cell.teamId, cell.level)?.text : undefined
         const rounds = cell.roundsLeft > 0 ? tn("upNext.split.roundsLeft", cell.roundsLeft) : t("upNext.split.lastRound")
-        const text = situation ? `${situation} · ${rounds}` : rounds
-        return { label: t("upNext.split"), text, title: `${divisionName(cell.divisionName)} · ${text}`, href: cell.href, pct: cell.pct }
+        const text = situation ?? (cell.played === 0 ? tn("upNext.split.toPlay", cell.total) : rounds)
+        const title = [divisionName(cell.divisionName), situation, rounds].filter(Boolean).join(" · ")
+        return { label: t("upNext.split"), text, title, href: cell.href, pct: cell.pct }
     }
     if (cell.kind === "board") {
         const text = t("upNext.split.board", { objective: objectiveLabel(cell.objective), now: objectiveNow(cell.objective) })
@@ -105,11 +108,11 @@ export function careerLine(cell: CareerCell): UpNextLine {
     if (cell.kind === "level") {
         const xp = num(cell.xpToTarget)
         if (!cell.unlocks.length) {
-            const text = t("upNext.career.toLevel", { level: cell.level, xp, target: cell.targetLevel })
+            const text = t("upNext.career.toLevel", { xp, target: cell.targetLevel })
             return { label, text, title: text, href: cell.href, pct: cell.pct }
         }
-        const text = t("upNext.career.toUnlock", { level: cell.level, xp, unlock: unlockName(cell.unlocks[0]) })
-        const title = t("upNext.career.opens", { level: cell.targetLevel, list: cell.unlocks.map(unlockName).join(" · "), xp })
+        const text = t("upNext.career.toUnlock", { unlock: unlockName(cell.unlocks[0]), target: cell.targetLevel })
+        const title = t("upNext.career.opens", { level: cell.level, target: cell.targetLevel, list: cell.unlocks.map(unlockName).join(" · "), xp })
         return { label, text, title, href: cell.href, pct: cell.pct }
     }
     if (cell.kind === "legacy") {

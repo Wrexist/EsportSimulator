@@ -471,7 +471,8 @@ export function NextSeasonPage({ headingId }: { headingId: string }) {
     return (
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-10">
             <PageHead id={headingId} overline={t("sr.ns.overline", { n: next.season })} title={t("sr.ns.title")} sub={t("sr.ns.sub", { team: view.club.teamName })} />
-            <motion.ul {...reveal(0.3)} className={cn("mt-8 grid w-full gap-4", next.lines.length > 1 ? "grid-cols-2" : "max-w-3xl grid-cols-1")}>
+            {/* Five or six lines go three across so the page holds at 1280×720 without scrolling. */}
+            <motion.ul {...reveal(0.3)} className={cn("mt-7 grid w-full gap-4", next.lines.length > 4 ? "grid-cols-3" : next.lines.length > 1 ? "grid-cols-2" : "max-w-3xl grid-cols-1")}>
                 {next.lines.map(line => (
                     <li key={line.id}>
                         <Card className="h-full">
