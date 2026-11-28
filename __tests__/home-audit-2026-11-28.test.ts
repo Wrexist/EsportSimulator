@@ -11,6 +11,9 @@ import { registerLocale, setLocale } from "@/lib/i18n"
 import { readFileSync } from "fs"
 import { menuGroupsFor, settingsItem } from "@/lib/navigation"
 import { screenSearchFilter } from "@/lib/search-filter"
+import { generateNarrativeNews } from "@/engine/processors/narrative-news"
+import { SeededRNG } from "@/engine/rng"
+import type { GameSave } from "@/engine/save-types"
 
 type ReportOver = Partial<Omit<WeekReport, "kpis">> & { kpis?: Partial<WeekReport["kpis"]> }
 const report = (over: ReportOver = {}): WeekReport => ({
@@ -109,5 +112,29 @@ describe("HOME-18: social posts never write \"Wildcats's\"", () => {
     test("no template puts 's after a club name", () => {
         const src = readFileSync(`${process.cwd()}/lib/social-generator.ts`, "utf8")
         expect(src).not.toMatch(/\{(team|home|away|opp|top\d)\}'s/)
+    })
+})
+
+describe("HOME-10: other clubs' wide-gap upsets no longer flood the news", () => {
+    const team = (id: string, elo: number) => ({ id, name: id.toUpperCase(), elo, budget: 0, rosterIds: [] as string[] })
+    const done = (id: string, winner: string, loser: string) => ({ id, homeTeamId: winner, awayTeamId: loser, week: 9, tournamentId: "cup_1", stage: "Group", format: "BO1", seed: 1, result: { winnerId: winner, homeScore: 1, awayScore: 0, maps: [] } })
+    const world = () => ({
+        currentWeek: 10, playerTeamId: "us", players: [], contracts: [], tournaments: [], scheduledMatches: [], newsFeed: [],
+        teams: [team("us", 1500), team("big", 1900), team("big2", 1780), team("mid", 1800), team("mid2", 1650), team("acad", 1700), team("acad2", 1100)],
+        completedMatches: [done("m_big", "big2", "big"), done("m_mid", "mid2", "mid"), done("m_acad", "acad2", "acad")],
+    }) as unknown as GameSave
+    test("a 600-point gap counts like any upset; the bigger clubs' upsets take the two slots", () => {
+        const save = world()
+        generateNarrativeNews(save, new SeededRNG(5))
+        expect(save.newsFeed.filter(n => n.id.startsWith("headline_")).map(n => n.matchId).sort()).toEqual(["m_big", "m_mid"])
+    })
+    test("the body varies with the title's draw", () => {
+        const keys = new Set<string>()
+        for (let seed = 0; seed < 40; seed++) {
+            const save = world()
+            generateNarrativeNews(save, new SeededRNG(seed))
+            for (const n of save.newsFeed) if (n.id.startsWith("headline_") && n.contentRef) keys.add(n.contentRef.key)
+        }
+        expect([...keys].sort()).toEqual(["nw.head.cUpset", "nw.head.cUpset1", "nw.head.cUpset2"])
     })
 })

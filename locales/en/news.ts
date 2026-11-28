@@ -489,4 +489,8 @@ export const NEWS = {
     "evn.invite.both": "Play both events",
     "evn.invite.skip": "Skip {{event}}",
     "evn.invite.skipFollows": "Your place goes to another club.",
+    "nw.head.cUpset1": "{{winner}} defeat {{loser}} {{score}} in {{event}}, a result few saw coming.",
+    "nw.head.cUpset2": "Against the odds, {{winner}} take down {{loser}} {{score}} in {{event}}.",
+    "nw.head.cWon1": "{{winner}} get past {{loser}} {{score}} in {{event}}.",
+    "nw.head.cWon2": "{{winner}} see off {{loser}} {{score}} in {{event}}. Job done.",
 } as const
