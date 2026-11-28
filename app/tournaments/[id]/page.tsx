@@ -756,8 +756,8 @@ export default function TournamentDetailPage() {
 
                             {prizeSplitPanel}
 
-                            {/* Past winners */}
-                            {seasonalInstances.some(inst => (inst as any).isCompleted) && (
+                            {/* Past winners: a qualifier has no title, every place that goes through counts the same (COMP-14). */}
+                            {displayTournament.tier !== "QUALIFIER" && seasonalInstances.some(inst => (inst as any).isCompleted) && (
                                 <Panel title={t("tm.pastWinners")} padded={false}>
                                     <ul>
                                         {seasonalInstances.filter(inst => (inst as any).isCompleted).map((inst: any) => {
