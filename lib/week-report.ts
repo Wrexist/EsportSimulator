@@ -395,6 +395,8 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     const bigLoss = net < 0 && Math.abs(net) >= Math.max(HEADLINE_MIN_LOSS, HEADLINE_LOSS_SHARE * Math.abs(report.kpis.budget[1]))
     // SMOKE-B-21: a word joiner keeps the sign on the amount's line ("−" and "$" are both break opportunities).
     if (!report.moneyless && clauses.length < 3 && Math.abs(net) >= 1 && (bigLoss || oneOff)) clauses.push(t("wr.h.finances", { amount: formatMoney(net, true).replace(/^([+−])/, "$1\u2060") }))
+    // SMOKEB-07: a week whose Progress block shows something (XP, a level, a club goal) is not quiet.
+    if (clauses.length === 0 && !report.story && Object.keys(report.progress ?? {}).length > 0) return t("wr.kpi.trainingWeek")
 
     const join = listJoin
     const lowerFirst = (x: string) => x.charAt(0).toLowerCase() + x.slice(1)

@@ -219,9 +219,9 @@ describe("Progress block lines", () => {
             kpis: { budget: [0, 0] as [number, number], rank: [5, 5] as [number, number], elo: [0, 0] as [number, number], board: [0, 0] as [number, number], chemistry: [0, 0] as [number, number], morale: [0, 0] as [number, number], reputation: [0, 0] as [number, number] },
         }
         expect(weekHeadline({ ...report, progress: { ovr: [{ id: "ace", from: 64, to: 65, starter: true }] } })).toBe("Training week: ACE up to 65 OVR.")
-        // A bench player's step, or a drop, is not headline news.
-        expect(weekHeadline({ ...report, progress: { ovr: [{ id: "ace", from: 64, to: 65 }] } })).toBe(weekHeadline(report))
-        expect(weekHeadline({ ...report, progress: { ovr: [{ id: "ace", from: 65, to: 64, starter: true }] } })).toBe(weekHeadline(report))
+        // A bench player's step, or a drop, is not headline news (SMOKEB-07: but the week, with a Progress line, is not quiet).
+        expect(weekHeadline({ ...report, progress: { ovr: [{ id: "ace", from: 64, to: 65 }] } })).toBe("Training week")
+        expect(weekHeadline({ ...report, progress: { ovr: [{ id: "ace", from: 65, to: 64, starter: true }] } })).toBe("Training week")
     })
 })
 
@@ -329,5 +329,19 @@ describe("SMOKEB-06: the report's Progress line wraps between sources, never ins
         expect(renderToStaticMarkup(createElement(ProgressLineView, { line }))).toContain("truncate")
         const src: string = jest.requireActual("node:fs").readFileSync(jest.requireActual("node:path").join(process.cwd(), "components/report/WeekReportView.tsx"), "utf8")
         expect(src).toContain("<ProgressLineView key={line.id} line={line} wrap ")
+    })
+})
+
+describe("SMOKEB-07: a week with progress is not a quiet week", () => {
+    const base = (progress?: ReportProgress): Omit<WeekReport, "headline"> => ({
+        v: 1, week: 12, teamId: "t", names: {}, matches: [], warnings: [], changes: [],
+        kpis: { budget: [0, 0], rank: [5, 5], elo: [0, 0], board: [0, 0], chemistry: [0, 0], morale: [0, 0], reputation: [0, 0] },
+        ...(progress ? { progress } : {}),
+    })
+    test("XP, a level or a club goal make the headline a training week; nothing at all stays quiet", () => {
+        expect(weekHeadline(base())).toBe("A quiet week: nothing on your club changed.")
+        expect(weekHeadline(base({ xp: { gained: 150, level: 2, toNext: 400, sources: { clubGoal: 150 } } }))).toBe("Training week")
+        expect(weekHeadline(base({ goals: ["sponsor"] }))).toBe("Training week")
+        expect(weekHeadline(base({ xp: { gained: 300, level: 3, from: 2 } }))).not.toMatch(/quiet/i)
     })
 })
