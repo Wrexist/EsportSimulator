@@ -10,6 +10,10 @@
  * older career does not get a pile of rewards, and nobody is asked to do what
  * they already did. A new career takes that first check when it is created.
  *
+ * Club goals belong to the career and stay with it through a job change, but
+ * the first check at a new club is silent too (ClubGoalsState.rebase): what
+ * that club already meets is not the manager's work and pays nothing.
+ *
  * Chapters run in order for display; a goal of a later chapter that comes
  * true early is simply recorded. A finished chapter is recorded too, so its
  * XP is paid once.
@@ -33,6 +37,13 @@ export interface ClubGoalsState {
     done: Record<string, number>
     /** Chapter number ("1".."4") → the week it was finished (0 = already finished at the first check). */
     chapters?: Record<string, number>
+    /**
+     * Set when the manager takes a new club (engine/club-management.ts): the
+     * next check is silent like a career's first one, so goals the new club
+     * already meets are recorded at week 0 without toasts or XP. The record
+     * so far is kept; the check clears the flag.
+     */
+    rebase?: true
 }
 
 export type ClubGoalChapter = 1 | 2 | 3 | 4
@@ -230,7 +241,7 @@ export function clubChapterTitleRef(chapter: number): TextRef {
 }
 
 export interface ClubGoalsCheck {
-    /** First check of this career: everything recorded at week 0, without toasts or XP. */
+    /** First check of this career, or the first at a new club: what is new is recorded at week 0, without toasts or XP. */
     silent: boolean
     /** Goals completed by this check, in table order. */
     goals: string[]
@@ -242,16 +253,19 @@ export interface ClubGoalsCheck {
 
 /**
  * Pure: what this save completes now. Null when club goals do not apply or
- * nothing changed. The first check (no record yet) always returns, so the
- * record is created even when no goal is met.
+ * nothing changed. A silent check (no record yet, or the first at a new club)
+ * always returns, so the record is created, or its flag cleared, even when no
+ * goal is met.
  */
 export function checkClubGoals(save: GameSave): ClubGoalsCheck | null {
     const team = clubGoalsTeam(save)
     if (!team) return null
     const prev = save.clubGoals
-    const silent = !prev || typeof prev.done !== "object" || prev.done === null
-    const done: Record<string, number> = silent ? {} : { ...prev!.done }
-    const chapterDone: Record<string, number> = silent ? {} : { ...(prev!.chapters ?? {}) }
+    const fresh = !prev || typeof prev.done !== "object" || prev.done === null
+    // A new club's first check keeps the career's record and adds what that club already meets, quietly.
+    const silent = fresh || prev!.rebase === true
+    const done: Record<string, number> = fresh ? {} : { ...prev!.done }
+    const chapterDone: Record<string, number> = fresh ? {} : { ...(prev!.chapters ?? {}) }
     const week = silent ? 0 : Math.max(1, save.currentWeek || 1)
 
     const goals: string[] = []

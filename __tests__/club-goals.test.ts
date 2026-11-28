@@ -12,6 +12,7 @@ import { PROGRESSION_TUNING } from "@/lib/balance-tuning"
 import { HOME } from "@/locales/en/home"
 import type { GameSave, TeamSaveData } from "@/engine/save-types"
 import { produce } from "immer"
+import { switchClubManagement } from "@/engine/club-management"
 import { readFileSync } from "fs"
 import { join } from "path"
 import { PREMIUM_RANK } from "@/components/sponsorships/sponsor-tiers"
@@ -360,6 +361,42 @@ describe("club goals: modes", () => {
         const a = checked({ completedMatches: [match({ id: "fixed" })] }, { sponsors: [{ tier: "STANDARD" }] })
         const b = structuredClone(a)
         expect(checkClubGoals(a)).toEqual(checkClubGoals(b))
+    })
+})
+
+describe("club goals: a job change", () => {
+    test("the first check at the new club is silent: what it already meets is recorded at week 0, no XP, no toasts; then goals pay again", () => {
+        // A small club with chapter 1 partly done, then a move to a strong club.
+        const s = checked({ currentWeek: 40 }, {}, { done: { five: 0, sponsor: 12, coach: 20 }, chapters: {} })
+        const strong = { id: "big", name: "Big", rosterIds: [], staffIds: [], sponsors: [{ tier: "PREMIUM" }], facilities: [], trophies: [{ tournamentId: "t", tournamentName: "T", week: 30 }], worldRanking: 20, leagueDivisionLevel: 1, academyFacility: { level: 1 } }
+        s.teams.push(strong as never)
+        switchClubManagement(s, s.teams[0], s.teams.find(t => t.id === "big")!)
+        expect(s.playerTeamId).toBe("big")
+        expect(s.clubGoals!.rebase).toBe(true)
+        const quiet = applyClubGoals(s)!
+        expect(quiet.silent).toBe(true)
+        expect(quiet.xp).toBe(0)
+        expect(clubGoalToastRefs(quiet, id => goal(id).chapter)).toEqual([])
+        expect(xpLog(s)).toEqual([])
+        expect(s.managerDetails.xp).toBe(0)
+        // The career's record is kept; what the new club meets is added at week 0; the flag is gone.
+        expect(s.clubGoals!.done).toMatchObject({ five: 0, sponsor: 12, coach: 20, top150: 0, top85: 0, top30: 0, premium: 0, academy: 0, division3: 0, promotion: 0 })
+        expect(s.clubGoals!.rebase).toBeUndefined()
+        expect(clubGoalsDoneInWeek(s, 40)).toEqual([])
+        // Nothing new: no check result. Then a real completion at the new club pays as before.
+        expect(applyClubGoals(s)).toBeNull()
+        s.completedMatches = [match({ homeTeamId: "big", result: { winnerId: "big", homeScore: 1, awayScore: 0, maps: [{ map: "Mirage" }] } }) as never]
+        const paid = applyClubGoals(s)!
+        expect(paid.silent).toBe(false)
+        expect(paid.goals).toContain("officialWin")
+        expect(paid.xp).toBeGreaterThan(0)
+    })
+
+    test("a career without a goal record yet gets none from a move (its first check is silent anyway)", () => {
+        const s = save()
+        switchClubManagement(s, s.teams[0], s.teams[1])
+        expect(s.clubGoals).toBeUndefined()
+        expect(applyClubGoals(s)!.silent).toBe(true)
     })
 })
 
