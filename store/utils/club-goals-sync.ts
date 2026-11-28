@@ -10,7 +10,7 @@
 
 import type { GameSave } from "@/engine/save-types"
 import { applyClubGoals, checkClubGoals, clubChapterTitleRef, clubGoalTitleRef, CLUB_GOAL_CHAPTERS, CLUB_GOALS, type ClubGoalsApplied } from "@/engine/club-goals"
-import { liveText, type TextRef } from "@/lib/i18n"
+import { JOIN_REF, liveText, type TextRef } from "@/lib/i18n"
 import { logger } from "@/lib/logger"
 import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 
@@ -81,9 +81,10 @@ function runCheck<S extends ClubGoalsHost>(get: () => S, set: (recipe: (draft: S
     if (!done || done.silent) return done
     const toasts = clubGoalToastRefs(done, goalChapter)
     toasts.forEach((toast, i) => {
-        // The XP of the whole check rides on its last line.
-        const xpLine = i === toasts.length - 1 && done.xp > 0 ? ` ${liveText({ key: "goals.toast.xp", params: { xp: done.xp } })}` : ""
-        get().addToast?.({ message: `${liveText(toast.ref)}${xpLine}`, type: toast.type })
+        // The XP of the whole check rides on its last line: one ref, so the toast translates as a whole.
+        const withXp = i === toasts.length - 1 && done.xp > 0
+        const ref: TextRef = withXp ? { key: JOIN_REF, params: { a: toast.ref, b: { key: "goals.toast.xp", params: { xp: done.xp } }, sep: " " } } : toast.ref
+        get().addToast?.({ message: liveText(ref), type: toast.type })
     })
     return done
 }

@@ -16,6 +16,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { registerLocale, setLocale } from "@/lib/i18n"
 import { newFirstSession } from "@/lib/first-session"
+import { storedText } from "@/lib/stored-text"
 import { switchClubManagement } from "@/engine/club-management"
 import { readFileSync } from "fs"
 import { join } from "path"
@@ -529,6 +530,24 @@ describe("club goals: ticked at the action, not a week later", () => {
         const s = h.get() as unknown as GameSave & S
         expect(s.clubGoals!.done.coach).toBe(10)
         expect(s.toasts.map(t => t.message).join(" ")).toContain("Hire a coach")
+    })
+})
+
+describe("SMOKEC-02: a club goal toast with its XP translates as one text", () => {
+    beforeAll(() => registerLocale("de", JSON.parse(readFileSync(join(process.cwd(), "public", "locales", "de.json"), "utf8"))))
+    afterEach(() => setLocale("en"))
+
+    test("the toast (goal and XP) reads in German where the toast is shown", () => {
+        const s = checked({}, { sponsors: [{ tier: "STANDARD" }] })
+        const toasts: Array<{ message: string }> = []
+        let state = s as unknown as Record<string, unknown>
+        syncClubGoals(() => ({ ...state, addToast: (t: { message: string }) => toasts.push(t) }) as never, (r: (d: never) => void) => { state = produce(state, r as never) })
+        expect(toasts.map(t => t.message)).toEqual([`Club goal done: Sign a sponsor. +${PROGRESSION_TUNING.CLUB_GOAL_XP} manager XP.`])
+        setLocale("de")
+        const de = storedText(toasts[0].message)
+        expect(de).toContain("Einen Sponsor gewinnen")
+        expect(de).toContain(`+${PROGRESSION_TUNING.CLUB_GOAL_XP} Manager-XP.`)
+        expect(de).not.toContain("Club goal done")
     })
 })
 
