@@ -98,9 +98,9 @@ describe("A4: the league card names the next rung", () => {
         }
     })
 
-    test("Home's card renders the line clamped, with the full text as a tooltip", () => {
+    test("Home's card renders the line clamped to two lines (never cut in Russian), with the full text as a tooltip", () => {
         const card = fs.readFileSync(path.join(process.cwd(), "components/league/LeagueSnapshot.tsx"), "utf8")
-        expect(card).toContain('className="mt-1 truncate text-xs tabular-nums text-ink-3" title={target.title}')
+        expect(card).toContain('className="mt-1 line-clamp-2 text-xs tabular-nums text-ink-3" title={target.title}')
     })
 })
 

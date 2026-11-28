@@ -22,7 +22,7 @@ function Cell({ line }: { line: UpNextLine }) {
     return (
         <Link href={line.href} title={line.title} className="flex min-w-0 items-center gap-3 px-4 py-2 transition-colors hover:bg-raised">
             <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{line.label}</span>
-            <span className={cn("min-w-0 flex-1 truncate text-sm tabular-nums", line.reached ? "font-semibold text-gold" : "text-ink-1")}>{line.text}</span>
+            <span className={cn("min-w-0 flex-1 line-clamp-2 text-sm leading-snug tabular-nums", line.reached ? "font-semibold text-gold" : "text-ink-1")}>{line.text}</span>
             {line.pct !== undefined && <Meter value={line.pct} label={line.label} tone="neutral" showValue={false} className="shrink-0" trackClassName="h-1 w-12" />}
         </Link>
     )

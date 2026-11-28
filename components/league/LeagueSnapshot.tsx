@@ -112,7 +112,7 @@ export function LeagueSnapshot({ league, playerTeamId, teamsById, dayById, gameS
                 {situation && " · "}<span className="whitespace-nowrap">{splitProgressLabel(split, own)}</span>
             </p>
             {/* Progression A4/B4: the next rung and what it pays; one line, clamped at 1280 (HOME-06). */}
-            {target && <p className="mt-1 truncate text-xs tabular-nums text-ink-3" title={target.title}>{target.text}</p>}
+            {target && <p className="mt-1 line-clamp-2 text-xs tabular-nums text-ink-3" title={target.title}>{target.text}</p>}
             <div className="mt-3 flex min-h-9 items-center gap-2.5 border-t border-line pt-3">
                 {next ? (
                     <>
