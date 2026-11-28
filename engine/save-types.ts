@@ -1158,6 +1158,13 @@ export interface CompletedMatchSaveData extends MatchSaveData {
     /** NEWPLAYER-06: home side's win chance as the prep screen showed it (same preparation), for the result's wording. */
     homeWinChance?: number
     rankingChange?: { home: number; away: number }
+    /**
+     * The manager XP this match gave the managed club, and the levels before and
+     * after that gain alone (progression update), so the result screen does not
+     * have to guess from the bar. Absent on matches from before it, on forfeits
+     * and where the match gave none.
+     */
+    managerXp?: { amount: number; fromLevel: number; toLevel: number }
     _comebackWin?: boolean
     _underdogWin?: boolean
 }

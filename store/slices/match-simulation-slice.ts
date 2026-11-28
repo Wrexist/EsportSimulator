@@ -40,7 +40,7 @@ import {
     SeededRNG,
 } from "@/engine"
 import { awardManagerXp } from "@/engine/manager-progression"
-import { isScrimMatch, matchManagerXpAmount } from "@/engine/processors/match-manager-xp"
+import { isScrimMatch, matchManagerXpAmount, matchManagerXpRecord } from "@/engine/processors/match-manager-xp"
 import { applyFormResult, applyMoraleResult, resultSurpriseFactor } from "@/engine/player-lifecycle"
 import { expectedScore } from "@/engine/world-ranking"
 import { isOfficialMatch, lineupDefeatShield, playerResultMorale, recordAppearances } from "@/engine/personality"
@@ -548,7 +548,10 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
 
                 // Same amount and the same level-up routine as a match the week auto-plays.
                 const scrim = isScrimMatch(match)
-                awardManagerXp(state, matchManagerXpAmount(state as unknown as GameSave, state.playerTeamId, pWon, scrim), scrim ? "scrim" : "match")
+                const award = awardManagerXp(state, matchManagerXpAmount(state as unknown as GameSave, state.playerTeamId, pWon, scrim), scrim ? "scrim" : "match")
+                // Stored on the match, so the result screen says what this gain did (a club goal may pay right after).
+                const managerXp = matchManagerXpRecord(award)
+                if (managerXp) completedMatch.managerXp = managerXp
             }
 
             // Tournament bracket progression — kept inside the immer set so

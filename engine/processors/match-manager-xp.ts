@@ -22,7 +22,7 @@
  * was silently a no-op; we preserve that contract here.
  */
 
-import type { GameSave, MatchSaveData } from "../save-types"
+import type { CompletedMatchSaveData, GameSave, MatchSaveData } from "../save-types"
 import type { MatchResult } from "@/types"
 import { getStaffPassiveBonuses } from "../talent-trees"
 import { adjustManagerReputation } from "../manager-timeline"
@@ -75,17 +75,26 @@ export function matchManagerXpAmount(save: Pick<GameSave, "staff"> & { draftCup?
     return Math.round(isScrim ? base * PROGRESSION_TUNING.SCRIM_XP_FACTOR : base)
 }
 
+/** What one match's manager XP did, as stored on the completed match (CompletedMatchSaveData.managerXp). */
+export type MatchManagerXp = NonNullable<CompletedMatchSaveData["managerXp"]>
+
+/** The record of an award for the completed match, or undefined when it gave nothing. */
+export function matchManagerXpRecord(award: { amount: number; fromLevel: number; newLevel: number }): MatchManagerXp | undefined {
+    return award.amount > 0 ? { amount: award.amount, fromLevel: award.fromLevel, toLevel: award.newLevel } : undefined
+}
+
 /**
  * Apply post-match manager XP, win/loss, and reputation changes
  * when the player team is involved. No-op for AI-vs-AI matches.
+ * Returns what the XP did (for the completed match), or undefined.
  */
 export function applyMatchManagerXP(
     save: GameSave,
     match: MatchSaveData,
     result: MatchResult,
     playerTeamId: string,
-): void {
-    if (!save.managerDetails) return
+): MatchManagerXp | undefined {
+    if (!save.managerDetails) return undefined
 
     let winnerId: string | null = null
     if (result.homeScore > result.awayScore) winnerId = match.homeTeamId
@@ -100,8 +109,9 @@ export function applyMatchManagerXP(
     // the manager did not play); the reputation log says so (Phase 5.1).
     if (winnerId === playerTeamId) {
         save.managerDetails.careerWins++
-        awardManagerXp(save, matchManagerXpAmount(save, playerTeamId, true, scrim), source)
+        const award = awardManagerXp(save, matchManagerXpAmount(save, playerTeamId, true, scrim), source)
         adjustManagerReputation(save, WIN_REPUTATION_BONUS, "Auto-played win")
+        return matchManagerXpRecord(award)
     } else if (match.homeTeamId === playerTeamId || match.awayTeamId === playerTeamId) {
         // Loss OR draw where player participated.
         // (Original code's else-if path actually fires for draws too,
@@ -109,7 +119,9 @@ export function applyMatchManagerXP(
         // design but we preserve behavior — flagging here for future
         // attention via a test.)
         save.managerDetails.careerLosses++
-        awardManagerXp(save, matchManagerXpAmount(save, playerTeamId, false, scrim), source)
+        const award = awardManagerXp(save, matchManagerXpAmount(save, playerTeamId, false, scrim), source)
         adjustManagerReputation(save, -LOSS_REPUTATION_PENALTY, "Auto-played loss")
+        return matchManagerXpRecord(award)
     }
+    return undefined
 }

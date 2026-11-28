@@ -56,24 +56,46 @@ export interface ResultManagerXp {
     pct: number
 }
 
-/** The manager XP row for a result, or null where the row does not belong. */
+/**
+ * The manager XP row for a result, or null where the row does not belong.
+ * A match records what its own gain did (`managerXp`: amount, level before
+ * and after), so a club goal paid right after it cannot make the row claim or
+ * miss a level. Older matches without that record fall back to the amount
+ * the rules give and a guess from the bar.
+ */
 export function resultManagerXp(s: ResultXpSource, match: CompletedMatchSaveData | null | undefined): ResultManagerXp | null {
     const teamId = s.playerTeamId
     if (!match || !teamId || !s.managerDetails || managerRowsOff(s) || !involves(match, teamId)) return null
     // A forfeit is not played: no maps, and no manager XP.
     if (!match.result?.maps?.length) return null
+    const stored = storedManagerXp(match.managerXp)
     const own = match.homeTeamId === teamId ? match.result.homeScore : match.result.awayScore
     const other = match.homeTeamId === teamId ? match.result.awayScore : match.result.homeScore
-    // The engine's rule: a match with no event counts as a scrim too.
-    const amount = matchManagerXpAmount(s as unknown as GameSave, teamId, own > other, isScrimMatch(match))
+    const amount = stored ? stored.amount : matchManagerXpAmount(s as unknown as GameSave, teamId, own > other, isScrimMatch(match))
     if (!(amount > 0)) return null
     const prog = managerXpProgress(s.managerDetails)
     const base = { amount, level: prog.level, xpToNext: prog.xpToNext, pct: prog.pct }
     if (!isLatestClubMatch(s, match, teamId)) return { ...base, kind: "amount" }
-    // XP inside the level smaller than this match's gain: the gain crossed a
-    // level line (nothing else has added XP since, see isLatestClubMatch).
+    if (stored) {
+        if (stored.toLevel > stored.fromLevel) {
+            // The level this match reached; a later gain may have gone past it since.
+            const past = prog.level > stored.toLevel
+            return { amount, kind: "reached", level: stored.toLevel, xpToNext: past ? 0 : prog.xpToNext, pct: past ? 100 : prog.pct }
+        }
+        return { ...base, kind: prog.atCap ? "amount" : "toNext" }
+    }
+    // Older match: XP inside the level smaller than this match's gain means the
+    // gain crossed a level line (nothing else has added XP since, see isLatestClubMatch).
     if (prog.level > 1 && s.managerDetails.xp < amount) return { ...base, kind: "reached" }
     return { ...base, kind: prog.atCap ? "amount" : "toNext" }
+}
+
+/** The match's own XP record when it is well formed (saves are read defensively). */
+function storedManagerXp(v: CompletedMatchSaveData["managerXp"] | unknown): { amount: number; fromLevel: number; toLevel: number } | null {
+    const r = v as { amount?: unknown; fromLevel?: unknown; toLevel?: unknown } | null | undefined
+    if (!r || typeof r !== "object") return null
+    const ok = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n)
+    return ok(r.amount) && ok(r.fromLevel) && ok(r.toLevel) ? { amount: r.amount, fromLevel: r.fromLevel, toLevel: r.toLevel } : null
 }
 
 export interface ResultLeagueLine {

@@ -79,6 +79,13 @@ describe("buildSaveSnapshot — stateful optional fields survive the builder", (
         expect(snap.league).toBe(league)
     })
 
+    test("a completed match keeps the manager XP it gave (SMOKED-04) through the builder and JSON", () => {
+        const completedMatches = [{ id: "m1", homeTeamId: "player", awayTeamId: "x", week: 40, format: "BO1", tournamentId: "t", result: { homeScore: 1, awayScore: 0, maps: [] }, managerXp: { amount: 100, fromLevel: 2, toLevel: 3 } }]
+        const snap = JSON.parse(JSON.stringify(buildSaveSnapshot(makeState({ completedMatches }))))
+        expect(snap.completedMatches[0].managerXp).toEqual({ amount: 100, fromLevel: 2, toLevel: 3 })
+        expect(runMigrationLadder(snap).completedMatches[0].managerXp).toEqual({ amount: 100, fromLevel: 2, toLevel: 3 })
+    })
+
     test("recordBook round-trips (Phase 5.1 records, open seasons and honours)", () => {
         const recordBook = { version: 1, world: { biggestWin: { value: 13, teamId: "a", opponentId: "b", week: 4, matchId: "m" } }, clubs: {}, open: [], honours: [] } as unknown as never
         const snap = JSON.parse(JSON.stringify(buildSaveSnapshot(makeState({ recordBook }))))

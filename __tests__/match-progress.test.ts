@@ -59,6 +59,26 @@ describe("manager XP row", () => {
         expect(resultManagerXp(save({ completedMatches: [m] }, { level: 1, xp: 0 }), m)!.kind).toBe("toNext")
     })
 
+    test("SMOKED-04: the match's own record wins over the guess when a club goal paid right after it", () => {
+        const amount = matchManagerXpAmount(save(), ME, true, false)
+        // The match raised the level (3 → 4); a club goal then added XP, so the bar holds more than the gain.
+        const levelled = match("m1", { managerXp: { amount, fromLevel: 3, toLevel: 4 } })
+        expect(resultManagerXp(save({ completedMatches: [levelled] }, { level: 4, xp: amount + 50 }), levelled)).toMatchObject({ kind: "reached", level: 4, amount })
+        // The match did not raise the level; a club goal right after did (4, with less XP than the gain).
+        const plain = match("m2", { managerXp: { amount, fromLevel: 3, toLevel: 3 } })
+        const s = save({ completedMatches: [plain] }, { level: 4, xp: 10 })
+        const prog = managerXpProgress(s.managerDetails)
+        expect(resultManagerXp(s, plain)).toEqual({ amount, kind: "toNext", level: 4, xpToNext: prog.xpToNext, pct: prog.pct })
+        // A level reached by this match, then passed by a later gain: still "level 4 reached", the meter full.
+        expect(resultManagerXp(save({ completedMatches: [levelled] }, { level: 5, xp: 10 }), levelled)).toMatchObject({ kind: "reached", level: 4, pct: 100, xpToNext: 0 })
+        // The stored amount is the one shown (an analyst talent bought later does not change it).
+        const odd = match("m3", { managerXp: { amount: 37, fromLevel: 3, toLevel: 3 } })
+        expect(resultManagerXp(save({ completedMatches: [odd] }), odd)!.amount).toBe(37)
+        // A damaged record is ignored: back to the rules and the guess.
+        const bad = match("m4", { managerXp: { amount: "x" } as never })
+        expect(resultManagerXp(save({ completedMatches: [bad] }), bad)!.amount).toBe(amount)
+    })
+
     test("SMOKED-05: a match with no event is a scrim for XP, as the engine counts it", () => {
         const noEvent = match("n", { tournamentId: undefined })
         expect(resultManagerXp(save({ completedMatches: [noEvent] }), noEvent)!.amount).toBe(matchManagerXpAmount(save(), ME, true, true))

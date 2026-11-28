@@ -50,6 +50,8 @@ test("a live-match level-up to level 3 carries the training-slot line", async ()
     expect(s.toasts.map(t => t.message)).toContain("Manager level 3. Now open: 11 training slots a week.")
     // Toasted, so read: the week tick does not toast it a second time.
     expect(ev.acknowledged).toBe(true)
+    // SMOKED-04: the match keeps what its own gain did, for the result screen.
+    expect(s.completedMatches.find(m => m.id === "m_live")!.managerXp).toEqual({ amount: 100, fromLevel: 2, toLevel: 3 })
     spy.mockRestore()
     await debouncedStorage.flush()
 }, 180_000)

@@ -164,6 +164,18 @@ describe("applyMatchManagerXP — player team wins", () => {
     })
 })
 
+describe("applyMatchManagerXP — what the match did, for its record (SMOKED-04)", () => {
+    test("returns the amount and the levels before and after this gain alone", () => {
+        const save = makeSave({ managerDetails: makeManagerDetails({ level: 1, xp: 250 }) })
+        expect(applyMatchManagerXP(save, makeMatch("player", "ai_1"), makeResult(2, 0), "player")).toEqual({ amount: 100, fromLevel: 1, toLevel: 2 })
+        expect(applyMatchManagerXP(save, makeMatch("ai_1", "player"), makeResult(2, 0), "player")).toEqual({ amount: 25, fromLevel: 2, toLevel: 2 })
+        // No XP (another clubs' match, a sandbox): nothing to record.
+        expect(applyMatchManagerXP(save, makeMatch("ai_1", "ai_2"), makeResult(2, 0), "player")).toBeUndefined()
+        const sandbox = makeSave({ sandbox: { enabledWeek: 1 } as never })
+        expect(applyMatchManagerXP(sandbox, makeMatch("player", "ai_1"), makeResult(2, 0), "player")).toBeUndefined()
+    })
+})
+
 describe("applyMatchManagerXP — player team loses", () => {
     test("player home loss → +25 XP participation, -1 reputation, +1 careerLosses", () => {
         const save = makeSave({ managerDetails: makeManagerDetails({ reputation: 10 }) })
@@ -233,5 +245,23 @@ describe("applyMatchManagerXP — non-participation + draws", () => {
         expect(() =>
             applyMatchManagerXP(save, makeMatch("player", "ai_1"), makeResult(2, 0), "player")
         ).not.toThrow()
+    })
+})
+
+describe("the week tick's auto-played match keeps its manager XP record (SMOKED-04)", () => {
+    test("playAutoMatch stores amount and levels on the managed club's completed match", () => {
+        const { createLaunchFixture } = jest.requireActual("@/scripts/launch/fixtures")
+        const { playAutoMatch } = jest.requireActual("@/engine/processors/auto-match")
+        const { SeededRNG } = jest.requireActual("@/engine/rng")
+        const save = createLaunchFixture("first-week") as GameSave
+        const match = { ...save.scheduledMatches.find(m => m.homeTeamId === save.playerTeamId || m.awayTeamId === save.playerTeamId)! }
+        const [home, away] = [save.teams.find(t => t.id === match.homeTeamId)!, save.teams.find(t => t.id === match.awayTeamId)!]
+        save.managerDetails = { ...save.managerDetails, level: 1, xp: 299 }
+        expect(playAutoMatch(save, match, home, away, { rng: new SeededRNG(7), playerTeamId: save.playerTeamId!, removedMatchIds: new Set() }).recorded).toBe(true)
+        const done = save.completedMatches.at(-1)!
+        const record = done.managerXp!
+        expect(record.fromLevel).toBe(1)
+        expect(record.toLevel).toBe(2) // 299 + any gain (a scrim loss gives the least) crosses 300
+        expect(record.amount).toBe(save.managerDetails.xpLog!.at(-1)!.amount)
     })
 })
