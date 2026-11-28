@@ -7582,5 +7582,7 @@
  "why.odds.upsetPlain": "Los puntos de ranking solo te daban un {{pct}} %, así que la moral y la forma suben más que tras una victoria igualada.",
  "why.odds.expectedPlain": "Los puntos de ranking te daban como favorito con un {{pct}} %, así que la moral y la forma suben menos que tras una victoria igualada.",
  "why.odds.setbackPlain": "Los puntos de ranking te daban como favorito con un {{pct}} %, así que la moral y la forma bajan más que tras una derrota igualada.",
- "why.odds.strongerPlain": "Los puntos de ranking te daban un {{pct}} %, así que la derrota cuesta menos moral y forma que una igualada."
+ "why.odds.strongerPlain": "Los puntos de ranking te daban un {{pct}} %, así que la derrota cuesta menos moral y forma que una igualada.",
+ "terms.runwayLong": "2+ años",
+ "history.showingLatest": "Se muestran los últimos {{shown}} de {{total}} partidos registrados."
 }

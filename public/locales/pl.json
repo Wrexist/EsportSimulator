@@ -7829,5 +7829,7 @@
  "why.odds.upsetPlain": "Punkty rankingowe dawały ci tylko {{pct}}%, więc morale i forma rosną bardziej niż po wyrównanej wygranej.",
  "why.odds.expectedPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma rosną mniej niż po wyrównanej wygranej.",
  "why.odds.setbackPlain": "Punkty rankingowe dawały ci {{pct}}% i rolę faworyta, więc morale i forma spadają bardziej niż po wyrównanej porażce.",
- "why.odds.strongerPlain": "Punkty rankingowe dawały ci {{pct}}%, więc porażka kosztuje mniej morale i formy niż wyrównana."
+ "why.odds.strongerPlain": "Punkty rankingowe dawały ci {{pct}}%, więc porażka kosztuje mniej morale i formy niż wyrównana.",
+ "terms.runwayLong": "2+ lata",
+ "history.showingLatest": "Ostatnie mecze: {{shown}} z {{total}} zapisanych."
 }

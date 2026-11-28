@@ -18,7 +18,7 @@ import { releaseClauseFee, releaseTriggerChance, type ReleaseClause } from "@/en
 import type { MarketStanding } from "@/engine/transfer-hype"
 import { ContractPaper } from "./ContractPaper"
 import { feeOfferBlock, parseMoneyInput } from "./negotiation-rules"
-import { settlementsLeft } from "@/engine/finance-forecast"
+import { runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 
 const money = (value: number) => formatCurrency(value, "$", false)
 
@@ -277,7 +277,7 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                 <Row label={t("terms.wagesTerm")} value={money(n.salaryOffer * settlementsLeft(n.durationOffer, 0))} />
                 <Row label={n.clauses.appearanceBonus > 0 || n.clauses.titleBonus > 0 ? t("terms.totalBeforeBonuses", { weeks: n.durationOffer }) : t("terms.total", { weeks: n.durationOffer })} value={money((n.currentTeam ? n.buyoutOffer : 0) + n.salaryOffer * settlementsLeft(n.durationOffer, 0))} />
                 {preview && <Row label={t("terms.weeklyNet")} value={formatCurrency(preview.weeklyNet, "$", false)} tone={preview.weeklyNet < 0 ? "text-negative" : "text-positive"} />}
-                {preview && <Row label={t("terms.runway")} value={preview.runwayWeeks >= 999 ? t("terms.noDeficit") : tn("deal.weeks", preview.runwayWeeks)} tone={preview.runwayWeeks < 12 ? "text-caution" : undefined} />}
+                {preview && <Row label={t("terms.runway")} value={runwayDisplay(preview.runwayWeeks, preview.weeklyNet) === "none" ? t("terms.noDeficit") : runwayDisplay(preview.runwayWeeks, preview.weeklyNet) === "long" ? t("terms.runwayLong") : tn("deal.weeks", preview.runwayWeeks)} tone={preview.runwayWeeks < 12 ? "text-caution" : undefined} />}
             </dl>
             <Log lines={n.negotiationLog} />
             {n.failureMessage && <p className="text-xs text-negative">{n.failureMessage}</p>}

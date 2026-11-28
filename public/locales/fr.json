@@ -7582,5 +7582,7 @@
  "why.odds.upsetPlain": "Les points de classement ne te donnaient que {{pct}} %, le moral et la forme montent donc plus qu'après une victoire équilibrée.",
  "why.odds.expectedPlain": "Les points de classement te donnaient favori à {{pct}} %, le moral et la forme montent donc moins qu'après une victoire équilibrée.",
  "why.odds.setbackPlain": "Les points de classement te donnaient favori à {{pct}} %, le moral et la forme baissent donc plus qu'après une défaite équilibrée.",
- "why.odds.strongerPlain": "Les points de classement te donnaient {{pct}} %, la défaite coûte donc moins de moral et de forme qu'une défaite équilibrée."
+ "why.odds.strongerPlain": "Les points de classement te donnaient {{pct}} %, la défaite coûte donc moins de moral et de forme qu'une défaite équilibrée.",
+ "terms.runwayLong": "2+ ans",
+ "history.showingLatest": "Les {{shown}} derniers matchs sur {{total}} enregistrés."
 }

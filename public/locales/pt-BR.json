@@ -7582,5 +7582,7 @@
  "why.odds.upsetPlain": "Os pontos de ranking davam só {{pct}}% para você, então moral e forma sobem mais do que após uma vitória equilibrada.",
  "why.odds.expectedPlain": "Pelos pontos de ranking você era favorito com {{pct}}%, então moral e forma sobem menos do que após uma vitória equilibrada.",
  "why.odds.setbackPlain": "Pelos pontos de ranking você era favorito com {{pct}}%, então moral e forma caem mais do que após uma derrota equilibrada.",
- "why.odds.strongerPlain": "Os pontos de ranking davam {{pct}}% para você, então a derrota custa menos moral e forma do que uma equilibrada."
+ "why.odds.strongerPlain": "Os pontos de ranking davam {{pct}}% para você, então a derrota custa menos moral e forma do que uma equilibrada.",
+ "terms.runwayLong": "2+ anos",
+ "history.showingLatest": "Mostrando as {{shown}} partidas mais recentes de {{total}} registradas."
 }
