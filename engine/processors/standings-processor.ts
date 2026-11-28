@@ -36,6 +36,7 @@ import {
     terminalTournamentWinner,
 } from "./tournament-completion"
 import { hasMomentKey, markMomentKey, queueMoment, type TitleMoment } from "../moments"
+import { awardManagerXp, titleXpForTier } from "../manager-progression"
 
 // Field-size-aware prize tables, the way real events publish them: each table
 // sums to exactly 1.0 so a field is never paid more than the advertised pool.
@@ -362,6 +363,8 @@ export function updateStandings(
                 tournamentId: tournament.id, name: tournament.name, tier: tournament.tier, week: save.currentWeek,
                 season: tournament.seasonNumber ?? Math.floor(((tournament.endWeek ?? save.currentWeek) - 1) / 52) + 1,
             }, id => idx?.playerIndex.get(id) ?? save.players.find(p => p.id === id))
+            // Manager XP for the managed club's title, by the event's tier (once, with the trophy).
+            if (winningTeam.id === save.playerTeamId) awardManagerXp(save, titleXpForTier(tournament.tier), "title")
         }
 
         const placements = TournamentManager.calculatePlacements(save, tournament)
