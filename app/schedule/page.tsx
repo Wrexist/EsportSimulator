@@ -327,8 +327,11 @@ export default function SchedulePage() {
                             className="flex w-full items-start gap-1.5 rounded-sm bg-raised px-2 py-1 text-left text-xs transition-colors hover:bg-hover"
                           >
                             <Trophy size={12} className="mt-px shrink-0 text-gold" />
-                            <span className="line-clamp-2 min-w-0 flex-1 break-words font-semibold text-ink-1">{evName}</span>
-                            <span className="shrink-0 text-[11px] text-ink-3">{tier}</span>
+                            {/* HOME-16: the tier on its own line, so a ~115px cell never splits the name mid-word ("Colo" / "ne…"). */}
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className="line-clamp-2 font-semibold text-ink-1">{evName}</span>
+                              <span className="text-[11px] text-ink-3">{tier}</span>
+                            </span>
                           </button>
                         )
                       })}
