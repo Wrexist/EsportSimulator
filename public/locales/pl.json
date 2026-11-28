@@ -4589,7 +4589,7 @@
  "brd.graceLeft.few": "Nowa posada: bez ostrzeżeń i zwolnienia jeszcze przez {{count}} tygodnie.",
  "brd.graceLeft.many": "Nowa posada: bez ostrzeżeń i zwolnienia jeszcze przez {{count}} tygodni.",
  "brd.graceLeft.other": "Nowa posada: bez ostrzeżeń i zwolnienia jeszcze przez {{count}} tygodnia.",
- "brd.feeCapped": "Przy tym zaufaniu kwoty odstępnego są ograniczone do {{pct}}% środków ({{fee}}); pełny budżet otwiera się od 70.",
+ "brd.feeCapped": "Przy tym zaufaniu kwoty odstępnego są ograniczone do {{pct}}% środków ({{fee}}); pełne fundusze otwierają się od 70.",
  "brd.feeFull": "Zarząd zaakceptuje każdą kwotę odstępnego do wysokości wszystkich twoich środków ({{fee}}).",
  "brd.lastReview": "Ostatnia ocena",
  "brd.midReview": "Ocena w połowie sezonu",
