@@ -168,9 +168,9 @@ const RosterRow = memo(function RosterRow({
       <td
         className={cn(
           STICKY_ACTIONS, "pr-4 text-right",
-          (isSwapTarget || player.injury) && "before:pointer-events-none before:absolute before:inset-0",
-          // Same precedence as the row's own classes: the injury tint wins, the swap hover still shows.
-          player.injury ? "before:bg-negative/5" : isSwapTarget && "before:bg-gold/5",
+          (isSwapTarget || isSelected || player.injury) && "before:pointer-events-none before:absolute before:inset-0",
+          // Same precedence as the row's own classes: the selected row's gold (premium-ui.css, SMOKEA-04) wins, then the injury tint; the swap hover still shows.
+          isSelected ? "before:bg-gold/[0.08]" : player.injury ? "before:bg-negative/5" : isSwapTarget && "before:bg-gold/5",
           isSwapTarget && "group-hover:before:bg-gold/10",
         )}
         onClick={e => e.stopPropagation()}

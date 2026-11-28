@@ -847,6 +847,9 @@ function applyPlayerFieldDefaults(players: PlayerSaveData[]): void {
   })
 }
 
+/** SMOKEB-02: the store's start date before any career loads (never "now", see the initial state). */
+export const DEFAULT_GAME_START_DATE = "2025-01-06T00:00:00.000Z"
+
 export const useGameStore = create<GameStoreState & GameStoreActions>()(
   persist(
     immer((set, get) => ({
@@ -975,7 +978,11 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
       currentWeek: 0,
       currentDay: 0,
       timeMode: "HYBRID_DAILY",
-      gameStartDate: new Date().toISOString(),
+      // SMOKEB-02: a fixed date until a career loads. Pages are prerendered at build
+      // time and first rendered in the browser before the save loads, so a "now"
+      // here made event years differ between the two (React #418 on /tournaments).
+      // Every career sets its own date (snapshot loader, save file).
+      gameStartDate: DEFAULT_GAME_START_DATE,
       managerDetails: {
         name: "Unknown",
         level: 1,

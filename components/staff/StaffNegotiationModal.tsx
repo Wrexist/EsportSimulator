@@ -18,7 +18,7 @@ import { CheckCircle2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 import { formatCurrency } from "@/lib/utils-extended"
-import { quoteStaffHire, settlementsLeft } from "@/engine/finance-forecast"
+import { quoteStaffHire, runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 import { roleLabel, scoutReportTier, specializationLabel } from "@/components/staff/staff-effects"
 interface StaffNegotiationModalProps {
     staffId: string
@@ -227,7 +227,7 @@ export function StaffNegotiationModal({ staffId, isOpen, onClose, isRenewal = fa
                                     <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("st.neg.everyWeek")}</dt><dd className="font-semibold tabular-nums text-ink-1">{formatCurrency(salaryOffer, "$", false)}</dd></div>
                                     <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("st.neg.total", { n: durationOffer })}</dt><dd className="font-semibold tabular-nums text-ink-1">{formatCurrency((isRenewal ? 0 : signingBonus) + Math.max(0, Math.floor(salaryOffer)) * settlementsLeft(currentWeek + durationOffer, currentWeek), "$", false)}</dd></div>
                                     {quote && <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("terms.weeklyNet")}</dt><dd className={cn("font-semibold tabular-nums", quote.weeklyNet < 0 ? "text-negative" : "text-positive")}>{formatCurrency(quote.weeklyNet, "$", false)}</dd></div>}
-                                    {quote && <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("terms.runway")}</dt><dd className={cn("font-semibold tabular-nums", quote.runwayWeeks < 12 ? "text-caution" : "text-ink-1")}>{quote.runwayWeeks >= 999 ? t("terms.noDeficit") : tn("deal.weeks", quote.runwayWeeks)}</dd></div>}
+                                    {quote && <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("terms.runway")}</dt><dd className={cn("font-semibold tabular-nums", quote.runwayWeeks < 12 ? "text-caution" : "text-ink-1")}>{runwayDisplay(quote.runwayWeeks, quote.weeklyNet) === "none" ? t("terms.noDeficit") : runwayDisplay(quote.runwayWeeks, quote.weeklyNet) === "long" ? t("terms.runwayLong") : tn("deal.weeks", quote.runwayWeeks)}</dd></div>}
                                 </dl>
 
                                 <div className="flex items-center justify-between text-sm">

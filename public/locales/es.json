@@ -4951,7 +4951,7 @@
  "story.outcome.SETTLED": "Resuelto",
  "story.outcome.LINGERS": "Sigue latente",
  "story.outcome.over": "Terminada",
- "shell.dcBlocked": "No forma parte de la Draft Cup",
+ "shell.dcBlocked": "No forma parte de esta partida",
  "shell.dcBlockedBody": "Esta partida gira en torno a los cinco que elegiste en el draft. Entrénalos, ajusta el playbook y prepárate para el próximo rival.",
  "shell.backHome": "Volver al inicio",
  "sb.title": "Editor sandbox",
@@ -7505,8 +7505,8 @@
  "player.renewBlock.funds": "Necesitas {{cost}} en caja; el club tiene {{funds}}",
  "svd.p.releaseClause": "Cláusula de rescisión: {{name}}",
  "wch.noRun": "Todavía sin partidas",
- "wch.res.newBest": "Nueva mejor marca esta semana (antes {{was}})",
- "wch.res.bestIs": "Mejor marca esta semana: {{best}}",
+ "wch.res.newBest": "Nueva mejor marca de la semana (antes {{was}})",
+ "wch.res.bestIs": "Mejor marca de la semana: {{best}}",
  "dc.res.summary.one": "{{count}} serie ganada · mapas {{won}}–{{lost}} · rondas {{diff}}",
  "dc.res.summary.many": "{{count}} series ganadas · mapas {{won}}–{{lost}} · rondas {{diff}}",
  "dc.res.summary.other": "{{count}} series ganadas · mapas {{won}}–{{lost}} · rondas {{diff}}",
@@ -7772,5 +7772,7 @@
  "sr.ns.clubGoal": "Próximo objetivo del club",
  "sr.ns.level": "Nivel de mánager",
  "sr.ns.levelOpens": "Nivel {{level}}: {{list}}",
- "sr.ns.levelXp": "Nivel {{level}} ahora · faltan {{xp}} XP"
+ "sr.ns.levelXp": "Nivel {{level}} ahora · faltan {{xp}} XP",
+ "terms.runwayLong": "2+ años",
+ "history.showingLatest": "Se muestran los últimos {{shown}} de {{total}} partidos registrados."
 }

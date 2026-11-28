@@ -23,6 +23,12 @@ export const SCREEN_TIPS = {
         title: "tip.tactics.title",
         lines: ["tip.tactics.1", "tip.tactics.2", "tip.tactics.3"],
     },
+    /** A pro career: the same card without the VOD review line (a pro cannot book one, MODES-09). */
+    tacticsPro: {
+        id: "tactics-v1",
+        title: "tip.tactics.title",
+        lines: ["tip.tactics.1", "tip.tactics.3"],
+    },
     veto: {
         id: "veto-v1",
         title: "tip.veto.title",

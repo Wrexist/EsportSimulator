@@ -336,6 +336,12 @@ export const HEADLINE_MIN_GROWTH = 1
 const ONE_OFF_MONEY = new Set(["prize", "transfer", "board"])
 /** English words that start a beat and are not names, so they read lower case after "Label:" (HOME-14). */
 const PLAIN_FIRST_WORD = /^(You|The|A|An|His|Her|Their|No|Your)\b/
+/** SMOKEA-10: a beat that ends a storyline with a turnaround leads without the story's label ("Fr0sh is back in form …", not "Slump: Fr0sh is back in form …"). */
+const UNLABELLED_BEATS = new Set(["sl.slump.recovered"])
+export function storyBeatUnlabelled(story: Pick<NonNullable<WeekReport["story"]>, "text" | "ref">): boolean {
+    // Older reports stored the English line only.
+    return story.ref ? UNLABELLED_BEATS.has(story.ref.key) : / is back in form, rated /.test(story.text)
+}
 
 /** A weekly loss the headline names: at least this much and this share of the funds (HOME-01). */
 export const HEADLINE_MIN_LOSS = 1000
@@ -404,11 +410,14 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     if (report.story) {
         // HOME-14: after "Label:" a plain first word reads lower case ("Rising star: you promised …"); a name keeps its case.
         const beat = lineText(report.story).replace(/[.。]$/, "")
-        const story = t("wr.h.story", { label: storyKindName(report.story.kind as StoryArcKind), text: en && PLAIN_FIRST_WORD.test(beat) ? lowerFirst(beat) : beat })
+        const story = storyBeatUnlabelled(report.story) ? beat
+            : t("wr.h.story", { label: storyKindName(report.story.kind as StoryArcKind), text: en && PLAIN_FIRST_WORD.test(beat) ? lowerFirst(beat) : beat })
         const first = clauses[0] && matches.length > 0 && en ? lowerFirst(clauses[0]) : clauses[0]
         return first ? t("wr.h.storyAnd", { story, clause: first }) : t("wr.h.storyOnly", { story })
     }
-    if (clauses.length === 0) return t("wr.h.quiet")
+    // SMOKEC-03: "nothing changed" only when nothing did (no entry, no match or scrim);
+    // a week of small changes is a training week.
+    if (clauses.length === 0) return report.changes.length === 0 && report.matches.length === 0 ? t("wr.h.quiet") : t("wr.kpi.trainingWeek")
     // Without a match the sentence leads with the week type, so a player's
     // nickname is never re-capitalized as the first word.
     if (matches.length === 0) return t("wr.h.trainingWeek", { clauses: join(clauses) })

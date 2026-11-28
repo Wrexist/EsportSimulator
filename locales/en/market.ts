@@ -413,4 +413,5 @@ export const MARKET = {
     "fin.upgradeBelowTarget": "That is below the board's {{amount}} season-end cash target.",
     "deal.scoutShort": "A report costs {{fee}}; your funds are {{funds}}.",
     "marquee.titleNone": "The most wanted players on the market",
+    "terms.runwayLong": "2+ years",
 } as const

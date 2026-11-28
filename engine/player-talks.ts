@@ -68,6 +68,12 @@ export const TALK_TUNING = {
     CHECK_IN_LOW_MORALE: 5,
     PROMISE_MORALE: 5,
     PROMISE_DOUBTED_MORALE: 1,
+    /**
+     * SMOKEB-03: from this morale a lift cut short reads "too high to lift
+     * further". Lower down, a small lift (a repeat talk) the headroom rule
+     * rounds away just shows no change. Text only, no effect on the numbers.
+     */
+    MORALE_FULL: 95,
 } as const
 
 const T = TALK_TUNING
@@ -89,7 +95,7 @@ export interface TalkOutcome {
     moraleChange: number
     formChange: number
     loyaltyChange: number
-    /** A morale lift that his morale was already too high to take in full. */
+    /** A morale lift that his morale (MORALE_FULL or more) was already too high to take in full. */
     moraleCapped?: boolean
     /** CHECK_IN: what he brought up. */
     topic?: CheckInTopic
@@ -207,7 +213,7 @@ export function talkOutcome(p: Partial<PlayerSaveData> & Pick<PlayerSaveData, "i
             moraleChange: applied,
             formChange: Math.round(clamp(form + formChange) - form),
             loyaltyChange: Math.round(clamp(loyalty + loyaltyChange) - loyalty),
-            ...(moraleChange > 0 && applied < moraleChange ? { moraleCapped: true } : {}),
+            ...(moraleChange > 0 && applied < moraleChange && morale >= T.MORALE_FULL ? { moraleCapped: true } : {}),
             ...(topic ? { topic } : {}),
         }
     }

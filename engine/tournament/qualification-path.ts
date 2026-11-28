@@ -237,6 +237,14 @@ export function registerBlockText(
 }
 
 /**
+ * SMOKEC-09: the week an invite not sent yet arrives. The week tick into a
+ * week sends that week's invites, so one already due comes with the next tick.
+ */
+function inviteWeek(def: TournamentDefinition, weekInSeason: number): number {
+    return Math.max(weekInSeason + 1, def.startWeek - inviteLeadWeeks(def))
+}
+
+/**
  * What the club still has to do to get into this event, as text to show, or
  * null when there is nothing to say (COMP-22): wait for the invite its
  * ranking earns, play the first qualifier still open to it, or climb into
@@ -255,8 +263,12 @@ export function entryPathText(
     const rows = save.tournamentQualifications ?? []
     const instanceId = buildInstanceId(def.id, season)
     if (isEnteredIn(rows, team.id, instanceId)) return null
+    // SMOKEC-04: an invite the club turned down (Withdraw) says so, not how to get in.
+    if (rows.some(q => q.teamId === team.id && q.qualifiedVia === DECLINED_INVITE && isQualificationForTournament(q, instanceId))) {
+        return { key: "tm.block.declined", params: { event: eventName(def) } }
+    }
     if (hasRankedInvites(def) && !invitesIssued(rows, instanceId) && rankedInvitees(def, save.teams).includes(team.id)) {
-        return { key: "tm.path.invite", params: { week: Math.max(weekInSeason, def.startWeek - inviteLeadWeeks(def)), n: def.inviteSlots ?? 0 } }
+        return { key: "tm.path.invite", params: { week: inviteWeek(def, weekInSeason), n: def.inviteSlots ?? 0 } }
     }
     const feeders = feederEvents(def.id)
     // A qualifier the club already plays or is entered in leads the way.
@@ -274,7 +286,7 @@ export function entryPathText(
     // The places past the invites go by ranking, as an invite (COMP-01).
     if (hasRankingPlaces(def)) {
         return weekInSeason < def.startWeek && earnsRankingPlace(save, def, season, team.id)
-            ? { key: "tm.path.invite", params: { week: Math.max(weekInSeason, def.startWeek - inviteLeadWeeks(def)), n: def.slots } }
+            ? { key: "tm.path.invite", params: { week: inviteWeek(def, weekInSeason), n: def.slots } }
             : { key: "tm.path.rank", params: { n: def.slots, rank: team.worldRanking ?? 999 } }
     }
     if (hasRankedInvites(def)) {

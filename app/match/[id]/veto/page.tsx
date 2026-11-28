@@ -446,6 +446,8 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
         const diff = TUNING.READ_IGL * ((homeCall - awayCall) / 50) * tacticalWeight(mapId)
         return Math.max(-20, Math.min(20, (userIsHome ? diff : -diff) * 100))
     }
+    // SMOKEA-06: when any card shows the read edge, the others keep its line empty, so every title sits on one line.
+    const anyEdgeRow = ACTIVE_MAP_POOL.some(m => Math.abs(roundEdge(m)) >= 0.05)
     // NEWPLAYER-07: the manager's club on the left and first in every "A / B" line.
     const [ownTeam, otherTeam] = userIsHome ? [homeTeam, awayTeam] : [awayTeam, homeTeam]
     const ownSideKey = userIsHome ? "home" : "away"
@@ -616,12 +618,12 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
                                 {!isBanned && (
                                     <dl className="space-y-0.5 text-[11px] text-ink-3">
                                         {/* No "+0.0%" row when neither IGL out-reads the other (NEWPLAYER-10). */}
-                                        {Math.abs(edge) >= 0.05 && (
+                                        {Math.abs(edge) >= 0.05 ? (
                                             <div className="flex justify-between gap-2" title={t("veto.readEdgeTitle")}>
                                                 <dt>{t("veto.readEdge")}</dt>
                                                 <dd className="tabular-nums text-ink-2">{edge >= 0 ? "+" : "−"}{formatPercent(Math.abs(edge), 1)}</dd>
                                             </div>
-                                        )}
+                                        ) : anyEdgeRow && <div className="invisible" aria-hidden="true" data-testid="veto-edge-spacer"><dt>{t("veto.readEdge")}</dt></div>}
                                         {/* Comfort as two chips, yours then theirs (NEWPLAYER-10); they wrap rather than cut a long translation (I18N-16).
                                             One chip per line, so every card's title sits on the same line (NEWPLAYER-23). */}
                                         <div className="flex flex-col gap-0.5" title={t("veto.comfortTitle")}>

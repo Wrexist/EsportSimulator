@@ -38,12 +38,21 @@ export function weeklyChangeText(challenge: Pick<WeeklyChallenge, "ends">, timeZ
 }
 
 /**
- * The cup's name on the match screens. The save keeps the English "Draft Cup"
- * for both modes (engine/draft-cup-setup.ts), so a weekly run is named by its
- * mode here, in the reader's language.
+ * The cup's name on the match screens, by the run's mode, in the reader's
+ * language. Runs started before SMOKEB-01 saved "Draft Cup" for both modes.
  */
 export function cupEventName(weekly: boolean): string {
     return weekly ? t("wch.title") : t("dc.title")
+}
+
+/**
+ * SMOKEB-01: the run's own cup in the reader's language, from the English
+ * name the save keeps (engine/draft-cup-setup.ts names it by mode). Any other
+ * text is returned as it is. Without an id, only these two exact names match.
+ */
+export function cupDisplayName(tournamentId: string | null | undefined, name: string): string {
+    if (tournamentId != null && !tournamentId.startsWith("draft_cup_")) return name
+    return name === "Weekly Challenge" ? cupEventName(true) : name === "Draft Cup" ? cupEventName(false) : name
 }
 
 /**

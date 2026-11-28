@@ -4951,7 +4951,7 @@
  "story.outcome.SETTLED": "Resolvido",
  "story.outcome.LINGERS": "Segue em aberto",
  "story.outcome.over": "Encerrado",
- "shell.dcBlocked": "Fora da Draft Cup",
+ "shell.dcBlocked": "Fora desta partida",
  "shell.dcBlockedBody": "Esta partida gira em torno dos cinco que você escolheu no draft. Treine-os, ajuste o playbook e prepare-se para o próximo adversário.",
  "shell.backHome": "Voltar ao início",
  "sb.title": "Editor sandbox",
@@ -7772,5 +7772,7 @@
  "sr.ns.clubGoal": "Próximo objetivo do clube",
  "sr.ns.level": "Nível de manager",
  "sr.ns.levelOpens": "O nível {{level}} libera {{list}}",
- "sr.ns.levelXp": "Nível {{level}} agora · faltam {{xp}} XP"
+ "sr.ns.levelXp": "Nível {{level}} agora · faltam {{xp}} XP",
+ "terms.runwayLong": "2+ anos",
+ "history.showingLatest": "Mostrando as {{shown}} partidas mais recentes de {{total}} registradas."
 }

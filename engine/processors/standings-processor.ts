@@ -133,11 +133,21 @@ function withPrizes(
  * Final places of a finished event with what each club was paid (COMP-02):
  * stored when the rewards were granted. An event from an older save has
  * none and is recounted with the same split and rounding as the payout.
+ * SMOKEC-05: the recount orders a tied block by today's Elo, so each club's
+ * amount comes from its own prize ledger row when the save still has it.
  */
-export function paidPlacements(save: Pick<GameSave, "teams">, tournament: TournamentSaveData): PaidPlacement[] {
+export function paidPlacements(save: Pick<GameSave, "teams"> & Partial<Pick<GameSave, "financeLedger">>, tournament: TournamentSaveData): PaidPlacement[] {
     if (tournament.finalPlacements) return tournament.finalPlacements
     const placements = TournamentManager.calculatePlacements(save as GameSave, tournament)
-    return withPrizes(placements, computePrizeAwards(tournament.prizePool, placements))
+    const recount = withPrizes(placements, computePrizeAwards(tournament.prizePool, placements))
+    const booked = new Map<string, number>()
+    for (const e of save.financeLedger ?? []) {
+        if (e.category !== "PRIZE" || e.type !== "INCOME" || !e.teamId) continue
+        // `prize_<event>_<team>_p<place>` (updateStandings below).
+        if (e.id.startsWith(`prize_${tournament.id}_${e.teamId}_p`)) booked.set(e.teamId, (booked.get(e.teamId) ?? 0) + e.amount)
+    }
+    if (booked.size === 0) return recount
+    return recount.map(p => booked.has(p.teamId) ? { ...p, prize: booked.get(p.teamId)! } : p)
 }
 
 /** Followers a title adds for a club at this (post-title) reputation. */

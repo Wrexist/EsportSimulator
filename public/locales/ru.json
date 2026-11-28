@@ -5085,7 +5085,7 @@
  "story.outcome.SETTLED": "Улажено",
  "story.outcome.LINGERS": "Тлеет",
  "story.outcome.over": "Завершён",
- "shell.dcBlocked": "Не входит в Draft Cup",
+ "shell.dcBlocked": "Не входит в этот забег",
  "shell.dcBlockedBody": "Этот забег — про пятёрку, выбранную на драфте. Тренируй их, настрой плейбук и готовься к следующему сопернику.",
  "shell.backHome": "На главную",
  "sb.title": "Редактор-песочница",
@@ -8027,5 +8027,7 @@
  "sr.ns.clubGoal": "Следующая цель клуба",
  "sr.ns.level": "Уровень менеджера",
  "sr.ns.levelOpens": "Уровень {{level}} откроет {{list}}",
- "sr.ns.levelXp": "Сейчас уровень {{level}} · ещё {{xp}} опыта"
+ "sr.ns.levelXp": "Сейчас уровень {{level}} · ещё {{xp}} опыта",
+ "terms.runwayLong": "2+ года",
+ "history.showingLatest": "Последние матчи: {{shown}} из {{total}} записанных."
 }

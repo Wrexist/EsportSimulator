@@ -165,14 +165,20 @@ export class EventProcessor {
                 }
             }
 
-            if (lossStreak === 3 && !save.draftCup) {
+            // One prompt per losing run (SMOKEA-08): the run is read from the
+            // last matches every week, so a week with no official match left
+            // it at 3 and asked again. Asked already when a losing-run event
+            // names the newest match (older saves: was raised in or after its week).
+            const newest = userMatches[0]
+            const lossAsked = !!newest && save.eventsLog.some(e => e.type === "loss_streak" && (typeof e.data?.lastMatchId === "string" ? e.data.lastMatchId === newest.id : e.week >= newest.week))
+            if (lossStreak === 3 && !lossAsked && !save.draftCup) {
                 const eventId = `streak_loss_${save.currentWeek}`
                 if (!transaction.generatedEventIds.includes(eventId)) {
                     save.eventsLog.push({
                         id: eventId,
                         type: "loss_streak",
                         week: save.currentWeek,
-                        data: { streak: lossStreak, teamId: playerTeamId },
+                        data: { streak: lossStreak, teamId: playerTeamId, lastMatchId: newest.id },
                         acknowledged: false,
                         choices: [
                             { id: "crisis", text: "Crisis Meeting (Morale +5, Money -500)", ref: { key: "rnd.c.crisis" }, effects: { money: -500, morale: 5 } },

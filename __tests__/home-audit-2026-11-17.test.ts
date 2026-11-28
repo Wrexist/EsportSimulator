@@ -111,7 +111,7 @@ describe("weekly report", () => {
     const settle = (delta: number, type = "finance") => ({ kind: "money", subjectId: "t", label: "Weekly settlement", delta, cause: { type, label: "Weekly settlement" } }) as Partial<ChangeEntry>
 
     test("HOME-09: a +0.2 training gain and the usual settlement are not headline news", () => {
-        expect(weekHeadline(report([gain(0.2), settle(862)]))).toBe("A quiet week: nothing on your club changed.")
+        expect(weekHeadline(report([gain(0.2), settle(862)]))).toBe("Training week")
     })
     test("HOME-09: a whole-point gain, a loss or prize money still are", () => {
         expect(weekHeadline(report([gain(1.2)]))).toContain("k1ncu's Pistol +1.2")

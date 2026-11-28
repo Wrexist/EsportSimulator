@@ -1,5 +1,5 @@
 import { DATE_REF, STORED_REF, isTextRef, tRefEn, type TextRef } from "@/lib/i18n"
-import { choiceText, eventText } from "@/lib/news-ref"
+import { choiceText, cupRunRef, eventText } from "@/lib/news-ref"
 import { generateCareerDecision } from "./career-decisions"
 import { applyMapRotation, rotateSeasonMapPool } from "./season/map-rotation"
 import { isProActive, processProWeek, handClubDecisionsToStaff } from "./pro-career"
@@ -418,7 +418,7 @@ export class AtomicWeekProcessor {
                             data: {
                                 ...eventText({ key: "evn.matchDay.t" }, {
                                     key: opponent.worldRanking ? "evn.matchDay.m" : "evn.matchDay.mNoRank",
-                                    params: { opp: opponent.name, rank: opponent.worldRanking ?? "", when, event: tournament.name, stage: { key: STORED_REF, params: { text: match.stage || "Tournament Match" } } },
+                                    params: { opp: opponent.name, rank: opponent.worldRanking ?? "", when, event: cupRunRef(tournament) ?? tournament.name, stage: { key: STORED_REF, params: { text: match.stage || "Tournament Match" } } },
                                 }),
                                 severity: "info",
                                 tournamentId: tournament.id,

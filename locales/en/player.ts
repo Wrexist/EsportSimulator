@@ -390,4 +390,5 @@ export const PLAYER = {
     "player.bidders.other": "{{count}} clubs could bid for him this week.",
     "player.renewBlock.funds": "Needs {{cost}} in the bank; the club has {{funds}}",
     "player.profileAria": "{{name}} profile",
+    "history.showingLatest": "Showing the latest {{shown}} of {{total}} recorded matches.",
 } as const

@@ -20,7 +20,7 @@ import { RoleTag } from "@/src/components/ui/RoleTag"
 import { MoneyBreakdown } from "@/components/finance/IncomeBreakdown"
 import { CashChart, type CashPoint } from "@/components/finance/CashChart"
 import { EconomyEngine, merchHypeMultiplier } from "@/engine/economy-engine"
-import { cashRunway, forecastFinances, roleTrainingCost, settlementsLeft } from "@/engine/finance-forecast"
+import { cashRunway, forecastFinances, roleTrainingCost, runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 import { ECONOMY_CONSTANTS } from "@/lib/constants"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
@@ -129,6 +129,8 @@ export default function FinancesPage() {
   const expensesTotal = report.expenses.total + retraining
   const net = report.net - retraining
   const runway = cashRunway(funds, net)
+  // SMOKEA-03: a weekly loss never reads "No weekly deficit"; a long runway reads "2+ years", as on Home.
+  const runwayKind = runwayDisplay(runway, net)
   const season = Math.ceil(currentWeek / 52)
   const repFactor = EconomyEngine.sponsorReputationFactor(team.reputation)
   const sponsorFloor = EconomyEngine.sponsorFloor(team.reputation)
@@ -207,7 +209,7 @@ export default function FinancesPage() {
             <Kpi label={t("fin.kpi.income")} value={formatCurrency(report.income.total, "$", true)} />
             <Kpi label={t("fin.kpi.expenses")} value={formatCurrency(expensesTotal, "$", true)} />
             <Kpi label={t("fin.kpi.net")} value={formatSignedCurrency(net, "$", true)} valueClassName={net < 0 ? "text-negative" : "text-positive"} />
-            <Kpi label={t("fin.kpi.runway")} value={runway >= 999 ? "—" : tn("fin.wks", runway)} hint={runway >= 999 ? t("fin.noDeficit") : undefined} valueClassName={runway < 12 ? "text-caution" : undefined} />
+            <Kpi label={t("fin.kpi.runway")} value={runwayKind === "none" ? "—" : runwayKind === "long" ? t("terms.runwayLong") : tn("fin.wks", runway)} hint={runwayKind === "none" ? t("fin.noDeficit") : undefined} valueClassName={runway < 12 ? "text-caution" : undefined} />
           </KpiStrip>
         }
       />

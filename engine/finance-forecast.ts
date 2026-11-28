@@ -32,6 +32,19 @@ export function cashRunway(balance: number, weeklyNet: number): number {
     return weeklyNet < 0 ? Math.max(0, Math.floor(balance / -weeklyNet)) : 999
 }
 
+/** Past this many weeks a runway reads "2+ years", as on Home (HOME-13). */
+export const RUNWAY_LONG_WEEKS = 104
+
+/**
+ * SMOKEA-03: how a runway from cashRunway reads. Only a weekly net of zero or
+ * more is "no deficit"; a small loss with a long runway is "2+ years", never
+ * "no deficit". Display only.
+ */
+export function runwayDisplay(runwayWeeks: number, weeklyNet: number): "none" | "long" | "weeks" {
+    if (runwayWeeks >= 999 && weeklyNet >= 0) return "none"
+    return runwayWeeks > RUNWAY_LONG_WEEKS ? "long" : "weeks"
+}
+
 /** Read-only preview of the same roster, fee and salary that the transfer action commits. */
 export function quotePlayerSigning(team: TeamSaveData, players: PlayerSaveData[], contracts: ContractSaveData[], staff: StaffSaveData[], currentWeek: number, playerId: string, fee: number, salary: number, duration: number, academyProspectCount = 0) {
     const cashAfterSigning = team.budget - fee
