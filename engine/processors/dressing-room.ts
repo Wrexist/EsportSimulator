@@ -8,7 +8,8 @@
  *      WAGE_FAIRNESS_SHARE of a teammate rated WAGE_FAIRNESS_MIN_GAP+ lower
  *      loses morale.
  *   3. Promises: kept or broken promises move morale and loyalty (and the
- *      managed club gets a message).
+ *      managed club gets a message); a "you'll start" promise he never had
+ *      an official match to start in lapses without effect.
  *   4. Managed club only: weeks of low morale make an Ambitious or Mercenary
  *      player ask to leave (an inbox decision with a deadline and default).
  *   5. Mentorships that no longer qualify end.
@@ -46,6 +47,9 @@ export interface DressingRoomResult {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 const DEFAULT_CAUSE: ChangeCause = { type: "dressing_room", label: "Dressing room" }
+
+/** A loss as the game prints it: a real minus sign ("−20"), not a hyphen. */
+const minus = (v: number) => (v < 0 ? `−${Math.abs(v)}` : String(v))
 
 /** Season number of a week (52-week seasons, week 1 = season 1). */
 const seasonOf = (week: number) => Math.floor((week - 1) / 52) + 1
@@ -127,6 +131,11 @@ export function processDressingRoom(save: GameSave, playerTeamId: string | null,
         }
         const verdict = promiseVerdict(promise, team, week)
         if (verdict === "OPEN") continue
+        if (verdict === "LAPSED") {
+            // "You'll start" with no official start to give him (injured, no matches): no effect either way.
+            delete p.personality!.promise
+            continue
+        }
         const kept = verdict === "KEPT"
         p.morale = clamp(p.morale + (kept ? T.PROMISE_KEPT_MORALE : T.PROMISE_BROKEN_MORALE), 0, 100)
         p.loyalty = clamp((p.loyalty ?? 50) + (kept ? T.PROMISE_KEPT_LOYALTY : T.PROMISE_BROKEN_LOYALTY), 0, 100)
@@ -205,7 +214,7 @@ export function transferRequestEvent(p: PlayerSaveData, team: TeamSaveData, week
             rule: promise === "START"
                 ? { key: "tr.req.ruleStart", params: { limit: T.PROMISE_START_BENCH_LIMIT, weeks: T.PROMISE_START_WEEKS } }
                 : { key: "tr.req.ruleCompete", params: { gain: T.PROMISE_COMPETE_RANK_GAIN, weeks: T.PROMISE_COMPETE_WEEKS } },
-            outcome: { key: "dressing.promiseRules", params: { keptMorale: T.PROMISE_KEPT_MORALE, keptLoyalty: T.PROMISE_KEPT_LOYALTY, brokenMorale: T.PROMISE_BROKEN_MORALE, brokenLoyalty: T.PROMISE_BROKEN_LOYALTY } },
+            outcome: { key: "dressing.promiseRules", params: { keptMorale: T.PROMISE_KEPT_MORALE, keptLoyalty: T.PROMISE_KEPT_LOYALTY, brokenMorale: minus(T.PROMISE_BROKEN_MORALE), brokenLoyalty: minus(T.PROMISE_BROKEN_LOYALTY) } },
         },
     }
     const choice = (ref: TextRef) => ({ text: tRefEn(ref), ref })
@@ -239,6 +248,6 @@ function promiseOutcomeText(name: string, kind: string, kept: boolean) {
     const titleRef: TextRef = { key: kept ? "tr.prom.keptT" : "tr.prom.brokenT", params: { name } }
     const messageRef: TextRef = kept
         ? { key: "tr.prom.keptM", params: { name, promise, morale: T.PROMISE_KEPT_MORALE, loyalty: T.PROMISE_KEPT_LOYALTY } }
-        : { key: "tr.prom.brokenM", params: { name, promise, morale: T.PROMISE_BROKEN_MORALE, loyalty: T.PROMISE_BROKEN_LOYALTY } }
+        : { key: "tr.prom.brokenM", params: { name, promise, morale: minus(T.PROMISE_BROKEN_MORALE), loyalty: minus(T.PROMISE_BROKEN_LOYALTY) } }
     return { title: tRefEn(titleRef), titleRef, message: tRefEn(messageRef), messageRef }
 }

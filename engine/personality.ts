@@ -426,7 +426,10 @@ export function recordAppearances(team: Pick<TeamSaveData, "id" | "rosterIds">, 
             apps.starts++
             apps.benched = 0
             if (apps.starts >= T.REGULAR_STARTS) apps.regular = true
-            if (promise?.kind === "START") promise.benchedRun = 0
+            if (promise?.kind === "START") {
+                promise.benchedRun = 0
+                promise.starts = (promise.starts ?? 0) + 1
+            }
         } else if (!p.injury) {
             apps.benched++
             apps.starts = 0
@@ -454,7 +457,7 @@ export function recordPromise(save: Pick<GameSave, "currentWeek" | "teams">, pla
         teamId: team?.id ?? "",
         madeWeek: save.currentWeek,
         deadlineWeek: save.currentWeek + promiseWindow(kind),
-        ...(kind === "COMPETE" ? { baselineRank: team?.worldRanking ?? 999 } : { benchedRun: 0 }),
+        ...(kind === "COMPETE" ? { baselineRank: team?.worldRanking ?? 999 } : { benchedRun: 0, starts: 0 }),
     }
     player.personality!.promise = promise
     return promise
@@ -465,18 +468,22 @@ export function activePromise(p: Partial<PlayerSaveData>): PlayerPromise | null 
     return p.personality?.promise ?? null
 }
 
-export type PromiseVerdict = "KEPT" | "BROKEN" | "OPEN"
+export type PromiseVerdict = "KEPT" | "BROKEN" | "OPEN" | "LAPSED"
 
 /**
  * Where a promise stands this week. START is broken once he sits out
- * PROMISE_START_BENCH_LIMIT official matches in a row while fit, kept at the
- * deadline otherwise. COMPETE is kept by a trophy or a climb of
- * PROMISE_COMPETE_RANK_GAIN world-ranking places, broken at the deadline.
+ * PROMISE_START_BENCH_LIMIT official matches in a row while fit; at the
+ * deadline it is kept if he started at least one official match since it was
+ * made, and lapses without effect if he never did (injured throughout, or no
+ * official matches). A START promise from before `starts` was counted keeps
+ * the old rule (kept at the deadline). COMPETE is kept by a trophy or a climb
+ * of PROMISE_COMPETE_RANK_GAIN world-ranking places, broken at the deadline.
  */
 export function promiseVerdict(promise: PlayerPromise, team: Pick<TeamSaveData, "worldRanking" | "trophies"> | undefined, week: number): PromiseVerdict {
     if (promise.kind === "START") {
         if ((promise.benchedRun ?? 0) >= T.PROMISE_START_BENCH_LIMIT) return "BROKEN"
-        return week >= promise.deadlineWeek ? "KEPT" : "OPEN"
+        if (week < promise.deadlineWeek) return "OPEN"
+        return promise.starts === 0 ? "LAPSED" : "KEPT"
     }
     const trophy = (team?.trophies ?? []).some(t => t.week >= promise.madeWeek)
     // An unranked club (no baseline) can only keep it with a trophy.
