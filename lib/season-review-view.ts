@@ -13,6 +13,10 @@
  *   records  season bests, the all-time records that fell, the season's titles
  *   story    the managed club's storylines (stream 5.3, read defensively),
  *            else the season told from the facts above, in calendar order
+ *   next     progression B6, the review moment only: the new season's
+ *            division and pay, a world-tier move with the events it opens or
+ *            closes, the board's new targets, sponsor tiers, the next club
+ *            goal and the next level unlock (buildNextSeason)
  *
  * Pages without data are left out (no MVP when nobody reached the minimum
  * maps, no story when nothing happened). Pure: no store, no React.
@@ -28,12 +32,23 @@ import { WEEKS_PER_SEASON } from "@/engine/official-stats"
 import { trophyKindForTournament, type TrophyArtKind } from "@/lib/trophy-art"
 import type { StoryArc, StoryArcKind } from "@/engine/storylines/types"
 import { STORY_KIND_LABEL } from "@/engine/storylines/view"
-import { ordinalLabel, t, tn } from "@/lib/i18n"
+import { intlLocale, listJoin, ordinalLabel, t, tn, tRef } from "@/lib/i18n"
 import { divisionName } from "@/lib/display-names"
+import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
+import { instanceName } from "@/lib/tournament-instances"
+import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
+import { isProActive } from "@/engine/pro-career"
+import { clubGoalsView } from "@/engine/club-goals"
+import { managerTotalXp, managerXpProgress } from "@/engine/manager-progression"
+import { nextUnlockStep } from "@/engine/manager-unlocks"
+import { divisionPay } from "@/components/league/league-view"
+import { lockedTiersText, sponsorTierGates } from "@/components/sponsorships/sponsor-tiers"
+import { objectiveLabel } from "@/components/career/board-view"
+import { unlockName } from "@/components/dashboard/up-next-text"
 import { storyKindName } from "@/lib/story-names"
 import { lineText } from "@/lib/news-text"
 
-export type ReviewPageId = "club" | "mvp" | "rookie" | "top20" | "team" | "records" | "story"
+export type ReviewPageId = "club" | "mvp" | "rookie" | "top20" | "team" | "records" | "story" | "next"
 
 export const REVIEW_PAGE_LABEL: Record<ReviewPageId, string> = {
     club: "Your season",
@@ -43,6 +58,7 @@ export const REVIEW_PAGE_LABEL: Record<ReviewPageId, string> = {
     team: "Team of the season",
     records: "Records",
     story: "Story of the season",
+    next: "Next season",
 }
 
 export const RECORD_LABEL: Record<RecordKey, string> = {
@@ -56,7 +72,11 @@ export const RECORD_LABEL: Record<RecordKey, string> = {
 export type ReviewSource = Pick<GameSave, "recordBook" | "players" | "teams" | "currentWeek" | "playerTeamId" | "league" | "managerDetails" | "boardState"> & {
     /** Stream 5.3 storylines; read defensively (shape not assumed). */
     storylines?: unknown
-}
+} & Partial<Pick<GameSave,
+    // The "Next season" page (progression B6) reads these too; without them its lines are left out.
+    "draftCup" | "proCareer" | "sandbox" | "gameOverReason" | "gameStartDate" | "clubGoals" | "staff" | "completedMatches" | "scheduledMatches"
+    | "tournaments" | "transferHistory" | "scoutedPlayers" | "activeScoutingMission"
+>>
 
 export interface ReviewPlayer {
     playerId: string
@@ -178,7 +198,36 @@ export interface SeasonReviewView {
     story?: ReviewStory
     /** A title, a promotion, a league win or a delighted board: the review celebrates. */
     success: boolean
+    /** The "Next season" page: only in the review moment, only lines that are true when it shows. */
+    next?: NextSeasonView
     pages: ReviewPageId[]
+}
+
+export type NextSeasonLineId = "division" | "tier" | "board" | "sponsors" | "clubGoal" | "level"
+
+export interface NextSeasonLine {
+    id: NextSeasonLineId
+    label: string
+    text: string
+    /** Smaller lines under it (the board's targets, the events a tier opens or closes, what the division pays). */
+    details: string[]
+    tone: StoryTone
+}
+
+export interface NextSeasonView {
+    /** The season the page looks at (the one that has just started). */
+    season: number
+    lines: NextSeasonLine[]
+}
+
+export interface ReviewOptions {
+    /**
+     * Add the "Next season" page. Only the season review moment asks for it:
+     * it reads the career as it is now, which is the new season right after
+     * the week tick that closes the old one. A replay from history (seasons
+     * later) has no such page.
+     */
+    nextSeason?: boolean
 }
 
 export const weekOfSeasonLabel = (week: number) => t("sr.week", { n: ((Math.max(1, week) - 1) % WEEKS_PER_SEASON) + 1 })
@@ -367,13 +416,123 @@ function seasonBeats(src: ReviewSource, lk: Lookups, review: SeasonReview, club:
     return beats.sort((a, b) => a.order - b.order).map(({ order: _order, ...beat }) => beat)
 }
 
+// ---------------------------------------------------------------- next season (progression B6)
+
+const money = (n: number) => formatCurrency(n, "$", false)
+
+/** League-entry events a world tier opens (the same list the tier-move moment names, engine/league-engine.ts). */
+function gatedEvents(tier: string | undefined, season: number, gameStartDate?: string | null): string[] {
+    if (!tier) return []
+    return FULL_TOURNAMENT_CALENDAR.filter(e => e.requiredLeagueTier === tier).map(e => instanceName(e, season, gameStartDate))
+}
+
+/**
+ * What the season that has just started holds, read from the career now. The
+ * week tick that closes a season (week 1 of the next) has drawn the new
+ * split, applied the world-tier move (week 52) and set the board's new
+ * objectives before the review shows, so every line here is the new
+ * season's. A line whose data is not there yet, or is not the new season's,
+ * is left out. Never in a Draft Cup, a pro career or between clubs.
+ */
+export function buildNextSeason(src: ReviewSource, season: number, review: SeasonReview, teamId: string): NextSeasonView | null {
+    const next = season + 1
+    if (src.draftCup || isProActive(src) || src.gameOverReason) return null
+    if (seasonOfWeek(src.currentWeek) !== next || teamId !== src.playerTeamId) return null
+    const team = src.teams.find(x => x.id === teamId)
+    if (!team) return null
+    const lines: NextSeasonLine[] = []
+
+    // Division: the new split's, against the closed season's last split.
+    const split = src.league?.current
+    const own = split && split.season === next ? split.divisions.find(d => d.teamIds.includes(teamId)) : undefined
+    if (own) {
+        const last = [...(src.league?.history ?? [])].filter(h => h.season === season).sort((a, b) => b.split - a.split)[0]
+        const before = last?.divisions.find(d => d.table.some(r => r[0] === teamId))
+        const fate = before?.promoted?.includes(teamId) || (before && own.level < before.level) ? "Up"
+            : before?.relegated?.includes(teamId) || (before && own.level > before.level) ? "Down" : "Stay"
+        const pay = divisionPay(own.level)
+        const change = before ? pay.centralPayment - divisionPay(before.level).centralPayment : 0
+        lines.push({
+            id: "division",
+            label: t("sr.ns.division"),
+            // Without the club's last split on record nothing is said about a move (no "again").
+            text: before ? t(`sr.ns.division${fate}`, { division: divisionName(own.name) }) : divisionName(own.name),
+            details: [change !== 0
+                ? t("sr.ns.payChange", { pay: money(pay.centralPayment), change: formatSignedCurrency(change, "$", false), pool: money(pay.prizePool) })
+                : t("sr.ns.pay", { pay: money(pay.centralPayment), pool: money(pay.prizePool) })],
+            tone: before && fate === "Up" ? "positive" : before && fate === "Down" ? "negative" : "neutral",
+        })
+    }
+
+    // World tier: only a move, with the events it opens and closes.
+    const uc = review.userClub
+    if (uc && uc.tierMove !== "none" && uc.tierFrom && uc.tierTo) {
+        const opens = gatedEvents(uc.tierTo, next, src.gameStartDate).filter(n => !gatedEvents(uc.tierFrom, next, src.gameStartDate).includes(n))
+        const closes = gatedEvents(uc.tierFrom, next, src.gameStartDate).filter(n => !opens.includes(n) && !gatedEvents(uc.tierTo, next, src.gameStartDate).includes(n))
+        lines.push({
+            id: "tier",
+            label: t("sr.ns.tier"),
+            text: t("sr.ns.tierMove", { from: tierLabel(uc.tierFrom), to: tierLabel(uc.tierTo) }),
+            details: [
+                ...(opens.length ? [t("sr.ns.opens", { list: listJoin(opens) })] : []),
+                ...(closes.length ? [t("sr.ns.closes", { list: listJoin(closes) })] : []),
+            ],
+            tone: uc.tierMove === "promoted" ? "positive" : "negative",
+        })
+    }
+
+    // The board's targets, only once they are set for the new season.
+    const board = src.boardState
+    if (board && board.teamId === teamId && board.objectivesSeason === next && board.objectives?.length) {
+        lines.push({ id: "board", label: t("sr.ns.board"), text: t(`board.expectation.${board.seasonExpectation}`), details: board.objectives.map(o => objectiveLabel(o)), tone: "neutral" })
+    }
+
+    // Sponsor tiers open now, or how far the next one is.
+    const tournamentTier = new Map((src.tournaments ?? []).map(x => [x.id, x.tier]))
+    const gates = sponsorTierGates({
+        worldRanking: team.worldRanking,
+        hasMajorTrophy: (team.trophies ?? []).some(x => x.tier === "S_TIER"),
+        hasMajorAppearance: (src.completedMatches ?? []).some(m => (m.homeTeamId === teamId || m.awayTeamId === teamId) && !!m.tournamentId && tournamentTier.get(m.tournamentId) === "S_TIER"),
+    })
+    const open = gates.premiumOpen && gates.eliteOpen ? "Both" : gates.premiumOpen ? "Premium" : gates.eliteOpen ? "Elite" : null
+    const locked = lockedTiersText(gates)
+    if (open) lines.push({ id: "sponsors", label: t("sr.ns.sponsors"), text: t(`sr.ns.sponsors${open}`), details: locked ? [locked] : [], tone: "gold" })
+    else if (locked) lines.push({ id: "sponsors", label: t("sr.ns.sponsors"), text: locked, details: [], tone: "neutral" })
+
+    // The next club goal (only once the career has its goal record).
+    if (src.clubGoals) {
+        let goals: ReturnType<typeof clubGoalsView> = null
+        try { goals = clubGoalsView(src as unknown as GameSave) } catch { goals = null }
+        if (goals?.next) lines.push({ id: "clubGoal", label: t("sr.ns.clubGoal"), text: tRef(goals.next.titleRef), details: [tRef(goals.next.reasonRef)], tone: "neutral" })
+    }
+
+    // The next level that opens something.
+    const md = src.managerDetails
+    if (md) {
+        const progress = managerXpProgress(md)
+        const step = progress.atCap ? null : nextUnlockStep(progress.level)
+        if (step) {
+            const xp = Math.max(0, managerTotalXp({ level: step.level, xp: 0 }) - managerTotalXp(md))
+            lines.push({
+                id: "level",
+                label: t("sr.ns.level"),
+                text: t("sr.ns.levelOpens", { level: step.level, list: step.unlocks.map(unlockName).join(" · ") }),
+                details: [t("sr.ns.levelXp", { level: progress.level, xp: xp.toLocaleString(intlLocale()) })],
+                tone: "neutral",
+            })
+        }
+    }
+
+    return lines.length ? { season: next, lines } : null
+}
+
 // ---------------------------------------------------------------- view
 
 /**
  * The season review of `season` for the managed club, or null when the save
  * has no record of it (seasons from before Phase 5.1).
  */
-export function buildSeasonReviewView(src: ReviewSource, season: number): SeasonReviewView | null {
+export function buildSeasonReviewView(src: ReviewSource, season: number, options: ReviewOptions = {}): SeasonReviewView | null {
     const review = getSeasonReview(src as GameSave, season)
     if (!review) return null
     const uc = review.userClub
@@ -428,6 +587,9 @@ export function buildSeasonReviewView(src: ReviewSource, season: number): Season
     if (teamOfSeason.length) pages.push("team")
     if (records.length || titles.length) pages.push("records")
     if (story) pages.push("story")
+    // Progression B6: the last page looks ahead, in the review moment of a closed season only.
+    const next = options.nextSeason && review.final ? buildNextSeason(src, season, review, teamId) : null
+    if (next) pages.push("next")
 
-    return { season, final: review.final, club, awards, teamOfSeason, records, titles, ...(story ? { story } : {}), success, pages }
+    return { season, final: review.final, club, awards, teamOfSeason, records, titles, ...(story ? { story } : {}), success, ...(next ? { next } : {}), pages }
 }
