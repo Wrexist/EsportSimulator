@@ -24,6 +24,7 @@ import { isPendingDecisionEvent, isTransferRumor } from "@/lib/event-format"
 import { isTextRef, STORED_REF, type TextRef } from "@/lib/i18n"
 import { weekOfSeason } from "@/lib/season-week"
 import type { ChangeCause } from "@/lib/week-changes"
+import { FIRST_HOURS_PERSONAL } from "@/lib/balance-tuning"
 
 export interface DecisionRule {
     /** Dedup and cooldown key, together with the subject. */
@@ -126,13 +127,13 @@ const BID_RULE: DecisionRule = { family: "transfer_bid", label: "Transfer bid", 
 /** Pre-4.9 contract talks ("Discuss renewal"): no longer created; old ones lapse. */
 const LEGACY_CONTRACT_RULE: DecisionRule = { family: "contract_talk", label: "Contract talk", window: 1, cooldown: 0, defaultChoiceId: null, consequence: "drops the request", consequenceRef: { key: "dl.c.dropRequest" } }
 
-function fallbackRule(e: EventLike): DecisionRule {
+function fallbackRule(e: EventLike, chosen?: NonNullable<EventLike["choices"]>[number]): DecisionRule {
     // Unknown decision: two weeks, and the first answer that costs nothing
     // and harms no one (else the first free one, else it lapses).
     const choices = e.choices ?? []
     const harmless = choices.find(c => !Object.values(c.effects ?? {}).some(v => typeof v === "number" && v < 0))
     const free = choices.find(c => !(typeof c.effects?.money === "number" && c.effects.money < 0))
-    const pick = harmless ?? free ?? null
+    const pick = chosen ?? harmless ?? free ?? null
     const title = typeof dataOf(e).title === "string" ? String(dataOf(e).title) : "Decision"
     const text = pick ? pick.text.replace(/\s*\([^()]*\)\s*$/, "") : ""
     const pickRef = (pick as { ref?: unknown } | null)?.ref
@@ -145,6 +146,18 @@ function fallbackRule(e: EventLike): DecisionRule {
         consequence: pick ? `goes with “${text}”` : "lets it lapse",
         consequenceRef: pick ? { key: "dl.c.goesWith", params: { choice: isTextRef(pickRef) ? pickRef : { key: STORED_REF, params: { text } } } } : LAPSE,
     }
+}
+
+/**
+ * First hours: a player's life event (engine/content/player-life.ts). The
+ * fallback rule with the answer the template names as its default
+ * (`data.lifeDefault`), one family per player, and deferrable so it never
+ * stacks on a full desk.
+ */
+function lifeRule(e: EventLike): DecisionRule {
+    const id = dataOf(e).lifeDefault
+    const chosen = typeof id === "string" ? e.choices?.find(c => c.id === id) : undefined
+    return { ...fallbackRule(e, chosen), family: "life", window: FIRST_HOURS_PERSONAL.LIFE_WINDOW_WEEKS, deferrable: true }
 }
 
 /** The rule for an event that asks for an answer, or null for anything else. */
@@ -160,6 +173,7 @@ export function decisionRuleFor(e: EventLike): DecisionRule | null {
     }
     if (type === "CONTRACT" && dataOf(e).action === "EXPIRING") return LEGACY_CONTRACT_RULE
     if (e.id.startsWith("story_")) return storyRule(e)
+    if (e.id.startsWith("life_")) return lifeRule(e)
     for (const [prefix, r] of PREFIX_RULES) if (e.id.startsWith(prefix)) return r
     return isPendingDecisionEvent(e) ? fallbackRule(e) : null
 }

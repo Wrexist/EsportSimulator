@@ -515,6 +515,8 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
     if (loyalty) chips.push({ label: scoped("ib.fx.loyalty", signed(loyalty)), tone: loyalty > 0 ? "positive" : "negative" })
     const fatigue = num(fx.fatigue) != null ? clamp(fx.fatigue, -10, 10) : 0
     if (fatigue) chips.push({ label: scoped("ib.fx.fatigue", signed(fatigue)), tone: fatigue < 0 ? "positive" : "negative" })
+    const form = num(fx.form) != null ? clamp(fx.form, -10, 10) : 0
+    if (form) chips.push({ label: scoped("ib.fx.form", signed(form)), tone: form > 0 ? "positive" : "negative" })
     const chemistry = num(fx.chemistry) != null ? clamp(fx.chemistry, -5, 5) : 0
     if (chemistry) chips.push({ label: t("ib.fx.chemistry", { n: signed(chemistry) }), tone: chemistry > 0 ? "positive" : "negative" })
     const reputation = num(fx.reputation)

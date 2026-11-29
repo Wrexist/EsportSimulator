@@ -5,6 +5,7 @@ import { applyMapRotation, rotateSeasonMapPool } from "./season/map-rotation"
 import { isProActive, processProWeek, handClubDecisionsToStaff } from "./pro-career"
 import { expireDecisions, expiredDecisionCause, normalizeDecisions } from "./decision-deadlines"
 import { processStorylines } from "./storylines"
+import { processPlayerLife } from "./content/player-life"
 import { createPressConference } from "./storylines/press"
 /**
  * Atomic Week Processor
@@ -726,6 +727,8 @@ export class AtomicWeekProcessor {
             // the staff answer the club's decisions with their defaults.
             if (isProActive(save)) processProWeek(save)
             normalizeDecisions(save)
+            // First hours: life-event follow-ups, and one life event in a week with no decision (engine/content/player-life.ts).
+            processPlayerLife(save, (label, ref) => mark({ type: "event", label, ref }))
             if (handClubDecisionsToStaff(save) > 0) {
                 expireDecisions(save, d => mark(expiredDecisionCause(d, "staff")))
                 normalizeDecisions(save)
