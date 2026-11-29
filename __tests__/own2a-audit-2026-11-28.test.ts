@@ -8,6 +8,9 @@
 import fs from "fs"
 import { nextWeeklyChangeAt, weeklyChallenge, weeklyChallengeForKey, WEEKLY_RULES } from "@/engine/weekly-challenge"
 import { pastWeeklyBests, type WeeklyRunRecord } from "@/lib/weekly-runs"
+import { talkLine } from "@/components/squad/DressingRoomPanel"
+import { TALK_TUNING } from "@/engine/player-talks"
+import type { PlayerSaveData } from "@/engine/save-types"
 
 const src = (p: string) => fs.readFileSync(p, "utf8")
 
@@ -47,5 +50,45 @@ describe("WEEKLY-15: next week's rule and the bests of earlier weeks", () => {
         expect(s).toContain('t("wch.nextWeek", { rule: weeklyRuleName(next.rule) })')
         expect(s).toContain("pastWeeklyBests(challenge.key)")
         expect(s).toContain('t("wch.pastWeeks")')
+    })
+})
+
+jest.mock("@/engine/worker/week-processor-bridge", () => {
+    const { WeekProcessorBridge } = require("@/engine/worker/week-processor-client")
+    return { weekProcessorBridge: new WeekProcessorBridge(() => { throw new Error("No browser worker in Node fixture") }) }
+})
+
+const player = (id: string, morale: number, talkWeek?: number) => ({
+    id, nickname: id.toUpperCase(), morale,
+    personality: talkWeek === undefined ? {} : { talks: [{ week: talkWeek, kind: "PRAISE", reaction: "GOOD", why: "deserved", moraleChange: 1, formChange: 0, loyaltyChange: 0 }] },
+}) as unknown as PlayerSaveData
+
+describe("SQUAD-74: the dressing room says who is ready for a talk", () => {
+    const week = 20
+    const recent = week - 1 // still on the cooldown
+
+    test("the players off the cooldown, and the lowest morale among them", () => {
+        const line = talkLine([player("a", 70), player("b", 41), player("c", 30, recent)], week)
+        // c has the lowest morale but was talked to last week.
+        expect(line.ready.map(p => p.id)).toEqual(["a", "b"])
+        expect(line.lowest?.id).toBe("b")
+    })
+
+    test("nobody ready: the first week anyone is", () => {
+        const line = talkLine([player("a", 70, recent), player("b", 41, recent)], week)
+        expect(line.ready).toEqual([])
+        expect(line.lowest).toBeUndefined()
+        expect(line.nextWeek).toBe(recent + TALK_TUNING.COOLDOWN_WEEKS)
+        expect(talkLine([], week).nextWeek).toBeNull()
+    })
+
+    test("a line with a link to his talk panel, only where talks exist (not in a pro career or a cup run)", () => {
+        const panel = fs.readFileSync("components/squad/DressingRoomPanel.tsx", "utf8")
+        expect(panel).toContain("talksOffered: !s.proCareer && !s.draftCup")
+        expect(panel).toContain('href={`/player/${lowest.id}#talk`}')
+        expect(panel).toContain('tn("dressing.talksReady", talkReady.length)')
+        const talk = fs.readFileSync("components/player/TalkPanel.tsx", "utf8")
+        expect(talk).toContain('id="talk"')
+        expect(talk).toContain('window.location.hash === "#talk"')
     })
 })

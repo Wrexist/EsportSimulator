@@ -7836,5 +7836,11 @@
  "tr.block.moraleWeek": "Упражнение на мораль на этой неделе уже проведено: одно на игрока в неделю",
  "terms.levelRefusal": "{{name}} хочет играть на более высоком уровне: это уровень дивизиона {{level}}, а клубы ниже него больше чем на два дивизиона не рассматриваются. Твой клуб играет в дивизионе {{club}}.",
  "wch.nextWeek": "На следующей неделе: {{rule}}",
- "wch.pastWeeks": "Твои рекорды прошлых недель"
+ "wch.pastWeeks": "Твои рекорды прошлых недель",
+ "dressing.talks": "Разговоры",
+ "dressing.talksReady.one": "Можно поговорить: {{count}}",
+ "dressing.talksReady.few": "Можно поговорить: {{count}}",
+ "dressing.talksReady.many": "Можно поговорить: {{count}}",
+ "dressing.talksReady.other": "Можно поговорить: {{count}}",
+ "dressing.talksLowest": "Самая низкая мораль: {{name}} ({{morale}})"
 }

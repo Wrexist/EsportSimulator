@@ -7589,5 +7589,10 @@
  "tr.block.moraleWeek": "O treino de moral desta semana já foi feito: um por jogador a cada semana",
  "terms.levelRefusal": "{{name}} quer jogar em um nível mais alto: tem nível de Divisão {{level}} e recusa clubes mais de duas divisões abaixo disso. Você joga na Divisão {{club}}.",
  "wch.nextWeek": "Próxima semana: {{rule}}",
- "wch.pastWeeks": "Seus recordes nas semanas anteriores"
+ "wch.pastWeeks": "Seus recordes nas semanas anteriores",
+ "dressing.talks": "Conversas",
+ "dressing.talksReady.one": "{{count}} jogador liberado para conversar",
+ "dressing.talksReady.many": "{{count}} jogadores liberados para conversar",
+ "dressing.talksReady.other": "{{count}} jogadores liberados para conversar",
+ "dressing.talksLowest": "Moral mais baixa: {{name}} ({{morale}})"
 }

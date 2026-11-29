@@ -38,6 +38,12 @@ export function TalkPanel({ player }: { player: PlayerSaveData }) {
     const resultRef = useRef<HTMLDivElement>(null)
     // CROSSCUT-05: the buttons disable after a talk; keep keyboard focus on his reply instead of losing it to the page.
     useEffect(() => { if (last) resultRef.current?.focus() }, [last])
+    // SQUAD-74 (audit 28): the Squad page's dressing room links here (#talk).
+    const anchorRef = useRef<HTMLDivElement>(null)
+    const hasTeam = !!team
+    useEffect(() => {
+        if (hasTeam && typeof window !== "undefined" && window.location.hash === "#talk") anchorRef.current?.scrollIntoView({ block: "start" })
+    }, [hasTeam])
     if (!team) return null
 
     const memory = talkMemory(player)
@@ -78,6 +84,7 @@ export function TalkPanel({ player }: { player: PlayerSaveData }) {
     const hint = (kind: TalkKind) => t(`talk.kind.${kind}.hint`, { limit: PERSONALITY_TUNING.PROMISE_START_BENCH_LIMIT })
 
     return (
+        <div id="talk" ref={anchorRef} className="scroll-mt-20">
         <Panel title={t("talk.title")} actions={<span className="text-xs text-ink-3">{waiting ? t("talk.nextWeek", { week: nextText }) : t("talk.ready")}</span>}>
             <p className="text-sm text-ink-2">{t("talk.intro", { name: player.nickname })}</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -112,5 +119,6 @@ export function TalkPanel({ player }: { player: PlayerSaveData }) {
             )}
             <p className="mt-3 text-xs leading-relaxed text-ink-3">{t("talk.rules")}</p>
         </Panel>
+        </div>
     )
 }
