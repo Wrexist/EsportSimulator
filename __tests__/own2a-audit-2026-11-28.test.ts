@@ -141,6 +141,28 @@ describe("MATCHDAY-12 (end beat): a reload after the deciding round was shown la
     })
 })
 
+describe("SMOKEC-02: at 1024 the last column of Scouting, Staff and Load game stays on screen", () => {
+    test("Scouting folds Club and Status under the name below 1536", () => {
+        const board = src("components/transfer/MarketBoard.tsx")
+        expect(board).not.toContain("xl:max-2xl:")
+        expect(board).toContain("max-2xl:")
+    })
+
+    test("Staff folds Role under the name and drops the fixed width below 1280", () => {
+        const page = src("app/staff/page.tsx")
+        expect(page).not.toContain('"w-full min-w-[900px]')
+        expect(page.match(/xl:min-w-\[900px\]/g)).toHaveLength(2)
+        expect(page.match(/className="hidden px-3 xl:table-cell">\{t\("st\.col\.role"\)\}/g)).toHaveLength(2)
+        expect(page).toContain('<p className="text-xs text-ink-2 xl:hidden">{roleLabel(s.role)}{roleExtra}</p>')
+    })
+
+    test("Load game folds the save date under the progress below 1280", () => {
+        const page = src("app/load-game/page.tsx")
+        expect(page).toContain('className="hidden px-3 xl:table-cell">{t("lg.col.lastSaved")}')
+        expect(page).toContain('<span className="block text-xs text-ink-3 xl:hidden">{formatDate(slot.updatedAt)}</span>')
+    })
+})
+
 describe("SMOKEC-07 remainder: a pro career is not a manager's appointment", () => {
     test("starting a pro career drops the manager's welcome mail", () => {
         // eslint-disable-next-line @typescript-eslint/no-require-imports

@@ -313,7 +313,8 @@ function LoadGamePageInner() {
                                 <th data-slot="table-head" className="px-3 text-right">{t("lg.col.record")}</th>
                                 <th data-slot="table-head" className="px-3 text-right">{t("lg.col.titles")}</th>
                                 <th data-slot="table-head" className="px-3 text-right">{t("common.funds")}</th>
-                                <th data-slot="table-head" className="px-3">{t("lg.col.lastSaved")}</th>
+                                {/* SMOKEC-02: below 1280 the save date folds under the progress, so the Load button stays on screen at 1024. */}
+                                <th data-slot="table-head" className="hidden px-3 xl:table-cell">{t("lg.col.lastSaved")}</th>
                                 <th data-slot="table-head" className="pr-4"><span className="sr-only">{t("lg.col.actions")}</span></th>
                             </tr>
                         </thead>
@@ -346,7 +347,10 @@ function LoadGamePageInner() {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-3 text-sm text-ink-2">{slot.draftCup ? draftCupProgress(slot.draftCup) : slot.currentWeek ? seasonWeek(slot.currentWeek) : "—"}</td>
+                                            <td className="px-3 text-sm text-ink-2">
+                                                {slot.draftCup ? draftCupProgress(slot.draftCup) : slot.currentWeek ? seasonWeek(slot.currentWeek) : "—"}
+                                                <span className="block text-xs text-ink-3 xl:hidden">{formatDate(slot.updatedAt)}</span>
+                                            </td>
                                             <td className="px-3 text-right text-sm tabular-nums text-ink-2">{slot.stats ? `${slot.stats.wins}–${slot.stats.losses}` : "—"}</td>
                                             <td className="px-3">
                                                 <div className="flex items-center justify-end gap-2">
@@ -355,7 +359,7 @@ function LoadGamePageInner() {
                                                 </div>
                                             </td>
                                             <td className="px-3 text-right text-sm tabular-nums text-ink-2">{slot.budget !== undefined && !slot.draftCup && !slot.pro ? formatCurrency(slot.budget) : "—"}</td>
-                                            <td className="px-3 text-sm text-ink-3">{formatDate(slot.updatedAt)}</td>
+                                            <td className="hidden px-3 text-sm text-ink-3 xl:table-cell">{formatDate(slot.updatedAt)}</td>
                                             <td className="w-44 pr-4">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     {corrupted ? (

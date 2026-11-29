@@ -174,16 +174,16 @@ const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
                             <CountryFlag country={player.nationality} size={12} />
-                            <span className="truncate xl:max-2xl:hidden">{player.name && player.name !== player.nickname ? player.name : countryName(player.nationality).toUpperCase()}</span>
-                            {/* MARKET-13: with the deal panel docked (xl to 2xl) the club and status columns fold in here. */}
-                            <span className="hidden truncate xl:max-2xl:inline">
+                            <span className="truncate max-2xl:hidden">{player.name && player.name !== player.nickname ? player.name : countryName(player.nationality).toUpperCase()}</span>
+                            {/* MARKET-13: with the deal panel docked (xl to 2xl) the club and status columns fold in here; SMOKEC-02 (audit 28): below xl too, so the last column never sits off-screen at 1024 in long languages. */}
+                            <span className="hidden truncate max-2xl:inline">
                                 {team ? team.name : t("market.row.free")}{scouting ? ` · ${t("market.scouting")}` : status === "listed" ? ` · ${t("market.row.listed")}` : ""}
                             </span>
                         </div>
                     </div>
                 </div>
             </td>
-            <td className="px-3 xl:max-2xl:hidden">
+            <td className="px-3 max-2xl:hidden">
                 {team ? (
                     <span className="flex min-w-0 items-center gap-2 text-sm text-ink-2">
                         <TeamLogoImage src={(team as { logoPath?: string }).logoPath} alt={team.name} team={team as never} size={18} />
@@ -196,7 +196,7 @@ const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting
             <td className="px-3 text-center"><ScoutedRating knowledge={knowledge} size="sm" /></td>
             <td className="px-3 text-right text-sm tabular-nums text-ink-1">{team ? formatCurrency(value, "$", true) : <span className="text-ink-3">{t("market.free")}</span>}</td>
             <td className="px-3 text-right text-sm tabular-nums text-ink-2">{formatCurrency(wage, "$", true)}</td>
-            <td className="pl-3 pr-4 text-xs text-ink-3 xl:max-2xl:hidden">
+            <td className="pl-3 pr-4 text-xs text-ink-3 max-2xl:hidden">
                 {scouting ? <span className="text-ink-2">{t("market.scouting")}</span> : <span className={cn(status === "listed" && "text-ink-2")}>{t(`market.row.${status}`)}</span>}
             </td>
         </tr>
@@ -553,17 +553,17 @@ export function MarketBoard({ mode }: { mode: Mode }) {
                     {/* Market table */}
                     <Panel padded={false} className="overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table data-slot="table" className="w-full min-w-[920px] border-collapse text-left xl:max-2xl:min-w-0">
+                            <table data-slot="table" className="w-full min-w-[920px] border-collapse text-left max-2xl:min-w-0">
                                 <thead data-slot="table-header">
                                     <tr className="border-b border-line">
                                         <SortHead field="name" label={t("market.col.player")} sort={sort} dir={dir} onSort={onSort} className="pl-4" />
-                                        <th data-slot="table-head" className="px-3 xl:max-2xl:hidden">{t("market.col.club")}</th>
+                                        <th data-slot="table-head" className="px-3 max-2xl:hidden">{t("market.col.club")}</th>
                                         <th data-slot="table-head" className="px-3">{t("common.role")}</th>
                                         <SortHead field="age" label={t("market.col.age")} sort={sort} dir={dir} onSort={onSort} className="text-center" />
                                         <SortHead field="ovr" label={t("common.ovr")} sort={sort} dir={dir} onSort={onSort} className="text-center" />
                                         <SortHead field="value" label={t("market.col.value")} sort={sort} dir={dir} onSort={onSort} className="text-right" />
                                         <SortHead field="wage" label={t("market.col.wageAsk")} sort={sort} dir={dir} onSort={onSort} className="text-right" />
-                                        <th data-slot="table-head" className="pl-3 pr-4 xl:max-2xl:hidden">{t("market.col.status")}</th>
+                                        <th data-slot="table-head" className="pl-3 pr-4 max-2xl:hidden">{t("market.col.status")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
