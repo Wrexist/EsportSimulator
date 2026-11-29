@@ -92321,18 +92321,13 @@
           "date": "2026-11-29",
           "previousSha256": "a41498d521b722fcb7da44ee2e4c8a1062d9ef604f774577aa4d6f30bd3b77cc",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
-        },
-        {
-          "date": "2026-11-29",
-          "previousSha256": "309ff26fe408a1eb90ec84ab21df423f963915e6a4cf600568a17b6a1b841de0",
-          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "8bcab41d1cb8d7053787b51339a267981950c5e875f0103ba5601c8b00801edc",
-      "bytes": 529840,
+      "sha256": "791d0a324af42b2eae226c30e37339ece1aa96aff70cc65a0312fa36e00b8608",
+      "bytes": 529841,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92552,8 +92547,8 @@
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "f35c55909286ded6a13b3a60fa6f5b5e1202fbe17c1af7b4bf6687c85c2db6e4",
-      "bytes": 541297,
+      "sha256": "2eea2ff5a2f371e99b0363ac3d83500ec031960d8205b872dcb50c1d6f6a9d54",
+      "bytes": 541298,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93205,8 +93200,8 @@
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "88886784a8970beb22ed473c3dd5bff3be940359a9de04cd6a30509ac86a234f",
-      "bytes": 737243,
+      "sha256": "3ed6222a78f55ac2af161ac01b55341411398ac9879fbad8417cb1e7385d2bc8",
+      "bytes": 737244,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
