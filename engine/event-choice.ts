@@ -22,7 +22,7 @@ export interface ChoiceEffects {
     reputation?: number
     fatigue?: number
     chemistry?: number
-    /** First-hours beats: form of the event's player, or the whole managed roster; clamps to ±FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP per answer. */
+    /** First hours (player life events, bye-week beats): form of the event's player, or the whole managed roster for a team event; clamps to ±10 per answer. */
     form?: number
     /** Phase 5.2: put the event's player on the transfer list at his market value. */
     transferList?: boolean

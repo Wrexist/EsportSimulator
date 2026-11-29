@@ -6,6 +6,7 @@ import { LEGEND_RETIREMENT_AGE, hallOfFameAchievements, inductIntoHallOfFame, qu
 import { retirementChance } from "../retirement-chance"
 import { WORKLOAD_TUNING, injuryRiskPerWeek, needsWorkloadWarning, riskPct } from "../workload"
 import { benchSubstitute } from "../event-choice"
+import { fanMeetText } from "../content/player-life"
 import { newsText } from "@/lib/news-ref"
 import { LIST_REF, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
 
@@ -199,7 +200,8 @@ export class EventProcessor {
                     id: eventId,
                     type: EventType.FAN,
                     week: save.currentWeek,
-                    data: { hype: playerTeam.merchHype || 10 },
+                    // First hours: one of FAN_MEET_VARIANTS texts, so a repeat reads differently (no RNG draw).
+                    data: { hype: playerTeam.merchHype || 10, ...fanMeetText(save, playerTeam.name) },
                     acknowledged: false,
                     choices: [
                         { id: "fan_meet", text: "Host Fan Meetup (Money -2k, Rep +5)", ref: { key: "rnd.c.fanMeet" }, effects: { money: -2000, reputation: 5 } },

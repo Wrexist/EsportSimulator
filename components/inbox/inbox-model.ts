@@ -515,7 +515,7 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
     if (loyalty) chips.push({ label: scoped("ib.fx.loyalty", signed(loyalty)), tone: loyalty > 0 ? "positive" : "negative" })
     const fatigue = num(fx.fatigue) != null ? clamp(fx.fatigue, -10, 10) : 0
     if (fatigue) chips.push({ label: scoped("ib.fx.fatigue", signed(fatigue)), tone: fatigue < 0 ? "positive" : "negative" })
-    // First-hours beats (engine/event-choice.ts): form, clamped like the engine applies it.
+    // First hours (life events, bye-week beats): form, clamped like the engine applies it (engine/event-choice.ts).
     const form = num(fx.form) != null ? clamp(fx.form, -FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP, FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP) : 0
     if (form) chips.push({ label: scoped("ib.fx.form", signed(form)), tone: form > 0 ? "positive" : "negative" })
     const chemistry = num(fx.chemistry) != null ? clamp(fx.chemistry, -5, 5) : 0

@@ -1043,8 +1043,8 @@ export const FIRST_HOURS_BEATS = {
         /** Follower gains are a share of the club's followers, within these bounds. */
         FANS_MIN: 300,
         FANS_MAX: 5_000,
-        /** Answer-level cap on form, like fatigue (±10) and chemistry (±5) in engine/event-choice.ts. */
-        FORM_CAP: 5,
+        /** Answer-level cap on form for every choice (life events and bye-week beats), like fatigue (±10) in engine/event-choice.ts. */
+        FORM_CAP: 10,
     },
     MAP_BREAK: {
         /** The between-maps card of a live series stays this long (half time keeps BREAK_CARD_MS, 3.2 s). */
@@ -1058,4 +1058,30 @@ export const FIRST_HOURS_BEATS = {
         /** Rounds in regulation (MR12); a map past it went to overtime. */
         REGULATION_ROUNDS: 24,
     },
+} as const
+
+/**
+ * First two hours (2026-11-29), builder "personal": player life events, the
+ * week agenda and the cooldowns of repeated prompts (engine/content/player-life.ts,
+ * engine/decision-deadlines.ts). Merged into FIRST_HOURS_TUNING by the lead.
+ */
+export const FIRST_HOURS_PERSONAL = {
+    /** Weeks to answer a life event (the request's week plus this). */
+    LIFE_WINDOW_WEEKS: 1,
+    /** First season week the agenda may fill (week 1 is the career's opening week). */
+    AGENDA_FROM_WEEK: 2,
+    /** Seasons after the first: chance (hashed, no tick RNG) that a week with no decision gets a life event. */
+    LATER_SEASON_CHANCE: 0.25,
+    /** A player who had a life event this many weeks ago or less is passed over while another player qualifies. */
+    PLAYER_GAP_WEEKS: 4,
+    /** A template the squad had this many weeks ago or less goes last while another fits (no "wants to watch a LAN" three weeks running). */
+    TEMPLATE_GAP_WEEKS: 8,
+    /** Exams template: players this age or younger. */
+    EXAMS_MAX_AGE: 20,
+    /** Win-streak prompt: weeks the club stays quiet after one was settled (was 0). */
+    WIN_STREAK_COOLDOWN_WEEKS: 8,
+    /** Fan meetup: weeks quiet after one was settled (was 4). */
+    FAN_MEET_COOLDOWN_WEEKS: 8,
+    /** Fan meetup title and message variants (rnd.fan.t0.. / rnd.fan.m0..). */
+    FAN_MEET_VARIANTS: 4,
 } as const
