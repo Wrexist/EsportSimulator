@@ -222,6 +222,16 @@ export const NEWS = {
     "rnd.rivalry.m": "After {{count}} meetings ({{w}}W–{{l}}L), a rivalry is forming with {{club}}. The community is buzzing about the next clash!",
     "rnd.gear.t": "{{brand}} equipment deal",
     "rnd.gear.m": "{{brand}} is offering your team a {{discount}}% discount on new peripherals. Accepting lifts the squad's morale.",
+    // First hours: interview and equipment wording for a small club (engine/content/early-content.ts)
+    "rnd.interview.small.m": "{{framing}} A small audience, but a loyal one. Accepting raises your reputation a little and brings new followers. The prep costs the squad an evening.",
+    "rnd.interview.small.frame0": "{{journalist}} hosts {{outlet}}, a small show about the lower divisions, and wants twenty minutes with you on {{topic}}.",
+    "rnd.interview.small.frame1": "{{outlet}} has a few thousand listeners and wants you on next week to talk about {{topic}}. {{journalist}} would host.",
+    "rnd.interview.small.frame2": "{{journalist}} writes {{outlet}}, a newsletter that follows {{club}}'s division, and asks for a short call about {{topic}}.",
+    "rnd.interview.small.topic0": "how a small club plans to climb the divisions",
+    "rnd.interview.small.topic1": "the players in your squad nobody has heard of yet",
+    "rnd.interview.small.topic2": "running a club on a tight budget",
+    "rnd.interview.small.topic3": "your first weeks in charge",
+    "rnd.gear.small.m": "{{brand}}, a small peripherals maker, wants its logo on {{club}}'s stream and offers the squad new mice and pads at {{discount}}% off. The kit is solid, not top end. Accepting lifts the squad's morale.",
 
     // Inbox notices: tournaments, sponsors, scouting, activities, development
     "evn.preseason.t": "Pre-season transfer window open",
