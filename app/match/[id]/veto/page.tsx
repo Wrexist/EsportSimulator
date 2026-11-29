@@ -35,6 +35,7 @@ import { LoadingState } from "@/components/ui/loading"
 import { fixtureNotDueYet } from "@/lib/playable-match"
 import { liveMatchInProgress } from "@/app/match/match-centre"
 import { MatchNotFound } from "@/components/match/MatchNotFound"
+import { clearVetoProgress, readVetoProgress, restoreVetoProgress, vetoProgressKey, writeVetoProgress } from "@/lib/veto-progress"
 
 // Map Wallpaper Paths
 const MAP_WALLPAPERS: Record<string, string> = {
@@ -221,8 +222,17 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
 
         // Initialize Maps & Sequence only if not set
         if (availableMaps.length === 0 && vetoSequence.length === 0) {
-            setAvailableMaps([...ACTIVE_MAP_POOL])
-            setVetoSequence(generateVetoSequence(foundMatch.format || "BO3"))
+            const sequence = generateVetoSequence(foundMatch.format || "BO3")
+            // FIXES-02: a reload during the veto resumes the turns already made.
+            const resumed = restoreVetoProgress(readVetoProgress(), {
+                key: vetoProgressKey(foundMatch, ACTIVE_MAP_POOL), sequence, pool: ACTIVE_MAP_POOL, teamIds: [foundMatch.homeTeamId, foundMatch.awayTeamId],
+            })
+            setAvailableMaps(resumed ? resumed.available as MapId[] : [...ACTIVE_MAP_POOL])
+            setVetoSequence(sequence)
+            if (resumed) {
+                setVetoHistory(resumed.history as VetoTurn[])
+                setMapStartingSides(resumed.sides)
+            }
             setStatus(t("veto.ready"))
         }
 
@@ -379,9 +389,11 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
     // Written once, as soon as the last turn is made (the store saves the
     // career): a reload during the 2 s hold or on the hub keeps the veto.
     const vetoSavedRef = useRef(false)
+    const progressKey = match ? vetoProgressKey(match, ACTIVE_MAP_POOL) : null
     const saveVeto = () => {
         if (vetoSavedRef.current) return
         vetoSavedRef.current = true
+        if (progressKey) clearVetoProgress(progressKey)
         // Maps = Picks + Decider
         const picks = vetoHistory
             .filter(v => v.action === "PICK" || (v.action as string) === "DECIDER")
@@ -393,6 +405,12 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
             mapStartingSides: mapStartingSides
         })
     }
+
+    // FIXES-02: every turn made is kept until the veto is saved on the match.
+    useEffect(() => {
+        if (!progressKey || vetoHistory.length === 0 || vetoSavedRef.current || vetoHistory.length >= vetoSequence.length) return
+        writeVetoProgress({ key: progressKey, history: vetoHistory, sides: mapStartingSides })
+    }, [progressKey, vetoHistory, mapStartingSides, vetoSequence.length])
 
     const handleCompletion = () => {
         saveVeto()

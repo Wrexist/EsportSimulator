@@ -12,7 +12,7 @@ import { formatGameCalendarDate, gameCalendarDate } from "@/lib/game-calendar"
  *    or, once a match has been played and a week has passed, done by playing (MODES-21)
  *  - decision: choosing a weekly focus, setting a player's training focus, signing a player, or any
  *    other management choice the career shows (staff hire, drill, gear, facility, academy, retraining,
- *    an answered decision in the inbox) (SQUAD-63, HOME-17)
+ *    signing a sponsor, an answered decision in the inbox) (SQUAD-63, HOME-17, FIXES-03)
  *  - match: a new own-team result that was actually played (forfeits do not count)
  *  - week: the career week advances past the week the guide started in
  *
@@ -123,7 +123,8 @@ export function lastOwnPlayedResult(teamId: string, completed: CompletedMatchSav
  * What the manager has set up in the club, as marks: a mark that was not there when the guide
  * started is a management decision taken since (SQUAD-63). Only things the manager does add
  * marks: hiring staff, buying gear, building or upgrading, enrolling a prospect, retraining a
- * player, running a drill this week, answering an inbox decision (an expired one is not an answer).
+ * player, running a drill this week, signing a sponsor, answering an inbox decision (an expired one
+ * is not an answer).
  */
 export function managementMarks(ctx: Pick<FirstSessionContext, 'team' | 'currentWeek' | 'academy' | 'events'>, sinceWeek: number): string[] {
     const { team } = ctx
@@ -144,6 +145,11 @@ export function managementMarks(ctx: Pick<FirstSessionContext, 'team' | 'current
     for (let i = 1; i <= drills; i++) marks.push(`drill:${ctx.currentWeek}:${i}`)
     for (const e of ctx.events ?? []) {
         if (e.week >= sinceWeek && e.selectedChoiceId && e.selectedChoiceId !== 'expired') marks.push(`event:${e.id}`)
+    }
+    // FIXES-03: signing a sponsor is a choice between offers with a trade-off (brand effect, goals).
+    // Only one signed since the guide started counts, so a deal the club already had never does.
+    for (const sp of team.sponsors ?? []) {
+        if (typeof sp.signedWeek === 'number' && sp.signedWeek >= sinceWeek) marks.push(`sponsor:${sp.id}`)
     }
     return marks
 }

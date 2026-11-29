@@ -13,6 +13,7 @@ import { switchClubManagement } from "./club-management"
 import { ensureBoardState } from "./board-expectations"
 import { updateCareerStats } from "./career-stats"
 import { closeStint, openStint } from "./manager-timeline"
+import { queueMoment } from "./moments"
 import { EventType } from "@/types/enums"
 import { SeededRNG, generateSeed } from "./rng"
 import { intlLocale, t } from "@/lib/i18n"
@@ -338,16 +339,17 @@ export class JobOfferGenerator {
                 negotiationPatience: Math.floor(this.roll(rng) * 3) + 1, // 1-3 attempts
                 negotiationAttempts: 0
             },
+            // FIXES-04: staying is the safe answer and comes first; joining changes the career.
             choices: [
-                {
-                    id: "ACCEPT",
-                    ...choiceText({ key: "ev.job.accept", params: { club: offeringTeam.name } }),
-                    effects: { reputation: 10 }
-                },
                 {
                     id: "DECLINE",
                     ...choiceText({ key: "ev.job.stay" }),
                     effects: { loyalty: 10 }
+                },
+                {
+                    id: "ACCEPT",
+                    ...choiceText({ key: "ev.job.accept", params: { club: offeringTeam.name } }),
+                    effects: { reputation: 10 }
                 }
             ]
         }
@@ -515,6 +517,10 @@ export class JobOfferGenerator {
             },
         }
         if (!save.eventsLog.some(e => e.id === id)) save.eventsLog.unshift({ id, week: save.currentWeek, type: 'CAREER_UPDATE', acknowledged: false, data: { teamId: newTeam.id, ...eventText({ key: "wel.t", params: { club: newTeam.name } }, welcome) } })
+        // FIXES-04: a move opens with the new club's board brief (ranking, league, budget, the
+        // board's objectives, first fixture), as a new career does. A first job queues the
+        // career's own brief in the store (events-slice acceptJobOffer).
+        if (!firstJob) queueMoment(save, { key: `welcome:${save.saveId}:${newTeam.id}:${save.currentWeek}`, kind: "welcome", week: save.currentWeek, teamId: newTeam.id })
         return { success: true, message: t("jo.welcome", { club: newTeam.name }) }
     }
 

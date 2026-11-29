@@ -65,6 +65,7 @@ import { competitionLabel, rankMovementEntries } from "./ranking-report"
 import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
 import { TournamentManager } from "./tournament-manager"
 import { JobOfferGenerator } from "./job-offer-generator"
+import { markFirstTournamentDraw } from "./first-tournament-draw"
 import { QualificationEngine, CircuitPointsManager } from "./tournament-qualification"
 import { buildAnnualAwards, shouldTriggerAwards, addProAwardsEvent } from "./pro-awards-engine"
 import { updateReputationAtSeasonEnd } from "./player-evaluation"
@@ -412,7 +413,7 @@ export class AtomicWeekProcessor {
 
                     if (opponent && tournament) {
                         const when = matchDayWhen(save, match)
-                        save.eventsLog.push({
+                        const reminder: GameEventSaveData = {
                             id: `upcoming_match_${match.id}_${save.currentWeek}`,
                             type: "TOURNAMENT",
                             week: save.currentWeek,
@@ -427,7 +428,9 @@ export class AtomicWeekProcessor {
                                 matchId: match.id,
                                 logoPath: tournament.logoPath
                             }
-                        })
+                        }
+                        save.eventsLog.push(reminder)
+                        markFirstTournamentDraw(save, reminder, { opponent: opponent.name, rank: opponent.worldRanking, when })
                     }
                 }
 
