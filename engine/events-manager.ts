@@ -4,6 +4,8 @@ import type { SeededRNG } from "./rng"
 import { EventType } from "@/types"
 import { eventText, newsText } from "@/lib/news-ref"
 import type { TextRef } from "@/lib/i18n"
+import { FIRST_HOURS_EARLIER } from "@/lib/balance-tuning"
+import { smallClubEquipmentDeal, smallClubInterview } from "./content/early-content"
 
 // Fan milestone thresholds (one-time events)
 const FAN_MILESTONES = [10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000]
@@ -39,7 +41,13 @@ export class EventsManager {
     const week = save.currentWeek
 
     // ---------- 1. MEDIA INTERVIEW (8% chance, rep > 50) ----------
-    if (playerTeam.reputation > 50 && rng.bool(0.08)) {
+    // First hours: a smaller club gets a local show's request at a chance
+    // that scales with reputation (a hashed roll: no draw from `rng`).
+    let smallInterview = false
+    if (!(playerTeam.reputation > FIRST_HOURS_EARLIER.INTERVIEW_FULL_REP)) {
+      const event = save.eventsLog.some(e => e.id === `media_interview_${week}`) ? null : smallClubInterview(save, playerTeam)
+      if (event) { save.eventsLog.push(event); generated++; smallInterview = true }
+    } else if (rng.bool(FIRST_HOURS_EARLIER.INTERVIEW_CHANCE)) {
       const eventId = `media_interview_${week}`
       if (!save.eventsLog.some(e => e.id === eventId)) {
         const topics = [
@@ -255,7 +263,12 @@ export class EventsManager {
     }
 
     // ---------- 6. EQUIPMENT DEAL (3% chance, rep > 40) ----------
-    if (playerTeam.reputation > 40 && rng.bool(0.03)) {
+    // First hours: a smaller club hears from a small brand (hashed roll, as above;
+    // never in the week a local show asked for an interview).
+    if (!(playerTeam.reputation > FIRST_HOURS_EARLIER.EQUIPMENT_FULL_REP)) {
+      const event = smallInterview || save.eventsLog.some(e => e.id === `equipment_deal_${week}`) ? null : smallClubEquipmentDeal(save, playerTeam)
+      if (event) { save.eventsLog.push(event); generated++ }
+    } else if (rng.bool(FIRST_HOURS_EARLIER.EQUIPMENT_CHANCE)) {
       const eventId = `equipment_deal_${week}`
       if (!save.eventsLog.some(e => e.id === eventId)) {
         const brands = ["Logitex", "IronArc", "HyperZ", "Raven", "Zoe", "Corsaire"]

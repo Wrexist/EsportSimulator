@@ -941,4 +941,40 @@ export const FIRST_HOURS_NEWS = {
     CARRY_RATING: 1.35,
     /** Season maps from which the round-up names a player by his season rating instead of his OVR. */
     ROUNDUP_STAR_MIN_MAPS: 3,
+
+ * First hours (2026-11-29), builder "earlier": existing content reaches a new,
+ * small club inside the first 14 weeks (engine/content/early-content.ts).
+ * Every roll here is a hash of the save id and the week, never a draw from
+ * the week tick's RNG.
+ */
+export const FIRST_HOURS_EARLIER = {
+    /** Media interviews and equipment deals open above this club reputation (were hard gates at 50 and 40). */
+    SMALL_CLUB_MIN_REP: 25,
+    /**
+     * Interview: the weekly chance rises in a straight line from 0 at
+     * SMALL_CLUB_MIN_REP to INTERVIEW_CHANCE at INTERVIEW_FULL_REP; above it
+     * the old seeded roll runs at INTERVIEW_CHANCE, unchanged. Rep 39: 4.5%.
+     */
+    INTERVIEW_FULL_REP: 50,
+    INTERVIEW_CHANCE: 0.08,
+    /** Equipment deal: the same from 0 up to EQUIPMENT_CHANCE at EQUIPMENT_FULL_REP (rep 39: 2.8%). */
+    EQUIPMENT_FULL_REP: 40,
+    EQUIPMENT_CHANCE: 0.03,
+    /** A small show's interview: reputation and followers for the club, an evening of prep (fatigue) for the squad. */
+    SMALL_INTERVIEW_REPUTATION: 2,
+    SMALL_INTERVIEW_FANS: 300,
+    SMALL_INTERVIEW_FATIGUE: 3,
+    /** A small brand's deal: cost and squad morale; the counter-offer pays less for less. */
+    SMALL_GEAR_COST: 1_500,
+    SMALL_GEAR_MORALE: 5,
+    SMALL_GEAR_COUNTER_COST: 750,
+    SMALL_GEAR_COUNTER_MORALE: 2,
+    SMALL_GEAR_DISCOUNT_MIN: 15,
+    SMALL_GEAR_DISCOUNT_MAX: 34,
+    /** New career: the best Ambitious/Mercenary top-5 player's opening deal ends this many weeks from the start. */
+    OPENING_SHORT_DEAL_MIN_WEEKS: 20,
+    OPENING_SHORT_DEAL_MAX_WEEKS: 30,
+    /** No legend mentorship yet: one comes in a seeded week between these (first season). */
+    LEGEND_PITY_FIRST_WEEK: 6,
+    LEGEND_PITY_LAST_WEEK: 12,
 } as const

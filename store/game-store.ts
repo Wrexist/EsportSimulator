@@ -89,6 +89,7 @@ import { checkMilestones } from "@/engine/milestone-checker"
 import { claimAchievementToast, claimMilestoneToast } from "@/lib/celebration-toasts"
 import { checkLegacyGoals, LEGACY_INIT_ID } from "@/engine/legacy-goals"
 import { startClubGoals } from "@/engine/club-goals"
+import { shortenOpeningContract } from "@/engine/content/early-content"
 import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
 import { awardLegacyLevelXp, managerLevelSettleDue, settleManagerLevelOnLoad } from "@/engine/manager-progression"
@@ -1231,6 +1232,8 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             const transferResult = PreSeasonTransferProcessor.processPreSeasonWindow(newSave, playerTeamId)
             newSave.eventsLog.push(...transferResult.events)
             newSave.transferHistory = transferResult.transfers
+            // First hours: one starter on a short opening deal, so the contract standoff can open early.
+            if (!unemployed) shortenOpeningContract(newSave, playerTeamId)
           }
 
           // Get the selected team for welcome message
