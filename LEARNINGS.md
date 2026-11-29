@@ -372,3 +372,8 @@
 - Layout fixes must be measured in the longest language (Russian) at 1024x640, not only in English.
 - A repeating decision event needs a key tied to what caused it (the newest official match), not to the week.
 - Locale JSON conflicts on every parallel branch: merge by key (ours plus their changed keys), then refresh the L08 content inventory once at the end.
+
+## 2026-11-29 first-hours content
+- Several builders appending blocks at the end of lib/balance-tuning.ts give conflicts whose auto-resolution drops the closing `} as const` of the block before. Resolve by taking ours and appending only the lines the branch added after the base file.
+- Two builders added the same `form` choice effect with different caps. One cap now: FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP, used by engine/event-choice.ts and the inbox effect chips.
+- Content gates by reputation or ranking silently hide whole pools from the default club (rep 39, world #158). Check a new pool against the default club with the 16-week headless census before shipping.

@@ -1115,8 +1115,8 @@
     },
     {
       "path": "app/match/[id]/live/page.tsx",
-      "sha256": "7ef4fd44e5b81c6a1dc34bd091b1ee3c69b7fb2143d8c9e8187c2597544476e6",
-      "bytes": 31822,
+      "sha256": "f45964051d28be138ff29c62b656fbd12070b0131567d7dccfc34183701893a0",
+      "bytes": 36377,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -1153,6 +1153,11 @@
           "date": "2026-11-04",
           "previousSha256": "6f8684ef280ec5cf48130d0fa958ba49ae8734d5d60a8a456baad7dabd45c391",
           "change": "Audit round 2: match balance pass and AWP plan by role"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "7ef4fd44e5b81c6a1dc34bd091b1ee3c69b7fb2143d8c9e8187c2597544476e6",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -1178,8 +1183,8 @@
     },
     {
       "path": "app/match/[id]/result/page.tsx",
-      "sha256": "cabfe2cbb750c31af7a5e2e9cd0ef0334fd62fc9f7086236603c43c0ebcc04d6",
-      "bytes": 64361,
+      "sha256": "4a9944660e3f416be7740547496223f674d77f6fe560b99d42de4f31fa1cd431",
+      "bytes": 77109,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -1211,13 +1216,18 @@
           "date": "2026-11-04",
           "previousSha256": "3f0d0f6ee773205f3f07cae258b197c702f81df0487504738a1856e9ad1163ce",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "cabfe2cbb750c31af7a5e2e9cd0ef0334fd62fc9f7086236603c43c0ebcc04d6",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "app/match/[id]/tactics/page.tsx",
-      "sha256": "a8367a635cdf54d121ebb7a680873c0ee1737562f3baddf4f139492767b71fab",
-      "bytes": 56547,
+      "sha256": "bfe423509dc8dbe7e372b3f41d0091269c5f498d87984f616de3d5270f887855",
+      "bytes": 70071,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -1249,13 +1259,18 @@
           "date": "2026-11-04",
           "previousSha256": "2e7cd23f20032f1bbd911ee4c9cd07885e617cac7b9d310deaac8cf0d41a2d24",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "a8367a635cdf54d121ebb7a680873c0ee1737562f3baddf4f139492767b71fab",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "app/match/[id]/veto/page.tsx",
-      "sha256": "fe1ed56cdca91d0eafb6173c74e233aa26ed27476fcdec7f0734cbfc86b005e2",
-      "bytes": 39384,
+      "sha256": "8644a32963ba94bae729967b6b0ab114b3020728f57808b969b6daca98114fcc",
+      "bytes": 44980,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -1274,6 +1289,11 @@
           "date": "2026-11-04",
           "previousSha256": "5fba4456a5033bb95ef6a6868f311207f8e920b5820fa4ad0d047479c1cbbbc9",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "fe1ed56cdca91d0eafb6173c74e233aa26ed27476fcdec7f0734cbfc86b005e2",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -1420,8 +1440,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "5054d220363c1042e6a12d57c19f8b726327ea3129c5f1c34441554cb68c4be6",
-      "bytes": 33914,
+      "sha256": "33ab5234ed03313a50d2c25cb554aedf13816316e7b9a6d55af896377cea7f85",
+      "bytes": 38945,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -1458,6 +1478,11 @@
           "date": "2026-11-04",
           "previousSha256": "6cfff24fc938a65e0196d2430ae8b5ed2bccbb25c5b5224e37c2d8823a6ec1db",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "5054d220363c1042e6a12d57c19f8b726327ea3129c5f1c34441554cb68c4be6",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -2677,8 +2702,8 @@
     },
     {
       "path": "components/debug/DevTools.tsx",
-      "sha256": "c502ee6d6c62131a65c19c3066c52c3b4b4eebd3c51b0f3064fedf8982df9f52",
-      "bytes": 45765,
+      "sha256": "d23b16336b06e779b54d7a7106d95bbd18f4d44181a9e8a2ba17a5923618546a",
+      "bytes": 45885,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -2692,6 +2717,11 @@
           "date": "2026-11-03",
           "previousSha256": "3e98bb026cb5c019503a0b3dd9cbd542dc38597d9fa6e2221266dda9744de76f",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "c502ee6d6c62131a65c19c3066c52c3b4b4eebd3c51b0f3064fedf8982df9f52",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -7409,8 +7439,8 @@
     },
     {
       "path": "engine/atomic-week-processor.ts",
-      "sha256": "3f9840f3b18a523751210ead60bf1d5b4684cc165a72126f6b1ba2edd634d348",
-      "bytes": 68542,
+      "sha256": "492137379606b3f5ba030d3622e0c2932a0cc4ef27b7b026c3ade5b4e327662e",
+      "bytes": 66777,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -7442,6 +7472,11 @@
           "date": "2026-11-04",
           "previousSha256": "98c30578ca7575cc856ff795ce7c211d4cecbb386a7ecc3124a1a66d3518d488",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "3f9840f3b18a523751210ead60bf1d5b4684cc165a72126f6b1ba2edd634d348",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -7807,8 +7842,8 @@
     },
     {
       "path": "engine/events-manager.ts",
-      "sha256": "44097fa1551aaf267198759ced3bb5c5136ff918c9486f7ada47f9d0862285c9",
-      "bytes": 10618,
+      "sha256": "6d3684d46b9dea0d1904e8f4d0a9fd52046f30ebfdfa6cd9de90906dfc31374c",
+      "bytes": 13736,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -7822,6 +7857,11 @@
           "date": "2026-11-03",
           "previousSha256": "b2b69d2f7a98c3241d162af7e9548469584575daa05be81255b1a81997239766",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "44097fa1551aaf267198759ced3bb5c5136ff918c9486f7ada47f9d0862285c9",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -7926,8 +7966,8 @@
     },
     {
       "path": "engine/history-tracker.ts",
-      "sha256": "5f7f28627608dd0f31874241ad2721237bc2d6c47b199ed6fd68a48a90923d44",
-      "bytes": 6853,
+      "sha256": "b51e738f00da8b347ef4734719524aaa1879d2cbd9e2fbb178d928b9ecb1b039",
+      "bytes": 7029,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -7941,6 +7981,11 @@
           "date": "2026-11-03",
           "previousSha256": "e9f7a94d070099b9006d86386eefb2a8849882aa2ded2196d2f892adf3d0eadf",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "5f7f28627608dd0f31874241ad2721237bc2d6c47b199ed6fd68a48a90923d44",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -7986,8 +8031,8 @@
     },
     {
       "path": "engine/job-offer-generator.ts",
-      "sha256": "98595c4d010e1831e4ad951eb2aa7c0d32f2ebe729c5b9f4357ae0ab02fe5109",
-      "bytes": 25019,
+      "sha256": "d664c6ada9d3e079d55b5e2ca371a529be750f7cbf3c9d714fa759ed401430d2",
+      "bytes": 27463,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -8019,6 +8064,11 @@
           "date": "2026-11-03",
           "previousSha256": "a13f48a05c4e4f77d9961d3d3a39bf69fc47e898f27788fe2a97e6fbfdd8e852",
           "change": "inbox translations"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "98595c4d010e1831e4ad951eb2aa7c0d32f2ebe729c5b9f4357ae0ab02fe5109",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -8044,8 +8094,8 @@
     },
     {
       "path": "engine/legend-events-manager.ts",
-      "sha256": "35e9683d1fab997fbfeb12035d58642a29be989633ecd79710b49d5dc4bbb75a",
-      "bytes": 6678,
+      "sha256": "311f427a83aab67faeb1f84362a0f6e74e0b2f699ae61c6e48daa8503794d142",
+      "bytes": 8159,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -8059,6 +8109,11 @@
           "date": "2026-11-03",
           "previousSha256": "273892de236499bee5fa8376b9481252dd3232fa523c37f3e412249ee1e0f930",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "35e9683d1fab997fbfeb12035d58642a29be989633ecd79710b49d5dc4bbb75a",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -8804,8 +8859,8 @@
     },
     {
       "path": "engine/processors/event-processor.ts",
-      "sha256": "c2e8e2a8595a12201e4be09f32e525b80bf73dda546b2116efae63c66be32383",
-      "bytes": 32181,
+      "sha256": "fe0bc90cba6499e0052900018548d5ac35e6aa88edf7e7a9ec5cc67cb7e55bd7",
+      "bytes": 36012,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -8824,6 +8879,11 @@
           "date": "2026-11-04",
           "previousSha256": "1d3771bfe9b864f037cb7faf1fd01e6c94c7e17a8552db43a1279713b7cfdd21",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "c2e8e2a8595a12201e4be09f32e525b80bf73dda546b2116efae63c66be32383",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -9053,8 +9113,8 @@
     },
     {
       "path": "engine/processors/narrative-news.ts",
-      "sha256": "c8ed936b616375b7d68915851acc03fed65834824051173429d1359a0d853a1a",
-      "bytes": 17385,
+      "sha256": "0448a780ea5eda45aa8ce5655d54c2e9c81d5694fca32bc509eaa9c579d6f9fb",
+      "bytes": 19732,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -9073,6 +9133,11 @@
           "date": "2026-11-04",
           "previousSha256": "cb2767ab90cc1fcaff188963218195f4715e6fc7900cc9cf6b39c46f9fc0bd73",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "c8ed936b616375b7d68915851acc03fed65834824051173429d1359a0d853a1a",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -9743,8 +9808,8 @@
     },
     {
       "path": "engine/save-types.ts",
-      "sha256": "3c6d65640afdccabb9099fe2f221c5d3bc5c8dc41864701158b4aa8933c2a22f",
-      "bytes": 55931,
+      "sha256": "c343e66d7314a3e0f21b017b0e9f1847f5f32e94540bc2f1b8d66d3b0786d824",
+      "bytes": 60442,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -9786,6 +9851,11 @@
           "date": "2026-11-04",
           "previousSha256": "2067cbe9e83300a0eeae1f45451be6f42cb7efbc4dcdf0606494e23227e3771e",
           "change": "Audit round 2: staff severance, UI scale, faster week tick"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "3c6d65640afdccabb9099fe2f221c5d3bc5c8dc41864701158b4aa8933c2a22f",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -10886,8 +10956,8 @@
     },
     {
       "path": "hooks/useLiveMatch.ts",
-      "sha256": "0c0441cf4c6ca5b7c60a9156935fc65abccaf62b889d151d5f56dc58513ca950",
-      "bytes": 79184,
+      "sha256": "9f555be8ea65b47a7f9584b6daed9ecccfe2df4968bdcac880a2b00f505af9ca",
+      "bytes": 86471,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -10919,6 +10989,11 @@
           "date": "2026-11-04",
           "previousSha256": "899c5743162cfce27ff4aa90ba5d9f66e2b51005822016cfd292baac9d098e2a",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "0c0441cf4c6ca5b7c60a9156935fc65abccaf62b889d151d5f56dc58513ca950",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -11214,8 +11289,8 @@
     },
     {
       "path": "lib/first-session.ts",
-      "sha256": "7291a4167c0fba7aa37b19183d3bf407b1cffc19a59c37a9ab275612971325fb",
-      "bytes": 11396,
+      "sha256": "572ddb87162ebae9b47fbdad5b05d5a09312db06a184b061f4ff697c88c79f0f",
+      "bytes": 18444,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -11229,6 +11304,11 @@
           "date": "2026-11-03",
           "previousSha256": "47ba8ed20638b87411c1c0393513184442597d62312bc90c29a49985cb0851b3",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "7291a4167c0fba7aa37b19183d3bf407b1cffc19a59c37a9ab275612971325fb",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -92020,8 +92100,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "a41498d521b722fcb7da44ee2e4c8a1062d9ef604f774577aa4d6f30bd3b77cc",
-      "bytes": 461042,
+      "sha256": "309ff26fe408a1eb90ec84ab21df423f963915e6a4cf600568a17b6a1b841de0",
+      "bytes": 506112,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92236,13 +92316,18 @@
           "date": "2026-11-28",
           "previousSha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
           "change": "Progression update merged with fifth audit owner decisions"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "a41498d521b722fcb7da44ee2e4c8a1062d9ef604f774577aa4d6f30bd3b77cc",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "039813f7f42af59613b2ae9f823db12cbb8d71c8e5a7296e30052a773887c0a6",
-      "bytes": 485231,
+      "sha256": "8bcab41d1cb8d7053787b51339a267981950c5e875f0103ba5601c8b00801edc",
+      "bytes": 529840,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92452,13 +92537,18 @@
           "date": "2026-11-28",
           "previousSha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
           "change": "Progression update merged with fifth audit owner decisions"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "039813f7f42af59613b2ae9f823db12cbb8d71c8e5a7296e30052a773887c0a6",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "1679dc6bbea04c2d904e0eb5bf341897620ee8d54bd35bc4d9c101cba749e33a",
-      "bytes": 495227,
+      "sha256": "f35c55909286ded6a13b3a60fa6f5b5e1202fbe17c1af7b4bf6687c85c2db6e4",
+      "bytes": 541297,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92668,13 +92758,18 @@
           "date": "2026-11-28",
           "previousSha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
           "change": "Progression update merged with fifth audit owner decisions"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "1679dc6bbea04c2d904e0eb5bf341897620ee8d54bd35bc4d9c101cba749e33a",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "a5289a6ee439b03df38a08875262bc60dc1e3f5836b9cf3f3ffa531e64f3be33",
-      "bytes": 493597,
+      "sha256": "eae1c5fadab348f367bd67a02a5f5121ceae19fd3473238c1ea645e6e393a8f1",
+      "bytes": 538320,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92879,13 +92974,18 @@
           "date": "2026-11-28",
           "previousSha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
           "change": "Progression update merged with fifth audit owner decisions"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "a5289a6ee439b03df38a08875262bc60dc1e3f5836b9cf3f3ffa531e64f3be33",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "ed46e30a3b7d397f8280c93f7f72f259cb2a099cda475739c1fbfae1b3b2f6a1",
-      "bytes": 478656,
+      "sha256": "c70edc156220013c070b43dd00e048e2f0719ee70c033c7d1a89d30073cd30e8",
+      "bytes": 523091,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93090,13 +93190,18 @@
           "date": "2026-11-28",
           "previousSha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
           "change": "Progression update merged with fifth audit owner decisions"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "ed46e30a3b7d397f8280c93f7f72f259cb2a099cda475739c1fbfae1b3b2f6a1",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "0ce416692403cac647d826dae131dee56b5f2b3ebeb9be8433341cab6d641967",
-      "bytes": 675721,
+      "sha256": "88886784a8970beb22ed473c3dd5bff3be940359a9de04cd6a30509ac86a234f",
+      "bytes": 737243,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93301,6 +93406,11 @@
           "date": "2026-11-28",
           "previousSha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
           "change": "Progression update merged with fifth audit owner decisions"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "0ce416692403cac647d826dae131dee56b5f2b3ebeb9be8433341cab6d641967",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -95866,8 +95976,8 @@
     },
     {
       "path": "store/game-store.ts",
-      "sha256": "3b3589d6873e21c28a072452a80deb000237566d8d00039b810ab81ba968282f",
-      "bytes": 128310,
+      "sha256": "8bfdcbc27faa1ebe27250fa5a38fa2bb7f61b3a9e9b2d1f9d8d957adb340ebda",
+      "bytes": 132906,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -95909,6 +96019,11 @@
           "date": "2026-11-04",
           "previousSha256": "4ed68e7dbdda7f8d00918dd3bdf2d76d321a08e2c4ccc9c6859ad0e1e531d4a0",
           "change": "Audit round 2: staff severance, UI scale, faster week tick"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "3b3589d6873e21c28a072452a80deb000237566d8d00039b810ab81ba968282f",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -95993,8 +96108,8 @@
     },
     {
       "path": "store/slices/debug-slice.ts",
-      "sha256": "72fe9e108831a7c0c84727146b18cd2ed08ad2f170dd124f98d7f8e57f9b83b0",
-      "bytes": 17083,
+      "sha256": "f46fd665eb1609e18332e136f0c0e98a385d5540ddaca610e114600bf66357ba",
+      "bytes": 17631,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -96021,6 +96136,11 @@
           "date": "2026-11-03",
           "previousSha256": "ef28f268b2bd8c91a06fa4e061334486dbd30b0f5db454e8d4fbb13aa301e991",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "72fe9e108831a7c0c84727146b18cd2ed08ad2f170dd124f98d7f8e57f9b83b0",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -96127,8 +96247,8 @@
     },
     {
       "path": "store/slices/match-simulation-slice.ts",
-      "sha256": "b108a156513e1ba9dca7ee0f9d7bb7b7af292a060d78b9f1dd053f3505fca448",
-      "bytes": 42313,
+      "sha256": "8fbcaf71e573cb9549d503b13929bfdd8b1bc918179fce0eeff56dd108af359d",
+      "bytes": 46842,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -96165,6 +96285,11 @@
           "date": "2026-11-04",
           "previousSha256": "d897e4f3baa90213f00a34fd442c23b8bc276c741fb488fd1dc7a22e492f20d3",
           "change": "Audit fixes: match engine, start, competitions, home, match day and market"
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "b108a156513e1ba9dca7ee0f9d7bb7b7af292a060d78b9f1dd053f3505fca448",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
