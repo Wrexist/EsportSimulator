@@ -2,7 +2,8 @@
  * English text that the game writes into saves (weekly report labels and
  * causes, ledger lines, injury names), translated when shown by
  * lib/stored-text.ts. The English values here must match what the engine
- * writes, character for character.
+ * writes, character for character; a value reworded since then keeps the
+ * engine's wording in LEGACY_CHOICES there (I18N-14: "roster" -> "squad").
  */
 export const STORED = {
     // What changed
@@ -275,9 +276,9 @@ export const STORED = {
     "svd.msg.noPlayerData": "Player data not found",
     "svd.msg.inTraining": "Player is already in training",
     "svd.msg.onDestination": "Player is already on the destination team",
-    "svd.msg.onMain": "Player is already on the main roster",
-    "svd.msg.notOnSource": "Player is not on the source team roster",
-    "svd.msg.notOnSource2": "Player is not on the source team's roster.",
+    "svd.msg.onMain": "Player is already in the senior squad",
+    "svd.msg.notOnSource": "Player is not in the source team's squad",
+    "svd.msg.notOnSource2": "Player is not in the source team's squad.",
     "svd.msg.retiredOrSigned": "Player is retired or already contracted to a club",
     "svd.msg.tooTired": "Player is too exhausted to start training",
     "svd.msg.noPlayer": "Player not found",
@@ -311,11 +312,11 @@ export const STORED = {
     "svd.msg.unknownRole": "Unknown training role",
     "svd.msg.upgradeFailed": "Upgrade failed.",
     "svd.msg.weeklyLimit": "Weekly training limit reached!",
-    "svd.msg.releaseOwn": "You can only release players on your own senior roster.",
+    "svd.msg.releaseOwn": "You can only release players from your own senior squad.",
     "svd.msg.matchThisWeek": "You have a match to play this week!",
     "svd.msg.noClubJob": "You have no club. Take a job offer to continue the career.",
-    "svd.msg.need5Starters": "You need 5 starters assigned in the roster tab to play matches",
-    "svd.msg.dissolved": "Your organization has been dissolved.",
+    "svd.msg.need5Starters": "You need 5 starters assigned in the Squad tab to play matches",
+    "svd.msg.dissolved": "Your organisation has been dissolved.",
     "svd.msg.resumeMatch": "Resume your active match to keep its recorded rounds and lineup.",
     "svd.msg.matchGone": "That match is no longer on your calendar.",
     "svd.msg.unknownMerch": "Unknown merch item.",
@@ -347,7 +348,7 @@ export const STORED = {
     "svd.evt.finance": "Finance update",
     "svd.evt.transferOffer": "Transfer Offer",
     "svd.evt.transferMarket": "Transfer Market",
-    "svd.evt.rosterNews": "Roster News",
+    "svd.evt.rosterNews": "Squad News",
     "svd.evt.newSigning": "New Signing",
     "svd.evt.transferAlert": "Transfer Alert",
     "svd.evt.retirement": "Retirement News",
@@ -360,7 +361,7 @@ export const STORED = {
     "svd.msg.noFunds": "Insufficient funds",
     "svd.p.weaponDrill": "Weapon drill: {{drill}} ({{name}})",
     "svd.driftBaseline": "Drift toward baseline",
-    "svd.settledRoster": "Settled roster",
+    "svd.settledRoster": "Settled squad",
     "svd.p.leaguePayment": "League central payment ({{division}})",
     "svd.cmp.qualifier": "Qualifier",
     "svd.cmp.playoffs": "{{tier}} playoffs",
@@ -381,7 +382,7 @@ export const STORED = {
     "svd.legend.career20": "20+ Year Career",
     "svd.legend.longevity": "Longevity Icon",
     "svd.legend.eeLegend": "Eastern European Legend",
-    "svd.legend.rosterArchitect": "Roster Architect",
+    "svd.legend.rosterArchitect": "Squad Architect",
     "svd.legend.goat": "Greatest of All Time",
     "svd.legend.grandSlam": "Grand Slam",
     "svd.legend.top3": "Global Top 3 Multiple Years",
@@ -407,7 +408,7 @@ export const STORED = {
     "svd.legend.oceHof": "Oceanic Hall of Fame founder",
     "svd.legend.clutchRate": "Highest career clutch rate in the database",
     "svd.legend.cologneAce": "1v4 ace at the 2019 Cologne final",
-    "svd.legend.threeRosters": "Founded three top-10 rosters",
+    "svd.legend.threeRosters": "Built three top-10 squads",
     "svd.legend.decadeIgl": "Decade-long IGL career across 3 continents",
     "svd.p.legend.majorYear": "Major champion {{year}}",
     "svd.p.legend.bestPlayer": "Best player {{year}}",

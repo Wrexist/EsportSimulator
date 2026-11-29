@@ -206,6 +206,17 @@ const LEGACY_CHOICES: Record<string, string> = {
     "issues the standard roster shakeup warning": "dl.c.losing_run",
     // Ledger lines written before the British spelling (I18N-15): "Performance Center: construction".
     "Performance Center": "fac.TRAINING.name",
+    // Stored English the engine writes, reworded on screen since (I18N-14, I18N-15).
+    "Player is already on the main roster": "svd.msg.onMain",
+    "Player is not on the source team roster": "svd.msg.notOnSource",
+    "Player is not on the source team's roster.": "svd.msg.notOnSource2",
+    "You can only release players on your own senior roster.": "svd.msg.releaseOwn",
+    "You need 5 starters assigned in the roster tab to play matches": "svd.msg.need5Starters",
+    "Your organization has been dissolved.": "svd.msg.dissolved",
+    "Roster News": "svd.evt.rosterNews",
+    "Settled roster": "svd.settledRoster",
+    "Roster Architect": "svd.legend.rosterArchitect",
+    "Founded three top-10 rosters": "svd.legend.threeRosters",
     "Host Fan Meetup": "rnd.c.fanMeet",
     "Social Media Campaign": "rnd.c.social",
     "Focus purely on practice": "rnd.c.practice",

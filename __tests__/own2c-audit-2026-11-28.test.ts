@@ -5,6 +5,8 @@
  *   `knockoutDays`) finishes on its old days.
  * - SMOKED-04: a club that plays an event as big in its RMR's weeks keeps
  *   its ranked place in the RMR.
+ * - I18N-14 / I18N-15: stored English with "roster" / "organization" shows the
+ *   new wording, in English and in every language.
  */
 import { getTournamentById, type TournamentDefinition } from "@/data/tournament-calendar"
 import { TournamentManager } from "@/engine/tournament-manager"
@@ -12,6 +14,15 @@ import { knockoutRoundDays } from "@/engine/tournament/bracket-scheduling"
 import { buildEventField } from "@/engine/tournament/event-field"
 import { SeededRNG } from "@/engine/rng"
 import type { GameSave, TournamentSaveData } from "@/engine/save-types"
+import { storedText } from "@/lib/stored-text"
+import { registerLocale, setLocale } from "@/lib/i18n"
+import { readFileSync } from "fs"
+import { join } from "path"
+
+const LANGS = ["de", "es", "fr", "pl", "pt-BR", "ru"] as const
+beforeAll(() => {
+    for (const code of LANGS) registerLocale(code, JSON.parse(readFileSync(join(__dirname, "..", "public", "locales", `${code}.json`), "utf8")))
+})
 
 const def = (id: string) => getTournamentById(id) as TournamentDefinition
 
@@ -166,5 +177,37 @@ describe("SMOKED-04: a club busy in an event as big keeps its RMR place", () => 
         const field = buildEventField(save, def("betboom_dacha"), "betboom_dacha_s1", 1, "c40")
         expect(field).toHaveLength(8)
         expect(field).not.toContain("c10")
+    })
+})
+
+describe("I18N-14 / I18N-15: stored English says squad and organisation", () => {
+    afterEach(() => setLocale("en"))
+    const OLD: [string, string][] = [
+        ["Player is already on the main roster", "Player is already in the senior squad"],
+        ["Player is not on the source team roster", "Player is not in the source team's squad"],
+        ["Player is not on the source team's roster.", "Player is not in the source team's squad."],
+        ["You can only release players on your own senior roster.", "You can only release players from your own senior squad."],
+        ["You need 5 starters assigned in the roster tab to play matches", "You need 5 starters assigned in the Squad tab to play matches"],
+        ["Your organization has been dissolved.", "Your organisation has been dissolved."],
+        ["Roster News", "Squad News"],
+        ["Settled roster", "Settled squad"],
+        ["Roster Architect", "Squad Architect"],
+        ["Founded three top-10 rosters", "Built three top-10 squads"],
+    ]
+
+    test("old saves and the engine's wording read the new English", () => {
+        for (const [old, now] of OLD) expect(storedText(old)).toBe(now)
+        // A cause inside a joined line too.
+        expect(storedText("Settled roster · Leader +10%")).toBe("Settled squad · Leader +10%")
+    })
+
+    test("and translate in every language", () => {
+        for (const lang of LANGS) {
+            setLocale(lang)
+            for (const [old, now] of OLD) {
+                const out = storedText(old)
+                expect([lang, old, out !== old && out !== now]).toEqual([lang, old, true])
+            }
+        }
     })
 })
