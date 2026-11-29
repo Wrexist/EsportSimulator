@@ -55,3 +55,36 @@ describe("MATCHENGINE-06: a computer BAN removes the opponent's biggest edge, no
         }
     })
 })
+
+// ---------------------------------------------------------------- SMOKEA-09 (E1)
+
+describe("SMOKEA-09: the randomised world bands rosters on the ratings it deals", () => {
+    jest.setTimeout(180_000)
+    test("a dealt five is within the band of the club's own five, both as the picker shows them", async () => {
+        const nodePath = jest.requireActual("node:path") as typeof import("node:path")
+        const { SnapshotLoader } = jest.requireActual("@/data/snapshot-loader") as typeof import("@/data/snapshot-loader")
+        const { randomizeWorld, RANDOM_WORLD_TUNING } = jest.requireActual("@/engine/random-world") as typeof import("@/engine/random-world")
+        const { teamOvr } = jest.requireActual("@/lib/team-ovr") as typeof import("@/lib/team-ovr")
+        const { deriveSeed } = jest.requireActual("@/engine/rng") as typeof import("@/engine/rng")
+        const loader = new SnapshotLoader(nodePath.join(process.cwd(), "public/data/snapshot"))
+        await loader.loadSnapshot()
+        const first = loader.getSnapshot()!.teams[0]
+        let worst = 0
+        for (let seed = 1; seed <= 12; seed++) {
+            const base = loader.createCareerFromSnapshot("", first.id, 1, seed)!
+            const world = structuredClone(base)
+            randomizeWorld(world, deriveSeed(seed, "random-world"))
+            // Rosters move whole: the club whose roster a club got is the one that held it.
+            const holder = new Map(base.teams.filter(t => t.rosterIds.length).map(t => [t.rosterIds.join(","), t]))
+            for (const t of world.teams) {
+                const from = holder.get(t.rosterIds.join(","))
+                const own = base.teams.find(b => b.id === t.id)!
+                if (!from || from.id === t.id || own.rosterIds.length < 5) continue
+                const dealt = teamOvr(t, world.players)!, mine = teamOvr({ rosterIds: own.rosterIds }, world.players)!
+                worst = Math.max(worst, Math.abs(dealt - mine))
+            }
+        }
+        // The band is cut on unrounded averages; the shown OVRs are rounded.
+        expect(worst).toBeLessThanOrEqual(RANDOM_WORLD_TUNING.SHUFFLE_OVR_BAND + 1)
+    })
+})
