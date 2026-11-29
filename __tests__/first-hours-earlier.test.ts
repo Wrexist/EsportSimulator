@@ -16,9 +16,9 @@ import { CURRENT_SAVE_VERSION } from "@/engine/save-types"
 import { SeededRNG } from "@/engine/rng"
 import { EventsManager } from "@/engine/events-manager"
 import { LegendEventsManager } from "@/engine/legend-events-manager"
-import { FIRST_HOURS_EARLIER as T, STORY_TUNING as S } from "@/lib/balance-tuning"
+import { FIRST_HOURS_EARLIER as T, FIRST_HOURS_SCHEDULE, STORY_TUNING as S } from "@/lib/balance-tuning"
 import {
-    LEGEND_MENTOR_ONCE, SHORT_DEAL_ONCE_PREFIX, earlyRoll, hadLegendMentorship, legendPityDue, legendPityWeek,
+    LEGEND_MENTOR_ONCE, SHORT_DEAL_ONCE_PREFIX, earlyRoll, hadLegendMentorship, lastLegendMentorshipWeek, legendPityDue, legendPityWeek,
     restoreOpeningContract, shortenOpeningContract, smallClubChance, smallClubEquipmentDeal, smallClubInterview,
 } from "@/engine/content/early-content"
 import { ARC_DEFINITIONS } from "@/engine/storylines"
@@ -364,6 +364,34 @@ describe("c) legend mentorship pity timer", () => {
             LegendEventsManager.processWeeklyLegendEvents(save, "us", new SeededRNG(seeds[week]))
         }
         expect(save.eventsLog.filter(e => e.id.startsWith("legend_mentorship_"))).toHaveLength(1)
+    })
+
+    test("no natural visit within LEGEND_MENTOR_COOLDOWN_WEEKS of the pity one; the roll is still drawn (SMOKE-09)", () => {
+        const save = world()
+        const pity = legendPityWeek(save)
+        save.currentWeek = pity
+        LegendEventsManager.processWeeklyLegendEvents(save, "us", new SeededRNG(missSeeds(1)[0]))
+        expect(lastLegendMentorshipWeek(save)).toBe(pity)
+        let hit = 1
+        while (new SeededRNG(hit).next() >= 0.02) hit++
+        for (let week = pity + 1; week < pity + FIRST_HOURS_SCHEDULE.LEGEND_MENTOR_COOLDOWN_WEEKS; week++) {
+            save.currentWeek = week
+            const a = new SeededRNG(hit), b = new SeededRNG(hit)
+            LegendEventsManager.processWeeklyLegendEvents(save, "us", a)
+            // The same draws as a visit (the roll, the legend, the player, the coach roll).
+            b.next(); b.next(); b.next(); b.next()
+            expect(nextOf(a)).toBe(nextOf(b))
+        }
+        expect(save.eventsLog.filter(e => e.id.startsWith("legend_mentorship_")).map(e => e.week)).toEqual([pity])
+        // After the cooldown a natural visit comes again; the record survives the compactor.
+        save.eventsLog = []
+        compactPersistentState(save)
+        expect(lastLegendMentorshipWeek(save)).toBe(pity)
+        save.currentWeek = pity + FIRST_HOURS_SCHEDULE.LEGEND_MENTOR_COOLDOWN_WEEKS
+        LegendEventsManager.processWeeklyLegendEvents(save, "us", new SeededRNG(hit))
+        expect(save.eventsLog.filter(e => e.id.startsWith("legend_mentorship_"))).toHaveLength(1)
+        expect(save.acknowledgedEventIds.filter(id => id.startsWith("once:legend:mentor-week:"))).toEqual([`once:legend:mentor-week:${save.currentWeek}`])
+        expect(String(save.eventsLog[0].data.message)).not.toContain("!")
     })
 
     test("remembered after the events log is trimmed (once id)", () => {

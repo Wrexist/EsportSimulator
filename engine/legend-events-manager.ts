@@ -5,7 +5,7 @@ import { FOUNDING_LEGENDS } from "./hall-of-fame-data"
 import { SeededRNG } from "./rng"
 import { runwaySummary } from "./season/club-finances"
 import { formatCurrency } from "@/lib/utils-extended"
-import { LEGEND_MENTOR_ONCE, legendPityDue, legendPityPicks } from "./content/early-content"
+import { LEGEND_MENTOR_ONCE, LEGEND_MENTOR_WEEK_PREFIX, legendMentorshipCooling, legendPityDue, legendPityPicks } from "./content/early-content"
 
 /**
  * Legend Events Manager
@@ -71,6 +71,9 @@ export class LegendEventsManager {
 
         // Pick a random player from roster
         const playerId = team.rosterIds[Math.floor(rng.next() * team.rosterIds.length)]
+        // First hours: no second visit within the cooldown of the last one. Both
+        // picks above are still drawn, so the RNG stream does not move.
+        if (legendMentorshipCooling(save)) return
         this.grantMentorship(save, team, legend, playerId)
     }
 
@@ -116,6 +119,8 @@ export class LegendEventsManager {
         // The pity timer reads this (the events log is trimmed; "once:" ids are kept).
         if (!save.acknowledgedEventIds) save.acknowledgedEventIds = []
         if (!save.acknowledgedEventIds.includes(LEGEND_MENTOR_ONCE)) save.acknowledgedEventIds.push(LEGEND_MENTOR_ONCE)
+        // The week of the latest visit, for the cooldown of the natural roll (one record, replaced).
+        save.acknowledgedEventIds = [...save.acknowledgedEventIds.filter(id => !id.startsWith(LEGEND_MENTOR_WEEK_PREFIX)), `${LEGEND_MENTOR_WEEK_PREFIX}${save.currentWeek}`]
     }
 
     /**
