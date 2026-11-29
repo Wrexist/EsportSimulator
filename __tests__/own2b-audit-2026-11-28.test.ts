@@ -7,6 +7,11 @@ import { simulationEngineV2 } from "@/engine"
 import { autoVetoMaps } from "@/lib/auto-veto"
 import { MapId } from "@/types"
 import type { Player } from "@/types"
+import { AIManager } from "@/engine/ai-manager"
+import type { GameSave, PlayerSaveData, TeamSaveData } from "@/engine/save-types"
+
+// SMOKED-02 tests: the club can always afford the training.
+jest.mock("@/engine/ai/club-budget", () => ({ ...jest.requireActual("@/engine/ai/club-budget"), aiCanCommit: () => true, aiClubBudget: () => ({ income: 0, costs: 0, net: 0, margin: 0, reserveDraw: 0, headroom: 1e9 }) }))
 
 // ---------------------------------------------------------------- MATCHENGINE-06
 
@@ -88,3 +93,40 @@ describe("SMOKEA-09: the randomised world bands rosters on the ratings it deals"
         expect(worst).toBeLessThanOrEqual(RANDOM_WORLD_TUNING.SHUFFLE_OVR_BAND + 1)
     })
 })
+
+// ---------------------------------------------------------------- SMOKED-02
+
+describe("SMOKED-02: computer clubs retrain only into a missing role, never their only specialist", () => {
+    const always = { next: () => 0 } as never
+    const player = (id: string, role: string, extra: Partial<PlayerSaveData> = {}) => ({ id, nickname: id, role, age: 22, skill: 60, rifle: 60, awp: 40, reaction: 60, leader: 40, tactic: 40, grenades: 40, teamwork: 40, energy: 100, ...extra } as unknown as PlayerSaveData)
+    const world = (roster: PlayerSaveData[]) => {
+        const team = { id: "cpu", name: "Cpu", rosterIds: roster.map(p => p.id), budget: 500_000, financialState: "HEALTHY", trainingSlotsUsed: 0, maxTrainingSlots: 10, activeRoleTraining: [] } as unknown as TeamSaveData
+        const save = { currentWeek: 10, playerTeamId: "me", teams: [team], players: roster, contracts: [], staff: [], eventsLog: [], financeLedger: [], tournaments: [], scheduledMatches: [], completedMatches: [] } as unknown as GameSave
+        return { team, save }
+    }
+    const train = (team: TeamSaveData, save: GameSave) => (AIManager as unknown as { considerRoleTraining: (t: TeamSaveData, s: GameSave, r: never) => void }).considerRoleTraining(team, save, always)
+
+    test("a club with no IGL retrains its best-fitting spare rifler as IGL", () => {
+        const { team, save } = world([player("awp", "AWPER", { age: 18 }), player("entry", "ENTRY_FRAGGER", { age: 19 }), player("sup", "SUPPORT", { age: 19 }), player("r1", "RIFLER", { age: 27, leader: 70, tactic: 66 }), player("r2", "RIFLER", { age: 24 })])
+        train(team, save)
+        expect(team.activeRoleTraining).toEqual([expect.objectContaining({ playerId: "r1", targetRole: "igl" })])
+    })
+
+    test("the only AWPer is never retrained, and a full role set is left alone", () => {
+        // The youngest player is the only AWPer: the old rule picked him and a random role.
+        const full = world([player("awp", "AWPER", { age: 17 }), player("igl", "IGL"), player("entry", "ENTRY_FRAGGER"), player("sup", "SUPPORT"), player("r1", "RIFLER")])
+        train(full.team, full.save)
+        expect(full.team.activeRoleTraining).toEqual([])
+        const noRifler = world([player("awp", "AWPER", { age: 17 }), player("igl", "IGL"), player("e1", "ENTRY_FRAGGER", { rifle: 70 }), player("e2", "ENTRY_FRAGGER"), player("sup", "SUPPORT")])
+        train(noRifler.team, noRifler.save)
+        expect(noRifler.team.activeRoleTraining).toEqual([expect.objectContaining({ playerId: "e1", targetRole: "rifler" })])
+    })
+
+    test("a role already in training counts as covered", () => {
+        const { team, save } = world([player("awp", "AWPER"), player("entry", "ENTRY_FRAGGER"), player("sup", "SUPPORT"), player("r1", "RIFLER"), player("r2", "RIFLER")])
+        team.activeRoleTraining = [{ playerId: "r1", targetRole: "igl", weeksCompleted: 2, totalWeeks: 8, weeklyCost: 5000, startWeek: 8 }] as never
+        train(team, save)
+        expect(team.activeRoleTraining).toHaveLength(1)
+    })
+})
+

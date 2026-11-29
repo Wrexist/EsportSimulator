@@ -5,7 +5,7 @@ import {
 } from "./save-types"
 import { reconcileTeamRoles } from "./role-reconciler"
 import { setAILineup } from "./ai/lineup"
-import {} from "../types" // Adjust import path if needed
+import type { Role } from "../types"
 import { SeededRNG, generateSeed } from "./rng"
 import { TrainingManager } from "./training-manager"
 import { applyRosterChangePenalty } from "./chemistry-engine"
@@ -40,6 +40,20 @@ import { ensurePersonality } from "./personality"
 import { aiCanCommit, aiClubBudget } from "./ai/club-budget"
 import { freeAgentsBySkill, renewExpiringContracts, upgradeFromFreeAgency } from "./ai/squad-maintenance"
 import { applyTierBands, isUnrankedTeamId, refreshWorldRankings as refreshWorldRankingsFn, tiersAreBanded } from "./world-ranking"
+
+type AITrainingRole = Role
+/** The roles a starting five needs (team-edge ROLE_SET), as training roles. */
+const AI_TRAINING_ROLE: Record<AITrainingRole, string> = { igl: "IGL", awper: "AWPER", entry: "ENTRY_FRAGGER", support: "SUPPORT", rifler: "RIFLER" }
+/** Which missing role a computer club retrains for first. */
+const AI_TRAINING_PRIORITY: AITrainingRole[] = ["igl", "awper", "entry", "support", "rifler"]
+/** Who fits a role best (the role reconciler's fit scores; Rifler: firepower). */
+const AI_TRAINING_FIT: Record<AITrainingRole, (p: PlayerSaveData) => number> = {
+    igl: p => (p.leader || 0) * 0.5 + (p.tactic || 0) * 0.5,
+    awper: p => (p.awp || 0) * 0.7 + (p.reaction || 0) * 0.3,
+    entry: p => (p.reaction || 0) * 0.6 + (p.rifle || 0) * 0.4,
+    support: p => (p.grenades || 0) * 0.6 + (p.teamwork || 0) * 0.4,
+    rifler: p => ((p.skill || 0) + (p.rifle || 0)) / 2,
+}
 
 /**
  * AI Manager
@@ -274,22 +288,27 @@ export class AIManager {
         // Filter out players already in training
         if (!team.activeRoleTraining) team.activeRoleTraining = []
         const trainingIds = new Set(team.activeRoleTraining.map(t => t.playerId))
-        const candidates = teamPlayers.filter(p => !trainingIds.has(p.id))
 
+        // SMOKED-02: retrain only into a role the squad is missing, and never
+        // the only holder of a role. A random role (the old rule) retrained
+        // a club's only AWPer or IGL into another role and locked it there
+        // (TrainingManager.completeTraining), so role sets decayed season by
+        // season. A role someone is already training for counts as covered.
+        const roster = save.players.filter(p => team.rosterIds.includes(p.id) && !p.isRetired)
+        const covered = new Set<string>(roster.map(p => p.role))
+        for (const session of team.activeRoleTraining) covered.add(AI_TRAINING_ROLE[session.targetRole as AITrainingRole] ?? "")
+        const missing = AI_TRAINING_PRIORITY.find(r => !covered.has(AI_TRAINING_ROLE[r]))
+        if (!missing) return
+        // A player can move when his role is held twice (or is not one of the five).
+        const holders = (role: string) => roster.filter(p => p.role === role).length
+        const fielded = new Set(Object.values(AI_TRAINING_ROLE))
+        const candidates = teamPlayers.filter(p => !trainingIds.has(p.id) && (!fielded.has(p.role) || holders(p.role) > 1))
         if (candidates.length === 0) return
 
-        // Prefer younger players (< 25) — they benefit more from versatility
-        candidates.sort((a, b) => (a.age || 20) - (b.age || 20))
-        const target = candidates[0]
-
-        // Pick a complementary role (different from their primary)
-        const roles: ("igl" | "entry" | "support" | "awper" | "rifler")[] = ["igl", "entry", "support", "awper", "rifler"]
-        const availableRoles = roles.filter(r => r !== target.role?.toLowerCase())
-        if (availableRoles.length === 0) return
-
-        const targetRole = availableRoles[Math.floor(this.roll(rng) * availableRoles.length)]
-
-        TrainingManager.startRoleTraining(save, team.id, target.id, targetRole)
+        // The best fit for the role; younger first on a tie.
+        const fit = AI_TRAINING_FIT[missing]
+        candidates.sort((a, b) => fit(b) - fit(a) || (a.age || 20) - (b.age || 20) || a.id.localeCompare(b.id))
+        TrainingManager.startRoleTraining(save, team.id, candidates[0].id, missing)
     }
 
 
