@@ -7,7 +7,7 @@
  */
 
 import Link from "next/link"
-import { useState, type ReactNode } from "react"
+import { Fragment, useState, type ReactNode } from "react"
 import { useShallow } from "zustand/react/shallow"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -16,7 +16,7 @@ import type { GameEventSaveData } from "@/engine/save-types"
 import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
-import { choiceLabel, describeChoice, type ChoiceLike, type EffectChip, type InboxContext } from "./inbox-model"
+import { choiceLabel, describeChoice, jobOfferAnswerOrder, type ChoiceLike, type EffectChip, type InboxContext } from "./inbox-model"
 import { getArchetype } from "@/engine/personality"
 import { PERSONALITY_TUNING } from "@/lib/balance-tuning"
 import { CLAUSE_TUNING } from "@/engine/contract-clauses"
@@ -248,6 +248,44 @@ export function JobOfferDecision({ event }: { event: GameEventSaveData }) {
         if (result.message) (result.success ? toast.success : toast.error)(result.message)
     }
 
+    // FIXES-04: the order of the answers (Stay first while in a job): jobOfferAnswerOrder.
+    const joinButton = (
+        <OptionButton
+            label={t("ib.job.join", { club: team })}
+            chips={[
+                { label: t("ib.job.fromNextWeek"), tone: "neutral" },
+                { label: t("ib.job.toBudget", { amount: formatSignedCurrency(signingFunds, "$", false) }), tone: "positive" },
+            ]}
+            blockedReason={acceptBlocked}
+            busy={busy}
+            onClick={accept}
+        />
+    )
+    const negotiateButton = (
+        <OptionButton
+            label={t("ib.job.negotiate")}
+            chips={[
+                { label: t("ib.job.askMore"), tone: "neutral" },
+                { label: tn("ib.job.triesLeft", patience), tone: "neutral" },
+                { label: t("ib.job.mayWithdraw"), tone: "negative" },
+            ]}
+            blockedReason={patience <= 0 ? t("ib.job.noMoreTalks") : undefined}
+            busy={busy}
+            onClick={negotiate}
+        />
+    )
+    const stayButton = (
+        <OptionButton
+            label={clubName ? t("ib.job.stayAt", { club: clubName }) : t("ib.job.stay")}
+            chips={[{ label: t("ib.fx.chemistry", { n: "+5" }), tone: "positive" }]}
+            busy={busy}
+            onClick={() => {
+                declineJobOffer(event.id)
+                toast.info(t("ib.toast.turnedDown", { club: team }))
+            }}
+        />
+    )
+
     return (
         <section className="space-y-3">
             <Terms rows={[
@@ -257,36 +295,7 @@ export function JobOfferDecision({ event }: { event: GameEventSaveData }) {
                 [t("ib.job.funds"), formatCurrency(signingFunds, "$", false)],
             ]} />
             <SectionLabel>{t("ib.yourAnswer")}</SectionLabel>
-            <OptionButton
-                label={t("ib.job.join", { club: team })}
-                chips={[
-                    { label: t("ib.job.fromNextWeek"), tone: "neutral" },
-                    { label: t("ib.job.toBudget", { amount: formatSignedCurrency(signingFunds, "$", false) }), tone: "positive" },
-                ]}
-                blockedReason={acceptBlocked}
-                busy={busy}
-                onClick={accept}
-            />
-            <OptionButton
-                label={t("ib.job.negotiate")}
-                chips={[
-                    { label: t("ib.job.askMore"), tone: "neutral" },
-                    { label: tn("ib.job.triesLeft", patience), tone: "neutral" },
-                    { label: t("ib.job.mayWithdraw"), tone: "negative" },
-                ]}
-                blockedReason={patience <= 0 ? t("ib.job.noMoreTalks") : undefined}
-                busy={busy}
-                onClick={negotiate}
-            />
-            <OptionButton
-                label={clubName ? t("ib.job.stayAt", { club: clubName }) : t("ib.job.stay")}
-                chips={[{ label: t("ib.fx.chemistry", { n: "+5" }), tone: "positive" }]}
-                busy={busy}
-                onClick={() => {
-                    declineJobOffer(event.id)
-                    toast.info(t("ib.toast.turnedDown", { club: team }))
-                }}
-            />
+            {jobOfferAnswerOrder(event).map(answer => <Fragment key={answer}>{{ stay: stayButton, negotiate: negotiateButton, join: joinButton }[answer]}</Fragment>)}
         </section>
     )
 }

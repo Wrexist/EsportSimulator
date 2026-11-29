@@ -123,6 +123,18 @@ export function getDecisionKind(event: GameEventSaveData, ctx: InboxContext): De
     return "choice"
 }
 
+/**
+ * FIXES-04: the answers of a job offer, top to bottom. In a job, staying is the
+ * safe answer and comes first (joining changes the career; a misclick on the
+ * first button took a worse club in the first hours playthrough). Between clubs
+ * (after a dismissal or at an unemployed start) there is nothing to stay at, so
+ * joining stays first.
+ */
+export type JobOfferAnswer = "stay" | "negotiate" | "join"
+export function jobOfferAnswerOrder(event: Pick<GameEventSaveData, "data">): JobOfferAnswer[] {
+    return dataOf(event as GameEventSaveData).afterDismissal ? ["join", "negotiate", "stay"] : ["stay", "negotiate", "join"]
+}
+
 export function getInboxKind(event: GameEventSaveData, ctx: InboxContext): InboxKind {
     if (getDecisionKind(event, ctx)) return "decision"
     return NEWS_EVENT_TYPES.has(event.type as string) || isWireStory(event, ctx) ? "news" : "message"
