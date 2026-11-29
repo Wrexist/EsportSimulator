@@ -12,17 +12,21 @@
  * An ordinary inbox decision (Home's Decisions panel lists it too): the
  * answer goes through applyChoiceEffects, the chips state each effect, the
  * deadline is this week (engine/decision-deadlines.ts `bye_week_`). At most
- * one offer per FIRST_HOURS_BEATS.BYE_WEEK.COOLDOWN_WEEKS. Not in a Draft
- * Cup and not in an active pro career (the club's business is the staff's).
+ * one offer per FIRST_HOURS_BEATS.BYE_WEEK.COOLDOWN_WEEKS (in the first
+ * season FIRST_HOURS_SCHEDULE.BYE_SEASON1_COOLDOWN_WEEKS), its text turning
+ * through BYE_VARIANTS versions. It is a light prompt: it holds back in a
+ * week whose light slot another one takes (engine/content/light-week.ts).
+ * Not in a Draft Cup and not in an active pro career (the club's business is
+ * the staff's).
  *
  * Deterministic: reads the save only, no RNG.
  */
 
 import type { GameEventSaveData, GameSave, TeamSaveData, TournamentSaveData } from "../save-types"
 import type { ChoiceEffects } from "../event-choice"
-import { FIRST_HOURS_BEATS } from "@/lib/balance-tuning"
+import { FIRST_HOURS_BEATS, FIRST_HOURS_SCHEDULE } from "@/lib/balance-tuning"
 import { choiceText, eventText } from "@/lib/news-ref"
-import { weekOfSeason } from "@/lib/season-week"
+import { seasonOfWeek, weekOfSeason } from "@/lib/season-week"
 import type { TextRef } from "@/lib/i18n"
 
 const T = FIRST_HOURS_BEATS.BYE_WEEK
@@ -103,14 +107,18 @@ export function byeWeekOffer(save: ByeSave, teamId: string): GameEventSaveData |
     const team = save.teams.find(t => t.id === teamId)
     if (!team || !isByeWeek(save, teamId)) return null
     const week = save.currentWeek
-    if (save.eventsLog.some(e => e.id.startsWith(BYE_WEEK_PREFIX) && week - e.week < T.COOLDOWN_WEEKS)) return null
+    const cooldown = seasonOfWeek(week) === 1 ? FIRST_HOURS_SCHEDULE.BYE_SEASON1_COOLDOWN_WEEKS : T.COOLDOWN_WEEKS
+    const offers = save.eventsLog.filter(e => e.id.startsWith(BYE_WEEK_PREFIX))
+    if (offers.some(e => week - e.week < cooldown)) return null
     const next = save.scheduledMatches
         .filter(m => m.week > week && !m.isScrim && (m.homeTeamId === teamId || m.awayTeamId === teamId))
         .sort((a, b) => a.week - b.week || (a.day ?? 0) - (b.day ?? 0))[0]
     const oppName = next ? save.teams.find(t => t.id === (next.homeTeamId === teamId ? next.awayTeamId : next.homeTeamId))?.name : undefined
     const name = leaderName(save, team)
+    // The next text each time (bye.t / bye.m, then bye.t1 / bye.m1, ...).
+    const v = offers.length % FIRST_HOURS_SCHEDULE.BYE_VARIANTS
     const message: TextRef = {
-        key: name ? "bye.m" : "bye.mNoName",
+        key: name ? (v === 0 ? "bye.m" : `bye.m${v}`) : "bye.mNoName",
         params: {
             team: team.name,
             ...(name ? { name } : {}),
@@ -123,7 +131,7 @@ export function byeWeekOffer(save: ByeSave, teamId: string): GameEventSaveData |
         week,
         acknowledged: false,
         // The answer is this week's: the next tick applies the default (decision-deadlines would allow one more week).
-        data: { ...eventText({ key: "bye.t" }, message), teamId, deadlineWeek: week },
+        data: { ...eventText({ key: v === 0 ? "bye.t" : `bye.t${v}` }, message), teamId, deadlineWeek: week },
         choices: byeWeekChoices(team, showMatchOpponent(save, team)) as unknown as GameEventSaveData["choices"],
     }
 }

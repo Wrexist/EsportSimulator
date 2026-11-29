@@ -5,7 +5,7 @@ import { byeWeekChoices, byeWeekEventId, byeWeekFans, byeWeekOffer, generateByeW
 import { applyChoiceEffects } from "@/engine/event-choice"
 import { decisionRuleFor, expireDecisions, normalizeDecisions } from "@/engine/decision-deadlines"
 import { describeChoice, getDecisionKind, homeDecisions } from "@/components/inbox/inbox-model"
-import { FIRST_HOURS_BEATS } from "@/lib/balance-tuning"
+import { FIRST_HOURS_BEATS, FIRST_HOURS_SCHEDULE } from "@/lib/balance-tuning"
 import { tRefEn } from "@/lib/i18n"
 import type { GameSave, TournamentSaveData } from "@/engine/save-types"
 import { makeWorld } from "./league-fixtures"
@@ -67,6 +67,23 @@ describe("bye week offer", () => {
         expect(tRefEn(offer.choices![1].ref!)).toMatch(/^Show match on stream against Team EU \d+$/)
     })
 
+    test("a repeat reads differently: the text turns through BYE_VARIANTS versions", () => {
+        const save = world()
+        const seen: string[] = []
+        for (let i = 0; i < FIRST_HOURS_SCHEDULE.BYE_VARIANTS; i++) {
+            const offer = byeWeekOffer(save, ME)!
+            const data = offer.data as { title: string; message: string; titleRef: { key: string }; messageRef: { key: string } }
+            seen.push(`${data.titleRef.key}|${data.messageRef.key}`)
+            expect(data.title).not.toMatch(/^bye\./)
+            expect(data.message).toContain(`${ME}_p2`)
+            expect(data.message).not.toMatch(/\{\{|bye\./)
+            save.eventsLog.push(offer)
+            save.currentWeek += FIRST_HOURS_SCHEDULE.BYE_SEASON1_COOLDOWN_WEEKS
+        }
+        expect(new Set(seen).size).toBe(FIRST_HOURS_SCHEDULE.BYE_VARIANTS)
+        expect(FIRST_HOURS_SCHEDULE.BYE_VARIANTS).toBeGreaterThanOrEqual(2)
+    })
+
     test("a running sponsor deal is named on the media day", () => {
         const choices = byeWeekChoices({ followers: 1000, sponsors: [{ id: "s", name: "Nordvolt", tier: "STANDARD", weeklyPayout: 1, remainingWeeks: 10, requirements: "" }] }, null)
         expect(tRefEn(choices[2].ref)).toBe("Media day with Nordvolt: interviews and photos")
@@ -78,14 +95,22 @@ describe("bye week offer", () => {
         expect(byeWeekFans({ followers: 10_000_000 }, 0.04)).toBe(T.FANS_MAX)
     })
 
-    test("once per cooldown, never in a Draft Cup, a pro career or a match week", () => {
+    test("once per cooldown (longer in the first season), never in a Draft Cup, a pro career or a match week", () => {
         const save = world()
         expect(generateByeWeekOffer(save, ME)).toBe(1)
         expect(generateByeWeekOffer(save, ME)).toBe(0)
-        save.currentWeek = 6 + T.COOLDOWN_WEEKS - 1
+        save.currentWeek = 6 + FIRST_HOURS_SCHEDULE.BYE_SEASON1_COOLDOWN_WEEKS - 1
         expect(byeWeekOffer(save, ME)).toBeNull()
-        save.currentWeek = 6 + T.COOLDOWN_WEEKS
+        save.currentWeek = 6 + FIRST_HOURS_SCHEDULE.BYE_SEASON1_COOLDOWN_WEEKS
         expect(byeWeekOffer(save, ME)).not.toBeNull()
+        // Later seasons keep the short cooldown.
+        const later = world()
+        later.currentWeek = 60
+        expect(generateByeWeekOffer(later, ME)).toBe(1)
+        later.currentWeek = 60 + T.COOLDOWN_WEEKS - 1
+        expect(byeWeekOffer(later, ME)).toBeNull()
+        later.currentWeek = 60 + T.COOLDOWN_WEEKS
+        expect(byeWeekOffer(later, ME)).not.toBeNull()
         expect(byeWeekOffer({ ...save, draftCup: {} } as unknown as GameSave, ME)).toBeNull()
         expect(byeWeekOffer({ ...save, proCareer: { retiredWeek: null } } as unknown as GameSave, ME)).toBeNull()
         expect(byeWeekOffer({ ...save, proCareer: { retiredWeek: 3 } } as unknown as GameSave, ME)).not.toBeNull()
