@@ -919,3 +919,60 @@ export const PROGRESSION_TUNING = {
     CLUB_GOAL_XP: 50,
     CLUB_CHAPTER_XP: 150,
 } as const
+
+/**
+ * First hours (2026-11-29), builder "beats": moments in the long stretch of
+ * split 1 (PROPOSAL item 6). Every number the three beats use lives here.
+ */
+export const FIRST_HOURS_BEATS = {
+    HALFWAY: {
+        /**
+         * The halfway moment opens once the division's first half of rounds
+         * (ceil(rounds / 2): round 9 of 18) is played, at most this many weeks
+         * after the last of those rounds' scheduled week. A club that joins
+         * a division later in the split (new job) gets none for it.
+         */
+        MAX_WEEKS_LATE: 2,
+        /** Best player of the half: at least this share of the club's league matches played. */
+        BEST_PLAYER_MIN_SHARE: 0.5,
+        /** Board line: "ahead" when at least this many places better than the target. */
+        BOARD_AHEAD_PLACES: 2,
+        /** Board line: "behind" up to this many places worse than the target, "worried" beyond. */
+        BOARD_BEHIND_PLACES: 2,
+    },
+    BYE_WEEK: {
+        /** Weeks between two offers, so a run of empty weeks (off-season) asks once. */
+        COOLDOWN_WEEKS: 3,
+        /** Short bootcamp: cost, form and chemistry up, some fatigue. */
+        BOOTCAMP_COST: 3_000,
+        BOOTCAMP_FORM: 4,
+        BOOTCAMP_CHEMISTRY: 3,
+        BOOTCAMP_FATIGUE: 4,
+        /** Exhibition show match for fans: money and followers, tired legs and a looser squad. */
+        EXHIBITION_MONEY: 1_500,
+        EXHIBITION_FANS_SHARE: 0.02,
+        EXHIBITION_FATIGUE: 5,
+        EXHIBITION_CHEMISTRY: -1,
+        /** Media day: followers and reputation (what sponsors look at), a morale cost. */
+        MEDIA_FANS_SHARE: 0.04,
+        MEDIA_REPUTATION: 2,
+        MEDIA_MORALE: -2,
+        /** Follower gains are a share of the club's followers, within these bounds. */
+        FANS_MIN: 300,
+        FANS_MAX: 5_000,
+        /** Answer-level cap on form, like fatigue (±10) and chemistry (±5) in engine/event-choice.ts. */
+        FORM_CAP: 5,
+    },
+    MAP_BREAK: {
+        /** The between-maps card of a live series stays this long (half time keeps BREAK_CARD_MS, 3.2 s). */
+        CARD_MS: 5_000,
+        /** Coach line: a map won after trailing by at least this many rounds is a comeback. */
+        COMEBACK_DEFICIT: 5,
+        /** Won or lost by at least this many rounds: one-sided. */
+        ONE_SIDED_MARGIN: 8,
+        /** Won or lost by at most this many rounds (in regulation): close. */
+        CLOSE_MARGIN: 3,
+        /** Rounds in regulation (MR12); a map past it went to overtime. */
+        REGULATION_ROUNDS: 24,
+    },
+} as const

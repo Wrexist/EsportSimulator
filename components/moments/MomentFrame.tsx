@@ -12,7 +12,7 @@ import { t } from "@/lib/i18n"
 import { tokens } from "@/src/design/tokens"
 import { useMomentOnScreen } from "./moment-state"
 
-export type MomentTone = "gold" | "positive" | "negative"
+export type MomentTone = "gold" | "positive" | "negative" | "neutral"
 
 const EASE = [...tokens.motion.easeOutExpo] as [number, number, number, number]
 /** Input is ignored this long after a moment opens, so the key or click that led here cannot close it. */
@@ -36,9 +36,9 @@ export function useReveal() {
     })
 }
 
-const TONE_TEXT: Record<MomentTone, string> = { gold: "text-gold", positive: "text-positive", negative: "text-negative" }
-const TONE_RULE: Record<MomentTone, string> = { gold: "bg-gold/60", positive: "bg-positive/60", negative: "bg-negative/60" }
-const TONE_WASH: Record<MomentTone, string> = { gold: "from-gold/14", positive: "from-positive/12", negative: "from-negative/10" }
+const TONE_TEXT: Record<MomentTone, string> = { gold: "text-gold", positive: "text-positive", negative: "text-negative", neutral: "text-ink-2" }
+const TONE_RULE: Record<MomentTone, string> = { gold: "bg-gold/60", positive: "bg-positive/60", negative: "bg-negative/60", neutral: "bg-line-strong" }
+const TONE_WASH: Record<MomentTone, string> = { gold: "from-gold/14", positive: "from-positive/12", negative: "from-negative/10", neutral: "from-ink-3/10" }
 
 /** Small uppercase line above a headline. */
 export function MomentOverline({ tone = "gold", children, className }: { tone?: MomentTone; children: ReactNode; className?: string }) {

@@ -249,10 +249,13 @@ describe("league division and tier moves", () => {
             processLeagueWeek(save, champion)
         }
         processLeagueWeek(save, champion)
-        const kinds = (save.momentQueue ?? []).map(m => m.kind)
+        // First-hours beats: the halfway-table moment of the same split comes first (engine/content/halfway-table.ts).
+        expect(save.momentQueue![0].kind).toBe("halfway-table")
+        const queue = (save.momentQueue ?? []).filter(m => m.kind !== "halfway-table")
+        const kinds = queue.map(m => m.kind)
         expect(kinds).toEqual(["league-title", "promotion"])
-        expect(save.momentQueue![0]).toMatchObject({ divisionName: d2.name, level: 2, prize: Math.round(LEAGUE_TUNING.SPLIT_PRIZE_POOL_BY_LEVEL[1] * 0.4), trophy: false })
-        expect(save.momentQueue![1]).toMatchObject({
+        expect(queue[0]).toMatchObject({ divisionName: d2.name, level: 2, prize: Math.round(LEAGUE_TUNING.SPLIT_PRIZE_POOL_BY_LEVEL[1] * 0.4), trophy: false })
+        expect(queue[1]).toMatchObject({
             scope: "division", fromLabel: d2.name, toLabel: "Europe Division 1", topDivision: true,
             centralPayment: { from: leagueCentralPayment(2), to: leagueCentralPayment(1) },
             prizePool: { from: LEAGUE_TUNING.SPLIT_PRIZE_POOL_BY_LEVEL[1], to: LEAGUE_TUNING.SPLIT_PRIZE_POOL_BY_LEVEL[0] },
