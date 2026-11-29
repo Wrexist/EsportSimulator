@@ -3,10 +3,13 @@
  * - COMP-05: a one-week knockout plays its rounds on their own days and ends
  *   on the Sunday of its week; a bracket drawn by an older build (no
  *   `knockoutDays`) finishes on its old days.
+ * - SMOKED-04: a club that plays an event as big in its RMR's weeks keeps
+ *   its ranked place in the RMR.
  */
 import { getTournamentById, type TournamentDefinition } from "@/data/tournament-calendar"
 import { TournamentManager } from "@/engine/tournament-manager"
 import { knockoutRoundDays } from "@/engine/tournament/bracket-scheduling"
+import { buildEventField } from "@/engine/tournament/event-field"
 import { SeededRNG } from "@/engine/rng"
 import type { GameSave, TournamentSaveData } from "@/engine/save-types"
 
@@ -133,5 +136,35 @@ describe("COMP-05: one-week knockouts fit their week", () => {
         save.currentWeek = 28
         playWeek(save, t.id)
         expect(t.isCompleted).toBe(true)
+    })
+})
+
+describe("SMOKED-04: a club busy in an event as big keeps its RMR place", () => {
+    /** Week 7: the Major's invites went to the top 8; c10 plays the Winter Open Katova closed qualifier (weeks 6-8). */
+    function rmrWeek(): GameSave {
+        const save = world(7)
+        for (let i = 1; i <= 8; i++) {
+            save.tournamentQualifications.push({ tournamentId: "major_copenhagen_s1", instanceId: "major_copenhagen_s1", teamId: `c0${i}`, status: "QUALIFIED", qualifiedVia: "Direct Invite", seasonNumber: 1 } as never)
+        }
+        save.tournaments.push({
+            id: "iem_katowice_closed_eu_s1", seriesId: "iem_katowice_closed_eu", name: "Closed", shortName: "Closed", tier: "QUALIFIER", region: "EU", format: "bracket",
+            teamIds: ["c10", "c31", "c32", "c33", "c34", "c35", "c36", "c37"], currentStage: "Bracket", standings: [], prizePool: 0, startWeek: 6, duration: 3, endWeek: 9, isCompleted: false,
+        } as never)
+        return save
+    }
+
+    test("the RMR fill takes the best-ranked clubs, the busy one included", () => {
+        const save = rmrWeek()
+        const field = buildEventField(save, def("copenhagen_rmr_eu"), "copenhagen_rmr_eu_s1", 1, "c40")
+        expect(field).toContain("c10")
+        expect(field).toEqual(Array.from({ length: 16 }, (_, i) => `c${String(i + 9).padStart(2, "0")}`))
+    })
+
+    test("an event that is not a qualifier still fills with free clubs first", () => {
+        const save = rmrWeek()
+        save.currentWeek = 7
+        const field = buildEventField(save, def("betboom_dacha"), "betboom_dacha_s1", 1, "c40")
+        expect(field).toHaveLength(8)
+        expect(field).not.toContain("c10")
     })
 })

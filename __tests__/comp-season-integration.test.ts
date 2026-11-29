@@ -25,7 +25,7 @@ import { TournamentManager } from "@/engine/tournament-manager"
 import { SeededRNG } from "@/engine/rng"
 import { FULL_TOURNAMENT_CALENDAR, getTournamentById } from "@/data/tournament-calendar"
 import { playAutoMatch } from "@/engine/processors/auto-match"
-import { feederEvents, hasRankedInvites } from "@/engine/tournament/qualification-path"
+import { feederEvents, hasRankedInvites, regionAllows } from "@/engine/tournament/qualification-path"
 import { isMajorTournament } from "@/engine/official-stats"
 import { swissOrder } from "@/engine/tournament/swiss-handlers"
 import type { GameSave, TournamentSaveData } from "@/engine/save-types"
@@ -174,19 +174,17 @@ describe("a headless season of the qualification path", () => {
             // A club that climbed into the top 8 since then had its chance in
             // an RMR: none of the opening week's top 8 is missing without one.
             const rmrEntrants = new Set(feederEvents(major.id).flatMap(f => s1(f.id).teamIds))
-            // A club that was playing another event in the weeks of its
-            // region's RMR could not enter it (it climbed from far down, e.g.
-            // by winning that event); that is the clash rule, not a lock-out.
-            const team = (id: string) => save.teams.find(c => c.id === id)
-            const busyInRmr = (id: string) => {
-                const own = feederEvents(major.id).filter(f => f.region === team(id)?.region)
-                return own.length > 0 && own.every(f => {
-                    const rmr = s1(f.id)
-                    return save.tournaments.some(o => o.id !== rmr.id && o.id !== t.id && o.id.endsWith("_s1") && o.teamIds.includes(id)
-                        && o.startWeek <= (rmr.endWeek ?? rmr.startWeek) && (o.endWeek ?? o.startWeek) >= rmr.startWeek)
-                })
+            // SMOKED-04: a club playing another event in its RMR's weeks keeps
+            // its ranked place there. The only club excused is one that ranked
+            // below every club of its region's RMR on the day the field was
+            // drawn (the week the Major's invites went out) and climbed since.
+            const atField = ranksAtInvite.get(t.id)!
+            const team = (id: string) => save.teams.find(c => c.id === id)!
+            const belowRmrField = (id: string) => {
+                const own = feederEvents(major.id).filter(f => regionAllows(f, team(id)))
+                return own.length > 0 && own.every(f => (atField.get(id) ?? 999) > Math.max(...s1(f.id).teamIds.map(x => atField.get(x) ?? 999)))
             }
-            const lockedOut = top8(ranksAtStart.get(t.id)!).filter(id => !t.teamIds.includes(id) && !rmrEntrants.has(id) && !busyInRmr(id))
+            const lockedOut = top8(ranksAtStart.get(t.id)!).filter(id => !t.teamIds.includes(id) && !rmrEntrants.has(id) && !belowRmrField(id))
             expect([major.id, lockedOut]).toEqual([major.id, []])
             const invited = save.tournamentQualifications.filter(q => q.tournamentId === t.id && q.qualifiedVia === "Direct Invite").map(q => q.teamId)
             expect(invited).toHaveLength(major.inviteSlots!)
