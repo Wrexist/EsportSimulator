@@ -316,7 +316,7 @@ export function getAllTournamentPlayerStats(
  * match with the same id; a league counts the matches in its table.
  */
 export function eventMatchesTrimmed(
-    tournament: Pick<TournamentSaveData, "id" | "format" | "playoffBracket" | "standings">,
+    tournament: Pick<TournamentSaveData, "id" | "format"> & Partial<Pick<TournamentSaveData, "playoffBracket" | "standings">>,
     completedMatches: readonly Pick<CompletedMatchSaveData, "id" | "tournamentId">[],
 ): boolean {
     const kept = new Set<string>()
