@@ -6,6 +6,7 @@ import { isProActive, processProWeek, handClubDecisionsToStaff } from "./pro-car
 import { expireDecisions, expiredDecisionCause, normalizeDecisions } from "./decision-deadlines"
 import { processStorylines } from "./storylines"
 import { createPressConference } from "./storylines/press"
+import { processFirstMonth } from "./content/first-month"
 /**
  * Atomic Week Processor
  * Phase 5: Transactional week tick with rollback/resume
@@ -719,6 +720,8 @@ export class AtomicWeekProcessor {
             const stories = processStorylines(save)
             createPressConference(save)
             mark({ type: "event", label: stories.applied[0] ?? "Storylines" })
+            // First-hours content: the first-month story of a new career (one beat a week, follow-ups).
+            mark({ type: "event", label: processFirstMonth(save).applied[0] ?? "First month" })
             perfTrace.step("step.12b_storylines", __sStories)
             // Every open request gets its deadline and default; a repeat of an
             // open request refreshes it instead of stacking (Phase 4.9).

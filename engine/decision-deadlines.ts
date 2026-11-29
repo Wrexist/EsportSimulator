@@ -159,7 +159,8 @@ export function decisionRuleFor(e: EventLike): DecisionRule | null {
         return CAREER_RULES[key] ?? fallbackRule(e)
     }
     if (type === "CONTRACT" && dataOf(e).action === "EXPIRING") return LEGACY_CONTRACT_RULE
-    if (e.id.startsWith("story_")) return storyRule(e)
+    // First-month story beats (engine/content/first-month.ts) state their default the same way.
+    if (e.id.startsWith("story_") || e.id.startsWith("fm_")) return storyRule(e)
     for (const [prefix, r] of PREFIX_RULES) if (e.id.startsWith(prefix)) return r
     return isPendingDecisionEvent(e) ? fallbackRule(e) : null
 }
