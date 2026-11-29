@@ -16,7 +16,8 @@
  * own headline is never used twice in a row.
  */
 
-import type { CompletedMatchSaveData, GameSave, LeagueDivision, NewsFeedItem } from "@/engine/save-types"
+import type { CompletedMatchSaveData, GameSave, LeagueDivision, NewsFeedItem, TeamSaveData } from "@/engine/save-types"
+import { careerRivalOf } from "@/engine/content/career-rival"
 import { LIST_REF, ORDINAL_REF, JOIN_REF, type TextParam, type TextRef } from "@/lib/i18n"
 import { divisionRef } from "@/lib/news-ref"
 import { sideScore } from "@/lib/week-changes"
@@ -31,7 +32,7 @@ export const UPSET_NEWS_EXPECTED = 0.25
 
 export type OwnResultAngle =
     | "upset" | "comeback" | "overtime" | "firstWin" | "top" | "streak" | "sweep" | "rout" | "close" | "carry" | "win"
-    | "shock" | "otLoss" | "heavy" | "lossRun" | "closeLoss" | "loss"
+    | "derby" | "shock" | "derbyLoss" | "otLoss" | "heavy" | "lossRun" | "closeLoss" | "loss"
 
 export interface OwnResultSource {
     playerTeamId: string
@@ -39,6 +40,8 @@ export interface OwnResultSource {
     newsFeed: readonly Pick<NewsFeedItem, "week" | "matchId" | "titleRef">[]
     players: readonly { id: string; nickname?: string }[]
     league?: GameSave["league"]
+    /** The clubs' rivalry records: a match against the career rival is a derby (engine/content/career-rival.ts). */
+    teams?: readonly Pick<TeamSaveData, "id" | "rivalries">[]
 }
 
 export interface OwnResultInput {
@@ -189,6 +192,7 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
     const run = runOf(src, match.id, won)
     const table = match.tournamentId?.startsWith("league_") ? tableMove(src, match.id) : null
     const division: TextParam = table ? divisionRef(table.division.name) : event
+    const derby = careerRivalOf(src.teams?.find(t => t.id === own.id))?.opponentTeamId === opp.id
 
     // The club's players in this match, best rating first.
     const roster = new Set(result.lineups?.[own.id] ?? own.rosterIds ?? [])
@@ -219,6 +223,7 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
             ],
             lead: ref("nw.own.upset.c", { opp: opp.name, event }),
         })
+        if (derby) angles.push({ id: "derby", titles: [ref("nw.own.derby.t0", names), ref("nw.own.derby.t1", names)], lead: ref("nw.own.derby.c", { opp: opp.name, event }) })
         if (comeback) angles.push({ id: "comeback", titles: [ref("nw.own.comeback.t", names)], lead: mapLead("nw.own.comeback.c", comeback.map, { down: comeback.down, final: comeback.final }) })
         if (overtimeMap) angles.push({ id: "overtime", titles: [ref("nw.own.ot.t", names)], lead: mapLead("nw.own.ot.c", overtimeMap.map, { event }) })
         if (table && table.wins === 1) angles.push({ id: "firstWin", titles: [ref("nw.own.firstWin.t", names)], lead: ref("nw.own.firstWin.c", { division }), covers: ["table"] })
@@ -238,6 +243,7 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
             ],
             lead: ref("nw.own.shock.c", { opp: opp.name, event }),
         })
+        if (derby) angles.push({ id: "derbyLoss", titles: [ref("nw.own.derbyLoss.t0", names), ref("nw.own.derbyLoss.t1", names)], lead: ref("nw.own.derbyLoss.c", { opp: opp.name, event }) })
         if (overtimeMap) angles.push({ id: "otLoss", titles: [ref("nw.own.otLoss.t", names)], lead: mapLead("nw.own.otLoss.c", overtimeMap.map, { event }) })
         if (run >= FIRST_HOURS_NEWS.STREAK_MIN) angles.push({ id: "lossRun", titles: [ref("nw.own.lossRun.t", { own: own.name }, run)], lead: ref("nw.own.lossRun.c", { opp: opp.name, score, event }), covers: ["run"] })
         if (heavy) angles.push({ id: "heavy", titles: [ref("nw.own.heavy.t0", names), ref("nw.own.heavy.t1", names)], lead: ref("nw.own.heavy.c", { event }) })

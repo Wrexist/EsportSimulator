@@ -76,6 +76,18 @@ describe("own result: one story per match", () => {
         expect(tell(played([{ h: 8, a: 13 }])).angle).toBe("loss")
     })
 
+    test("a match against the career rival is told as a derby, won or lost; other opponents are not", () => {
+        const teams = [{ id: US.id, rivalries: [{ opponentTeamId: THEM.id, matchesPlayed: 0, wins: 0, losses: 0, lastPlayed: 1, intensity: "HEATED", career: { reason: "city", since: 1 } }] }] as unknown as OwnResultSource["teams"]
+        const tellRival = (m: CompletedMatchSaveData) => ownResultStory({ ...source([m]), teams }, { match: m, own: US, opp: THEM, event: "Kato Open" })
+        const win = tellRival(played([{ map: "Mirage", h: 13, a: 8 }]))
+        expect(win.angle).toBe("derby")
+        expect(en(win.title)).toMatch(/derby/i)
+        expect(en(win.content)).toContain("rivals QWINTRY")
+        expect(tellRival(played([{ h: 8, a: 13 }])).angle).toBe("derbyLoss")
+        // Not the rival: the usual angles.
+        expect(ownResultStory({ ...source([]), teams }, { match: played([{ h: 13, a: 8 }]), own: US, opp: { id: "other", name: "X" }, event: "Kato Open" }).angle).toBe("win")
+    })
+
     test("a comeback names the score it came back from", () => {
         const rounds = [..."xxxxxxxxoo", ..."ooooooooooo", ..."xx"] // 2–8 down, won 13–10
         const s = tell(played([{ map: "Inferno", h: 13, a: 10, rounds }]))

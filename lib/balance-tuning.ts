@@ -941,7 +941,9 @@ export const FIRST_HOURS_NEWS = {
     CARRY_RATING: 1.35,
     /** Season maps from which the round-up names a player by his season rating instead of his OVR. */
     ROUNDUP_STAR_MIN_MAPS: 3,
+} as const
 
+/**
  * First hours (2026-11-29), builder "earlier": existing content reaches a new,
  * small club inside the first 14 weeks (engine/content/early-content.ts).
  * Every roll here is a hash of the save id and the week, never a draw from
@@ -977,6 +979,9 @@ export const FIRST_HOURS_EARLIER = {
     /** No legend mentorship yet: one comes in a seeded week between these (first season). */
     LEGEND_PITY_FIRST_WEEK: 6,
     LEGEND_PITY_LAST_WEEK: 12,
+} as const
+
+/**
  * First hours: the career rival and press conferences for small clubs
  * (engine/content/career-rival.ts, engine/storylines/press.ts). Part of the
  * first-hours content (FIRST_HOURS_TUNING); its own block so merges stay simple.
