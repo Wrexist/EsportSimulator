@@ -555,6 +555,7 @@ export const NEWS = {
     "nw.roundup.behind.other": "{{own}} are {{pos}}, {{count}} points behind the leader.",
     "nw.roundup.levelTop": "{{own}} are {{pos}}, level on points with the leader.",
     "nw.roundup.next": "Next: {{opp}}, {{pos}} in the table, in week {{week}}.",
+    "nw.roundup.nextThisWeek": "Next: {{opp}}, {{pos}} in the table, this week.",
     "nw.roundup.starRating": "Their best player this season is {{star}}, rated {{rating}}.",
     "nw.roundup.starOvr": "Their best player is {{star}} (OVR {{ovr}}).",
     "evn.budget.t": "Budget warning",

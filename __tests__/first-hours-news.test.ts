@@ -247,7 +247,7 @@ describe("weekly division round-up", () => {
         expect(item.title).toMatch(/^Europe Division \d round-up: .+ on top$/)
         const text = item.content
         expect(text).toMatch(/lead (with \d+ points?|by \d+ points?|on the tiebreaks)\./)
-        expect(text).toMatch(/Next: .+, \d+(st|nd|rd|th) in the table, in week \d+\./)
+        expect(text).toMatch(/Next: .+, \d+(st|nd|rd|th) in the table, (in week \d+|this week)\./)
         expect(text).toMatch(/Their best player (this season )?is .+/)
         // Short: at most four sentences.
         expect(text.split(". ").length).toBeLessThanOrEqual(4)

@@ -66,7 +66,10 @@ export function divisionRoundup(save: RoundupSave): NewsFeedItem | null {
     if (next) {
         const oppId = next.fixture.home === own ? next.fixture.away : next.fixture.home
         const oppIndex = table.findIndex(s => s.teamId === oppId)
-        parts.push({ key: "nw.roundup.next", params: { opp: name(oppId), pos: { key: ORDINAL_REF, count: oppIndex + 1 }, week: weekOfSeason(next.fixture.week) } })
+        const oppPos = { key: ORDINAL_REF, count: oppIndex + 1 }
+        parts.push(next.fixture.week === save.currentWeek
+            ? { key: "nw.roundup.nextThisWeek", params: { opp: name(oppId), pos: oppPos } }
+            : { key: "nw.roundup.next", params: { opp: name(oppId), pos: oppPos, week: weekOfSeason(next.fixture.week) } })
         const star = bestPlayer(save, oppId)
         if (star) parts.push(star)
     }
