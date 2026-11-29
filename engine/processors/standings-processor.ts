@@ -350,26 +350,31 @@ export function updateStandings(
         // title count, reputation, title moment or legend pick for winning one.
         const isTitle = tournament.tier !== "QUALIFIER"
 
+        // SMOKEC-08: the title is dated to the week its last match (the
+        // final) was played, not to the week tick that settles it a week later.
+        const lastPlayedWeek = tournamentMatches.reduce((week, m) => Math.max(week, m.week || 0), 0)
+        const titleWeek = lastPlayedWeek > 0 ? Math.min(save.currentWeek, lastPlayedWeek) : save.currentWeek
+
         // Season-aware trophy dedup: same series in the same season can't
         // award twice even if completion logic re-enters.
         const seasonAwareTrophyExists = !isTitle || winningTeam.trophies.some(
             trophy =>
                 trophy.tournamentId === tournament.id ||
                 (toBaseTournamentId(trophy.tournamentId) === toBaseTournamentId(tournament.id) &&
-                    trophy.week === save.currentWeek)
+                    (trophy.week === save.currentWeek || trophy.week === titleWeek))
         )
         if (!seasonAwareTrophyExists) {
             winningTeam.trophies.push({
                 tournamentId: tournament.id,
                 tournamentName: tournament.name,
-                week: save.currentWeek,
+                week: titleWeek,
                 tier: tournament.tier,
                 trophyPath: tournament.trophyPath,
                 ...(tournament.mvpPlayerId ? { mvpId: tournament.mvpPlayerId } : {}),
             })
             // Phase 5.1: the roster's players (and the manager) win it too.
             recordTitle(save, winningTeam, {
-                tournamentId: tournament.id, name: tournament.name, tier: tournament.tier, week: save.currentWeek,
+                tournamentId: tournament.id, name: tournament.name, tier: tournament.tier, week: titleWeek,
                 season: tournament.seasonNumber ?? Math.floor(((tournament.endWeek ?? save.currentWeek) - 1) / 52) + 1,
             }, id => idx?.playerIndex.get(id) ?? save.players.find(p => p.id === id))
         }
