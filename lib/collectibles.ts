@@ -14,6 +14,7 @@
  */
 import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
 import { deriveSeed } from "@/engine/rng"
+import { currentEventName } from "@/lib/tournament-instances"
 
 export type Rarity = "COMMON" | "UNCOMMON" | "RARE" | "EPIC" | "LEGENDARY"
 export type ItemKind = "jersey" | "poster" | "medal" | "mousepad" | "ring" | "replica" | "confetti" | "signed_jersey" | "keyboard"
@@ -72,7 +73,7 @@ export function collectionFromTrophies(trophies: readonly TrophyLike[] | undefin
         const eventId = baseId(t.tournamentId)
         const cal = FULL_TOURNAMENT_CALENDAR.find(c => c.id === eventId || c.id === t.tournamentId)
         const tier = t.tier || cal?.tier || "C_TIER"
-        const eventName = displayName(t.tournamentName || cal?.name || "Tournament")
+        const eventName = displayName(currentEventName(t.tournamentName || cal?.name || "Tournament", t.tournamentId))
         for (const kind of TIER_ITEMS[tier] ?? TIER_ITEMS.C_TIER) {
             const def = ITEMS[kind]
             const id = `${eventId}:${kind}`

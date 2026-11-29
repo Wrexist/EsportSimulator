@@ -20,6 +20,7 @@ import { formatScoutedRating, fuzzyBand } from "@/engine/scouting-system"
 import { captainId } from "@/engine/personality"
 import { t, tn } from "@/lib/i18n"
 import { weekLabelShort } from "@/lib/season-week"
+import { currentEventName } from "@/lib/tournament-instances"
 
 const RESULTS_SHOWN = 10
 const TIER_KEYS = new Set(["ELITE", "PRO", "SEMI_PRO", "AMATEUR"])
@@ -154,7 +155,7 @@ export function TeamProfile({ team }: { team: TeamSaveData }) {
                                                 <span className="min-w-0 flex-1 truncate">
                                                     <span className="text-ink-3">{t("common.vsLower")} </span>
                                                     <TeamLink id={opponent ? opponentId : null} className="font-semibold text-ink-1">{opponent?.name ?? t("teamPage.unknownClub")}</TeamLink>
-                                                    {competition && <> <span className="text-ink-3">·</span> <TournamentLink id={competition.id} className="text-ink-3">{competition.name}</TournamentLink></>}
+                                                    {competition && <> <span className="text-ink-3">·</span> <TournamentLink id={competition.id} className="text-ink-3">{currentEventName(competition.name, competition.id)}</TournamentLink></>}
                                                 </span>
                                                 <span className="shrink-0 text-xs tabular-nums text-ink-3">
                                                     {involvesYou ? <Link href={`/match/${m.id}/result`} className="hover:text-gold">{weekLabelShort(m.week, currentWeek)}</Link> : weekLabelShort(m.week, currentWeek)}
@@ -173,7 +174,7 @@ export function TeamProfile({ team }: { team: TeamSaveData }) {
                                 <ul className="divide-y divide-line">
                                     {trophies.map(tr => (
                                         <li key={`${tr.tournamentId}-${tr.week}`} className="flex items-center justify-between gap-3 px-4 py-2 text-sm">
-                                            <TournamentLink id={tournamentById.has(tr.tournamentId) ? tr.tournamentId : null} className="min-w-0 truncate font-semibold text-ink-1">{tr.tournamentName}</TournamentLink>
+                                            <TournamentLink id={tournamentById.has(tr.tournamentId) ? tr.tournamentId : null} className="min-w-0 truncate font-semibold text-ink-1">{currentEventName(tr.tournamentName, tr.tournamentId)}</TournamentLink>
                                             <span className="shrink-0 text-xs text-ink-3">
                                                 {tr.mvpId && playerById.get(tr.mvpId) && <>MVP <PlayerLink id={tr.mvpId} className="text-ink-2">{playerById.get(tr.mvpId)!.nickname}</PlayerLink> · </>}
                                                 {weekLabelShort(tr.week, currentWeek)}

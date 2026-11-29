@@ -5,6 +5,8 @@
  *   `knockoutDays`) finishes on its old days.
  * - SMOKED-04: a club that plays an event as big in its RMR's weeks keeps
  *   its ranked place in the RMR.
+ * - Owner decision B10: titles, ledger lines and messages saved under the old
+ *   Elite Circuit names show the new names.
  * - I18N-14 / I18N-15: stored English with "roster" / "organization" shows the
  *   new wording, in English and in every language.
  */
@@ -14,6 +16,7 @@ import { knockoutRoundDays } from "@/engine/tournament/bracket-scheduling"
 import { buildEventField } from "@/engine/tournament/event-field"
 import { SeededRNG } from "@/engine/rng"
 import type { GameSave, TournamentSaveData } from "@/engine/save-types"
+import { currentEventName, eventDisplayName, recordEventName } from "@/lib/tournament-instances"
 import { storedText } from "@/lib/stored-text"
 import { registerLocale, setLocale } from "@/lib/i18n"
 import { readFileSync } from "fs"
@@ -177,6 +180,32 @@ describe("SMOKED-04: a club busy in an event as big keeps its RMR place", () => 
         const field = buildEventField(save, def("betboom_dacha"), "betboom_dacha_s1", 1, "c40")
         expect(field).toHaveLength(8)
         expect(field).not.toContain("c10")
+    })
+})
+
+describe("B10: old Elite Circuit names show the new names", () => {
+    afterEach(() => setLocale("en"))
+
+    test("trophies, history rows and records", () => {
+        expect(currentEventName("Elite Circuit Spring Showdown 2027", "blast_spring_showdown_s1")).toBe("Elite Circuit Showdown I 2027")
+        expect(currentEventName("Elite Circuit Fall Showdown 2027", "blast_fall_showdown_s1")).toBe("Elite Circuit Showdown II 2027")
+        expect(currentEventName("Elite Circuit Spring Finals 2027", "blast_spring_s1")).toBe("Elite Circuit Finals I 2027")
+        expect(currentEventName("Elite Circuit Fall Finals 2028")).toBe("Elite Circuit Finals II 2028")
+        // Short names only with the event's id.
+        expect(currentEventName("Elite Spring", "blast_spring_s2")).toBe("Elite Finals I")
+        expect(currentEventName("Elite Showdown", "blast_spring_showdown_s1")).toBe("Elite Showdown I")
+        expect(currentEventName("Elite Showdown")).toBe("Elite Showdown")
+        // New names and other events stay as they are.
+        expect(currentEventName("Elite Circuit Showdown I 2027", "blast_spring_showdown_s1")).toBe("Elite Circuit Showdown I 2027")
+        expect(currentEventName("Winter Open Katova 2027", "iem_katowice_s1")).toBe("Winter Open Katova 2027")
+        expect(recordEventName("Elite Circuit Spring Showdown 2025", "blast_spring_showdown_s1", 3, "2026-11-28")).toMatch(/^Elite Circuit Showdown I 20\d\d$/)
+        expect(eventDisplayName("Elite Circuit Fall Finals 2027 S1")).toBe("Elite Circuit Finals II 2027")
+    })
+
+    test("ledger lines and week causes", () => {
+        expect(storedText("Elite Circuit Spring Finals 2027 - 1st Place")).toBe("Elite Circuit Finals I 2027: 1st place")
+        setLocale("de")
+        expect(storedText("Elite Circuit Fall Showdown 2027 - 2nd Place")).toContain("Elite Circuit Showdown II 2027")
     })
 })
 

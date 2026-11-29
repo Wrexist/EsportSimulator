@@ -16,6 +16,7 @@
 import { EN } from "@/locales/en"
 import { formatDecimal, getLocale, intlLocale, liveTextRef, ordinalLabel, setStoredTextResolver, t, tn, tRef } from "@/lib/i18n"
 import { divisionName, stageName } from "@/lib/display-names"
+import { currentEventName } from "@/lib/tournament-instances"
 
 type Rule = [RegExp, (m: RegExpMatchArray) => string]
 
@@ -285,6 +286,8 @@ export function storedText(s: string | null | undefined): string {
     if (!s) return s ?? ""
     const live = liveTextRef(s)
     if (live) return tRef(live)
+    // Owner decision B10: an event renamed since the line was saved shows its current name.
+    s = currentEventName(s)
     // English keeps a segment exactly as stored (spacing included) unless an entry or pattern rewords it.
     if (getLocale() === "en") return s.split(" · ").map(part => { const out = segment(part); return out === part.trim() ? part : out }).join(" · ")
     return s.split(" · ").map(segment).join(" · ")
