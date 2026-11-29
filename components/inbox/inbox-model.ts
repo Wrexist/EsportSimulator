@@ -23,7 +23,7 @@ import type { InboxTab } from "@/lib/navigation"
 import { getEventTitle, isPendingDecisionEvent, isTransferRumor } from "@/lib/event-format"
 import { DIGEST_TYPE, digestItems, type DigestItem } from "@/lib/inbox-digest"
 import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
-import { PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
+import { FIRST_HOURS_BEATS, PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
 import { intlLocale, isTextRef, t, tn, tRef, type TextRef } from "@/lib/i18n"
 import { newsContent, newsTitle } from "@/lib/news-text"
 import { storedText } from "@/lib/stored-text"
@@ -515,6 +515,9 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
     if (loyalty) chips.push({ label: scoped("ib.fx.loyalty", signed(loyalty)), tone: loyalty > 0 ? "positive" : "negative" })
     const fatigue = num(fx.fatigue) != null ? clamp(fx.fatigue, -10, 10) : 0
     if (fatigue) chips.push({ label: scoped("ib.fx.fatigue", signed(fatigue)), tone: fatigue < 0 ? "positive" : "negative" })
+    // First-hours beats (engine/event-choice.ts): form, clamped like the engine applies it.
+    const form = num(fx.form) != null ? clamp(fx.form, -FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP, FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP) : 0
+    if (form) chips.push({ label: scoped("ib.fx.form", signed(form)), tone: form > 0 ? "positive" : "negative" })
     const chemistry = num(fx.chemistry) != null ? clamp(fx.chemistry, -5, 5) : 0
     if (chemistry) chips.push({ label: t("ib.fx.chemistry", { n: signed(chemistry) }), tone: chemistry > 0 ? "positive" : "negative" })
     const reputation = num(fx.reputation)

@@ -28,6 +28,7 @@ import { playMatchOutcomeCue } from "@/lib/match-outcome-sound"
 import { annotateRoundEvents, buildLiveRoundScript, warmRoundMap, type LiveRoundScript } from "@/lib/live-round-script"
 import { AUTO_CONFIRM_MS, BREAK_CARD_MS, PISTOL_START_MS, ROUND_BEAT_MS, computeRoundPacing, defaultLiveSpeed, liveSpeedSetting, type PacingMode, type RoundPacing } from "@/lib/live-match-pacing"
 import { keyRoundReason } from "@/lib/live-key-rounds"
+import { FIRST_HOURS_BEATS } from "@/lib/balance-tuning"
 import { buildRoundTimeline, summarizeRound, type RoundSummary, type RoundTimeline } from "@/lib/live-match-roster"
 import { LiveClock, liveWakeTimes, nextWakeAfter, roundBombTimes, roundClockSeconds, scorebugTime, startPlaybackLoop } from "@/lib/live-clock"
 import type { LegacyTransition } from "@/engine/match/legacy-series"
@@ -1033,8 +1034,8 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
                     }, ROUND_BEAT_MS)
                     pendingTimers.current.add(beatTimer)
                 }
-                const breakAt = (kind: LiveIntermission["kind"], nextMapId?: string) => {
-                    if (!silent) setIntermission({ kind, mapIndex: last.mapIndex, homeScore: last.homeRounds, awayScore: last.awayRounds, nextMapId, durationMs: BREAK_CARD_MS })
+                const breakAt = (kind: LiveIntermission["kind"], nextMapId?: string, durationMs = BREAK_CARD_MS) => {
+                    if (!silent) setIntermission({ kind, mapIndex: last.mapIndex, homeScore: last.homeRounds, awayScore: last.awayRounds, nextMapId, durationMs })
                 }
 
                 const mapClinched = transition === "MAP_END" || transition === "SERIES_END"
@@ -1069,8 +1070,9 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
                     setLogs(prev => [{ type: "SYSTEM", divider: true, message: t("feed.nextMap", { map: MAP_NAMES[nextMapId] || nextMapId }) }, ...prev])
                     // Warm the next map's walk graph before its pistol round is built.
                     if (nextMapId) warmRoundMap(nextMapId)
-                    breakAt("map-end", nextMapId)
-                    queueRoundStart("PISTOL", ROUND_BEAT_MS + BREAK_CARD_MS)
+                    // First-hours beats: the map break carries the series score, map MVP and a coach line, so it stays longer.
+                    breakAt("map-end", nextMapId, FIRST_HOURS_BEATS.MAP_BREAK.CARD_MS)
+                    queueRoundStart("PISTOL", ROUND_BEAT_MS + FIRST_HOURS_BEATS.MAP_BREAK.CARD_MS)
                 } else if (transition === "OVERTIME") {
                     setLogs(prev => [{ type: "SYSTEM", divider: true, message: t("feed.overtimeStart") }, ...prev])
                     breakAt("overtime")

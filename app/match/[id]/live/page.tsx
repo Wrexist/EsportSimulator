@@ -20,7 +20,8 @@ import { RoundsPanel } from "@/components/match/live/RoundsPanel"
 import { DecisionCard } from "@/components/match/live/DecisionCard"
 import { RoundEndBanner } from "@/components/match/live/RoundEndBanner"
 import type { MomentCalloutData } from "@/components/match/live/MomentCallout"
-import { IntermissionCard, type HalfStat } from "@/components/match/live/IntermissionCard"
+import { IntermissionCard, type HalfStat, type MapBreakInfo } from "@/components/match/live/IntermissionCard"
+import { mapBreakBeat } from "@/lib/map-break-beat"
 import { CoachCallBanner, CoachCallBar } from "@/components/match/live/CoachCallBar"
 import { holdSiteCheck, roundDecidedAt, roundTIds } from "@/engine/match/coach-calls"
 import { motion, AnimatePresence } from "framer-motion"
@@ -39,7 +40,7 @@ import { competitionOf } from "@/lib/match-framing"
 import { headToHeadOf, introContextLine } from "@/lib/match-intro"
 import { FirstVisitTip, SCREEN_TIPS } from "@/components/ui/FirstVisitTip"
 import { ProGoalStrip, useProGoal } from "@/components/pro/ProMatchGoal"
-import { t } from "@/lib/i18n"
+import { t, tRef } from "@/lib/i18n"
 import { mirrorBeat, mirrorRounds, mirrorScore } from "@/lib/live-display-order"
 
 declare global {
@@ -405,6 +406,21 @@ export default function LiveMatchPage() {
             { label: t("live.stat.time"), home: count("home", ["TIME"]), away: count("away", ["TIME"]) },
         ]
     })() : []
+    // First-hours beats: the map-end card adds the series score, the map MVP and the coach's line (lib/map-break-beat).
+    const mapBreak: MapBreakInfo | undefined = breakCard?.kind === "map-end" ? (() => {
+        const { homeTeam: h, awayTeam: a, canonicalMaps, result } = matchData.current!
+        const playerTeamId = useGameStore.getState().playerTeamId
+        const ownId = playerTeamId === h.id || playerTeamId === a.id ? playerTeamId : null
+        const own = ownId === a.id ? gameState.awaySeriesScore : gameState.homeSeriesScore
+        const opp = ownId === a.id ? gameState.homeSeriesScore : gameState.awaySeriesScore
+        const nextMap = breakCard.nextMapId ? MAP_NAMES[breakCard.nextMapId as MapId] ?? breakCard.nextMapId : undefined
+        const beat = mapBreakBeat(result.maps[breakCard.mapIndex], ownId, { own, opp, bestOf: canonicalMaps.length }, nextMap)
+        return {
+            series: flip ? { home: gameState.awaySeriesScore, away: gameState.homeSeriesScore } : { home: gameState.homeSeriesScore, away: gameState.awaySeriesScore },
+            ...(beat.mvp ? { mvp: { name: names[beat.mvp.playerId] ?? t("prep.player"), kills: beat.mvp.kills, deaths: beat.mvp.deaths } } : {}),
+            ...(beat.line ? { line: tRef(beat.line) } : {}),
+        }
+    })() : undefined
     const roundsPanel = <RoundsPanel rounds={shownHistory} mapName={mapName} ownKey="home" homeName={leftTeam.name} awayName={rightTeam.name} />
     const feedPanel = <LiveFeedPanel logs={logs} />
 
@@ -520,6 +536,7 @@ export default function LiveMatchPage() {
                                 mapName={MAP_NAMES[matchData.current.canonicalMaps[breakCard.mapIndex]] ?? mapName}
                                 nextMapName={breakCard.nextMapId ? MAP_NAMES[breakCard.nextMapId as MapId] ?? breakCard.nextMapId : undefined}
                                 stats={breakStats}
+                                mapBreak={mapBreak}
                                 onContinue={() => startNextRound("PISTOL")}
                             />
                         )}

@@ -93,6 +93,8 @@ const PREFIX_RULES: Array<[prefix: string, rule: DecisionRule]> = [
     // Owner decision 3: an invite that clashes with another event of the club.
     // Each invite is its own question; unanswered, the club plays both.
     ["invite_notif_", rule({ family: "invite_clash", label: "Tournament invitation", window: 2, cooldown: 0, defaultChoiceId: "both", consequence: "plays both events", dedupe: false })],
+    // First-hours beats (engine/content/bye-week.ts): a week with no match; the answer is this week's.
+    ["bye_week_", rule({ family: "bye_week", label: "Week without a match", window: 0, cooldown: 0, defaultChoiceId: "normal", consequence: "keeps the normal training week", deferrable: true })],
 ]
 
 /**

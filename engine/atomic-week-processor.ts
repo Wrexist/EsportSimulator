@@ -79,6 +79,7 @@ import { settleManagerLevel } from "./manager-progression"
 import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } from "./career-stats"
 import { processWeeklyBoard } from "./board-expectations"
 import { drawDueLeagueSplit, processLeagueWeek } from "./season/regional-league"
+import { generateByeWeekOffer } from "./content/bye-week"
 import { processAIAdministration } from "./season/club-finances"
 import { ensureAIRosterViability } from "./ai/club-budget"
 import { buildSaveIndexes, type SaveIndexes } from "@/store/indexes"
@@ -505,6 +506,8 @@ export class AtomicWeekProcessor {
 
                 // Modern events: media interviews, fan milestones, transfer rumors, birthdays, rivalries, equipment deals
                 EventsManager.generateModernEvents(save, rng)
+                // First-hours beats: a week with no match asks what to do with it (no RNG).
+                generateByeWeekOffer(save, config.playerTeamId)
 
                 // Phase 9: Check scouting mission completion
                 this.processScoutingMissions(save, idx)
