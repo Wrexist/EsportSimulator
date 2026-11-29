@@ -8,10 +8,13 @@
  * rule in engine/decision-deadlines.ts. Some answers have a follow-up a few
  * weeks later that remembers what was chosen.
  *
- * The week agenda: in a week of a career's first season where nothing else
- * asked the manager for an answer, one life event is raised (later seasons:
- * a hashed chance). It never stacks: nothing is raised while another life
- * event is open or the desk is full (MAX_OPEN_DECISIONS).
+ * The week agenda: a life event is one of the light prompts that share one
+ * slot a week (engine/content/light-budget.ts). In the first season it asks
+ * for the slot from week AGENDA_FROM_WEEK, at most once in LIFE_MIN_GAP_WEEKS,
+ * and takes it when it has been absent longest. Later seasons: a hashed
+ * chance, in a week where nothing else asked for an answer. It never stacks:
+ * nothing is raised while another life event is open or the desk is full
+ * (MAX_OPEN_DECISIONS).
  *
  * Selection reads the save only: a hash of the week's RNG state (read, not
  * drawn), the week, the player and the template. No tick RNG draw, no Date.now. A template is used at most
@@ -30,7 +33,8 @@ import { eventText, choiceText } from "@/lib/news-ref"
 import { LIST_REF, tRefEn, type TextRef } from "@/lib/i18n"
 import { seasonOfWeek, weekOfSeason } from "@/lib/season-week"
 import { formatSignedCurrency } from "@/lib/utils-extended"
-import { FIRST_HOURS_PERSONAL as T } from "@/lib/balance-tuning"
+import { FIRST_HOURS_PERSONAL as T, FIRST_HOURS_SCHEDULE } from "@/lib/balance-tuning"
+import { lastLightWeek, lightSlotFor } from "./light-budget"
 
 // ---------------------------------------------------------------- pool
 
@@ -281,14 +285,27 @@ export function deskIsFull(save: Pick<GameSave, "eventsLog">): boolean {
     return open.length >= MAX_OPEN_DECISIONS || open.some(e => e.id.startsWith("life_"))
 }
 
-/** Should this week get an agenda decision? Reads the save only. */
-export function agendaWantsDecision(save: LifeSave): boolean {
+/**
+ * Does a life event want this week's light slot (before the budget decides
+ * who gets it)? First season: from AGENDA_FROM_WEEK, LIFE_MIN_GAP_WEEKS after
+ * the last one, next to other decisions. Later seasons: a hashed chance, only
+ * in a week with no other decision. Never on a full desk, and only when
+ * someone in the squad has a story left. Reads the save only.
+ */
+export function lifeWantsWeek(save: LifeSave): boolean {
     if (!lifeEventsApply(save)) return false
     const week = save.currentWeek
     if (seasonOfWeek(week) === 1) {
         if (weekOfSeason(week) < T.AGENDA_FROM_WEEK) return false
-    } else if (hash01(`life-week|${careerKey(save)}|${week}`) >= T.LATER_SEASON_CHANCE) return false
-    return !weekHasDecision(save) && !deskIsFull(save)
+        const last = lastLightWeek(save, "life")
+        if (last > 0 && week - last < FIRST_HOURS_SCHEDULE.LIFE_MIN_GAP_WEEKS) return false
+    } else if (hash01(`life-week|${careerKey(save)}|${week}`) >= T.LATER_SEASON_CHANCE || weekHasDecision(save)) return false
+    return !deskIsFull(save) && pickLifeEvent(save) !== null
+}
+
+/** Should this week get an agenda decision? It wants the week and the light slot is its. */
+export function agendaWantsDecision(save: LifeSave): boolean {
+    return lifeWantsWeek(save) && lightSlotFor(save, { pool: "life" })
 }
 
 export interface LifePick { player: PlayerSaveData; template: LifeTemplate; mate?: PlayerSaveData }
@@ -467,9 +484,11 @@ export function processPlayerLife(save: LifeSave, onApplied?: (label: string, re
 /**
  * The fan meetup's title and message: one of FAN_MEET_VARIANTS, turning
  * through them from a hashed start, so two meetups in a row never read the
- * same. Reads the save only.
+ * same. Once the first-month fan club has formed (`fanClub`, its name), the
+ * request comes from it by name. Reads the save only.
  */
-export function fanMeetText(save: Pick<GameSave, "playerTeamId" | "eventsLog">, club: string): ReturnType<typeof eventText> {
+export function fanMeetText(save: Pick<GameSave, "playerTeamId" | "eventsLog">, club: string, fanClub?: TextRef | null): ReturnType<typeof eventText> {
+    if (fanClub) return eventText({ key: "rnd.fan.tClub", params: { fanName: fanClub } }, { key: "rnd.fan.mClub", params: { club, fanName: fanClub } })
     const n = T.FAN_MEET_VARIANTS
     // A start fixed per club (the RNG state moves every week), then the next text each time.
     const start = Math.floor(hash01(`fan-meet|${save.playerTeamId}`) * n)

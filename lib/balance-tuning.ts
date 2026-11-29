@@ -1204,3 +1204,21 @@ export const FIRST_HOURS_TUNING = {
         },
     },
 } as const
+
+/**
+ * First hours (2026-11-29), fixer "schedule": the weekly budget of light
+ * prompts (engine/content/light-budget.ts) and the spacing of the repeated
+ * ones, after the merge filled every week and the life events never showed.
+ */
+export const FIRST_HOURS_SCHEDULE = {
+    /** First season: a life event asks for the light slot at most once in this many weeks (the first-month beats of weeks 2-9 go first; weeks 2-16 get about 4-6). */
+    LIFE_MIN_GAP_WEEKS: 2,
+    /** Bye-week offer: weeks between two offers in the first season (later seasons keep FIRST_HOURS_BEATS.BYE_WEEK.COOLDOWN_WEEKS). */
+    BYE_SEASON1_COOLDOWN_WEEKS: 6,
+    /** Bye-week offer: title and message variants (bye.t / bye.m, bye.t1 / bye.m1, ...), turned through in order. */
+    BYE_VARIANTS: 3,
+    /** No fan meetup this many weeks before or after the first-month fan-club beat (its week, or its nominal week while it waits). */
+    FAN_CLUB_GAP_WEEKS: 4,
+    /** No natural legend mentorship roll pays out this many weeks after any mentorship (the roll is still drawn). */
+    LEGEND_MENTOR_COOLDOWN_WEEKS: 12,
+} as const

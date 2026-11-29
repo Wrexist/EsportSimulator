@@ -7,7 +7,7 @@ import { expireDecisions, expiredDecisionCause, normalizeDecisions } from "./dec
 import { processStorylines } from "./storylines"
 import { processPlayerLife } from "./content/player-life"
 import { createPressConference } from "./storylines/press"
-import { processFirstMonth } from "./content/first-month"
+import { firstMonthCause, processFirstMonth } from "./content/first-month"
 /**
  * Atomic Week Processor
  * Phase 5: Transactional week tick with rollback/resume
@@ -83,6 +83,7 @@ import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } f
 import { processWeeklyBoard } from "./board-expectations"
 import { drawDueLeagueSplit, processLeagueWeek } from "./season/regional-league"
 import { generateByeWeekOffer } from "./content/bye-week"
+import { settleLightPrompts } from "./content/light-week"
 import { processAIAdministration } from "./season/club-finances"
 import { ensureAIRosterViability } from "./ai/club-budget"
 import { buildSaveIndexes, type SaveIndexes } from "@/store/indexes"
@@ -513,6 +514,8 @@ export class AtomicWeekProcessor {
                 EventsManager.generateModernEvents(save, rng)
                 // First-hours beats: a week with no match asks what to do with it (no RNG).
                 generateByeWeekOffer(save, config.playerTeamId)
+                // First hours: at most one light prompt a week (engine/content/light-week.ts).
+                settleLightPrompts(save)
 
                 // Phase 9: Check scouting mission completion
                 this.processScoutingMissions(save, idx)
@@ -728,7 +731,7 @@ export class AtomicWeekProcessor {
             createPressConference(save)
             mark({ type: "event", label: stories.applied[0] ?? "Storylines" })
             // First-hours content: the first-month story of a new career (one beat a week, follow-ups).
-            mark({ type: "event", label: processFirstMonth(save).applied[0] ?? "First month" })
+            mark(firstMonthCause(processFirstMonth(save)))
             perfTrace.step("step.12b_storylines", __sStories)
             // Every open request gets its deadline and default; a repeat of an
             // open request refreshes it instead of stacking (Phase 4.9).
