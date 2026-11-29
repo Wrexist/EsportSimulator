@@ -104,6 +104,8 @@ function EventLinks({ event }: { event: GameEventSaveData }) {
     if (["AI_SIGNING", "AI_TRANSFER", "ROSTER_UPDATE", "TRANSFER_WINDOW"].includes(event.type as string)) links.push(["/transfers", t("ib.link.transfers")])
     // First-month story items name their screen (the Sponsors page for the sponsor meeting).
     if (typeof data.link?.href === "string" && data.link.href.startsWith("/") && isTextRef(data.link.labelRef)) links.push([data.link.href, tRef(data.link.labelRef)])
+    // START-81 (audit 28): the welcome mail opens the two first stops.
+    if (event.id.startsWith("evt_welcome_")) links.push(["/squad", t("nav.roster")], ["/schedule", t("nav.calendar")])
     if (links.length === 0) return null
     return (
         <div className="flex flex-wrap gap-2">

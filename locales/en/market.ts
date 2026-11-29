@@ -415,4 +415,6 @@ export const MARKET = {
     "marquee.titleNone": "The most wanted players on the market",
     "terms.runwayLong": "2+ years",
     "terms.levelRefusal": "{{name}} wants to play at a higher level: he is good enough for Division {{level}} and turns down clubs more than two divisions below that. You play in Division {{club}}.",
+    "fin.seasonEnd": "Season end (projected)",
+    "fin.targetLine": "Board target {{amount}}",
 } as const

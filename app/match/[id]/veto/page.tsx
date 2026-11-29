@@ -342,8 +342,8 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
         const opponentPlayers = (side === "home" ? awayTeam : homeTeam).rosterIds.map(id => players.find(p => p.id === id)).filter(Boolean) as unknown as Player[]
 
         const opponentStrengths = simulationEngineV2.calculateMapStrengths(opponentPlayers, (side === "home" ? awayTeam : homeTeam).id)
-        // Ban their best; pick the map we lead by most (MATCHENGINE-11), not one they are even better on.
-        if (action === "BAN") targetStrengths = opponentStrengths
+        // Ban the map they lead by most (MATCHENGINE-06), pick the map we lead by most (MATCHENGINE-11).
+        if (action === "BAN") targetStrengths = pickStrengths(opponentStrengths, strengths)
         else if (action === "PICK") targetStrengths = pickStrengths(strengths, opponentStrengths)
 
         const selectedMap = simulationEngineV2.selectMapForVeto(

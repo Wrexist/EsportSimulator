@@ -229,6 +229,9 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
     // MARKET-15: a fee that takes the club under the board's season-end cash target.
     const feeDue = n.currentTeam ? n.buyoutOffer : 0
     const belowCashTarget = feeDue > 0 && n.cashTarget !== null && n.budget - feeDue < n.cashTarget
+    // MARKET-22 (audit 28): the wage counts too: the season-end projection with this deal, against the same target.
+    const seasonEnd = n.seasonEndPreview
+    const seasonEndBelow = !!seasonEnd && n.cashTarget !== null && seasonEnd.budget < n.cashTarget
     return (
         <div className="space-y-3">
             {/* NEWPLAYER-11 (2026-11-17): the fee outcome at the top of the step, not under the runway rows. */}
@@ -284,6 +287,13 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                     value={money(n.budget - n.buyoutOffer)}
                     tone={n.budget < n.buyoutOffer ? "text-negative" : belowCashTarget ? "text-caution" : undefined}
                 />
+                {seasonEnd && (
+                    <Row
+                        label={<>{t("fin.seasonEnd")}{seasonEndBelow && <span className="mt-0.5 block text-caution" data-testid="deal-season-end-below">{t("terms.belowCashTarget", { amount: formatCurrency(n.cashTarget ?? 0, "$", true) })}</span>}</>}
+                        value={money(seasonEnd.budget)}
+                        tone={seasonEnd.budget < 0 ? "text-negative" : seasonEndBelow ? "text-caution" : undefined}
+                    />
+                )}
                 <Row label={t("terms.wagesTerm")} value={money(n.salaryOffer * settlementsLeft(n.durationOffer, 0))} />
                 <Row label={n.clauses.appearanceBonus > 0 || n.clauses.titleBonus > 0 ? t("terms.totalBeforeBonuses", { weeks: n.durationOffer }) : t("terms.total", { weeks: n.durationOffer })} value={money((n.currentTeam ? n.buyoutOffer : 0) + n.salaryOffer * settlementsLeft(n.durationOffer, 0))} />
                 {preview && <Row label={t("terms.weeklyNet")} value={formatCurrency(preview.weeklyNet, "$", false)} tone={preview.weeklyNet < 0 ? "text-negative" : "text-positive"} />}

@@ -25,8 +25,8 @@ import {
     type DraftCupDifficulty, type DraftOption, type DraftPool, type DraftRole,
 } from "@/engine/draft-cup"
 import type { DraftCupSetup } from "@/engine/draft-cup-setup"
-import { ruleAllows, weeklyChallenge, type WeeklyChallenge } from "@/engine/weekly-challenge"
-import { weeklyBest } from "@/lib/weekly-runs"
+import { nextWeeklyChangeAt, ruleAllows, weeklyChallenge, weeklyChallengeForKey, type WeeklyChallenge } from "@/engine/weekly-challenge"
+import { pastWeeklyBests, weeklyBest, type WeeklyRunRecord } from "@/lib/weekly-runs"
 import { weeklyChangeText, weeklyLabel, weeklyRuleBody, weeklyRuleName } from "@/lib/weekly-text"
 import { generateSeed } from "@/engine/rng"
 import { clubIdentityClash } from "@/engine/team-creator"
@@ -461,7 +461,13 @@ export function DraftCupScreen({ weekly = false }: { weekly?: boolean }) {
 /** Weekly Challenge: this week's rule, when the next one starts, and the best run on this device. */
 function WeeklyRulePanel({ challenge }: { challenge: WeeklyChallenge }) {
     const [best, setBest] = useState<number | null>(null)
-    useEffect(() => { setBest(weeklyBest(challenge.key)?.score ?? null) }, [challenge.key])
+    // WEEKLY-15 (audit 28): next week's rule (the rotation is fixed) and the bests of earlier weeks.
+    const [past, setPast] = useState<WeeklyRunRecord[]>([])
+    useEffect(() => {
+        setBest(weeklyBest(challenge.key)?.score ?? null)
+        setPast(pastWeeklyBests(challenge.key))
+    }, [challenge.key])
+    const next = weeklyChallenge(nextWeeklyChangeAt(challenge))
     return (
         <Panel title={t("wch.rule")}>
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -469,6 +475,7 @@ function WeeklyRulePanel({ challenge }: { challenge: WeeklyChallenge }) {
                     <p className="font-display text-2xl font-bold uppercase tracking-[0.02em] text-ink-1">{weeklyRuleName(challenge.rule)}</p>
                     <p className="mt-1 text-sm leading-relaxed text-ink-2">{weeklyRuleBody(challenge.rule)}</p>
                     <p className="mt-2 text-xs text-ink-3">{t("wch.difficulty", { difficulty: t(`dc.diff.${challenge.rule.difficulty}`) })} · {t("wch.next", { date: weeklyChangeText(challenge) })}</p>
+                    <p className="mt-1 text-xs text-ink-3">{t("wch.nextWeek", { rule: weeklyRuleName(next.rule) })}</p>
                 </div>
                 <div className="text-right">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("wch.best")}</p>
@@ -478,6 +485,22 @@ function WeeklyRulePanel({ challenge }: { challenge: WeeklyChallenge }) {
                         : <p className="mt-1 text-sm text-ink-3">{t("wch.noRun")}</p>}
                 </div>
             </div>
+            {past.length > 0 && (
+                <div className="mt-3 border-t border-line pt-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("wch.pastWeeks")}</p>
+                    <ul className="mt-1.5 space-y-1">
+                        {past.map(run => {
+                            const week = weeklyChallengeForKey(run.week)
+                            return (
+                                <li key={run.week} className="flex items-baseline justify-between gap-3 text-sm">
+                                    <span className="min-w-0 truncate text-ink-2">{week ? `${weeklyLabel(week)} · ${weeklyRuleName(week.rule)}` : run.week}</span>
+                                    <span className="shrink-0 font-semibold tabular-nums text-ink-1">{run.score}</span>
+                                </li>
+                            )
+                        })}
+                    </ul>
+                </div>
+            )}
         </Panel>
     )
 }

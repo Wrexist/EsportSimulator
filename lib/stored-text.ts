@@ -16,6 +16,7 @@
 import { EN } from "@/locales/en"
 import { formatDecimal, getLocale, intlLocale, liveTextRef, ordinalLabel, setStoredTextResolver, t, tn, tRef } from "@/lib/i18n"
 import { divisionName, stageName } from "@/lib/display-names"
+import { currentEventName } from "@/lib/tournament-instances"
 
 type Rule = [RegExp, (m: RegExpMatchArray) => string]
 
@@ -206,6 +207,17 @@ const LEGACY_CHOICES: Record<string, string> = {
     "issues the standard roster shakeup warning": "dl.c.losing_run",
     // Ledger lines written before the British spelling (I18N-15): "Performance Center: construction".
     "Performance Center": "fac.TRAINING.name",
+    // Stored English the engine writes, reworded on screen since (I18N-14, I18N-15).
+    "Player is already on the main roster": "svd.msg.onMain",
+    "Player is not on the source team roster": "svd.msg.notOnSource",
+    "Player is not on the source team's roster.": "svd.msg.notOnSource2",
+    "You can only release players on your own senior roster.": "svd.msg.releaseOwn",
+    "You need 5 starters assigned in the roster tab to play matches": "svd.msg.need5Starters",
+    "Your organization has been dissolved.": "svd.msg.dissolved",
+    "Roster News": "svd.evt.rosterNews",
+    "Settled roster": "svd.settledRoster",
+    "Roster Architect": "svd.legend.rosterArchitect",
+    "Founded three top-10 rosters": "svd.legend.threeRosters",
     "Host Fan Meetup": "rnd.c.fanMeet",
     "Social Media Campaign": "rnd.c.social",
     "Focus purely on practice": "rnd.c.practice",
@@ -274,6 +286,8 @@ export function storedText(s: string | null | undefined): string {
     if (!s) return s ?? ""
     const live = liveTextRef(s)
     if (live) return tRef(live)
+    // Owner decision B10: an event renamed since the line was saved shows its current name.
+    s = currentEventName(s)
     // English keeps a segment exactly as stored (spacing included) unless an entry or pattern rewords it.
     if (getLocale() === "en") return s.split(" · ").map(part => { const out = segment(part); return out === part.trim() ? part : out }).join(" · ")
     return s.split(" · ").map(segment).join(" · ")
