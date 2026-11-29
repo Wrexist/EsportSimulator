@@ -92100,8 +92100,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "309ff26fe408a1eb90ec84ab21df423f963915e6a4cf600568a17b6a1b841de0",
-      "bytes": 506112,
+      "sha256": "b6d41a19150481053256b9763dff449879089bd748e69581d8a671115296f83d",
+      "bytes": 506113,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92320,6 +92320,11 @@
         {
           "date": "2026-11-29",
           "previousSha256": "a41498d521b722fcb7da44ee2e4c8a1062d9ef604f774577aa4d6f30bd3b77cc",
+          "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-29",
+          "previousSha256": "309ff26fe408a1eb90ec84ab21df423f963915e6a4cf600568a17b6a1b841de0",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
