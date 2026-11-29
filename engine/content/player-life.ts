@@ -257,12 +257,13 @@ export function lifeEventsApply(save: Pick<GameSave, "draftCup" | "proCareer" | 
 
 /**
  * Local stand-in for builder "story"'s `firstMonthBeatDueThisWeek(save)`
- * (engine/content/first-month.ts): a first-month beat (`fm_` id) arrived this
- * week. Its beat is created before this hook runs, so the "any decision this
+ * (engine/content/first-month.ts): a first-month decision (`fm_` id, with
+ * choices) arrived this week. Its beat is created before this hook runs, so the "any decision this
  * week" check below already covers it; swap this for the import on merge.
  */
 function storyBeatDueThisWeek(save: Pick<GameSave, "eventsLog" | "currentWeek">): boolean {
-    return save.eventsLog.some(e => e.week === save.currentWeek && e.id.startsWith("fm_"))
+    // Same test as story's: an fm_ decision with choices (its follow-ups, fm_<beat>_fu_<week>, are messages).
+    return save.eventsLog.some(e => e.week === save.currentWeek && e.id.startsWith("fm_") && Array.isArray(e.choices) && e.choices.length > 0)
 }
 
 /** Did anything ask the manager for an answer this week? */

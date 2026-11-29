@@ -182,7 +182,10 @@ describe("the week agenda", () => {
 
     test("a first-month beat (story) counts as the week's decision", () => {
         const save = fixture(3)
-        save.eventsLog.push({ id: "fm_agent_3", type: "STORYLINE", week: 3, acknowledged: true, data: {} })
+        // A first-month follow-up is a message: the week still gets a life event.
+        save.eventsLog.push({ id: "fm_agent_fu_3", type: "STORYLINE", week: 3, acknowledged: true, data: {} })
+        expect(agendaWantsDecision(save)).toBe(true)
+        save.eventsLog.push({ id: "fm_agent_3", type: "STORYLINE", week: 3, acknowledged: true, data: {}, selectedChoiceId: "a", choices: [{ id: "a", text: "A", effects: { morale: 1 } }] })
         expect(processPlayerLife(save).created).toBeNull()
     })
 
