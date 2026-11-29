@@ -242,7 +242,7 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         week,
         acknowledged: false,
         data: {
-            ...eventText({ key: "dcw.t", params: { club: team.name } }, {
+            ...eventText({ key: setup.weekly ? "dcw.wt" : "dcw.t", params: { club: team.name } }, {
                 key: "dcw.m",
                 params: {
                     roster: { key: LIST_REF, params: Object.fromEntries(roster.map((p, i) => [i, p.nickname])) },

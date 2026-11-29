@@ -95,7 +95,9 @@ export default function CareerPage() {
             playerName: id => useGameStore.getState().players.find(p => p.id === id)?.nickname,
         }
         const rows: { e: GameEventSaveData; text: string }[] = []
-        for (const e of eventsLog) {
+        // SMOKEE-05: newest week first (the log mixes prepended and appended events); same-week order is kept.
+        const newestFirst = [...eventsLog].sort((a, b) => (b.week ?? 0) - (a.week ?? 0))
+        for (const e of newestFirst) {
             if (rows.length >= 16) break
             if (proActive && e.type === "MANAGER_LEVEL_UP") continue
             // SMOKEC-07: a pro was never appointed manager (pro careers started before the welcome was removed).

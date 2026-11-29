@@ -121,7 +121,7 @@ export const createTeamDrillsSlice: SliceCreator<TeamDrillsActions> = (set) => (
                         type: "PLAYER_LEVEL_UP",
                         week: state.currentWeek,
                         acknowledged: false,
-                        data: { playerId: p.id, message: liveText({ key: "lv.levelUp", params: { name: p.nickname, level: p.level } }) },
+                        data: { playerId: p.id, playerName: p.nickname, newLevel: p.level, message: liveText({ key: "lv.levelUp", params: { name: p.nickname, level: p.level } }) },
                     })
                 }
 

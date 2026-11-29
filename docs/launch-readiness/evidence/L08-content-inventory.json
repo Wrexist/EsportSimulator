@@ -92020,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "c84921485cf2907f5a4f15719d956d8e54571e49ddf349e0d6bc67d974d663b2",
-      "bytes": 450458,
+      "sha256": "e8085f228abe0e713aac516eab7e064268566eda79e027e86891b4008d5cbf4c",
+      "bytes": 450503,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92236,13 +92236,18 @@
           "date": "2026-11-28",
           "previousSha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
           "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c84921485cf2907f5a4f15719d956d8e54571e49ddf349e0d6bc67d974d663b2",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "79f8635db85bb2d1b518246811bb97901209ee16dfb69e78cd81dae8f8c84c9b",
-      "bytes": 474096,
+      "sha256": "ae6a657a171b837a8bfe4b2cad04926812ccb8e931e37cab952cbd1152b9169c",
+      "bytes": 474135,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92452,13 +92457,18 @@
           "date": "2026-11-28",
           "previousSha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
           "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "79f8635db85bb2d1b518246811bb97901209ee16dfb69e78cd81dae8f8c84c9b",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "766be7ef9204f0dcd5219b6d71fb830ad1fda3fa66bb93fa736c7d817629d82d",
-      "bytes": 483759,
+      "sha256": "8085714eae7066e8151ddfd8d578778104d19dbd4421e7691e13b97d5960057e",
+      "bytes": 483809,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92668,13 +92678,18 @@
           "date": "2026-11-28",
           "previousSha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
           "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "766be7ef9204f0dcd5219b6d71fb830ad1fda3fa66bb93fa736c7d817629d82d",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "9965dbe4a35452c8a14a7a62f1d5f69725ed4393e3cdd194c8260c8847628a34",
-      "bytes": 482380,
+      "sha256": "39bbac1a63a1af0d4b678c8ff7dcb0e3f46856a45a8a3a353f6c9a0f3ed9402a",
+      "bytes": 482410,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92879,13 +92894,18 @@
           "date": "2026-11-28",
           "previousSha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
           "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "9965dbe4a35452c8a14a7a62f1d5f69725ed4393e3cdd194c8260c8847628a34",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "2a9046ebf25990dd83015698f668a4dbebb817833259668f327bfc3fee057650",
-      "bytes": 467511,
+      "sha256": "0c1a38c6fbaec6d2ea5bd08ff4fcf7cbc6721da481258ddb056b9a0304021044",
+      "bytes": 467548,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93090,13 +93110,18 @@
           "date": "2026-11-28",
           "previousSha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
           "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "2a9046ebf25990dd83015698f668a4dbebb817833259668f327bfc3fee057650",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "8fe88dd032c50fd793be381f58add3bc73d81965517a227982f8b286ecae65ba",
-      "bytes": 660722,
+      "sha256": "720c013dd276f7d607be60c1e7cd40697ebde8acada40daba715dc113d3a1e77",
+      "bytes": 660781,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93301,6 +93326,11 @@
           "date": "2026-11-28",
           "previousSha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
           "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8fe88dd032c50fd793be381f58add3bc73d81965517a227982f8b286ecae65ba",
+          "change": "SMOKEE fixes"
         }
       ]
     },
