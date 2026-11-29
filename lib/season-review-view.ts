@@ -32,6 +32,7 @@ import { ordinalLabel, t, tn } from "@/lib/i18n"
 import { divisionName } from "@/lib/display-names"
 import { storyKindName } from "@/lib/story-names"
 import { lineText } from "@/lib/news-text"
+import { currentEventName } from "@/lib/tournament-instances"
 
 export type ReviewPageId = "club" | "mvp" | "rookie" | "top20" | "team" | "records" | "story"
 
@@ -233,7 +234,7 @@ function reviewTrophy(lk: Lookups, t: SeasonTitle): ReviewTrophy {
     const league = t.tier === "LEAGUE" || isLeagueMatchId(t.tournamentId)
     const major = !!t.major
     return {
-        name: t.name,
+        name: currentEventName(t.name, t.tournamentId),
         tier: t.tier,
         week: t.week,
         major,

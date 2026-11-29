@@ -1062,6 +1062,13 @@ export interface TournamentSaveData {
      * have none; the event page recounts them.
      */
     finalPlacements?: { teamId: string; position: number; tiedFrom?: number; tiedThrough?: number; prize: number }[]
+    /**
+     * A one-week knockout drawn since COMP-05 (2026-11-29): each round plays
+     * on its own days of the week (bracket-scheduling `knockoutRoundDays`),
+     * so the final is on the Sunday of the event's week. Events drawn before
+     * have none and finish on the old weekend-first days.
+     */
+    knockoutDays?: boolean
 }
 
 export interface TournamentGroupSaveData {

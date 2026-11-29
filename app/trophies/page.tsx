@@ -24,6 +24,7 @@ import { divisionName } from "@/lib/display-names"
 import { RECORD_KEYS, type RecordEntry, type RecordKey } from "@/engine/records-types"
 import { TeamLink } from "@/components/ui/EntityLink"
 import { CollectionPanel } from "@/components/squad/CollectionPanel"
+import { currentEventName } from "@/lib/tournament-instances"
 
 const SeasonReviewReplay = dynamic(() => import("@/components/moments/season-review/SeasonReviewReplay").then(m => m.SeasonReviewReplay), { ssr: false })
 
@@ -70,7 +71,7 @@ export default function TrophyRoomPage() {
                 return {
                     key: `${t.tournamentId || "tr"}_${t.week || 0}_${i}`,
                     calId: cal?.id ?? null,
-                    name: displayName(t.tournamentName || cal?.name || tr("tro.tournament")),
+                    name: displayName(currentEventName(t.tournamentName || cal?.name || tr("tro.tournament"), t.tournamentId)),
                     tier,
                     // MODES-06/08 (audit 17): a Draft Cup title is labelled by its difficulty, not its internal C_TIER.
                     tierLabel: isLeagueMatchId(t.tournamentId) ? tr("common.league")
