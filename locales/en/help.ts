@@ -120,7 +120,7 @@ export const HELP = {
 
     "help.career.title": "Manager career and unlocks",
     "help.career.desc": "Your long-term legacy",
-    "help.career.p1": "You earn <b>XP</b> from every match ({{win}} for a win, {{loss}} for a loss, more with an analyst's talents) and level up as a manager.",
+    "help.career.p1": "You earn <b>XP</b> from every match ({{win}} for a win, {{loss}} for a loss, less for a scrim, more with an analyst's talents) and from promotions, titles, board objectives, legacy goals and club goals, and level up as a manager.",
     "help.career.l1": "The Career page shows your level, available clubs and job offers.",
     "help.career.l2": "Your peak level and best results carry over <i>across</i> careers: see the legacy card on the Career page.",
     "help.career.l3": "Climb the tiers: {{tiers}}.",

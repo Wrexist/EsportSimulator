@@ -39,8 +39,8 @@ import {
     LeagueEngine,
     SeededRNG,
 } from "@/engine"
-import { ManagerProgression } from "@/engine/manager-progression"
-import { getAnalystXpMultiplier, LOSS_XP_BASE, WIN_XP_BASE } from "@/engine/processors/match-manager-xp"
+import { awardManagerXp } from "@/engine/manager-progression"
+import { isScrimMatch, matchManagerXpAmount, matchManagerXpRecord } from "@/engine/processors/match-manager-xp"
 import { applyFormResult, applyMoraleResult, resultSurpriseFactor } from "@/engine/player-lifecycle"
 import { expectedScore } from "@/engine/world-ranking"
 import { isOfficialMatch, lineupDefeatShield, playerResultMorale, recordAppearances } from "@/engine/personality"
@@ -81,6 +81,8 @@ import { sideScore } from "@/lib/week-changes"
 import { matchFatigueCost } from "@/lib/balance-tuning"
 import { firstWinMilestone, FIRST_WIN_MILESTONE, type MilestoneHit } from "@/engine/milestone-checker"
 import { claimMilestoneToast } from "@/lib/celebration-toasts"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
+import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 import { playerWinChance } from "@/lib/match-win-chance"
 const NEWS_FEED_CAP = 50
 /** Pre-match odds under which the own result gets the upset headline (NEWPLAYER-15). */
@@ -98,6 +100,8 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
     saveMatchResult: (matchId, result) => {
         // NEWPLAYER-12: the first official win, toasted once the result is stored.
         let firstWin: MilestoneHit | null = null
+        const wasRecorded = get().completedMatches.some(m => m.id === matchId)
+        const levelUpsBefore = levelUpEventIds(get())
         set((state) => {
             if (state.completedMatches.some(m => m.id === matchId)) return
             if (!result || result.engineVersion && !isEngineVersion(result.engineVersion)) return
@@ -542,9 +546,12 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
                     }
                 }
 
-                // Same base and analyst talent bonus as a match the week auto-plays.
-                const xpMultiplier = state.playerTeamId ? getAnalystXpMultiplier(state as unknown as GameSave, state.playerTeamId) : 1
-                ManagerProgression.gainXP(state, Math.round((pWon ? WIN_XP_BASE : LOSS_XP_BASE) * xpMultiplier))
+                // Same amount and the same level-up routine as a match the week auto-plays.
+                const scrim = isScrimMatch(match)
+                const award = awardManagerXp(state, matchManagerXpAmount(state as unknown as GameSave, state.playerTeamId, pWon, scrim), scrim ? "scrim" : "match")
+                // Stored on the match, so the result screen says what this gain did (a club goal may pay right after).
+                const managerXp = matchManagerXpRecord(award)
+                if (managerXp) completedMatch.managerXp = managerXp
             }
 
             // Tournament bracket progression — kept inside the immer set so
@@ -642,6 +649,10 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
         })
         const hit = firstWin as MilestoneHit | null
         if (hit && claimMilestoneToast(hit.id)) get().addToast({ message: liveText(hit.ref), type: "achievement" })
+        // A match just recorded can complete a club goal now, not at the next week tick.
+        if (!wasRecorded && get().completedMatches.some(m => m.id === matchId)) syncClubGoals(get, set, { toastLevelUps: false })
+        // A level-up from this match or from a club goal it completed: one toast, then read.
+        toastNewLevelUps(get, levelUpsBefore)
     },
 
     prepAndSimMatch: async (matchId: string) => {

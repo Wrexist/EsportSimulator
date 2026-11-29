@@ -20,6 +20,10 @@ export function useReviewSource(): ReviewSource {
         boardState: s.boardState,
         // Stream 5.3 adds storylines to the career; read without assuming it exists.
         storylines: (s as unknown as { storylines?: unknown }).storylines,
+        // The moment's "Next season" page (progression B6).
+        draftCup: s.draftCup, proCareer: s.proCareer, sandbox: s.sandbox, gameOverReason: s.gameOverReason, gameStartDate: s.gameStartDate,
+        clubGoals: s.clubGoals, staff: s.staff, completedMatches: s.completedMatches, scheduledMatches: s.scheduledMatches,
+        tournaments: s.tournaments, transferHistory: s.transferHistory, scoutedPlayers: s.scoutedPlayers, activeScoutingMission: s.activeScoutingMission,
     }))) as ReviewSource
 }
 

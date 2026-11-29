@@ -33,4 +33,7 @@ export function switchClubManagement(save: GameSave, oldTeam: TeamSaveData | und
     save.playerTeamId = newTeam.id
     save.pendingCelebration = null
     save.pendingLegendPick = null
+    // Club goals stay with the career; the first check at the new club is silent
+    // (engine/club-goals.ts), so taking a strong club pays no burst of XP.
+    if (save.clubGoals && oldTeam !== newTeam) save.clubGoals = { ...save.clubGoals, rebase: true }
 }

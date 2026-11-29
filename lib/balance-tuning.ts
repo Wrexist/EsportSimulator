@@ -260,12 +260,22 @@ export const LEAGUE_TUNING = {
      * Weekly central distribution by division level (index = level - 1; the
      * last value applies to every deeper level). Replaces the flat $15,000
      * "league revenue share" every club received regardless of stature.
+     *
+     * Progression update (2026-11-28, B4 "every promotion pays"): nine
+     * entries, so every step up from Division 9 (Europe's deepest) pays more;
+     * the bottom stays $2,500. Was [8,000, 6,000, 4,500, 3,500, 2,500]
+     * (levels 5 and deeper all paid $2,500). Same rule for the managed club
+     * and every computer club.
      */
-    CENTRAL_PAYMENT_BY_LEVEL: [8_000, 6_000, 4_500, 3_500, 2_500] as const,
+    CENTRAL_PAYMENT_BY_LEVEL: [9_000, 7_000, 5_500, 4_500, 3_700, 3_200, 2_800, 2_650, 2_500] as const,
     /** Paid to clubs outside the league (none normally; old saves until the first draw). */
     CENTRAL_PAYMENT_FALLBACK: 2_500,
-    /** Split prize pool by division level, paid by final table position. */
-    SPLIT_PRIZE_POOL_BY_LEVEL: [120_000, 60_000, 35_000, 20_000, 12_000] as const,
+    /**
+     * Split prize pool by division level (index = level - 1; the last value
+     * applies deeper), paid by final table position. B4: was
+     * [120k, 60k, 35k, 20k, 12k] (levels 5 and deeper all $12k).
+     */
+    SPLIT_PRIZE_POOL_BY_LEVEL: [120_000, 60_000, 35_000, 22_000, 18_000, 15_000, 13_000, 12_500, 12_000] as const,
     SPLIT_PRIZE_SHARES: [0.40, 0.20, 0.10, 0.10, 0.05, 0.05, 0.05, 0.05] as const,
     /** Reputation for a division title (top division / any other). */
     CHAMPION_REPUTATION_TOP: 4,
@@ -867,3 +877,45 @@ export function matchFatigueCost(format: string | undefined, stage?: string | nu
     if (f === "BO3") return MATCH_FATIGUE_TUNING.BO3
     return stage === "League Match" ? MATCH_FATIGUE_TUNING.LEAGUE_BO1 : MATCH_FATIGUE_TUNING.BO1
 }
+
+/**
+ * Manager progression (2026-11-28, "make the game feel progressive").
+ *
+ * Every number the progression update introduces lives here so the owner can
+ * review them in one place. The level curve replaces the old steps (500,
+ * 1,200, 2,000, 3,500, 5,000, 7,500, 10,000, 15,000, 20,000, then +5,000),
+ * which put level 5 about 70 wins away. The sources below make the big
+ * moments move the bar as well as matches.
+ */
+export const PROGRESSION_TUNING = {
+    /**
+     * XP that the step to level 2, 3, … 10 costs (index 0 = level 1 → 2).
+     * The first four steps are quick (level 5 in the first split or two); the
+     * steps past level 5 are long, because a real season has 80 to 150
+     * official matches (measured in full-season runs: about 9,000 XP in a low
+     * club's first season, about 18,000 at a top club). Level 10 lands around
+     * season 3 for a low club and early in season 2 for a top club.
+     */
+    LEVEL_STEP_XP: [300, 500, 700, 900, 2_000, 3_000, 4_000, 5_000, 6_000] as const,
+    /** Past level 10 each step costs this much more than the one before. */
+    LEVEL_STEP_GROWTH_AFTER_10: 600,
+    /** A match the managed club plays: win / loss (analyst talents still add up to +50%). */
+    WIN_XP: 100,
+    LOSS_XP: 25,
+    /** Share of match XP a scrim gives, so friendlies cannot carry the climb. */
+    SCRIM_XP_FACTOR: 0.25,
+    /** Winning an event, by its tier. */
+    TITLE_XP: { C: 200, B: 400, A: 700, S: 1_200 } as const,
+    /** Going up a division at the end of a split. */
+    PROMOTION_XP: 300,
+    /** Finishing a split first in the division. */
+    DIVISION_TITLE_XP: 400,
+    /** Board review at season end: objectives met / exceeded. */
+    OBJECTIVE_MET_XP: 200,
+    OBJECTIVE_EXCEEDED_XP: 400,
+    /** Reaching a level (bronze, silver, gold) of a legacy goal. */
+    LEGACY_LEVEL_XP: 200,
+    /** Finishing a club goal / the whole chapter. */
+    CLUB_GOAL_XP: 50,
+    CLUB_CHAPTER_XP: 150,
+} as const

@@ -297,6 +297,26 @@ describe("weekly digest", () => {
         ]
         for (const e of keep) expect(isDigestible({ week: 8, acknowledged: false, data: {}, ...e } as GameEventSaveData)).toBe(false)
     })
+
+    test("SMOKEC-11: a manager level-up keeps its own row, toasted or not; one already in an older round-up stays there", () => {
+        const save = fixture(8)
+        const levelUp = (id: string, week: number, acknowledged: boolean): GameEventSaveData =>
+            ({ id, type: "MANAGER_LEVEL_UP", week, acknowledged, data: { newLevel: 3, fromLevel: 2, unlocks: [{ kind: "trainingSlots", slots: 11 }] } }) as GameEventSaveData
+        save.eventsLog.push(
+            levelUp("mgr_levelup_8_3", 8, true), // from a live match: toasted, so read
+            levelUp("mgr_levelup_7_2", 7, false), // from the tick
+            { ...levelUp("mgr_levelup_2_2", 2, true), data: { newLevel: 2, digestId: "digest_w2" } } as GameEventSaveData,
+            { id: "digest_w2", type: DIGEST_TYPE, week: 2, acknowledged: true, data: { title: "Club round-up", items: [{ id: "mgr_levelup_2_2", type: "MANAGER_LEVEL_UP", week: 2, data: { newLevel: 2 } }] } } as GameEventSaveData,
+            lvl("evt_lvl_8_p_a1", 8),
+        )
+        expect(foldWeeklyDigest(save)).toBe(1)
+        for (const id of ["mgr_levelup_8_3", "mgr_levelup_7_2"]) expect(find(save, id).data.digestId).toBeUndefined()
+        expect(find(save, "mgr_levelup_7_2").acknowledged).toBe(false)
+        const keys = buildInboxItems({ eventsLog: save.eventsLog }, ctxOf(save)).map(i => i.key)
+        expect(keys).toEqual(expect.arrayContaining(["mgr_levelup_8_3", "mgr_levelup_7_2"]))
+        expect(keys).not.toContain("mgr_levelup_2_2")
+        expect(keys).not.toContain("evt_lvl_8_p_a1")
+    })
 })
 
 describe("inbox classification", () => {

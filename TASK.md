@@ -1,3 +1,13 @@
+## 2026-11-28 progression update ("make the game feel progressive")
+
+Branch claude/project-thread-hht3ze, built on the fifth audit (PR #117). Design: PROPOSAL.md items A1 to A5 and B1 to B6.
+- Manager levels: quick first levels, long later ones; XP from matches, titles, promotions, division titles, board objectives, legacy goals and club goals (all numbers in `PROGRESSION_TUNING`, lib/balance-tuning.ts). One list of what a level opens: engine/manager-unlocks.ts. One way to give XP: `awardManagerXp`. No XP in Draft Cup, Weekly Challenge, sandbox or an active pro career.
+- Club goals: 20 goals in 4 chapters (engine/club-goals.ts, card on Home). They belong to the career; the first check at a new club or after a pro retires is silent.
+- Every promotion pays more (`LEAGUE_TUNING` pay tables, 9 levels).
+- Shown on: level-up toast and inbox row, match result, weekly report Progress block, Career level ladder, achievements card, Up next strip on Home, league card target line, season review "Next season" page.
+- Save stays version 12: optional fields only (`managerDetails.xpLog`, `clubGoals`, match `managerXp`, report `progress`).
+- Open owner calls: the level curve and pay numbers, pacing (see the PR), later chapters of club goals are long-horizon.
+
 ## Avatar bulk complete: all approved personal-photo sources
 
 1,170 player records exported and synced (1,156 unique avatars, fourteen verified historical aliases). Final built-in generation queue: 809/809 successful, no active generation remains. All approved batch inputs delivered, zero wrong snapshot mappings, dark/light contact sheets inspected through final exports. Final portrait tests: 15 passed; TypeScript passed. Earlier isolated UI capture: twelve polished portraits loaded at 1920x1080 and 1280x720, zero page errors, no career created. Originals and older masters preserved; first ten photo-based v3 corrections integrated. 198 records lack a verified personal photo (191 unsuitable/placeholder candidates, six missing local source, one ambiguous identity). See docs/ui-review/portraits/AVATAR-POLISH.md and production-progress.json. No API, Git push or Steam packaging performed. Entries below are historical checkpoints, not the current generation status.

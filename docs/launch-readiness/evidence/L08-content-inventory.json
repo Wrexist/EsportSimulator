@@ -92020,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "e8085f228abe0e713aac516eab7e064268566eda79e027e86891b4008d5cbf4c",
-      "bytes": 450503,
+      "sha256": "75d4ede6dc5b0cda66ed642b9ec40f04a447a77a341c010f7a1e00b5b3219504",
+      "bytes": 461910,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92241,13 +92241,18 @@
           "date": "2026-11-28",
           "previousSha256": "c84921485cf2907f5a4f15719d956d8e54571e49ddf349e0d6bc67d974d663b2",
           "change": "SMOKEE fixes"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e8085f228abe0e713aac516eab7e064268566eda79e027e86891b4008d5cbf4c",
+          "change": "Progression update merged with final audit playthrough fixes"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "ae6a657a171b837a8bfe4b2cad04926812ccb8e931e37cab952cbd1152b9169c",
-      "bytes": 474135,
+      "sha256": "2ccb8132b017a1f1094f1a7dc8b3ee67dee8b2b4d592675c22e9f1b255227b1f",
+      "bytes": 486207,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92462,13 +92467,18 @@
           "date": "2026-11-28",
           "previousSha256": "79f8635db85bb2d1b518246811bb97901209ee16dfb69e78cd81dae8f8c84c9b",
           "change": "SMOKEE fixes"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "ae6a657a171b837a8bfe4b2cad04926812ccb8e931e37cab952cbd1152b9169c",
+          "change": "Progression update merged with final audit playthrough fixes"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "8085714eae7066e8151ddfd8d578778104d19dbd4421e7691e13b97d5960057e",
-      "bytes": 483809,
+      "sha256": "1a3e8ad355630a8ff9fea0e47f8f82bf177019c674545b4f876ceca29cc35825",
+      "bytes": 496253,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92683,13 +92693,18 @@
           "date": "2026-11-28",
           "previousSha256": "766be7ef9204f0dcd5219b6d71fb830ad1fda3fa66bb93fa736c7d817629d82d",
           "change": "SMOKEE fixes"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8085714eae7066e8151ddfd8d578778104d19dbd4421e7691e13b97d5960057e",
+          "change": "Progression update merged with final audit playthrough fixes"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "39bbac1a63a1af0d4b678c8ff7dcb0e3f46856a45a8a3a353f6c9a0f3ed9402a",
-      "bytes": 482410,
+      "sha256": "d02b48ab7130c6b468d0e367b7baded2c0338944f54875f05a80826676cbc4d2",
+      "bytes": 494556,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92899,13 +92914,18 @@
           "date": "2026-11-28",
           "previousSha256": "9965dbe4a35452c8a14a7a62f1d5f69725ed4393e3cdd194c8260c8847628a34",
           "change": "SMOKEE fixes"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "39bbac1a63a1af0d4b678c8ff7dcb0e3f46856a45a8a3a353f6c9a0f3ed9402a",
+          "change": "Progression update merged with final audit playthrough fixes"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "0c1a38c6fbaec6d2ea5bd08ff4fcf7cbc6721da481258ddb056b9a0304021044",
-      "bytes": 467548,
+      "sha256": "8c633a56fe3564f4c752454001a02c7ddc241610cfcf05e77e9405ce4b234500",
+      "bytes": 479598,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93115,13 +93135,18 @@
           "date": "2026-11-28",
           "previousSha256": "2a9046ebf25990dd83015698f668a4dbebb817833259668f327bfc3fee057650",
           "change": "SMOKEE fixes"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "0c1a38c6fbaec6d2ea5bd08ff4fcf7cbc6721da481258ddb056b9a0304021044",
+          "change": "Progression update merged with final audit playthrough fixes"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "720c013dd276f7d607be60c1e7cd40697ebde8acada40daba715dc113d3a1e77",
-      "bytes": 660781,
+      "sha256": "08afc76eb6b062880511b52f27e12275afce24b6de619d45fab96b1e594881da",
+      "bytes": 676995,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93331,6 +93356,11 @@
           "date": "2026-11-28",
           "previousSha256": "8fe88dd032c50fd793be381f58add3bc73d81965517a227982f8b286ecae65ba",
           "change": "SMOKEE fixes"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "720c013dd276f7d607be60c1e7cd40697ebde8acada40daba715dc113d3a1e77",
+          "change": "Progression update merged with final audit playthrough fixes"
         }
       ]
     },

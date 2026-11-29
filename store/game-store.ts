@@ -88,7 +88,11 @@ import { evaluatePostTickAchievements } from "@/engine/processors/post-tick-achi
 import { checkMilestones } from "@/engine/milestone-checker"
 import { claimAchievementToast, claimMilestoneToast } from "@/lib/celebration-toasts"
 import { checkLegacyGoals, LEGACY_INIT_ID } from "@/engine/legacy-goals"
+import { startClubGoals } from "@/engine/club-goals"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
+import { awardLegacyLevelXp, managerLevelSettleDue, settleManagerLevelOnLoad } from "@/engine/manager-progression"
+import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 import { recalculateAllSynergy } from "@/engine/processors/team-synergy-recalc"
 import { createTrainingSlice } from "@/store/slices/training-slice"
 import { createTeamSettingsSlice } from "@/store/slices/team-settings-slice"
@@ -361,6 +365,8 @@ export interface GameStoreState extends AdvanceState, MomentsState {
   mapRotation?: import("@/engine/season/map-rotation").MapRotation
   sandbox?: import("@/engine/sandbox").SandboxState
   proCareer?: import("@/engine/pro-career").ProCareerState
+  /** Club goals completed (engine/club-goals.ts); saved with the career. */
+  clubGoals?: import("@/engine/club-goals").ClubGoalsState
 
   // Phase 25: Region Selection
   selectedRegions: string[]
@@ -1037,6 +1043,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
       mapRotation: undefined,
       sandbox: undefined,
       proCareer: undefined,
+      clubGoals: undefined,
 
       // Phase 25
       selectedRegions: ["EU", "NA"], // Default regions
@@ -1304,6 +1311,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
 
           // Initial Save
           newSave.firstSession = get().showTutorialOnNewGame && !draftCup ? newFirstSession() : { ...newFirstSession(), status: "dismissed" }
+          newSave.clubGoals = startClubGoals(newSave) // what the club already meets counts as done, quietly
           newSave.selectedWeeklyActivity = null
           const initialSaveResult = await saveManager.saveGame(newSave)
           if (!initialSaveResult.success) throw new Error(initialSaveResult.error || "Could not save the new career. Free disk space and retry.")
@@ -1322,6 +1330,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             mapRotation: newSave.mapRotation, // nor its season map pool (C6)
             sandbox: undefined, // nor its sandbox switch (C9)
             proCareer: undefined, // nor its pro career (C10)
+            clubGoals: newSave.clubGoals, // nor its club goals
             draftCup: newSave.draftCup ?? null, // G7: set only on a Draft Cup run
             availableEquipment: initialEquipment,
             playerTeamId: teamId, // We assume the user controls the team they selected
@@ -1613,6 +1622,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
 
           // Do not open a career whose first durable write failed.
           newSave.firstSession = get().showTutorialOnNewGame ? newFirstSession() : { ...newFirstSession(), status: "dismissed" }
+          newSave.clubGoals = startClubGoals(newSave)
           newSave.selectedWeeklyActivity = null
           const initialSaveResult = await saveManager.saveGame(newSave)
           if (!initialSaveResult.success) throw new Error(initialSaveResult.error || "Could not save the new career. Free disk space and retry.")
@@ -1632,6 +1642,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             mapRotation: undefined,
             sandbox: undefined,
             proCareer: undefined,
+            clubGoals: newSave.clubGoals,
             availableEquipment: [
               { id: "mouse_001", name: "Basic Gaming Mouse", type: "MOUSE", weeklyCost: 0, tier: 1, purchasedWeek: 0, bonus: { stat: "skill", value: 1 } },
             ],
@@ -1797,6 +1808,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             mapRotation: hydratedSave.mapRotation,
             sandbox: hydratedSave.sandbox,
             proCareer: hydratedSave.proCareer,
+            clubGoals: hydratedSave.clubGoals,
             activeMatchId: resumedLiveMatch ? resumedLiveMatch.matchId : hydratedSave.activeMatchId ?? null,
             activeMatchState: resumedLiveMatch ?? hydratedSave.activeMatchState ?? null,
             physicalMatchPreview: hydratedSave.physicalMatchPreview ?? null,
@@ -1841,6 +1853,18 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           const loadedState = get()
           set(buildEntityIndexes(loadedState.teams, loadedState.players, loadedState.contracts, loadedState.staff, loadedState.completedMatches))
           markCareerSaved(get())
+          // An older career's spare XP (slower curve) becomes its levels now, as
+          // the week tick would, so no screen shows "0 XP to level N". Counts as
+          // unsaved progress; a failure here never fails the load.
+          try {
+            if (managerLevelSettleDue(get() as unknown as GameSave)) {
+              const levelUpsBefore = levelUpEventIds(get())
+              set(s => { settleManagerLevelOnLoad(s as unknown as GameSave) })
+              toastNewLevelUps(get, levelUpsBefore)
+            }
+          } catch (settleErr) {
+            logger.error("[loadGame] manager level settle failed", settleErr)
+          }
 
           // Welcome back toast if player was away for 24+ hours
           const lastPlayed = hydratedSave.lastPlayedAt
@@ -2201,6 +2225,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             // ENGINE-03), so the save is frozen once below with a faster walk.
             const committed = processedSave as GameSave & { currentDay: number; selectedWeeklyActivity: null }
             const live = get()
+            const levelUpsBeforeTick = levelUpEventIds(live)
             // Keys the old producer read from the merged draft fall back to the
             // live value if the worker result ever omitted them.
             for (const key of ["completedMatches", "eventsLog", "financeLedger", "playerTeamId", "transferHistory", "newsFeed", "academyMatchHistory", "academyWeeklyReports", "league", "timeMode"] as const) {
@@ -2301,6 +2326,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
                   for (const hit of hits) {
                     if (!retro) {
                       adjustManagerReputation(s as unknown as GameSave, hit.reputation, hit.message)
+                      awardLegacyLevelXp(s)
                       s.eventsLog.unshift({ id: hit.id, week: s.currentWeek, type: "MILESTONE", data: { description: hit.message, importance: "HIGH" }, acknowledged: true })
                     }
                     if (!s.acknowledgedEventIds.includes(hit.id)) s.acknowledgedEventIds.push(hit.id)
@@ -2312,12 +2338,16 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
             } catch (lgErr) {
               logger.error("[advanceWeek] legacy goal check failed", lgErr)
             }
+            // Club goals (engine/club-goals.ts): record, pay and toast what the week completed (never throws).
+            syncClubGoals(get, set, { toastLevelUps: false })
             phase("09_milestones")
 
             // Route transient (one-shot UI) events to in-game toasts and
             // auto-acknowledge so they don't pile up in the inbox.
+            // Manager level-ups of the whole tick (matches, titles, club goals): one climb, one toast.
+            toastNewLevelUps(get, levelUpsBeforeTick)
             const freshState = get()
-            const toastEventTypes = ["TRAINING_COMPLETE", "SPONSOR_OFFER", "MANAGER_LEVEL_UP", "PLAYER_LEVEL_UP"]
+            const toastEventTypes = ["TRAINING_COMPLETE", "SPONSOR_OFFER", "PLAYER_LEVEL_UP"]
             const toastEvents = freshState.eventsLog.filter(
               e => e.week === freshState.currentWeek
                 && !e.acknowledged
@@ -2339,7 +2369,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
                     : data.description || data.message || "Event notification"
               get().addToast({
                 message,
-                type: etype === "TRAINING_COMPLETE" || etype === "MANAGER_LEVEL_UP" || etype === "PLAYER_LEVEL_UP" ? "level_up"
+                type: etype === "TRAINING_COMPLETE" || etype === "PLAYER_LEVEL_UP" ? "level_up"
                   : etype === "SPONSOR_OFFER" ? "achievement"
                   : data.isPromotion ? "achievement"
                   : data.isRelegation ? "warning"

@@ -15,7 +15,8 @@ import { useReviewSource } from "./season-review/SeasonReviewReplay"
  */
 export function SeasonReviewMomentView({ moment, onDismiss }: { moment: SeasonReviewMoment; onDismiss: () => void }) {
     const src = useReviewSource()
-    const view = useMemo(() => buildSeasonReviewView(src, moment.season), [src, moment.season])
+    // Progression B6: the moment opens the new season, so it ends on the "Next season" page.
+    const view = useMemo(() => buildSeasonReviewView(src, moment.season, { nextSeason: true }), [src, moment.season])
     const awardsEvent = useGameStore(s => s.eventsLog.find(e => e.id === `pro_top20_season${moment.season}` && !e.acknowledged)?.id)
     const acknowledgeEvent = useGameStore(s => s.acknowledgeEvent)
 

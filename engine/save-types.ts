@@ -98,6 +98,8 @@ export interface GameSave {
     playerTeamId: string
     managerDetails: ManagerDetails
     difficulty?: "easy" | "normal" | "hard" | "legendary"
+    /** Club goals completed so far (absent in older saves and until the first check). */
+    clubGoals?: import("./club-goals").ClubGoalsState
 
     // === ENTITIES ===
     teams: TeamSaveData[]
@@ -1165,6 +1167,13 @@ export interface CompletedMatchSaveData extends MatchSaveData {
     /** NEWPLAYER-06: home side's win chance as the prep screen showed it (same preparation), for the result's wording. */
     homeWinChance?: number
     rankingChange?: { home: number; away: number }
+    /**
+     * The manager XP this match gave the managed club, and the levels before and
+     * after that gain alone (progression update), so the result screen does not
+     * have to guess from the bar. Absent on matches from before it, on forfeits
+     * and where the match gave none.
+     */
+    managerXp?: { amount: number; fromLevel: number; toLevel: number }
     _comebackWin?: boolean
     _underdogWin?: boolean
 }
@@ -1825,4 +1834,17 @@ export interface ManagerDetails {
     tenureStartWeek?: number
     /** Times the manager was dismissed (sacked or the club folded) and found a new job. */
     dismissals?: number
+    /** Recent manager XP gains with their source, newest last (capped). Absent in older saves. */
+    xpLog?: ManagerXpEntry[]
+}
+
+/** Where a manager XP gain came from; the weekly report and the result screen name it. */
+export type ManagerXpSource =
+    | "match" | "scrim" | "title" | "promotion" | "divisionTitle"
+    | "objective" | "legacy" | "clubGoal" | "clubChapter"
+
+export interface ManagerXpEntry {
+    week: number
+    source: ManagerXpSource
+    amount: number
 }

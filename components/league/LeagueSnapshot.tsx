@@ -17,11 +17,15 @@ import {
     leagueTableRows,
     nextDrawLabel,
     previousSplitOutcome,
+    promotionTarget,
+    promotionTargetText,
     signed,
     splitOutcomeText,
     splitProgressLabel,
     tableSituation,
+    zoneRules,
 } from "./league-view"
+import { useGameStore } from "@/store/game-store"
 
 const TONE_TEXT = { positive: "text-positive", neutral: "text-ink-3", caution: "text-caution", negative: "text-negative" } as const
 
@@ -45,6 +49,7 @@ const TableLink = () => (
 
 /** Home's league card: table position, points, the zone situation and the next league opponent. */
 export function LeagueSnapshot({ league, playerTeamId, teamsById, dayById, gameStartDate, completedMatches, className }: LeagueSnapshotProps) {
+    const proActive = useGameStore(s => !!s.proCareer && s.proCareer.retiredWeek == null)
     const split = league?.current
     const ownRaw = split?.divisions.find(d => d.teamIds.includes(playerTeamId))
     const own = ownRaw ? divisionWithPendingResults(ownRaw, completedMatches) : undefined
@@ -71,6 +76,10 @@ export function LeagueSnapshot({ league, playerTeamId, teamsById, dayById, gameS
             : t("common.week", { n: weekOfSeason(next.fixture.week) }))
         : null
     const outcome = split.completed ? previousSplitOutcome(league, playerTeamId) : null
+    // A pro sees no club money (MODES-02): the zone rule only.
+    const target = split.completed || own.completed ? null
+        : proActive ? { text: zoneRules(own.level, bottom)[0], title: zoneRules(own.level, bottom).join(" · ") }
+        : promotionTargetText(promotionTarget(own, split))
 
     return (
         <Panel eyebrow={t("common.league")} title={divisionName(own.name)} actions=<TableLink /> className={className}>
@@ -102,6 +111,8 @@ export function LeagueSnapshot({ league, playerTeamId, teamsById, dayById, gameS
                 {situation && <span className={cn("font-semibold", TONE_TEXT[situation.tone])}>{situation.text}</span>}
                 {situation && " · "}<span className="whitespace-nowrap">{splitProgressLabel(split, own)}</span>
             </p>
+            {/* Progression A4/B4: the next rung and what it pays; one line, clamped at 1280 (HOME-06). */}
+            {target && <p className="mt-1 line-clamp-2 text-xs tabular-nums text-ink-3" title={target.title}>{target.text}</p>}
             <div className="mt-3 flex min-h-9 items-center gap-2.5 border-t border-line pt-3">
                 {next ? (
                     <>
