@@ -128,7 +128,7 @@ export function playAutoMatch(
         // Manager XP + win/loss + reputation extracted to
         // processors/match-manager-xp.ts (Phase M9). Analyst
         // "xp_gain" talent multiplier applied internally.
-        applyMatchManagerXP(save, match, result, playerTeamId)
+        const managerXp = applyMatchManagerXP(save, match, result, playerTeamId)
 
         // Phase 12: Analyze match
         const analysis = MatchAnalyzer.analyze(
@@ -147,6 +147,7 @@ export function playAutoMatch(
             ...match,
             result: resultForSave(result, match, playerTeamId),
             analysis,
+            ...(managerXp ? { managerXp } : {}),
         }
 
         save.completedMatches.push(completedMatch)

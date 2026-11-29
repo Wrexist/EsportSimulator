@@ -9,6 +9,7 @@ import { formatCurrency } from "@/lib/utils-extended"
 import { cn } from "@/lib/utils"
 import { t } from "@/lib/i18n"
 import { divisionName } from "@/lib/display-names"
+import { centralPaymentHint } from "@/components/league/league-view"
 import { MomentFacts, MomentFrame, MomentOverline, MomentRule, useReveal, type MomentFact } from "./MomentFrame"
 
 const money = (n: number) => formatCurrency(Math.round(n), "$", false)
@@ -38,7 +39,8 @@ function Change({ from, to, unit }: { from: number; to: number; unit?: string })
         <span className="inline-flex items-baseline gap-2">
             <span>{money(to)}</span>
             {unit && <span className="text-base font-semibold text-ink-3">{unit}</span>}
-            <span className={cn("text-base font-semibold", up ? "text-positive" : "text-negative")}>{up ? "+" : "−"}{money(Math.abs(to - from))}</span>
+            {/* Same pay (older saves, or a region deeper than the pay table): no "−$0". */}
+            {to !== from && <span className={cn("text-base font-semibold", up ? "text-positive" : "text-negative")}>{up ? "+" : "−"}{money(Math.abs(to - from))}</span>}
         </span>
     )
 }
@@ -56,7 +58,7 @@ export function TierMoveMomentView({ moment, onDismiss }: { moment: TierMoveMome
 
     const facts: MomentFact[] = []
     if (moment.scope === "division") {
-        if (moment.centralPayment) facts.push({ label: t("mo.leaguePayment"), value: <Change from={moment.centralPayment.from} to={moment.centralPayment.to} unit={t("mo.perWeek")} />, hint: t("mo.wasPerWeek", { amount: money(moment.centralPayment.from) }) })
+        if (moment.centralPayment) facts.push({ label: t("mo.leaguePayment"), value: <Change from={moment.centralPayment.from} to={moment.centralPayment.to} unit={t("mo.perWeek")} />, hint: centralPaymentHint(moment.centralPayment, moment.fromLabel) })
         if (moment.prizePool) facts.push({ label: t("mo.splitPrizePool"), value: <Change from={moment.prizePool.from} to={moment.prizePool.to} />, hint: t("mo.was", { amount: money(moment.prizePool.from) }) })
     } else {
         if (moment.worldRank) facts.push({ label: t("mo.seasonFinish"), value: `#${moment.worldRank}`, hint: t("mo.worldRanking") })

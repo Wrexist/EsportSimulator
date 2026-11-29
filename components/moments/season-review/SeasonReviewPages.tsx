@@ -460,3 +460,33 @@ export function StoryPage({ headingId }: { headingId: string }) {
         </div>
     )
 }
+
+// ---------------------------------------------------------------- 6. next season (progression B6)
+
+/** What the new season holds: one card per line, only lines that are true now (lib/season-review-view.ts buildNextSeason). */
+export function NextSeasonPage({ headingId }: { headingId: string }) {
+    const { view } = useReview()
+    const reveal = useReveal()
+    const next = view.next!
+    return (
+        <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-10">
+            <PageHead id={headingId} overline={t("sr.ns.overline", { n: next.season })} title={t("sr.ns.title")} sub={t("sr.ns.sub", { team: view.club.teamName })} />
+            {/* Five or six lines go three across so the page holds at 1280×720 without scrolling. */}
+            <motion.ul {...reveal(0.3)} className={cn("mt-7 grid w-full gap-4", next.lines.length > 4 ? "grid-cols-3" : next.lines.length > 1 ? "grid-cols-2" : "max-w-3xl grid-cols-1")}>
+                {next.lines.map(line => (
+                    <li key={line.id}>
+                        <Card className="h-full">
+                            <CardLabel>{line.label}</CardLabel>
+                            <p className={cn("mt-2 text-lg font-semibold leading-snug tabular-nums", TONE_TEXT[line.tone])}>{line.text}</p>
+                            {line.details.length > 0 && (
+                                <ul className="mt-1.5 space-y-0.5 text-sm text-ink-3">
+                                    {line.details.map((d, i) => <li key={d} className="line-clamp-2 tabular-nums" title={line.detailTitles?.[i] ?? d}>{d}</li>)}
+                                </ul>
+                            )}
+                        </Card>
+                    </li>
+                ))}
+            </motion.ul>
+        </div>
+    )
+}

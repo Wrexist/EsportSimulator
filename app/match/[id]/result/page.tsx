@@ -1,7 +1,7 @@
 "use client"
 import { stageName } from "@/lib/display-names"
 import { Trans } from "@/lib/trans"
-import { formatPercent, intlLocale, t, tn } from "@/lib/i18n"
+import { formatPercent, intlLocale, ordinalLabel, t, tn } from "@/lib/i18n"
 import { winTypeText } from "@/lib/live-match-roster"
 import { buyShortLabel } from "@/lib/live-match-decision"
 
@@ -42,6 +42,8 @@ import { EmptyState } from "@/src/components/ui/EmptyState"
 import { ProGoalVerdict, useProGoal } from "@/components/pro/ProMatchGoal"
 import { staleActiveMatch } from "@/app/match/match-centre"
 import { FIRST_WIN_MILESTONE } from "@/engine/milestone-checker"
+import { Meter } from "@/src/components/ui/Meter"
+import { resultLeagueLine, resultManagerXp } from "@/lib/match-progress"
 
 // Confetti in the v2 palette: trophy gold, white, win green.
 const CONFETTI_COLORS = ['#F2B53A', '#F2F4F7', '#3DD68C']
@@ -72,6 +74,11 @@ export default function MatchResultPage() {
     // world ranking and no money; the run score is what counts.
     const inCup = useGameStore(state => !!state.draftCup)
     const weeklyCup = useGameStore(state => !!state.draftCup?.weekly)
+    // A2: what the manager XP row and the league row read (lib/match-progress.ts).
+    const progressSource = useGameStore(useShallow(state => ({
+        managerDetails: state.managerDetails, staff: state.staff, completedMatches: state.completedMatches, currentWeek: state.currentWeek,
+        playerTeamId: state.playerTeamId, draftCup: state.draftCup, proCareer: state.proCareer, sandbox: state.sandbox, league: state.league,
+    })))
     const [activeTab, setActiveTab] = useState<"overview" | "analysis">("overview")
     const [selectedMapIndex, setSelectedMapIndex] = useState(0)
     const confettiTriggered = useRef(false)
@@ -403,6 +410,9 @@ export default function MatchResultPage() {
     const xpEarned = ownLineupIds.reduce((s, pid) => s + (result.xpGains?.[pid] || 0), 0)
     const moneyLines = financeLedger.filter(e => e.teamId === playerTeamId && e.id.includes(match.id))
     const moneyNet = moneyLines.reduce((s, e) => s + (e.type === "INCOME" ? e.amount : -e.amount), 0)
+    // A2: manager XP and the league place; each row hides where it does not belong.
+    const managerXp = resultManagerXp(progressSource, match)
+    const leagueLine = resultLeagueLine(progressSource, match)
 
     const headline = isPlayerMatch ? (playerWon ? t("endBeat.victory") : t("endBeat.defeat")) : t("live.teamWins", { team: winnerTeam?.name ?? t("live.winner") })
     const headlineTone = isPlayerMatch ? (playerWon ? "text-positive" : "text-negative") : "text-ink-1"
@@ -561,10 +571,39 @@ export default function MatchResultPage() {
                                         </div>
                                     </>
                                 )}
+                                {leagueLine && (
+                                    <div className="px-4 py-2.5" data-testid="result-league-row">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <dt className="text-ink-3">{t("result.league")}</dt>
+                                            <dd className="font-semibold tabular-nums text-ink-1">{t("result.leaguePlace", { position: ordinalLabel(leagueLine.position), size: leagueLine.size })}</dd>
+                                        </div>
+                                        {leagueLine.situation && <p className={cn("mt-1 truncate text-xs", leagueLine.situation.tone === "positive" ? "text-positive" : leagueLine.situation.tone === "negative" ? "text-negative" : "text-ink-3")} title={leagueLine.situation.text}>{leagueLine.situation.text}</p>}
+                                    </div>
+                                )}
                                 <div className="flex items-center justify-between px-4 py-2.5">
                                     <dt className="text-ink-3">{t("result.playerXp")}</dt>
                                     <dd className="font-semibold tabular-nums text-ink-1">+{xpEarned.toLocaleString(intlLocale())}</dd>
                                 </div>
+                                {managerXp && (() => {
+                                    const amount = `+${managerXp.amount.toLocaleString(intlLocale())}`
+                                    const note = managerXp.kind === "toNext" ? t("result.managerXpToLevel", { n: managerXp.xpToNext.toLocaleString(intlLocale()), level: managerXp.level + 1 })
+                                        : managerXp.kind === "reached" ? t("result.managerXpReached", { level: managerXp.level }) : null
+                                    return (
+                                        <div className="px-4 py-2.5" data-testid="result-manager-xp">
+                                            <div className="flex items-center justify-between gap-3">
+                                                <dt className="shrink-0 text-ink-3">{t("result.managerXp")}</dt>
+                                                <dd className="min-w-0 truncate text-right tabular-nums" title={note ? `${amount} · ${note}` : amount}>
+                                                    <span className="font-semibold text-ink-1">{amount}</span>
+                                                    {note && <span className={managerXp.kind === "reached" ? "font-semibold text-gold" : "text-ink-3"}> · {note}</span>}
+                                                </dd>
+                                            </div>
+                                            {/* The bar shows only where "to level" is true now (the club's latest match). */}
+                                            {managerXp.kind !== "amount" && (
+                                                <Meter value={managerXp.pct} tone="neutral" showValue={false} label={t("result.managerXpMeter", { level: managerXp.level + 1 })} className="mt-1.5" trackClassName="h-1 w-full" />
+                                            )}
+                                        </div>
+                                    )
+                                })()}
                                 {!inCup && <div className="px-4 py-2.5">
                                     <div className="flex items-center justify-between">
                                         <dt className="text-ink-3">{t("result.money")}</dt>

@@ -20,12 +20,13 @@
 
 import type { GameSave, BoardState, BoardExpectationTier, BoardObjective, BoardMove, TeamSaveData } from "./save-types"
 import { getSeasonNumber } from "./career-stats"
-import { BOARD_TUNING, LEAGUE_TUNING } from "@/lib/balance-tuning"
+import { BOARD_TUNING, LEAGUE_TUNING, PROGRESSION_TUNING } from "@/lib/balance-tuning"
+import { awardManagerXp } from "./manager-progression"
 import { EconomyEngine } from "./economy-engine"
 import { divisionOfTeam, divisionWithPendingResults, ordinal, playedInSplit, tablePosition, weekOfSeason } from "./season/regional-league"
 import { adjustManagerReputation, closeStint } from "./manager-timeline"
 import { plural } from "@/lib/plural"
-import { JOIN_REF, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
+import { JOIN_REF, NUMBER_REF, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
 
 export type { BoardExpectationTier, BoardState } from "./save-types"
 export type BoardOutcome = "EXCEEDED" | "MET" | "MISSED" | "FAILED"
@@ -696,9 +697,12 @@ export function processSeasonBoardReview(save: GameSave): BoardReviewResult {
             })
         }
     }
-
     // Dismissal at the review: on notice going in and the meter at the sack line.
     const sacked = wasOnNotice && board.confidence <= BOARD_TUNING.SACK_AT_OR_BELOW && !(save.proCareer && save.proCareer.retiredWeek == null)
+    // Manager XP for objectives met / exceeded at the season review (once: the review runs once a season).
+    // A manager dismissed at this review gets none, and the news does not offer it.
+    const reviewXp = sacked ? 0 : awardManagerXp(save, verdict === "EXCEEDED" ? PROGRESSION_TUNING.OBJECTIVE_EXCEEDED_XP : verdict === "MET" ? PROGRESSION_TUNING.OBJECTIVE_MET_XP : 0, "objective").amount
+
     if (sacked) {
         dismiss(save, board, { key: "bd.sackWhy.review", params: { c: Math.round(board.confidence) } })
     } else {
@@ -711,7 +715,7 @@ export function processSeasonBoardReview(save: GameSave): BoardReviewResult {
     board.lastReview = { week, kind: "SEASON", delta, confidence: board.confidence, summary: moves.map(m => m.cause).join(". ") }
 
     const narrative = buildReviewNarrative(team?.name ?? "the club", verdict, board.confidence, sacked, board.onNotice)
-    const contentRef: TextRef = { key: JOIN_REF, params: { a: narrative.content, b: causesRef(moves, true), sep: " " } }
+    const contentRef: TextRef = { key: JOIN_REF, params: { a: narrative.content, b: causesRef(moves, true), ...(reviewXp > 0 ? { c: { key: "bd.rev.xp", params: { xp: { key: NUMBER_REF, count: reviewXp } } } } : {}), sep: " " } }
     const title = tRefEn(narrative.title)
     const newsContent = tRefEn(contentRef)
     save.newsFeed.unshift({

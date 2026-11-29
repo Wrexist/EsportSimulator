@@ -6,6 +6,7 @@ import { X, TrendingUp, Star, Award, Zap, AlertTriangle } from "lucide-react"
 import { memo, useEffect, useCallback } from "react"
 import { liquidSpring, quickEase } from "@/lib/motion"
 import { useMomentOnScreenNow } from "@/components/moments/moment-state"
+import { useToastsHeld } from "@/components/ui/toast-hold"
 import { storedText } from "@/lib/stored-text"
 import { t } from "@/lib/i18n"
 
@@ -44,9 +45,11 @@ function getToastStyle(toast: ToastData) {
 export function ToastNotifications() {
     const toasts = useGameStore(state => state.toasts) || []
     const removeToast = useGameStore(state => state.removeToast)
-    // A full-screen moment holds the toasts (they would cover its actions);
-    // they show, with their full time, once it closes.
-    const held = useMomentOnScreenNow()
+    // A full-screen moment holds the toasts (they would cover its actions), and
+    // so does the weekly report (toasts of the week tick would expire behind
+    // it, SMOKEA-03); they show, with their full time, once it closes.
+    const momentOnScreen = useMomentOnScreenNow()
+    const held = useToastsHeld() || momentOnScreen
 
     return (
         <div aria-live="polite" role="status" className="fixed top-16 right-6 z-toast flex flex-col gap-2 pointer-events-none">

@@ -18,6 +18,13 @@ import { WeekReportKpis, WeekReportView } from "./WeekReportView"
 import { reportHeadline } from "./report-model"
 import { t, tn } from "@/lib/i18n"
 import { stopActionText, stopReasonText } from "@/lib/advance-stops"
+import { useHoldToasts } from "@/components/ui/toast-hold"
+
+/** Mounted while the report is on screen: toasts wait until it closes (SMOKEA-03). */
+function HoldToasts() {
+    useHoldToasts()
+    return null
+}
 
 export function WeekReportModal() {
     const { week, history, stop, close, open, dismissStop } = useGameStore(useShallow(s => ({
@@ -87,6 +94,7 @@ export function WeekReportModal() {
                 aria-labelledby="week-report-title"
                 className="flex max-h-[min(880px,calc(100vh-2rem))] w-[min(1040px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[10px] border border-line-strong bg-shell shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]"
             >
+                <HoldToasts />
                 <header className="flex items-start justify-between gap-4 px-6 pb-4 pt-5">
                     <div className="min-w-0">
                         <p className="premium-eyebrow">{t("wr.eyebrow", { season, week: weekInSeason })}{report.partial ? ` · ${t("wr.partial")}` : ""}</p>

@@ -92020,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "c7f004456cfffbe28afe20977910e365c8168a8dfe53eb8862e6a73b650bc337",
-      "bytes": 455835,
+      "sha256": "49540a6ed6071198db490ee156f4193d7afcac6d8e96e24aca29648f4bfdfc70",
+      "bytes": 467242,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92243,16 +92243,21 @@
           "change": "SMOKEE fixes"
         },
         {
-          "date": "2026-11-30",
+          "date": "2026-11-28",
           "previousSha256": "e8085f228abe0e713aac516eab7e064268566eda79e027e86891b4008d5cbf4c",
-          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+          "change": "Progression update merged with final audit playthrough fixes"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "75d4ede6dc5b0cda66ed642b9ec40f04a447a77a341c010f7a1e00b5b3219504",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit and progression text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "0c3bc3ca0ca35dfcf252a62b25397302b41f6c00de3e8d12d983a349091c0d45",
-      "bytes": 479386,
+      "sha256": "a12d30564686f5fd843e7ff15988086b79956a7527b59673a331ea79517dbad6",
+      "bytes": 491458,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92469,16 +92474,21 @@
           "change": "SMOKEE fixes"
         },
         {
-          "date": "2026-11-30",
+          "date": "2026-11-28",
           "previousSha256": "ae6a657a171b837a8bfe4b2cad04926812ccb8e931e37cab952cbd1152b9169c",
-          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+          "change": "Progression update merged with final audit playthrough fixes"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "2ccb8132b017a1f1094f1a7dc8b3ee67dee8b2b4d592675c22e9f1b255227b1f",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit and progression text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "01870f8fa19019c9181ca12bcd121d835616022a9c0db50694ed93368cd72f13",
-      "bytes": 489222,
+      "sha256": "4ff6508eb9167617256b9438e9215165d99ba02f19c1daf30f78b676fcd95060",
+      "bytes": 501666,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92695,16 +92705,21 @@
           "change": "SMOKEE fixes"
         },
         {
-          "date": "2026-11-30",
+          "date": "2026-11-28",
           "previousSha256": "8085714eae7066e8151ddfd8d578778104d19dbd4421e7691e13b97d5960057e",
-          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+          "change": "Progression update merged with final audit playthrough fixes"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "1a3e8ad355630a8ff9fea0e47f8f82bf177019c674545b4f876ceca29cc35825",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit and progression text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "286684d9e9ef90f8e9501a2d53d1a224632ff7bc0ac642566702892fc09d35e0",
-      "bytes": 487658,
+      "sha256": "1711f15e1f058c8d9e684a4eef9d26dc639d1a91d210c7660e75d2c5693aa002",
+      "bytes": 499804,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92916,16 +92931,21 @@
           "change": "SMOKEE fixes"
         },
         {
-          "date": "2026-11-30",
+          "date": "2026-11-28",
           "previousSha256": "39bbac1a63a1af0d4b678c8ff7dcb0e3f46856a45a8a3a353f6c9a0f3ed9402a",
-          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+          "change": "Progression update merged with final audit playthrough fixes"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "d02b48ab7130c6b468d0e367b7baded2c0338944f54875f05a80826676cbc4d2",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit and progression text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "710fdfbf10c71f9454a8aecee9d009a48564e717dbea0d78a29bbc4661746e30",
-      "bytes": 472707,
+      "sha256": "815166fd58a61c613473774b4391cea90970dc8ab782e64417f16a6de1b809bb",
+      "bytes": 484757,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93137,16 +93157,21 @@
           "change": "SMOKEE fixes"
         },
         {
-          "date": "2026-11-30",
+          "date": "2026-11-28",
           "previousSha256": "0c1a38c6fbaec6d2ea5bd08ff4fcf7cbc6721da481258ddb056b9a0304021044",
-          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+          "change": "Progression update merged with final audit playthrough fixes"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "8c633a56fe3564f4c752454001a02c7ddc241610cfcf05e77e9405ce4b234500",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit and progression text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "e29b453d2b72145dc482df898eea6e28afed1121f87a7aa33fb0d4d7f9cb8867",
-      "bytes": 667997,
+      "sha256": "b3df0d70d6895873a8c4727e1a1e6a5bb4d3a6fa62b75f2328244c30b5e33bfa",
+      "bytes": 684211,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93358,9 +93383,14 @@
           "change": "SMOKEE fixes"
         },
         {
-          "date": "2026-11-30",
+          "date": "2026-11-28",
           "previousSha256": "720c013dd276f7d607be60c1e7cd40697ebde8acada40daba715dc113d3a1e77",
-          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+          "change": "Progression update merged with final audit playthrough fixes"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "08afc76eb6b062880511b52f27e12275afce24b6de619d45fab96b1e594881da",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit and progression text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },

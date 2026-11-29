@@ -44,6 +44,11 @@
 - **Fixed bottom-right is contested real estate:** BugReportButton `bottom-6 right-6`, DevTools `bottom-6 right-20`, help button `bottom-24 right-6`. Check before adding floating UI.
 - **`GameShell` is the single mount point** for global overlays (`app/layout.tsx` wraps every page). Dynamic-import with `ssr: false`, gate with `!hideChrome` for gameplay-only chrome.
 
+- **Pacing claims need a full-season run, not a format count.** The first level curve assumed 40 official matches a season (the league format); real careers play 80 to 150 because clubs enter every event, so level 10 arrived in season 1. Measure XP with the real store over a season (low and top club) before fixing a curve. See `__tests__/manager-pacing.test.ts`.
+- **A pay table by division must cover the deepest region.** Europe has 9 divisions; an 8-level table made Division 9 to 8 pay the same. `LEAGUE_TUNING` tables now have 9 levels.
+- **Toasts fired in the week tick open behind the weekly report.** Anything that covers the screen holds toasts through `components/ui/toast-hold.ts` and releases on unmount.
+- **A new "done" list must start silent on old saves and on context changes.** Club goals already met at first load, at a new club or when a pro retires are recorded without XP or toasts (`clubGoals.rebase`).
+
 ## Testing & tooling
 
 - **jest is node-env, `__tests__/` only** — no DOM, no component tests. Anything visual goes on the manual-verification list in TASK.md, not assumed covered.

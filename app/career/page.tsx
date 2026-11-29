@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Loader2, Plus, Trash2 } from "lucide-react"
+import { Check, Loader2, Plus, Trash2 } from "lucide-react"
 import { useShallow } from "zustand/react/shallow"
 import { debug } from "@/lib/debug-logger"
 import { useGameStore } from "@/store/game-store"
@@ -14,10 +14,14 @@ import { Kpi, KpiStrip } from "@/src/components/ui/Kpi"
 import { Meter } from "@/src/components/ui/Meter"
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { CareerLegacyCard } from "@/components/career/CareerLegacyCard"
+import { AchievementsCard } from "@/components/career/AchievementsCard"
 import { LegacyGoalsPanel } from "@/components/career/LegacyGoalsPanel"
 import { ClubTimelinePanel, ReputationPanel, stintTitles } from "@/components/career/ManagerRecord"
 import { ProCareerPanel } from "@/components/pro/ProCareerPanel"
-import { ManagerProgression } from "@/engine/manager-progression"
+import { managerXpProgress } from "@/engine/manager-progression"
+import { careerLevelPanel } from "@/components/career/career-level-panel"
+import { levelLadderRows } from "@/engine/manager-unlocks"
+import { unlockLabel } from "@/lib/level-unlock-text"
 import type { GameEventSaveData, SaveSlotMetadata } from "@/engine/save-types"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
@@ -48,7 +52,7 @@ export default function CareerPage() {
     const router = useRouter()
     const {
         playerTeamId, currentWeek, eventsLog, saveId: currentSaveId,
-        listSaves, switchSave, deleteSaveInSlot, managerDetails, teams, hydrated, isLoading, proActive,
+        listSaves, switchSave, deleteSaveInSlot, managerDetails, teams, hydrated, isLoading, proActive, levelPanel,
     } = useGameStore(useShallow(state => ({
         hydrated: state._hasHydrated,
         isLoading: state.isLoading,
@@ -63,6 +67,9 @@ export default function CareerPage() {
         teams: state.teams,
         // Audit 17 MODES-15: a pro is not the manager: no manager level, reputation or legacy goals.
         proActive: !!state.proCareer && state.proCareer.retiredWeek == null,
+        // A sandbox career earns no manager XP: no XP bar or "XP to level" promise, the ladder stays.
+        // A Draft Cup or Weekly Challenge run has no level panel at all (components/career/career-level-panel.ts).
+        levelPanel: careerLevelPanel(state),
     })))
 
     const [saves, setSaves] = useState<SaveSlotMetadata[]>([])
@@ -145,11 +152,11 @@ export default function CareerPage() {
 
     if (!hydrated || isLoading || !playerTeamId) return <LoadingState message={t("car.loading")} size="lg" className="min-h-[50vh]" />
 
-    const level = managerDetails?.level || 1
-    const xp = managerDetails?.xp || 0
-    const xpNext = ManagerProgression.getXPForLevel(level + 1)
+    const xpProgress = managerXpProgress(managerDetails)
+    const level = xpProgress.level
     const team = teams.find(t => t.id === playerTeamId)
     const seasons = Math.max(1, Math.floor((currentWeek - 1) / 52) + 1)
+    const xpBlocked = levelPanel !== "full"
 
     return (
         <div className="mx-auto max-w-[1600px] space-y-5 pb-16">
@@ -159,7 +166,7 @@ export default function CareerPage() {
                 subtitle={proActive ? t("car.subtitlePro") : t("car.subtitle")}
                 aside={
                     <KpiStrip>
-                        {!proActive && <Kpi label={t("car.kpi.level")} value={level} hint={t("car.kpi.xp", { xp: xp.toLocaleString(intlLocale()), next: xpNext.toLocaleString(intlLocale()) })} />}
+                        {!proActive && <Kpi label={t("car.kpi.level")} value={level} hint={xpProgress.atCap ? t("car.levelCap") : xpBlocked ? undefined : t("car.kpi.xp", { xp: xpProgress.xp.toLocaleString(intlLocale()), next: xpProgress.xpForNext.toLocaleString(intlLocale()) })} />}
                         {!proActive && <Kpi label={t("car.kpi.reputation")} value={Math.round(managerDetails?.reputation ?? 0)} hint={t("car.kpi.of100")} />}
                         <Kpi label={t("tro.kpi.record")} value={<span>{record.wins}<span className="text-ink-3">–</span>{record.losses}</span>} hint={t(record.official ? "car.kpi.recordHintOfficial" : "car.kpi.recordHint", { rate: record.rate })} />
                         <Kpi label={t("tro.kpi.titles")} value={titles} valueClassName={titles > 0 ? "text-gold" : undefined} hint={majors > 0 ? tn("car.kpi.majors", majors) : undefined} />
@@ -170,12 +177,24 @@ export default function CareerPage() {
 
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_440px]">
                 <div className="min-w-0 space-y-4">
-                    {proActive ? <ProCareerPanel /> : <Panel title={t("car.levelN", { level })} actions={<span className="text-xs tabular-nums text-ink-3">{t("car.xpToLevel", { xp: (xpNext - xp).toLocaleString(intlLocale()), level: level + 1 })}</span>}>
-                        <Meter value={xpNext > 0 ? (xp / xpNext) * 100 : 0} label={t("car.xpNextAria")} tone="neutral" showValue={false} trackClassName="w-full h-2" />
-                        <p className="mt-2 text-xs text-ink-3">{t("car.xpNote")}</p>
+                    {proActive ? <ProCareerPanel /> : levelPanel === "none" ? null : <Panel title={t("car.levelN", { level })} actions={xpBlocked && !xpProgress.atCap ? undefined : <span className="text-xs tabular-nums text-ink-3">{xpProgress.atCap ? t("car.levelCap") : t("car.xpToLevel", { xp: xpProgress.xpToNext.toLocaleString(intlLocale()), level: level + 1 })}</span>}>
+                        {!xpBlocked && <Meter value={xpProgress.pct} label={t("car.xpNextAria")} tone="neutral" showValue={false} trackClassName="w-full h-2" />}
+                        <p className={cn("text-xs text-ink-3", !xpBlocked && "mt-2")}>{t(xpBlocked ? "car.xpSandbox" : "car.xpNote")}</p>
+                        <ol aria-label={t("car.ladderAria")} className="mt-3 space-y-1 border-t border-line pt-3">
+                            {levelLadderRows(level).map(row => {
+                                const text = t("car.ladderRow", { level: row.level, opens: row.unlocks.map(unlockLabel).join(" · ") })
+                                return (
+                                    <li key={row.level} className={cn("flex items-center gap-2 text-xs tabular-nums", row.state === "reached" ? "text-gold" : row.state === "next" ? "font-semibold text-ink-1" : "text-ink-3")}>
+                                        <span className="flex w-3.5 shrink-0 justify-center">{row.state === "reached" && <Check size={13} aria-label={t("car.ladderReached")} />}</span>
+                                        <span className="min-w-0 truncate" title={text}>{text}</span>
+                                    </li>
+                                )
+                            })}
+                        </ol>
                     </Panel>}
 
                     <ClubTimelinePanel />
+                    <AchievementsCard />
 
                     {!proActive && <LegacyGoalsPanel />}
 

@@ -56,6 +56,7 @@ import { CLAUSE_TUNING, sanitizeClauseFields, settleSellOn, type NewContractTerm
 import { releaseSettlement, SENIOR_ROSTER_MAX, SENIOR_ROSTER_MIN, squadFullMessage, strategicRefusalWeek } from "@/engine/roster-rules"
 import { newsText } from "@/lib/news-ref"
 import { proRunsNoClub, proStaffRunRefusal } from "@/store/utils/pro-guard"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { freeAgentRefusal } from "@/engine/free-agent-level"
 const MAX_ROSTER_SIZE = SENIOR_ROSTER_MAX
 const RENEWAL_RUNWAY_WEEKS = 26
@@ -434,6 +435,8 @@ export const createTransferContractSlice: SliceCreator<TransferContractActions> 
 
             result = { success: true, message: "Transfer successful" }
         })
+        // "Sign a player" (and "Field a full starting five") tick at the signing, not at the next check.
+        if (result.success && toTeamId === get().playerTeamId) syncClubGoals(get, set)
         return result
     },
 

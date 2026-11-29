@@ -24,6 +24,8 @@ import { getLocale, intlLocale, isTextRef, listJoin, t, tn, tRef } from "@/lib/i
 import { storedText } from "@/lib/stored-text"
 import { storyKindName } from "@/lib/story-names"
 import { lineText } from "@/lib/news-text"
+import { buildWeekProgress, sanitizeProgress, sanitizeProgressSnapshot, type ReportProgress } from "./week-progress"
+import type { GameSave, ManagerDetails } from "@/engine/save-types"
 
 export const WEEK_REPORT_HISTORY = 4
 /** Busy weeks keep the most important entries (club, injuries, contracts, attributes, then the biggest condition swings). */
@@ -98,6 +100,8 @@ export interface WeekReport {
     partial?: boolean
     /** Audit 17 MODES-05: a Draft Cup week: no money to manage, so the headline names none. */
     moneyless?: true
+    /** Progression update B5: what grew this week (absent in a quiet week and in reports from older builds). */
+    progress?: ReportProgress
 }
 
 export interface WeekReportsState {
@@ -153,6 +157,9 @@ export interface ReportStateSource {
     draftCup?: unknown
     /** MODES-02: an active pro career; the staff run the money, so the report talks none. */
     proCareer?: { retiredWeek?: number | null } | null
+    /** Progress block: manager XP log and club goals (absent in fixtures gives no such line). */
+    managerDetails?: Pick<ManagerDetails, "level" | "xp" | "xpLog"> | null
+    clubGoals?: GameSave["clubGoals"]
 }
 
 export interface BuildReportInput {
@@ -277,12 +284,17 @@ export function buildWeekReport(input: BuildReportInput): WeekReport {
     const beat = leadingBeat(state.storylines, teamId, week, state.currentWeek, previous?.story?.text)
     const story = beat ? { kind: beat.arc.kind, label: STORY_KIND_LABEL[beat.arc.kind], text: beat.text, ...(beat.ref ? { ref: beat.ref } : {}) } : undefined
 
+    // 8. Progress: what grew between the week's start and now (B5).
+    const progress = buildWeekProgress({ start, end, state })
+    for (const step of progress?.ovr ?? []) if (!names[step.id]) names[step.id] = state.players.find(x => x.id === step.id)?.nickname || step.id
+
     const report: WeekReport = {
         v: 1, week, teamId, headline: "", changes, matches, warnings, kpis, names,
         ...(unanswered.length ? { unanswered } : {}),
         ...(story ? { story } : {}),
         ...(tracker?.partial || !trackerValid ? { partial: true } : {}),
         ...(state.draftCup || (state.proCareer && state.proCareer.retiredWeek == null) ? { moneyless: true as const } : {}),
+        ...(progress ? { progress } : {}),
     }
     report.headline = weekHeadline(report)
     return report
@@ -367,10 +379,15 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     const injuries = report.changes.filter(e => e.kind === "injury" && e.delta > 0 && !e.label.startsWith("Recovered"))
     for (const inj of injuries.slice(0, 1)) clauses.push(tn("wr.h.injured", inj.delta, { name: report.names[inj.subjectId] ?? t("wr.aPlayer") }))
 
-    // Biggest single attribute gain with its cause. HOME-09: only a gain of a
-    // whole point is headline news; the weekly +0.2 from the regimen is not.
+    // B5: a starter whose OVR stepped up a whole number is the growth news;
+    // otherwise the biggest single attribute gain with its cause. HOME-09:
+    // only a gain of a whole point is headline news; the weekly +0.2 from
+    // the regimen is not.
+    const ovrUp = report.progress?.ovr?.find(s => s.starter && s.to > s.from)
     const growth = report.changes.filter(e => e.kind === "attribute" && e.delta >= HEADLINE_MIN_GROWTH).sort((a, b) => b.delta - a.delta)[0]
-    if (growth && clauses.length < 3) {
+    if (ovrUp && clauses.length < 3) {
+        clauses.push(t("wr.h.ovrUp", { name: report.names[ovrUp.id] ?? t("wr.aPlayer"), ovr: ovrUp.to }))
+    } else if (growth && clauses.length < 3) {
         const cause = isTextRef(growth.cause.ref) ? tRef(growth.cause.ref) : storedText(growth.cause.label.split(" · ")[0])
         // SMOKE-B-19: only the first letter reads lower case mid-sentence ("drill: VOD review"), never the whole cause.
         clauses.push(t("wr.h.growth", { name: report.names[growth.subjectId] ?? t("wr.aPlayer"), attr: storedText(growth.label), n: fmtDelta(growth.delta), cause: en ? cause.charAt(0).toLowerCase() + cause.slice(1) : cause }))
@@ -384,6 +401,8 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     const bigLoss = net < 0 && Math.abs(net) >= Math.max(HEADLINE_MIN_LOSS, HEADLINE_LOSS_SHARE * Math.abs(report.kpis.budget[1]))
     // SMOKE-B-21: a word joiner keeps the sign on the amount's line ("−" and "$" are both break opportunities).
     if (!report.moneyless && clauses.length < 3 && Math.abs(net) >= 1 && (bigLoss || oneOff)) clauses.push(t("wr.h.finances", { amount: formatMoney(net, true).replace(/^([+−])/, "$1\u2060") }))
+    // SMOKEB-07: a week whose Progress block shows something (XP, a level, a club goal) is not quiet.
+    if (clauses.length === 0 && !report.story && Object.keys(report.progress ?? {}).length > 0) return t("wr.kpi.trainingWeek")
 
     const join = listJoin
     const lowerFirst = (x: string) => x.charAt(0).toLowerCase() + x.slice(1)
@@ -440,20 +459,29 @@ function validSnapshot(s: unknown): s is ClubSnapshot {
     return isObj(s) && typeof s.teamId === "string" && typeof s.week === "number" && Array.isArray(s.players) && Array.isArray(s.ledger) && isObj(s.contracts)
 }
 
+/** The baseline with its B5 Progress values checked (a baseline from an older build has none). */
+function sanitizeBaseline(s: ClubSnapshot): ClubSnapshot {
+    const { progress: raw, ...rest } = s
+    const progress = sanitizeProgressSnapshot(raw)
+    return { ...rest, ...(progress ? { progress } : {}) }
+}
+
 /** Shape-check a loaded value; anything malformed is dropped rather than trusted. */
 export function sanitizeWeekReports(raw: unknown): WeekReportsState | null {
     if (!isObj(raw)) return null
     const tracker = isObj(raw.tracker) && typeof raw.tracker.week === "number" && typeof raw.tracker.teamId === "string" && validSnapshot(raw.tracker.baseline)
-        ? { ...(raw.tracker as unknown as WeekTracker), changes: Array.isArray(raw.tracker.changes) ? raw.tracker.changes.filter(validEntry).slice(0, TRACKER_MAX_ENTRIES) : [] }
+        ? { ...(raw.tracker as unknown as WeekTracker), baseline: sanitizeBaseline(raw.tracker.baseline), changes: Array.isArray(raw.tracker.changes) ? raw.tracker.changes.filter(validEntry).slice(0, TRACKER_MAX_ENTRIES) : [] }
         : null
     const history = Array.isArray(raw.history)
         ? raw.history.filter((r): r is WeekReport => isObj(r) && r.v === 1 && typeof r.week === "number" && typeof r.teamId === "string" && Array.isArray(r.changes) && isObj(r.kpis))
             .map(r => {
                 const unanswered = Array.isArray(r.unanswered) ? r.unanswered.filter(u => isObj(u) && typeof u.label === "string" && typeof u.outcome === "string") : []
-                const { unanswered: _raw, story: _story, ...rest } = r
+                const { unanswered: _raw, story: _story, progress: _progress, ...rest } = r
                 void _raw
                 const story = isObj(_story) && typeof _story.text === "string" && typeof _story.label === "string" && typeof _story.kind === "string" ? _story : undefined
-                return { ...rest, changes: r.changes.filter(validEntry).slice(0, WEEK_REPORT_MAX_ENTRIES), matches: Array.isArray(r.matches) ? r.matches : [], warnings: Array.isArray(r.warnings) ? r.warnings : [], names: isObj(r.names) ? r.names : {}, ...(unanswered.length ? { unanswered } : {}), ...(story ? { story } : {}) }
+                // B5: a report from an older build has no Progress block; a malformed one is dropped.
+                const progress = sanitizeProgress(_progress)
+                return { ...rest, changes: r.changes.filter(validEntry).slice(0, WEEK_REPORT_MAX_ENTRIES), matches: Array.isArray(r.matches) ? r.matches : [], warnings: Array.isArray(r.warnings) ? r.warnings : [], names: isObj(r.names) ? r.names : {}, ...(unanswered.length ? { unanswered } : {}), ...(story ? { story } : {}), ...(progress ? { progress } : {}) }
             })
             .slice(0, WEEK_REPORT_HISTORY)
         : []

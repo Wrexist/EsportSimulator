@@ -387,6 +387,10 @@ export function retirePro(save: GameSave): boolean {
     }
     save.contracts = save.contracts.filter(c => c.playerId !== player.id)
     save.proCareer.retiredWeek = save.currentWeek
+    // Club goals stay off during the pro career (the staff ran the club). The
+    // first check after retirement is silent, like a job change
+    // (engine/club-management.ts): what the staff achieved pays nothing.
+    if (save.clubGoals) save.clubGoals = { ...save.clubGoals, rebase: true }
     // Audit 17 MODES-22: the manager's tenure starts now: his own chores (the
     // staff's delegation was the pro career's), a new board with its grace
     // period instead of the confidence the staff ran down, and the board brief.

@@ -140,6 +140,25 @@ describe("processSeasonBoardReview", () => {
         expect(res.newsTitle).toContain("Sacked")
     })
 
+    test("SMOKED-07: a manager dismissed at the review gets no manager XP and is not told of any", () => {
+        // On notice at 0: a met season (+10) still ends at the sack line.
+        const save = makeSave({ currentWeek: 104 }, { confidence: 0, seasonExpectation: "COMPETE", expectationSetSeason: 2, lastReviewedSeason: 1, onNotice: true })
+        save.teams[0].worldRanking = 12
+        const res = processSeasonBoardReview(save)
+        expect(res.outcome).toBe("MET")
+        expect(res.sacked).toBe(true)
+        expect(save.managerDetails.xp).toBe(0)
+        expect(save.managerDetails.xpLog ?? []).toEqual([])
+        expect(res.newsContent).not.toMatch(/manager XP/)
+        // The same season without the dismissal pays it.
+        const kept = makeSave({ currentWeek: 104 }, { confidence: 30, seasonExpectation: "COMPETE", expectationSetSeason: 2, lastReviewedSeason: 1, onNotice: true })
+        kept.teams[0].worldRanking = 12
+        const ok = processSeasonBoardReview(kept)
+        expect(ok.sacked).toBeFalsy()
+        expect(kept.managerDetails.xpLog?.map(e => e.source)).toEqual(["objective"])
+        expect(ok.newsContent).toMatch(/manager XP\.$/)
+    })
+
     test("over-delivering credits a capped board-backing bonus + ledger entry", () => {
         const save = makeSave({ currentWeek: 52 }, { confidence: 50, seasonExpectation: "COMPETE", expectationSetSeason: 1, lastReviewedSeason: 0 })
         save.teams[0].worldRanking = 5 // beats COMPETE target by >3 → EXCEEDED

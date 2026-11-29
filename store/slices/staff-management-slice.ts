@@ -45,6 +45,7 @@ import { formatCurrency } from "@/lib/utils-extended"
 import { liveText, type TextRef, tRefEn } from "@/lib/i18n"
 import { staffRefreshCost, staffSeverance } from "@/engine/staff-economy"
 import { proRunsNoClub, proStaffRunRefusal } from "@/store/utils/pro-guard"
+import { syncClubGoals } from "@/store/utils/club-goals-sync"
 const MAX_STAFF_PER_TEAM = 5
 const MAX_PER_ROLE = 1
 const DEFAULT_CONTRACT_WEEKS = 52
@@ -239,6 +240,7 @@ export const createStaffManagementSlice: SliceCreator<StaffManagementActions> = 
 
             result = { success: true, message: liveText({ key: "lv.hired", params: { name: staffMember.name } }) }
         })
+        if (result.success) syncClubGoals(get, set) // "Hire a coach" ticks now
         return result
     },
 

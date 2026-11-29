@@ -12,6 +12,8 @@
  */
 
 import type { TextRef } from "./i18n"
+import type { BoardObjective } from "@/engine/save-types"
+import { playerOvr, snapshotProgress, type ProgressSnapshot, type ProgressSource } from "./week-progress"
 
 export type ChangeKind =
     | "attribute" | "form" | "morale" | "fatigue" | "energy"
@@ -72,6 +74,8 @@ export interface PlayerSnapshot {
     fatigue: number
     energy: number
     injury: { name: string; weeks: number } | null
+    /** Whole-number OVR as the squad screen shows it (progress block). Absent in snapshots from older builds. */
+    ovr?: number
 }
 
 export interface LedgerRowSnapshot { id: string; signed: number; category: string; description: string; week?: number }
@@ -90,6 +94,8 @@ export interface ClubSnapshot {
     contracts: Record<string, number>
     /** Managed club ledger rows from the previous week on (enough to spot new rows). */
     ledger: LedgerRowSnapshot[]
+    /** What the report's Progress block compares (lib/week-progress.ts). Absent in snapshots from older builds. */
+    progress?: ProgressSnapshot
 }
 
 /** The slice of a save (or the store) a snapshot reads. */
@@ -99,13 +105,30 @@ export interface ClubSource {
     players: Array<{ id: string; nickname?: string; morale?: number; form?: number; fatigue?: number; energy?: number; injury?: { name?: string; weeksRemaining?: number } | null }>
     contracts: Array<{ playerId: string; teamId: string; endWeek: number }>
     financeLedger: Array<{ id: string; teamId: string; week: number; type: string; amount: number; category: string; description: string }>
-    boardState?: { teamId?: string; confidence?: number } | null
+    boardState?: { teamId?: string; confidence?: number; objectives?: BoardObjective[] } | null
+    /** Read for the Progress block only; a source without them gives no such line. */
+    playerTeamId?: string | null
+    managerDetails?: ProgressSource["managerDetails"]
+    league?: ProgressSource["league"]
+    completedMatches?: unknown[]
+    clubGoals?: ProgressSource["clubGoals"]
+}
+
+export interface SnapshotOptions {
+    /**
+     * Also take the Progress block's values (OVR per player, manager XP,
+     * board objectives, league place). On by default, because the week's
+     * baseline and its final snapshot need them; the step-by-step diffs
+     * inside the tick turn it off.
+     */
+    progress?: boolean
 }
 
 const num = (v: unknown, fallback = 0): number => (typeof v === "number" && Number.isFinite(v) ? v : fallback)
 const round = (v: number, places: number): number => { const f = 10 ** places; return Math.round(v * f) / f }
 
-export function snapshotClub(source: ClubSource, teamId: string, playerIndex?: Map<string, ClubSource["players"][number]>): ClubSnapshot | null {
+export function snapshotClub(source: ClubSource, teamId: string, playerIndex?: Map<string, ClubSource["players"][number]>, options: SnapshotOptions = {}): ClubSnapshot | null {
+    const withProgress = options.progress !== false
     const team = source.teams.find(t => t.id === teamId)
     if (!team) return null
     const byId = playerIndex ?? null
@@ -123,6 +146,7 @@ export function snapshotClub(source: ClubSource, teamId: string, playerIndex?: M
             fatigue: num(p.fatigue),
             energy: num(p.energy, 100),
             injury: p.injury ? { name: String(p.injury.name || "Injury"), weeks: num(p.injury.weeksRemaining) } : null,
+            ...(withProgress ? { ovr: playerOvr(p) } : {}),
         })
     }
     const roster = new Set(team.rosterIds)
@@ -135,6 +159,7 @@ export function snapshotClub(source: ClubSource, teamId: string, playerIndex?: M
     }
     const board = source.boardState && (!source.boardState.teamId || source.boardState.teamId === teamId)
         ? num(source.boardState.confidence, NaN) : NaN
+    const progress = withProgress ? snapshotProgress(source as unknown as ProgressSource, teamId) : undefined
     return {
         teamId,
         week: source.currentWeek,
@@ -147,6 +172,7 @@ export function snapshotClub(source: ClubSource, teamId: string, playerIndex?: M
         players,
         contracts,
         ledger,
+        ...(progress ? { progress } : {}),
     }
 }
 
@@ -316,10 +342,15 @@ export class WeekChangeRecorder {
         this.last = this.teamId ? snapshotClub(source, this.teamId) : null
     }
 
+    /** Step-by-step diffs need no Progress values (the baseline and the final snapshot carry them). */
+    private snap(source: ClubSource): ClubSnapshot | null {
+        return snapshotClub(source, this.teamId, undefined, { progress: false })
+    }
+
     /** Snapshot now, record what moved since the previous mark, and continue from here. */
     mark(source: ClubSource, cause: CauseResolver): ClubSnapshot | null {
         if (!this.teamId) return null
-        const now = snapshotClub(source, this.teamId)
+        const now = this.snap(source)
         if (this.last && now) this.entries.push(...diffClubs(this.last, now, cause))
         this.last = now
         return now
@@ -332,7 +363,7 @@ export class WeekChangeRecorder {
      */
     markItemized(source: ClubSource, itemized: ChangeEntry[], cause: CauseResolver): ClubSnapshot | null {
         if (!this.teamId) return null
-        const now = snapshotClub(source, this.teamId)
+        const now = this.snap(source)
         if (this.last && now) {
             const sums = new Map<string, number>()
             for (const e of itemized) sums.set(`${e.kind}|${e.label}`, (sums.get(`${e.kind}|${e.label}`) ?? 0) + e.delta)

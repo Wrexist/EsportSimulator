@@ -36,12 +36,13 @@ import type {
     LeagueState,
     TeamSaveData,
 } from "../save-types"
-import { LEAGUE_TUNING, leagueCentralPayment } from "@/lib/balance-tuning"
+import { LEAGUE_TUNING, PROGRESSION_TUNING, leagueCentralPayment } from "@/lib/balance-tuning"
 import { queueMoment } from "../moments"
 import { SeededRNG } from "../rng"
 import { recordTitle } from "../official-stats"
 import { divisionRef, eventText, newsText } from "@/lib/news-ref"
-import { ORDINAL_REF, type TextRef } from "@/lib/i18n"
+import { JOIN_REF, NUMBER_REF, ORDINAL_REF, type TextRef } from "@/lib/i18n"
+import { awardManagerXp } from "../manager-progression"
 import { formatCurrency } from "@/lib/utils-extended"
 
 export const LEAGUE_ID_PREFIX = "league_"
@@ -528,11 +529,15 @@ function completeDivision(save: GameSave, split: LeagueSplit, div: LeagueDivisio
     })()
     const eventId = `league_final_${div.id}_${playerTeamId}`
     if (!(eventIdSet?.has(eventId) ?? save.eventsLog.some(e => e.id === eventId))) {
+        // Manager XP for the title and the promotion, once (with this message).
+        const xp = awardManagerXp(save, pos === 0 ? PROGRESSION_TUNING.DIVISION_TITLE_XP : 0, "divisionTitle").amount
+            + awardManagerXp(save, div.promoted?.includes(playerTeamId) ? PROGRESSION_TUNING.PROMOTION_XP : 0, "promotion").amount
+        const finalRef: TextRef = { key: "ev.final.m", params: { split: split.split, w: me.wins, l: me.losses, points: me.points, pos: { key: ORDINAL_REF, count: pos + 1 }, n: table.length, prize, fate } }
         save.eventsLog.unshift({
             id: eventId, type: "TOURNAMENT", week: save.currentWeek, acknowledged: false,
             data: {
                 ...eventText(pos === 0 ? { key: "ev.final.champions", params: { division: divisionRef(div.name) } } : { key: "ev.final.t", params: { division: divisionRef(div.name), pos: { key: ORDINAL_REF, count: pos + 1 } } },
-                    { key: "ev.final.m", params: { split: split.split, w: me.wins, l: me.losses, points: me.points, pos: { key: ORDINAL_REF, count: pos + 1 }, n: table.length, prize, fate } }),
+                    xp > 0 ? { key: JOIN_REF, params: { a: finalRef, b: { key: "ev.final.xp", params: { xp: { key: NUMBER_REF, count: xp } } }, sep: " " } } : finalRef),
                 severity: pos === 0 || (fate && fate.key === "nw.league.up") ? "success" : fate ? "warning" : "info",
                 teamId: playerTeamId,
                 tournamentId: div.id,
