@@ -7587,5 +7587,7 @@
  "history.showingLatest": "Mostrando as {{shown}} partidas mais recentes de {{total}} registradas.",
  "prep.cupNoPrep": "A preparação paga não faz parte desta partida. O que conta são os cinco que você escolheu no draft.",
  "tr.block.moraleWeek": "O treino de moral desta semana já foi feito: um por jogador a cada semana",
- "terms.levelRefusal": "{{name}} quer jogar em um nível mais alto: tem nível de Divisão {{level}} e recusa clubes mais de duas divisões abaixo disso. Você joga na Divisão {{club}}."
+ "terms.levelRefusal": "{{name}} quer jogar em um nível mais alto: tem nível de Divisão {{level}} e recusa clubes mais de duas divisões abaixo disso. Você joga na Divisão {{club}}.",
+ "wch.nextWeek": "Próxima semana: {{rule}}",
+ "wch.pastWeeks": "Seus recordes nas semanas anteriores"
 }

@@ -7340,5 +7340,7 @@
  "history.showingLatest": "Angezeigt werden die letzten {{shown}} von {{total}} erfassten Spielen.",
  "prep.cupNoPrep": "Bezahlte Vorbereitung ist nicht Teil dieses Laufs. Es geht um die fünf, die du gedraftet hast.",
  "tr.block.moraleWeek": "Der Moral-Drill dieser Woche ist schon gelaufen: einer pro Spieler und Woche",
- "terms.levelRefusal": "{{name}} will auf höherem Niveau spielen: Er ist gut genug für Division {{level}} und lehnt Vereine ab, die mehr als zwei Divisionen darunter spielen. Ihr spielt in Division {{club}}."
+ "terms.levelRefusal": "{{name}} will auf höherem Niveau spielen: Er ist gut genug für Division {{level}} und lehnt Vereine ab, die mehr als zwei Divisionen darunter spielen. Ihr spielt in Division {{club}}.",
+ "wch.nextWeek": "Nächste Woche: {{rule}}",
+ "wch.pastWeeks": "Deine Bestwerte der letzten Wochen"
 }
