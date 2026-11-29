@@ -34,4 +34,5 @@ export const DEADLINES = {
     "dl.c.bidLapse": "lets the bid lapse",
     "dl.c.dropRequest": "drops the request",
     "dl.c.invite_clash": "plays both events",
+    "dl.c.bye_week": "keeps the normal training week",
 } as const

@@ -123,6 +123,7 @@ export const INBOX = {
     "ib.fx.fatigue": "{{n}} fatigue",
     "ib.fx.fatigueSquad": "{{n}} fatigue (squad)",
     "ib.fx.form": "{{n}} form",
+    "ib.fx.formSquad": "{{n}} form (squad)",
     "ib.fx.transferListed": "Transfer-listed at market value",
     "ib.fx.promise": "Promise “{{promise}}” for {{weeks}} wks",
     "ib.fx.moraleWho": "{{n}} morale ({{name}})",

@@ -13,7 +13,7 @@
 import type { BoardState, ContractSaveData, FinanceLedgerEntry, GameEventSaveData, PlayerSaveData, PromiseKind, TeamSaveData } from "./save-types"
 import { evaluatePlayer } from "./player-evaluation"
 import { canBeMentored, canMentor, ensurePersonality, recordPromise } from "./personality"
-import { BOARD_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
+import { BOARD_TUNING, FIRST_HOURS_BEATS, STORY_TUNING } from "@/lib/balance-tuning"
 
 export interface ChoiceEffects {
     morale?: number
@@ -22,6 +22,8 @@ export interface ChoiceEffects {
     reputation?: number
     fatigue?: number
     chemistry?: number
+    /** First-hours beats: form of the event's player, or the whole managed roster; clamps to ±FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP per answer. */
+    form?: number
     /** Phase 5.2: put the event's player on the transfer list at his market value. */
     transferList?: boolean
     /** Phase 5.2: record a promise to the event's player (engine/personality.ts). */
@@ -135,7 +137,7 @@ export function applyChoiceEffects(
     effects: ChoiceEffects | undefined,
     ledger: { id: () => string; description: string },
 ): boolean {
-    const { morale, money, loyalty, reputation, fatigue, chemistry, transferList, promise, board, fans, renew, players, bench, persuade, mentor, rest, playThrough } = (effects ?? {}) as ChoiceEffects
+    const { morale, money, loyalty, reputation, fatigue, chemistry, form, transferList, promise, board, fans, renew, players, bench, persuade, mentor, rest, playThrough } = (effects ?? {}) as ChoiceEffects
     const data = (event.data ?? {}) as { playerId?: unknown; teamId?: unknown }
     const playerId = data.playerId != null ? String(data.playerId) : null
     const teamId = (typeof data.teamId === "string" && data.teamId) || target.playerTeamId
@@ -183,7 +185,8 @@ export function applyChoiceEffects(
         if (!mentee || mentee.id === subject.id || !canMentor(subject) || !canBeMentored(mentee)) return false
     }
 
-    if (morale || loyalty || fatigue) {
+    const formStep = finite(form) ? clamp(form, -FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP, FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP) : 0
+    if (morale || loyalty || fatigue || formStep) {
         const rosterIds = playerId
             ? [playerId]
             : managed?.rosterIds ?? []
@@ -193,6 +196,7 @@ export function applyChoiceEffects(
             if (morale) player.morale = clamp(player.morale + morale, 0, 100)
             if (fatigue) player.fatigue = clamp(player.fatigue + clamp(fatigue, -10, 10), 0, 100)
             if (loyalty) player.loyalty = clamp(player.loyalty + loyalty, 0, 100)
+            if (formStep) player.form = clamp((player.form ?? 50) + formStep, 0, 100)
         }
     }
 
