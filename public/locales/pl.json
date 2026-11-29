@@ -7844,5 +7844,7 @@
  "dressing.talksReady.other": "Można porozmawiać: {{count}}",
  "dressing.talksLowest": "Najniższe morale: {{name}} ({{morale}})",
  "fin.seasonEnd": "Koniec sezonu (prognoza)",
- "fin.targetLine": "Cel zarządu {{amount}}"
+ "fin.targetLine": "Cel zarządu {{amount}}",
+ "wel.start.m": "Przejmujesz {{club}}. Zawodnicy w składzie: {{players}}, ocena drużyny: {{rating}}.{{first}}\n\nCELE ZARZĄDU\n• {{objectives}}\n\n{{guide}}\n\nPowodzenia, {{manager}}!",
+ "wel.start.guide": "Karta „Pierwsze kroki” na stronie Start przeprowadzi cię przez pierwszy tydzień."
 }

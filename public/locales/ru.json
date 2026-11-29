@@ -7844,5 +7844,7 @@
  "dressing.talksReady.other": "Можно поговорить: {{count}}",
  "dressing.talksLowest": "Самая низкая мораль: {{name}} ({{morale}})",
  "fin.seasonEnd": "Конец сезона (прогноз)",
- "fin.targetLine": "Цель руководства {{amount}}"
+ "fin.targetLine": "Цель руководства {{amount}}",
+ "wel.start.m": "Ты возглавляешь {{club}}. Игроков в составе: {{players}}, рейтинг команды: {{rating}}.{{first}}\n\nЦЕЛИ РУКОВОДСТВА\n• {{objectives}}\n\n{{guide}}\n\nУдачи, {{manager}}!",
+ "wel.start.guide": "Карточка «Первые шаги» на главной проведёт тебя через первую неделю."
 }

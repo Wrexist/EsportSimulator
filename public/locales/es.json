@@ -7596,5 +7596,7 @@
  "dressing.talksReady.other": "{{count}} jugadores listos para una charla",
  "dressing.talksLowest": "Moral más baja: {{name}} ({{morale}})",
  "fin.seasonEnd": "Fin de temporada (previsión)",
- "fin.targetLine": "Objetivo de la directiva {{amount}}"
+ "fin.targetLine": "Objetivo de la directiva {{amount}}",
+ "wel.start.m": "Tomas el mando de {{club}} con {{players}} en la plantilla y una valoración de equipo de {{rating}}.{{first}}\n\nOBJETIVOS DE LA DIRECTIVA\n• {{objectives}}\n\n{{guide}}\n\n¡Mucha suerte, {{manager}}!",
+ "wel.start.guide": "La tarjeta «Primeros pasos» de Inicio te guía durante tu primera semana."
 }

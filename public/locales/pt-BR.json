@@ -7596,5 +7596,7 @@
  "dressing.talksReady.other": "{{count}} jogadores liberados para conversar",
  "dressing.talksLowest": "Moral mais baixa: {{name}} ({{morale}})",
  "fin.seasonEnd": "Fim da temporada (projeção)",
- "fin.targetLine": "Meta da diretoria {{amount}}"
+ "fin.targetLine": "Meta da diretoria {{amount}}",
+ "wel.start.m": "Você assume o {{club}} com {{players}} no elenco e avaliação de time {{rating}}.{{first}}\n\nOBJETIVOS DA DIRETORIA\n• {{objectives}}\n\n{{guide}}\n\nBoa sorte, {{manager}}!",
+ "wel.start.guide": "O cartão \"Primeiros passos\" no Início te guia pela primeira semana."
 }

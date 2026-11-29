@@ -493,4 +493,6 @@ export const NEWS = {
     "nw.head.cUpset2": "Against the odds, {{winner}} take down {{loser}} {{score}} in {{event}}.",
     "nw.head.cWon1": "{{winner}} get past {{loser}} {{score}} in {{event}}.",
     "nw.head.cWon2": "{{winner}} see off {{loser}} {{score}} in {{event}}. Job done.",
+    "wel.start.m": "You take over {{club}} with {{players}} in the squad and a team rating of {{rating}}.{{first}}\n\nTHE BOARD'S OBJECTIVES\n• {{objectives}}\n\n{{guide}}\n\nGood luck, {{manager}}!",
+    "wel.start.guide": "The First session card on Home walks you through your first week.",
 } as const
