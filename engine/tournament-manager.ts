@@ -1368,6 +1368,14 @@ export class TournamentManager {
             currentRoundTeams /= 2
         }
 
+        // COMP-05: a one-week knockout plays each round on its own days, so
+        // the final is on the Sunday of its week (weekend-first days left one
+        // round a weekend, three weekends for an 8-club event). Marked on the
+        // event, so a bracket drawn by an older build keeps its old days.
+        if (startWeekOverride === undefined && tournament.format === "bracket" && duration === 1 && totalRounds >= 2) {
+            tournament.knockoutDays = true
+        }
+
         // Add all matches to save
         matches.forEach(m => this.addBracketMatch(tournament, m))
         matches.forEach(m => {

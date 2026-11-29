@@ -269,6 +269,41 @@ describe("a headless season of the qualification path", () => {
         }
     })
 
+    test("one-week knockouts are played inside their week, rounds in order (COMP-05)", () => {
+        let checked = 0, late = 0
+        for (const d of FULL_TOURNAMENT_CALENDAR.filter(x => x.format === "bracket" && x.duration === 1 && x.startWeek <= 52)) {
+            const t = s1(d.id)
+            expect([d.id, t.knockoutDays]).toEqual([d.id, true])
+            const played = save.completedMatches.filter(m => m.tournamentId === t.id)
+            const rows = (t.playoffBracket ?? []).filter(m => m.isCompleted && m.homeTeamId !== "BYE" && m.awayTeamId !== "BYE")
+            // Every round in the event's week. When its clubs have no day left
+            // (two leagues and a second event in one week), a round is played
+            // early the next week and the rest follow it: never later.
+            const lateRows = rows.filter(r => r.week !== t.startWeek)
+            if (lateRows.length) late++
+            for (const m of lateRows) expect([d.id, m.id, m.week]).toEqual([d.id, m.id, t.startWeek + 1])
+            // The match list keeps about a season: early events are checked by their bracket only.
+            if (played.length === 0) continue
+            checked++
+            // The final is on the Sunday; a round is played after the round before it, a club never twice a day.
+            const final = played.find(m => m.stage === "Grand Final")
+            if (final?.week === t.startWeek) expect([d.id, final.day]).toEqual([d.id, 6])
+            const dayOf = new Map(played.map(m => [m.id, m.week * 7 + (m.day ?? 6)]))
+            for (const m of rows) for (const src of m.sourceMatchIds ?? []) {
+                if (dayOf.has(src) && dayOf.has(m.id)) expect([d.id, m.id, dayOf.get(m.id)! > dayOf.get(src)!]).toEqual([d.id, m.id, true])
+            }
+            const days = new Set<string>()
+            for (const m of played) for (const club of [m.homeTeamId, m.awayTeamId]) {
+                const key = `${club}|${m.week}|${m.day}`
+                expect([d.id, key, days.has(key)]).toEqual([d.id, key, false])
+                days.add(key)
+            }
+        }
+        expect(checked).toBeGreaterThan(3)
+        // Before COMP-05 every event took three weekends; now a late round is the exception.
+        expect(late).toBeLessThanOrEqual(3)
+    })
+
     test("a won qualifier is no title; trophies are kept per season", () => {
         const trophies = save.teams.flatMap(t => t.trophies ?? [])
         expect(trophies.filter(t => t.tier === "QUALIFIER")).toEqual([])
