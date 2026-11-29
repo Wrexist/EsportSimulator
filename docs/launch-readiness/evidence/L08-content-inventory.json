@@ -92020,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
-      "bytes": 449635,
+      "sha256": "c84921485cf2907f5a4f15719d956d8e54571e49ddf349e0d6bc67d974d663b2",
+      "bytes": 450458,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92231,13 +92231,18 @@
           "date": "2026-11-28",
           "previousSha256": "844a82294125728abbb50432faeb58f6293c0f4849287b1e7958b2f54664bb4d",
           "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
+          "change": "Round 3 fixes 2026-11-29"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
-      "bytes": 473159,
+      "sha256": "79f8635db85bb2d1b518246811bb97901209ee16dfb69e78cd81dae8f8c84c9b",
+      "bytes": 474096,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92442,13 +92447,18 @@
           "date": "2026-11-28",
           "previousSha256": "3ac8857d541907ee4bd8ddcf693eb3765fe040f391b6b8e82e69522575aa2e7e",
           "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
+          "change": "Round 3 fixes 2026-11-29"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
-      "bytes": 482783,
+      "sha256": "766be7ef9204f0dcd5219b6d71fb830ad1fda3fa66bb93fa736c7d817629d82d",
+      "bytes": 483759,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92653,13 +92663,18 @@
           "date": "2026-11-28",
           "previousSha256": "921f4a29d358994483c12fbf4f0caceaf96608cf8ea9dcc2a75c57c698b08d1d",
           "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
+          "change": "Round 3 fixes 2026-11-29"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
-      "bytes": 481451,
+      "sha256": "9965dbe4a35452c8a14a7a62f1d5f69725ed4393e3cdd194c8260c8847628a34",
+      "bytes": 482380,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92859,13 +92874,18 @@
           "date": "2026-11-28",
           "previousSha256": "bdcf5376146622c0252ca01d655b28669e84d47da7bd679ec9fd94ebe143bb3d",
           "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
+          "change": "Round 3 fixes 2026-11-29"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
-      "bytes": 466606,
+      "sha256": "2a9046ebf25990dd83015698f668a4dbebb817833259668f327bfc3fee057650",
+      "bytes": 467511,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93065,13 +93085,18 @@
           "date": "2026-11-28",
           "previousSha256": "3265d6474e58eebead1167ba49d77b44c0aa6cff71e2ed8e7731ebfc944753ce",
           "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
+          "change": "Round 3 fixes 2026-11-29"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
-      "bytes": 659507,
+      "sha256": "8fe88dd032c50fd793be381f58add3bc73d81965517a227982f8b286ecae65ba",
+      "bytes": 660722,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93271,6 +93296,11 @@
           "date": "2026-11-28",
           "previousSha256": "c0a436680da50c8fedda9bc882a948c2f6570c2ecc27a73a6e32af2f83a535a4",
           "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
+          "change": "Round 3 fixes 2026-11-29"
         }
       ]
     },
