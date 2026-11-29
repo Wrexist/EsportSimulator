@@ -7,7 +7,8 @@ import { simulationEngineV2 } from "@/engine"
 import { autoVetoMaps } from "@/lib/auto-veto"
 import { MapId } from "@/types"
 import type { Player } from "@/types"
-import { AIManager } from "@/engine/ai-manager"
+import { AIManager, appointEmptySpecialists } from "@/engine/ai-manager"
+import { reconcileTeamRoles } from "@/engine/role-reconciler"
 import type { GameSave, PlayerSaveData, TeamSaveData, CompletedMatchSaveData, TournamentSaveData, BracketMatchSaveData } from "@/engine/save-types"
 import { eventMatchesTrimmed } from "@/engine/tournament-stats"
 import { updateStandings } from "@/engine/processors/standings-processor"
@@ -130,6 +131,30 @@ describe("SMOKED-02: computer clubs retrain only into a missing role, never thei
         team.activeRoleTraining = [{ playerId: "r1", targetRole: "igl", weeksCompleted: 2, totalWeeks: 8, weeklyCost: 5000, startWeek: 8 }] as never
         train(team, save)
         expect(team.activeRoleTraining).toHaveLength(1)
+    })
+
+    test("a club left with nobody for IGL or AWPer names its best spare fit, locked", () => {
+        const roster = [player("e1", "ENTRY_FRAGGER"), player("e2", "ENTRY_FRAGGER", { awp: 72, reaction: 70 }), player("sup", "SUPPORT"), player("r1", "RIFLER", { leader: 66, tactic: 70 }), player("r2", "RIFLER")]
+        const { team } = world(roster)
+        appointEmptySpecialists(team, roster)
+        expect(roster.map(p => [p.id, p.role, !!p.roleLocked])).toEqual([["e1", "ENTRY_FRAGGER", false], ["e2", "AWPER", true], ["sup", "SUPPORT", false], ["r1", "IGL", true], ["r2", "RIFLER", false]])
+        // The role reconciler keeps them next week although neither meets the profile.
+        reconcileTeamRoles(roster)
+        expect(roster.filter(p => p.role === "IGL" || p.role === "AWPER").map(p => p.id)).toEqual(["e2", "r1"])
+    })
+
+    test("nobody is named when the role is held or in training, or no one can move", () => {
+        const held = [player("awp", "AWPER"), player("igl", "IGL"), player("e", "ENTRY_FRAGGER"), player("s", "SUPPORT"), player("r", "RIFLER")]
+        appointEmptySpecialists(world(held).team, held)
+        expect(held.some(p => p.roleLocked)).toBe(false)
+        const training = [player("awp", "AWPER"), player("e", "ENTRY_FRAGGER"), player("s", "SUPPORT"), player("r1", "RIFLER"), player("r2", "RIFLER")]
+        const t = world(training).team
+        t.activeRoleTraining = [{ playerId: "r1", targetRole: "igl", weeksCompleted: 1, totalWeeks: 8, weeklyCost: 5000, startWeek: 9 }] as never
+        appointEmptySpecialists(t, training)
+        expect(training.some(p => p.roleLocked)).toBe(false)
+        const four = [player("e", "ENTRY_FRAGGER"), player("s", "SUPPORT"), player("r1", "RIFLER"), player("r2", "RIFLER")]
+        appointEmptySpecialists(world(four).team, four)
+        expect(four.some(p => p.roleLocked)).toBe(false)
     })
 })
 

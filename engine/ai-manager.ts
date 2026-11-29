@@ -56,6 +56,29 @@ const AI_TRAINING_FIT: Record<AITrainingRole, (p: PlayerSaveData) => number> = {
 }
 
 /**
+ * SMOKED-02: a computer club with nobody for IGL or AWPer, and nobody
+ * training for it, names its best fit from a role it holds twice (or a role
+ * outside the five), as a finished retraining would (locked, so the role
+ * reconciler keeps it). Without this, a club whose IGL left kept playing
+ * without one for good when nobody in the squad met the IGL profile.
+ */
+export function appointEmptySpecialists(team: TeamSaveData, players: PlayerSaveData[]): void {
+    const squad = players.filter(p => !p.isRetired && !p.id.startsWith("pro_"))
+    if (squad.length < 5) return
+    const fielded = new Set(Object.values(AI_TRAINING_ROLE))
+    for (const role of ["igl", "awper"] as const) {
+        const id = AI_TRAINING_ROLE[role]
+        if (squad.some(p => p.role === id) || (team.activeRoleTraining ?? []).some(t => t.targetRole === role)) continue
+        const fit = AI_TRAINING_FIT[role]
+        const pick = squad.filter(p => !fielded.has(p.role) || squad.filter(q => q.role === p.role).length > 1)
+            .sort((a, b) => fit(b) - fit(a) || a.id.localeCompare(b.id))[0]
+        if (!pick) continue
+        pick.role = id
+        pick.roleLocked = true
+    }
+}
+
+/**
  * AI Manager
  * Phase 7: The Intelligent Opponent
  * 
@@ -129,6 +152,7 @@ export class AIManager {
             const rosterIds = new Set(team.rosterIds)
             const teamPlayers = save.players.filter(p => rosterIds.has(p.id))
             reconcileTeamRoles(teamPlayers)
+            appointEmptySpecialists(team, teamPlayers)
             // G5: field the best role-balanced five (roles are fresh from the reconciler).
             setAILineup(team, playersById, save.currentWeek)
         })
