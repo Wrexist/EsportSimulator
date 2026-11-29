@@ -31,6 +31,8 @@ import type { TextParam, TextRef } from "@/lib/i18n"
 /** The reason pool. "player" needs a player on the rival's roster to name. */
 export const RIVAL_REASONS = ["city", "player", "final", "spat", "sponsor", "promotion"] as const
 export type RivalReason = (typeof RIVAL_REASONS)[number]
+/** The reasons that fit a club founded the day the career starts (no past seasons, no former players). */
+export const NEW_CLUB_REASONS: readonly RivalReason[] = ["city", "spat"]
 
 export const CAREER_RIVAL_EVENT_PREFIX = "career_rival_"
 
@@ -70,7 +72,8 @@ export function pickCareerRival(save: Pick<GameSave, "teams" | "players" | "leag
     const rival = candidates[0]
     if (!rival) return null
     const roster = rival.rosterIds.map(id => save.players.find(p => p.id === id)).filter(p => !!p)
-    const pool = RIVAL_REASONS.filter(r => r !== "player" || roster.length > 0)
+    // A club founded today (Create your own team) has no history: only the reasons that need none.
+    const pool = team.customTeam ? NEW_CLUB_REASONS : RIVAL_REASONS.filter(r => r !== "player" || roster.length > 0)
     const h = deriveSeed(save.saveId, "career-rival", rival.id)
     const reason = pool[h % pool.length]
     const info: CareerRivalInfo = { reason, since: save.currentWeek }

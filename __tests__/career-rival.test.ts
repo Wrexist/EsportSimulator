@@ -13,7 +13,7 @@ import { CURRENT_SAVE_VERSION } from "@/engine/save-types"
 import { FIRST_HOURS_RIVAL as FH, STORY_TUNING as S } from "@/lib/balance-tuning"
 import {
     CAREER_RIVAL_EVENT_PREFIX, careerRivalInfoBetween, careerRivalOf, careerRivalReasonRef, clearCareerRival, isCareerRival, isCareerRivalMatch,
-    pickCareerRival, rivalReasonRef, seedCareerRival,
+    NEW_CLUB_REASONS, pickCareerRival, rivalReasonRef, seedCareerRival,
 } from "@/engine/content/career-rival"
 import { isDerby, updateRivalries } from "@/engine/history-tracker"
 import { biggestRival } from "@/engine/storylines/arcs/rivalry"
@@ -124,6 +124,16 @@ describe("career rival: the pick", () => {
             return
         }
         throw new Error("no save id picked the player reason")
+    })
+
+    test("a club founded today (Create your own team) gets only a reason that needs no history (MODES-03)", () => {
+        const reasons = new Set<string>()
+        for (let i = 0; i < 40; i++) {
+            const save = world(`s${i}`)
+            T_(save, "us").customTeam = true
+            reasons.add(pickCareerRival(save, "us")!.info.reason)
+        }
+        expect([...reasons].sort()).toEqual([...NEW_CLUB_REASONS].sort())
     })
 })
 
