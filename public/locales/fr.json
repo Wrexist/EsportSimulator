@@ -7598,5 +7598,6 @@
  "fin.seasonEnd": "Fin de saison (prévision)",
  "fin.targetLine": "Objectif de la direction {{amount}}",
  "wel.start.m": "Tu prends les commandes de {{club}} avec {{players}} dans l'effectif et une note d'équipe de {{rating}}.{{first}}\n\nOBJECTIFS DE LA DIRECTION\n• {{objectives}}\n\n{{guide}}\n\nBonne chance, {{manager}} !",
- "wel.start.guide": "La carte « Premiers pas » de l'Accueil te guide pendant ta première semaine."
+ "wel.start.guide": "La carte « Premiers pas » de l'Accueil te guide pendant ta première semaine.",
+ "car.subtitlePro": "Ton bilan dans cette carrière et tes emplacements de sauvegarde."
 }

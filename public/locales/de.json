@@ -7350,5 +7350,6 @@
  "fin.seasonEnd": "Saisonende (Prognose)",
  "fin.targetLine": "Ziel des Vorstands {{amount}}",
  "wel.start.m": "Du übernimmst {{club}} mit {{players}} im Kader und einer Teamstärke von {{rating}}.{{first}}\n\nZIELE DES VORSTANDS\n• {{objectives}}\n\n{{guide}}\n\nViel Erfolg, {{manager}}!",
- "wel.start.guide": "Die Karte „Erste Schritte“ auf der Startseite führt dich durch deine erste Woche."
+ "wel.start.guide": "Die Karte „Erste Schritte“ auf der Startseite führt dich durch deine erste Woche.",
+ "car.subtitlePro": "Deine Bilanz in dieser Karriere und deine Speicherplätze."
 }

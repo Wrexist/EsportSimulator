@@ -7598,5 +7598,6 @@
  "fin.seasonEnd": "Fin de temporada (previsión)",
  "fin.targetLine": "Objetivo de la directiva {{amount}}",
  "wel.start.m": "Tomas el mando de {{club}} con {{players}} en la plantilla y una valoración de equipo de {{rating}}.{{first}}\n\nOBJETIVOS DE LA DIRECTIVA\n• {{objectives}}\n\n{{guide}}\n\n¡Mucha suerte, {{manager}}!",
- "wel.start.guide": "La tarjeta «Primeros pasos» de Inicio te guía durante tu primera semana."
+ "wel.start.guide": "La tarjeta «Primeros pasos» de Inicio te guía durante tu primera semana.",
+ "car.subtitlePro": "Tu historial en esta carrera y tus ranuras de guardado."
 }

@@ -599,4 +599,5 @@ export const LEGACY: Record<string, string> = {
     "wk.fx.tbd": "To be decided",
     "wk.fx.play": "Play match",
     "wk.fx.prep": "Match prep",
+    "car.subtitlePro": "Your record in this career and your save slots.",
 }

@@ -140,3 +140,27 @@ describe("MATCHDAY-12 (end beat): a reload after the deciding round was shown la
         expect(hook).toMatch(/silentPlaybackRef\.current = true\s+try \{\s+liveClock\.seek\(end\)\s+advanceTo\(end\)/)
     })
 })
+
+describe("SMOKEC-07 remainder: a pro career is not a manager's appointment", () => {
+    test("starting a pro career drops the manager's welcome mail", () => {
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        const { useGameStore } = require("@/store/game-store") as typeof import("@/store/game-store")
+        const save = createLaunchFixture("first-week", 3921)
+        save.eventsLog = [
+            { id: `evt_welcome_1_${save.saveId}`, type: "CAREER_UPDATE", week: 1, acknowledged: false, data: { title: "Welcome", message: "Congratulations on your appointment as manager!" } },
+            { id: "league_draw_x", type: "TOURNAMENT", week: 1, acknowledged: false, data: { title: "League draw" } },
+        ] as never
+        useGameStore.setState({ ...structuredClone(save), saveGame: async () => {} } as never)
+        expect(useGameStore.getState().startProCareer({ nickname: "kid", role: "RIFLER" } as never)).toBe(true)
+        const ids = useGameStore.getState().eventsLog.map(e => e.id)
+        expect(ids.some(id => id.startsWith("evt_welcome_"))).toBe(false)
+        expect(ids).toContain("league_draw_x")
+        expect(ids.some(id => id.startsWith("pro_start_"))).toBe(true)
+    })
+
+    test("/career: a pro's subtitle and log leave out the manager's legacy and appointment", () => {
+        const page = src("app/career/page.tsx")
+        expect(page).toContain('subtitle={proActive ? t("car.subtitlePro") : t("car.subtitle")}')
+        expect(page).toContain('if (proActive && e.id.startsWith("evt_welcome_")) continue')
+    })
+})
