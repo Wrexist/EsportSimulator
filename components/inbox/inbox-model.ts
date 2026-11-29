@@ -570,8 +570,8 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
         const brand = sponsor.brandEffect ?? {}
         const growth = num(brand.followerGrowthPerWeek), rep = num(brand.reputationPerWeek), mor = num(brand.moralePerWeek)
         if (growth) chips.push({ label: t("ib.fx.fansPerWeek", { n: `${growth > 0 ? "+" : "-"}${Math.abs(growth).toLocaleString(intlLocale())}` }), tone: growth > 0 ? "positive" : "negative" })
-        if (rep && rep < 0) chips.push({ label: t("ib.fx.reputationPerWeek", { n: rep }), tone: "negative" })
-        if (mor && mor < 0) chips.push({ label: t("ib.fx.moralePerWeek", { n: mor }), tone: "negative" })
+        if (rep) chips.push({ label: t("ib.fx.reputationPerWeek", { n: signed(rep) }), tone: rep > 0 ? "positive" : "negative" })
+        if (mor) chips.push({ label: t("ib.fx.moralePerWeek", { n: signed(mor) }), tone: mor > 0 ? "positive" : "negative" })
     }
     const start = fx.start as { name?: unknown } | undefined
     if (start) chips.push({ label: t("ib.fx.startsFor", { name: typeof start.name === "string" ? start.name : t("ib.aTeammate") }), tone: "positive" })
