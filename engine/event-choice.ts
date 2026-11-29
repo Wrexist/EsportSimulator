@@ -10,10 +10,11 @@
  * Engine safe: no store, no React.
  */
 
-import type { BoardState, ContractSaveData, FinanceLedgerEntry, GameEventSaveData, PlayerSaveData, PromiseKind, TeamSaveData } from "./save-types"
+import type { BoardState, ContractSaveData, FinanceLedgerEntry, GameEventSaveData, PlayerSaveData, PromiseKind, SponsorSaveData, TeamSaveData } from "./save-types"
 import { evaluatePlayer } from "./player-evaluation"
 import { canBeMentored, canMentor, ensurePersonality, recordPromise } from "./personality"
 import { BOARD_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
+import { signSponsorOffer, sponsorSignBlock } from "./content/sponsor-meeting"
 
 export interface ChoiceEffects {
     morale?: number
@@ -63,6 +64,19 @@ export interface ChoiceEffects {
      * moderate injury with `escalateChance` (engine/workload.ts).
      */
     playThrough?: { escalateChance: number; form?: number }
+    /**
+     * First month: sign this sponsor offer for the managed club (the week's
+     * real offer, copied when the meeting was set up). Same rules as the
+     * Sponsors page (engine/content/sponsor-meeting.ts); refused when blocked.
+     */
+    sponsor?: SponsorSaveData
+    /** Label only: what the sponsor pays the club a week at its reputation (the Sponsors page figure). */
+    sponsorWeekly?: number
+    /**
+     * First month: the event player (outside the starting five) starts in
+     * place of this starter; refused unless both are still where they were.
+     */
+    start?: { outId: string; name?: string }
 }
 
 /** The slice of a save (or the store draft) a choice can touch. */
@@ -76,6 +90,8 @@ export interface ChoiceTarget {
     contracts?: ContractSaveData[]
     /** Phase 5.3: board-confidence answers. */
     boardState?: BoardState
+    /** First month: the week's sponsor offers (a signed one leaves the pool). */
+    sponsorOffers?: SponsorSaveData[]
 }
 
 /** Same bound the store applies to fees (MAX_TRANSFER_FEE). */
@@ -135,7 +151,7 @@ export function applyChoiceEffects(
     effects: ChoiceEffects | undefined,
     ledger: { id: () => string; description: string },
 ): boolean {
-    const { morale, money, loyalty, reputation, fatigue, chemistry, transferList, promise, board, fans, renew, players, bench, persuade, mentor, rest, playThrough } = (effects ?? {}) as ChoiceEffects
+    const { morale, money, loyalty, reputation, fatigue, chemistry, transferList, promise, board, fans, renew, players, bench, persuade, mentor, rest, playThrough, sponsor, start } = (effects ?? {}) as ChoiceEffects
     const data = (event.data ?? {}) as { playerId?: unknown; teamId?: unknown }
     const playerId = data.playerId != null ? String(data.playerId) : null
     const teamId = (typeof data.teamId === "string" && data.teamId) || target.playerTeamId
@@ -145,7 +161,7 @@ export function applyChoiceEffects(
     // Listing a player, a promise, a renewal, benching, persuading or a
     // mentorship needs him in the managed squad.
     let subject: PlayerSaveData | undefined
-    if (transferList || promise || renew || bench || persuade || mentor || rest || playThrough) {
+    if (transferList || promise || renew || bench || persuade || mentor || rest || playThrough || start) {
         subject = playerId && managed?.rosterIds.includes(playerId) ? playerOf(playerId) : undefined
         if (!subject) return false
     }
@@ -177,6 +193,11 @@ export function applyChoiceEffects(
         if (!substitute) return false
     }
     if (playThrough && subject && (subject.injury?.severity !== "MINOR" || !finite(playThrough.escalateChance))) return false
+    if (start && subject && managed) {
+        const inAt = managed.rosterIds.indexOf(subject.id), outAt = managed.rosterIds.indexOf(String(start.outId))
+        if (inAt < 5 || outAt < 0 || outAt >= 5 || subject.injury) return false
+    }
+    if (sponsor && (!managed || sponsorSignBlock(managed, sponsor, target.currentWeek))) return false
     let mentee: PlayerSaveData | undefined
     if (mentor && subject && managed) {
         mentee = managed.rosterIds.includes(mentor.menteeId) ? playerOf(mentor.menteeId) : undefined
@@ -242,6 +263,12 @@ export function applyChoiceEffects(
         renewal.contract.salaryPerWeek = renew.salary
         renewal.contract.endWeek += renew.weeks
     }
+    if (start && subject && managed) {
+        const i = managed.rosterIds.indexOf(subject.id), j = managed.rosterIds.indexOf(String(start.outId))
+        managed.rosterIds[i] = String(start.outId)
+        managed.rosterIds[j] = subject.id
+    }
+    if (sponsor && managed) signSponsorOffer(managed, sponsor, target.currentWeek, target.sponsorOffers)
     if (substitute && subject && managed) {
         const i = managed.rosterIds.indexOf(subject.id), j = managed.rosterIds.indexOf(substitute)
         managed.rosterIds[i] = substitute
