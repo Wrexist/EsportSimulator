@@ -51,8 +51,11 @@ export function WeekPlan() {
         scheduledMatches: st.scheduledMatches,
         completedMatches: st.completedMatches,
         setPlayerTrainingFocus: st.setPlayerTrainingFocus,
+        // SMOKEE-07: a Draft Cup or Weekly Challenge run has no club money to show.
+        cupRun: !!st.draftCup,
         // Audit 17 MODES-12: in a pro career the staff plan and pay for the club's week.
         proActive: !!st.proCareer && st.proCareer.retiredWeek == null,
+        proPlayerId: st.proCareer && st.proCareer.retiredWeek == null ? st.proCareer.playerId : null,
     })))
     const team = useCurrentTeam()
     const daily = s.timeMode === "HYBRID_DAILY"
@@ -124,7 +127,8 @@ export function WeekPlan() {
                     <KpiStrip>
                         <Kpi label={t("wk.kpi.matches")} value={preview.fixturesToPlay.length} />
                         <Kpi label={t("wk.restDays")} value={`${preview.restDays.length} / 7`} />
-                        <Kpi label={t("wk.kpi.cash")} value={<span className={cashAtUpdate < 0 ? "text-negative" : undefined}>{formatSignedCurrency(cashAtUpdate, "$", true)}</span>} hint={t("wk.kpi.cashHint")} />
+                        {/* Audit 28 MODES-15: no club cash for a pro (the staff run the money). */}
+                        {!s.proActive && !s.cupRun && <Kpi label={t("wk.kpi.cash")} value={<span className={cashAtUpdate < 0 ? "text-negative" : undefined}>{formatSignedCurrency(cashAtUpdate, "$", true)}</span>} hint={t("wk.kpi.cashHint")} />}
                     </KpiStrip>
                 }
             />
@@ -145,7 +149,7 @@ export function WeekPlan() {
                         <WeekBookings week={s.currentWeek} bookings={bookings} effects={preview.effects} dayLabel={dayLabel} onBook={s.proActive ? undefined : openBooking} />
                     </div>
                     {roster.length > 0 ? (
-                        <WeekTrainingPlan roster={roster} projections={projections} retrainingTarget={retrainingTarget} onSetFocus={s.setPlayerTrainingFocus} />
+                        <WeekTrainingPlan roster={roster} projections={projections} retrainingTarget={retrainingTarget} onSetFocus={s.setPlayerTrainingFocus} onlyEditable={s.proPlayerId} />
                     ) : (
                         <div className="flex items-center justify-between gap-3 rounded-lg border border-line bg-panel px-4 py-3">
                             <p className="text-sm text-ink-3">{t("wk.noPlayers")}</p>
@@ -154,7 +158,7 @@ export function WeekPlan() {
                     )}
                 </div>
                 <aside className="min-w-0 space-y-4">
-                    <WeekForecast preview={preview} settlementNet={settlementNet} restDayLabels={preview.restDays.map(dayLabel)} />
+                    <WeekForecast preview={preview} settlementNet={settlementNet} restDayLabels={preview.restDays.map(dayLabel)} showCash={!s.proActive && !s.cupRun} />
                     <LastWeekPanel />
                 </aside>
             </div>

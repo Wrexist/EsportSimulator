@@ -96,7 +96,8 @@ export function SettingsModal({ isOpen, onClose, initialTab }: SettingsModalProp
                             </Tabs>
                         </div>
 
-                        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
+                        {/* START-80: keyed on the tab, so each tab opens at its top. */}
+                        <div key={activeTab} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
                             {activeTab === "display" && <><LanguageSettings /><div className="border-t border-line"><DisplaySettings /></div><div className="border-t border-line"><AccessibilitySettings /></div></>}
                             {activeTab === "audio" && <AudioSettings />}
                             {activeTab === "game" && <GameplaySettings />}

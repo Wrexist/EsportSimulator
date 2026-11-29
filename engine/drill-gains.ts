@@ -39,6 +39,19 @@ export function drillStatKey(stat: string): string {
     return (DRILL_STAT_MAPPING[key] as string | undefined) ?? key
 }
 
+/** A drill that raises morale (Mental Reset, Team Dinner, Recovery Protocol). */
+export function isMoraleDrill(drill: { rewards: ReadonlyArray<{ stat: string }> }): boolean {
+    return drill.rewards.some(r => drillStatKey(r.stat) === "morale")
+}
+
+/**
+ * Owner decision B6 (SQUAD-67): a club runs one morale drill a week, so each
+ * player gets at most one. True when this week's has already run.
+ */
+export function moraleDrillUsed(team: { moraleDrillWeek?: number }, week: number): boolean {
+    return team.moraleDrillWeek === week
+}
+
 export interface DrillContext {
     team: TeamSaveData
     /** All staff; filtered to the club's active contracts here. */

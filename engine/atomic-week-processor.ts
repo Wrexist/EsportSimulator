@@ -1,5 +1,5 @@
 import { DATE_REF, STORED_REF, isTextRef, tRefEn, type TextRef } from "@/lib/i18n"
-import { choiceText, eventText } from "@/lib/news-ref"
+import { choiceText, cupRunRef, eventText } from "@/lib/news-ref"
 import { generateCareerDecision } from "./career-decisions"
 import { applyMapRotation, rotateSeasonMapPool } from "./season/map-rotation"
 import { isProActive, processProWeek, handClubDecisionsToStaff } from "./pro-career"
@@ -71,11 +71,10 @@ import { honoursFor, recordTierMove } from "./official-stats"
 import { closeSeason } from "./season-honours"
 import { queueMoment, seasonReviewMoment } from "./moments"
 import { closeStint } from "./manager-timeline"
-import { buildQualificationGraph, isQualificationForTournament } from "./circuit-engine"
+import { buildQualificationGraph, getSeasonFromTournamentId, isQualificationForTournament } from "./circuit-engine"
 import { buildEventField } from "./tournament/event-field"
-import { hasRankedInvites, inviteClash, inviteLeadWeeks, withdrawFromQualifiers, type ClubEvent } from "./tournament/qualification-path"
-import { eventDisplayName, instanceName, seasonStartWeek } from "@/lib/tournament-instances"
-import { getDynamicTournamentName } from "@/lib/utils-extended"
+import { RANKING_PLACE, earnsRankingPlace, hasRankedInvites, hasRankingPlaces, inviteClash, inviteLeadWeeks, withdrawFromQualifiers, type ClubEvent } from "./tournament/qualification-path"
+import { eventDisplayName, instanceName } from "@/lib/tournament-instances"
 import { ManagerProgression } from "./manager-progression"
 import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } from "./career-stats"
 import { processWeeklyBoard } from "./board-expectations"
@@ -156,16 +155,11 @@ export function matchDayPhrase(
 const AWP_DEBUG = process.env.NODE_ENV === "development"
 const debugLog = (...args: any[]) => {
     if (!AWP_DEBUG) return
-    // Logger.debug only emits when VERBOSE_LOGGING=true; for ambient
-    // development logging fall through to console.log so existing
-    // workflows aren't broken, but explicitly tag the namespace.
-    if (typeof window !== "undefined" && process.env.VERBOSE_LOGGING === "true") {
-        // eslint-disable-next-line no-console
-        console.log("[AWP]", ...args)
-    } else {
-        // eslint-disable-next-line no-console
-        console.log("[AWP]", ...args)
-    }
+    // Logger.debug only emits when VERBOSE_LOGGING=true; ambient development
+    // logging stays on console.log so existing workflows aren't broken, tagged
+    // with the namespace. (Both branches of the old VERBOSE_LOGGING check did this.)
+    // eslint-disable-next-line no-console, no-restricted-syntax
+    console.log("[AWP]", ...args)
 }
 
 // ===== CONSTANTS =====
@@ -424,7 +418,7 @@ export class AtomicWeekProcessor {
                             data: {
                                 ...eventText({ key: "evn.matchDay.t" }, {
                                     key: opponent.worldRanking ? "evn.matchDay.m" : "evn.matchDay.mNoRank",
-                                    params: { opp: opponent.name, rank: opponent.worldRanking ?? "", when, event: tournament.name, stage: { key: STORED_REF, params: { text: match.stage || "Tournament Match" } } },
+                                    params: { opp: opponent.name, rank: opponent.worldRanking ?? "", when, event: cupRunRef(tournament) ?? tournament.name, stage: { key: STORED_REF, params: { text: match.stage || "Tournament Match" } } },
                                 }),
                                 severity: "info",
                                 tournamentId: tournament.id,
@@ -1040,6 +1034,46 @@ export class AtomicWeekProcessor {
             return weeksUntil > 0 && weeksUntil <= inviteLeadWeeks(t)
         })
 
+        // The managed club's inbox invite, once per event instance.
+        const notifyInvite = (def: (typeof FULL_TOURNAMENT_CALENDAR)[number], inviteSeason: number, instanceId: string) => {
+            const inviteEventId = `invite_notif_${def.id}_s${inviteSeason}`
+            const alreadyNotified = eventIdSet?.has(inviteEventId) ?? save.eventsLog.some(e => e.id === inviteEventId)
+
+            if (!alreadyNotified) {
+                // The instance's name with its year, as the event page calls it (COMP-07).
+                const eventName = instanceName(def, inviteSeason, save.gameStartDate)
+                const weeks = { key: "sl.weeks", count: def.startWeek - weekOfSeason > 0 ? def.startWeek - weekOfSeason : (52 - weekOfSeason) + def.startWeek }
+                // Owner decision 3: an invite in the same weeks as a heavier
+                // or lighter event of the club asks which to play. Computer
+                // clubs pass up the lighter one by themselves.
+                const clash = inviteClash(save, playerTeamId, instanceId)
+                const nameOf = (e: ClubEvent) => instanceName(e.def, getSeasonFromTournamentId(e.id) ?? Math.floor((e.from - 1) / 52) + 1, save.gameStartDate)
+                const other = clash ? (clash.light.id === instanceId ? clash.heavy : clash.light) : null
+                save.eventsLog.push({
+                    id: inviteEventId,
+                    type: "TOURNAMENT",
+                    week: save.currentWeek,
+                    acknowledged: false,
+                    data: {
+                        ...eventText({ key: "evn.invite.t" }, clash && other
+                            ? { key: "evn.invite.clashM", params: { event: eventName, weeks, other: nameOf(other), light: nameOf(clash.light) } }
+                            : { key: "evn.invite.m", params: { event: eventName, weeks } }),
+                        severity: clash ? "warning" : "success",
+                        tournamentId: def.id,
+                        tier: def.tier,
+                        ...(clash ? { skipInstanceId: clash.light.id } : {}),
+                    },
+                    ...(clash ? {
+                        choices: [
+                            { id: "both", ...choiceText({ key: "evn.invite.both" }), effects: {} },
+                            { id: "skip", ...choiceText({ key: "evn.invite.skip", params: { event: nameOf(clash.light) } }), effects: { follows: { key: "evn.invite.skipFollows" } } },
+                        ],
+                    } : {}),
+                })
+                eventIdSet?.add(inviteEventId)
+            }
+        }
+
         futureTournaments.forEach(def => {
             const rankedTeams = [...save.teams].sort((a, b) => (a.worldRanking || 999) - (b.worldRanking || 999))
             const inviteSeason = def.startWeek > weekOfSeason ? season : season + 1
@@ -1062,44 +1096,26 @@ export class AtomicWeekProcessor {
             withdrawFromQualifiers(save, def, inviteSeason, newlyInvited)
 
             // Notify player if they were just invited
-            if (newlyInvited.includes(playerTeamId)) {
-                const inviteEventId = `invite_notif_${def.id}_s${inviteSeason}`
-                const alreadyNotified = eventIdSet?.has(inviteEventId) ?? save.eventsLog.some(e => e.id === inviteEventId)
-
-                if (!alreadyNotified) {
-                    const eventName = getDynamicTournamentName(def.name, seasonStartWeek(def, inviteSeason), save.gameStartDate, def.duration)
-                    const weeks = { key: "sl.weeks", count: def.startWeek - weekOfSeason > 0 ? def.startWeek - weekOfSeason : (52 - weekOfSeason) + def.startWeek }
-                    // Owner decision 3: an invite in the same weeks as a heavier
-                    // or lighter event of the club asks which to play. Computer
-                    // clubs pass up the lighter one by themselves.
-                    const clash = inviteClash(save, playerTeamId, instanceId)
-                    const nameOf = (e: ClubEvent) => getDynamicTournamentName(e.def.name, e.from, save.gameStartDate, e.def.duration)
-                    const other = clash ? (clash.light.id === instanceId ? clash.heavy : clash.light) : null
-                    save.eventsLog.push({
-                        id: inviteEventId,
-                        type: "TOURNAMENT",
-                        week: save.currentWeek,
-                        acknowledged: false,
-                        data: {
-                            ...eventText({ key: "evn.invite.t" }, clash && other
-                                ? { key: "evn.invite.clashM", params: { event: eventName, weeks, other: nameOf(other), light: nameOf(clash.light) } }
-                                : { key: "evn.invite.m", params: { event: eventName, weeks } }),
-                            severity: clash ? "warning" : "success",
-                            tournamentId: def.id,
-                            tier: def.tier,
-                            ...(clash ? { skipInstanceId: clash.light.id } : {}),
-                        },
-                        ...(clash ? {
-                            choices: [
-                                { id: "both", ...choiceText({ key: "evn.invite.both" }), effects: {} },
-                                { id: "skip", ...choiceText({ key: "evn.invite.skip", params: { event: nameOf(clash.light) } }), effects: { follows: { key: "evn.invite.skipFollows" } } },
-                            ],
-                        } : {}),
-                    })
-                    eventIdSet?.add(inviteEventId)
-                }
-            }
+            if (newlyInvited.includes(playerTeamId)) notifyInvite(def, inviteSeason, instanceId)
         })
+
+        // The managed club's ranking place in an event no qualifier feeds
+        // (the Showdowns, CCX Online Finals): computer clubs get theirs when
+        // the field is filled, the managed club an invite it can turn down,
+        // in the same weeks as the ranked invites (COMP-01).
+        if (playerTeamId && !save.draftCup) {
+            for (const def of FULL_TOURNAMENT_CALENDAR) {
+                if (!hasRankingPlaces(def)) continue
+                let weeksUntil = def.startWeek - weekOfSeason
+                if (weeksUntil < 0) weeksUntil += 52
+                if (weeksUntil <= 0 || weeksUntil > inviteLeadWeeks(def)) continue
+                const inviteSeason = def.startWeek > weekOfSeason ? season : season + 1
+                if (!earnsRankingPlace(save, def, inviteSeason, playerTeamId)) continue
+                const instanceId = `${def.id}_s${inviteSeason}`
+                save.tournamentQualifications = QualificationEngine.qualifyTeam(save.tournamentQualifications || [], instanceId, playerTeamId, RANKING_PLACE)
+                notifyInvite(def, inviteSeason, instanceId)
+            }
+        }
 
         // Process each starting tournament
         for (const definition of startingTournaments) {

@@ -23,7 +23,7 @@ export const MOMENTS = {
     "mo.runScore": "Run score",
     "mo.breakdownNext": "The breakdown comes next",
 
-    "mo.toDashboard": "To the dashboard",
+    "mo.toDashboard": "Go to Home",
     "mo.boardBrief": "Board brief",
     "mo.welcome": "Welcome to {{team}}",
     "mo.welcomeClub": "Welcome to the club",
@@ -159,7 +159,7 @@ export const MOMENTS = {
     "trophyArt.award": "Season award medal",
     "lp.kicker": "S-tier champion reward",
     "lp.title": "Choose your legend",
-    "lp.subtitle": "{{event}}: pick a legend to join your roster",
+    "lp.subtitle": "{{event}}: pick a legend to join your squad",
     "lp.skill": "Skill {{n}}",
     "lp.majors": "{{n}}× Major",
     "lp.matches": "Matches",

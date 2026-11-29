@@ -9,6 +9,7 @@ import {
 } from "@/engine/personality"
 import { PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
 import type { PlayerSaveData } from "@/engine/save-types"
+import { weekNumberText } from "@/lib/season-week"
 import { ArchetypeChip, TraitChip, playstyleTraits } from "./PersonalityChips"
 
 /**
@@ -44,9 +45,9 @@ export function PersonalityPanel({ player }: { player: PlayerSaveData }) {
         }
     }
     const promise = activePromise(player)
-    if (promise) status.push(tn("player.personality.promise", Math.max(0, promise.deadlineWeek - currentWeek), { promise: PROMISE_LABEL[promise.kind].promise, week: promise.deadlineWeek }))
+    if (promise) status.push(tn("player.personality.promise", Math.max(0, promise.deadlineWeek - currentWeek), { promise: PROMISE_LABEL[promise.kind].promise, week: weekNumberText(promise.deadlineWeek, currentWeek) }))
     const last = player.personality?.lastPromise
-    if (last && !promise) status.push(t("player.personality.lastPromise", { outcome: last.outcome === "KEPT" ? PROMISE_LABEL[last.kind].kept : PROMISE_LABEL[last.kind].broken, week: last.week }))
+    if (last && !promise) status.push(t("player.personality.lastPromise", { outcome: last.outcome === "KEPT" ? PROMISE_LABEL[last.kind].kept : PROMISE_LABEL[last.kind].broken, week: weekNumberText(last.week, currentWeek) }))
     // Phase 5.3: the last-dance storyline's persuasion (engine/retirement-chance.ts).
     if (player.personality?.persuadedSeason === Math.floor((currentWeek - 1) / 52) + 1) status.push(t("player.personality.persuaded", { factor: STORY_TUNING.PERSUADE_RETIREMENT_FACTOR }))
     if (isOwn && (player.personality?.unhappyWeeks ?? 0) > 0) status.push(tn("player.personality.unhappy", player.personality!.unhappyWeeks!, { morale: PERSONALITY_TUNING.UNHAPPY_MORALE }))

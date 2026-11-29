@@ -196,7 +196,8 @@ describe("SMOKE-B-19/21: week headline", () => {
     })
 
     test("the money sign stays on the amount's line", () => {
-        const h = weekHeadline({ ...base, changes: [{ kind: "money", subjectId: "me", label: "Wages", delta: -900, cause: { type: "wages", label: "Wages" } }] } as never)
-        expect(h).toMatch(/−⁠\$900/)
+        const h = weekHeadline({ ...base, changes: [{ kind: "money", subjectId: "me", label: "Wages", delta: -1900, cause: { type: "wages", label: "Wages" } }] } as never)
+        // HOME-01 (2026-11-28): a loss under $1,000 is not headline news any more.
+        expect(h).toMatch(/−⁠\$1\.9k/)
     })
 })

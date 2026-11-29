@@ -78,8 +78,8 @@ export function legacyMapStrengths(players: Player[], teamId?: string): Map<MapI
 }
 
 /**
- * Select the best map to BAN (opponent's strongest) or PICK (own biggest
- * edge, pickStrengths) given a strength table. Higher analyst level reduces the
+ * Select the best map to BAN (opponent's biggest edge) or PICK (own biggest
+ * edge); both tables come from pickStrengths. Higher analyst level reduces the
  * noise added to scoring — at level 5 the analyst always picks the
  * strict best, at level 1 noise can flip the choice.
  */
@@ -120,8 +120,9 @@ export function pickStrengths(own: Map<MapId, number>, opponent: Map<MapId, numb
 
 /**
  * Run a 5-step BO3 veto: ban / ban / pick / pick / decider.
- * Home bans away's best, away bans home's best, home picks the map it
- * leads by most, then away does, system random-picks from the remainder.
+ * Each club bans the map the other leads by most (MATCHENGINE-06: the same
+ * net edge as picks, so a club never bans its own good map), home picks the
+ * map it leads by most, then away does, system random-picks from the remainder.
  *
  * Returns the veto event log + the three maps the match will play.
  */
@@ -152,7 +153,7 @@ export function simulateMapVeto(
     if (format === 'BO1') {
         while (availableMaps.length > 1) {
             const home = veto.length % 2 === 0
-            const map = selectMapForVeto(rng, availableMaps, home ? awayMapStrengths : homeMapStrengths, 'BAN', home ? homeVetoSkill : awayVetoSkill)
+            const map = selectMapForVeto(rng, availableMaps, home ? awayPickStrengths : homePickStrengths, 'BAN', home ? homeVetoSkill : awayVetoSkill)
             veto.push({ teamId: home ? homeTeamId : awayTeamId, action: 'BAN', map, order: veto.length + 1 })
             availableMaps = availableMaps.filter(candidate => candidate !== map)
         }
@@ -166,7 +167,7 @@ export function simulateMapVeto(
         const bans = Math.max(0, availableMaps.length - 5)
         for (let i = 0; i < bans; i++) {
             const home = i % 2 === 0
-            const map = selectMapForVeto(rng, availableMaps, home ? awayMapStrengths : homeMapStrengths, 'BAN', home ? homeVetoSkill : awayVetoSkill)
+            const map = selectMapForVeto(rng, availableMaps, home ? awayPickStrengths : homePickStrengths, 'BAN', home ? homeVetoSkill : awayVetoSkill)
             veto.push({ teamId: home ? homeTeamId : awayTeamId, action: 'BAN', map, order: veto.length + 1 })
             availableMaps = availableMaps.filter(candidate => candidate !== map)
         }
@@ -183,13 +184,13 @@ export function simulateMapVeto(
         return { veto, maps: selectedMaps }
     }
 
-    // Home bans away's strongest map — precision driven by HOME's own analyst.
-    const homeBan = selectMapForVeto(rng, availableMaps, awayMapStrengths, "BAN", homeVetoSkill)
+    // Home bans the map away leads by most — precision driven by HOME's own analyst.
+    const homeBan = selectMapForVeto(rng, availableMaps, awayPickStrengths, "BAN", homeVetoSkill)
     veto.push({ teamId: homeTeamId, action: "BAN", map: homeBan, order: 1 })
     availableMaps = availableMaps.filter(m => m !== homeBan)
 
-    // Away bans home's strongest map — precision driven by AWAY's own analyst.
-    const awayBan = selectMapForVeto(rng, availableMaps, homeMapStrengths, "BAN", awayVetoSkill)
+    // Away bans the map home leads by most — precision driven by AWAY's own analyst.
+    const awayBan = selectMapForVeto(rng, availableMaps, homePickStrengths, "BAN", awayVetoSkill)
     veto.push({ teamId: awayTeamId, action: "BAN", map: awayBan, order: 2 })
     availableMaps = availableMaps.filter(m => m !== awayBan)
 

@@ -9,7 +9,7 @@
  */
 
 import { AcademyEngine } from "@/engine/academy-engine"
-import type { AcademyPlayer } from "@/engine/academy-engine"
+import type { AcademyPlayer } from "@/types/academy"
 
 function makeProspect(overrides: Partial<AcademyPlayer> = {}): AcademyPlayer {
     return {

@@ -5,7 +5,7 @@
  */
 
 import type { ChangeEntry } from "@/lib/week-changes"
-import { causeText, fmtDelta, formatMoney, moneyNet, signedDelta, weekHeadline, type WeekReport } from "@/lib/week-report"
+import { causeText, fmtDelta, formatMoney, moneyNet, officialMatches, signedDelta, weekHeadline, type WeekReport } from "@/lib/week-report"
 import { choiceLabel } from "@/components/inbox/inbox-model"
 import { getLocale, isTextRef, t, tn, tRef } from "@/lib/i18n"
 import { storedText } from "@/lib/stored-text"
@@ -145,7 +145,12 @@ export function moneyLines(report: WeekReport): { income: MoneyLine[]; expenses:
 
 export interface TeamRow { label: string; change: string; cause: string; tone: Tone }
 
-export function teamRows(report: WeekReport): TeamRow[] {
+/** Which club figures a report shows (WeekReportView's useReportMode): a club career, a pro career or a Draft Cup run. */
+export type ReportMode = "club" | "pro" | "cup"
+/** MODES-02 (audit 28): the modes whose report leaves out the board (a cup run has none, a pro player does not answer to it). */
+const NO_BOARD_MODES: ReadonlySet<ReportMode> = new Set(["cup", "pro"])
+
+export function teamRows(report: WeekReport, mode: ReportMode = "club"): TeamRow[] {
     const club = report.changes.filter(e => e.subjectId === report.teamId && e.kind !== "money")
     const rows: TeamRow[] = []
     const group = (kind: string, label: string) => club.filter(e => e.kind === kind && e.label === label)
@@ -161,6 +166,7 @@ export function teamRows(report: WeekReport): TeamRow[] {
         rows.push({ label: t("svd.elo"), change: Math.abs(net) < 0.5 ? "±0" : signedDelta(Math.round(net)), cause: causeParts(elo, elo.length > 1), tone: toneOf("elo", net) })
     }
     for (const [kind, label, key] of [["board", "Board confidence", "svd.boardConfidence"], ["chemistry", "Chemistry", "svd.chemistry"], ["reputation", "Reputation", "svd.reputation"]] as const) {
+        if (kind === "board" && NO_BOARD_MODES.has(mode)) continue
         const list = group(kind, label)
         if (!list.length) continue
         const net = list.reduce((s, e) => s + e.delta, 0)
@@ -201,10 +207,20 @@ export function unansweredRows(report: WeekReport): { label: string; outcome: st
     }))
 }
 
+/** The week's official record; scrims are practice, as on Home's season record (HOME-04, NEWPLAYER-08). */
 export function resultsLabel(report: WeekReport): string {
-    if (report.matches.length === 0) return t("lastWeek.noMatches")
-    const w = report.matches.filter(m => m.won).length
-    return `${w}–${report.matches.length - w}`
+    const official = officialMatches(report)
+    if (official.length === 0) return t("lastWeek.noMatches")
+    const w = official.filter(m => m.won).length
+    return `${w}–${official.length - w}`
+}
+
+/** "2 matches · 1 scrim": what the record counts and the scrims next to it; null without any. */
+export function matchCountText(report: WeekReport): string | null {
+    const official = officialMatches(report).length
+    const scrims = report.matches.length - official
+    const parts = [official ? tn("wr.kpi.matches", official) : "", scrims ? tn("wr.kpi.scrims", scrims) : ""].filter(Boolean)
+    return parts.length ? parts.join(" · ") : null
 }
 
 /** The report's headline in the active language (the save keeps the English one). */

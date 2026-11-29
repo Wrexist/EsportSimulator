@@ -80,12 +80,16 @@ export function ReputationPanel() {
 
 export function ClubTimelinePanel() {
     const { stints, dismissals, teams } = useManagerStints()
+    // Audit 28 MODES-14: in a pro career these are the clubs he played for, not managed.
+    const proClubs = useGameStore(s => s.proCareer && s.proCareer.retiredWeek == null ? s.proCareer.clubs : null)
     const teamOf = (id: string) => teams.find(t => t.id === id)
+    // A pro's spell starts the week he signed (the stint opens a week later, as a new manager's does).
+    const fromWeekOf = (s: ManagerStint) => proClubs?.find(c => c.teamId === s.teamId && c.fromWeek <= s.fromWeek && c.fromWeek >= s.fromWeek - 1)?.fromWeek ?? s.fromWeek
     const rows = [...stints].reverse()
     return (
         <Panel
-            title={t("car.clubs")}
-            actions={<span className="text-xs tabular-nums text-ink-3">{tn("car.clubsN", stints.length)} · {tn("car.dismissalsN", dismissals)}</span>}
+            title={t(proClubs ? "cl.clubs" : "car.clubs")}
+            actions={<span className="text-xs tabular-nums text-ink-3">{tn("car.clubsN", stints.length)}{!proClubs && <> · {tn("car.dismissalsN", dismissals)}</>}</span>}
             padded={false}
         >
             {rows.length > 0 ? (
@@ -108,7 +112,7 @@ export function ClubTimelinePanel() {
                                     <tr key={`${s.teamId}-${s.fromWeek}-${i}`} data-slot="table-row" className="h-11 border-b border-line last:border-0">
                                         <td className="max-w-[220px] truncate pl-4 text-sm font-semibold text-ink-1">{teamOf(s.teamId)?.name ?? s.teamName}</td>
                                         <td className="px-3 text-sm tabular-nums text-ink-2">
-                                            {weekLabel(s.fromWeek)} – {s.toWeek != null ? weekLabel(s.toWeek) : t("hof.now")}
+                                            {weekLabel(fromWeekOf(s))} – {s.toWeek != null ? weekLabel(s.toWeek) : t("hof.now")}
                                             {s.trackedFromWeek && <span className="ml-1.5 text-xs text-ink-3">{t("car.resultsFrom", { week: weekLabel(s.trackedFromWeek) })}</span>}
                                         </td>
                                         <td className="px-3 text-right text-sm tabular-nums text-ink-2">
@@ -118,7 +122,7 @@ export function ClubTimelinePanel() {
                                             {titles}{majors > 0 && <span className="ml-1 text-xs">({tn("car.kpi.majors", majors)})</span>}
                                         </td>
                                         <td className={cn("pl-3 pr-4 text-sm", s.ended === "sacked" || s.ended === "folded" ? "text-negative" : s.ended ? "text-ink-2" : "text-ink-3")}>
-                                            {s.ended ? endedLabel(s.ended) : t("car.inCharge")}
+                                            {s.ended ? endedLabel(s.ended) : t(proClubs ? "car.playing" : "car.inCharge")}
                                         </td>
                                     </tr>
                                 )
@@ -127,9 +131,10 @@ export function ClubTimelinePanel() {
                     </table>
                 </div>
             ) : <p className="px-4 py-5 text-sm text-ink-3">{t("car.clubsEmpty")}</p>}
-            <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-ink-3">
+            {/* The note is the manager's (the board, the sack); the KPI hint already says what W–L counts. */}
+            {!proClubs && <p className="border-t border-line px-4 py-2.5 text-xs leading-relaxed text-ink-3">
                 <Trans k="car.clubsNote" tags={{ link: x => <Link href="/career/board" className="font-semibold text-ink-2 hover:text-gold">{x}</Link> }} />
-            </p>
+            </p>}
         </Panel>
     )
 }

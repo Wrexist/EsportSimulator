@@ -105,3 +105,13 @@ export function eventFormatName(format: string | null | undefined, long = false)
     if (!EVENT_FORMATS.includes(f)) return format || t("common.tbd")
     return t(`tm.format${long ? "Long" : ""}.${f}`)
 }
+
+/**
+ * A bracket stage as stored without its match number: "Round of 16 Match 3"
+ * → "Round of 16", "Quarter-final 2" → "Quarter-final". Every match of one
+ * bracket round then has the same round (NEWPLAYER-07).
+ */
+export function bracketRoundOf(stage: string | null | undefined): string {
+    const s = (stage ?? "").trim()
+    return s.replace(/\s+Match\s+\d+$/i, "").replace(/^((?:Quarter|Semi)-final)\s+\d+$/i, "$1")
+}

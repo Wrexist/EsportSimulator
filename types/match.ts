@@ -363,7 +363,7 @@ export interface BracketMatch {
  * Helper: Create initial map veto for BO3
  * Standard map veto: Ban, Ban, Pick, Pick, Ban, Ban, Decider
  */
-export function createBO3Veto(team1Id: string, team2Id: string): MapVeto[] {
+export function createBO3Veto(_team1Id: string, _team2Id: string): MapVeto[] {
     // This will be populated during match simulation
     // Returns empty array, to be filled by veto logic
     return []

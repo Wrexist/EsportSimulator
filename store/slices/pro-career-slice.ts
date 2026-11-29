@@ -30,6 +30,8 @@ export const createProCareerSlice: SliceCreator<ProCareerActions> = (set, get) =
                 // Home pro card say where he stands and how to earn a place.
                 const save = state as unknown as GameSave
                 save.momentQueue = (save.momentQueue ?? []).filter(m => m.kind !== "welcome")
+                // SMOKEC-07: nor the manager's welcome mail ("your appointment as manager").
+                save.eventsLog = save.eventsLog.filter(e => !e.id.startsWith("evt_welcome_"))
             }
         })
         if (ok) void get().saveGame()

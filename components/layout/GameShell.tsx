@@ -70,8 +70,11 @@ function isBetweenClubsRoute(pathname: string | null): boolean {
     return BETWEEN_CLUBS_ROUTES.some(r => r.endsWith("/") ? pathname.startsWith(r) : pathname === r || pathname.startsWith(`${r}/`))
 }
 
-/** G7: club-running screens a Draft Cup side has no use for (no market, staff, money or facilities). */
-const DRAFT_CUP_BLOCKED = ["/transfers", "/academy", "/sponsorships", "/finances", "/scouting", "/staff", "/basecamp", "/equipment"]
+/**
+ * G7: club-running screens a Draft Cup side has no use for (no market, staff, money or facilities).
+ * SMOKEB-04: also the league, rankings and hall of fame, whose tabs the run hides (lib/navigation.ts).
+ */
+const DRAFT_CUP_BLOCKED = ["/transfers", "/academy", "/sponsorships", "/finances", "/scouting", "/staff", "/basecamp", "/equipment", "/league", "/rankings", "/hall-of-fame"]
 /** Screens still open once a Draft Cup run is over: its match reports, the trophy room and the cup's bracket (MODES-08, audit 17), and the menus. */
 const DRAFT_CUP_OVER_ROUTES = ["/match/", "/trophies", "/tournaments/", "/settings", "/credits", "/load-game", "/main-menu", "/new-game", "/map-editor", "/dev"]
 /** Screens still open once a demo career has played its last week: only the menus. */

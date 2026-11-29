@@ -25,7 +25,7 @@ import { TournamentManager } from "@/engine/tournament-manager"
 import { SeededRNG } from "@/engine/rng"
 import { FULL_TOURNAMENT_CALENDAR, getTournamentById } from "@/data/tournament-calendar"
 import { playAutoMatch } from "@/engine/processors/auto-match"
-import { feederEvents, hasRankedInvites } from "@/engine/tournament/qualification-path"
+import { feederEvents, hasRankedInvites, regionAllows } from "@/engine/tournament/qualification-path"
 import { isMajorTournament } from "@/engine/official-stats"
 import { swissOrder } from "@/engine/tournament/swiss-handlers"
 import type { GameSave, TournamentSaveData } from "@/engine/save-types"
@@ -60,7 +60,8 @@ beforeAll(async () => {
     if (!loaded.success) throw Error(loaded.error)
     const snap = loader.getSnapshot()!
     // Manage the world #5 club: good enough for the Majors, not invited everywhere.
-    const club = [...snap.teams].sort((a, b) => (a.worldRanking ?? 999) - (b.worldRanking ?? 999))[4]
+    const rank = (t: unknown) => (t as { worldRanking?: number }).worldRanking ?? 999
+    const club = [...snap.teams].sort((a, b) => rank(a) - rank(b))[4]
     save = loader.createCareerFromSnapshot("comp-season", club.id, 1, simSeed)! as GameSave
     AIManager.initializeTeamData(save)
     save.lastRngSeed = 4242
@@ -173,7 +174,17 @@ describe("a headless season of the qualification path", () => {
             // A club that climbed into the top 8 since then had its chance in
             // an RMR: none of the opening week's top 8 is missing without one.
             const rmrEntrants = new Set(feederEvents(major.id).flatMap(f => s1(f.id).teamIds))
-            const lockedOut = top8(ranksAtStart.get(t.id)!).filter(id => !t.teamIds.includes(id) && !rmrEntrants.has(id))
+            // SMOKED-04: a club playing another event in its RMR's weeks keeps
+            // its ranked place there. The only club excused is one that ranked
+            // below every club of its region's RMR on the day the field was
+            // drawn (the week the Major's invites went out) and climbed since.
+            const atField = ranksAtInvite.get(t.id)!
+            const team = (id: string) => save.teams.find(c => c.id === id)!
+            const belowRmrField = (id: string) => {
+                const own = feederEvents(major.id).filter(f => regionAllows(f, team(id)))
+                return own.length > 0 && own.every(f => (atField.get(id) ?? 999) > Math.max(...s1(f.id).teamIds.map(x => atField.get(x) ?? 999)))
+            }
+            const lockedOut = top8(ranksAtStart.get(t.id)!).filter(id => !t.teamIds.includes(id) && !rmrEntrants.has(id) && !belowRmrField(id))
             expect([major.id, lockedOut]).toEqual([major.id, []])
             const invited = save.tournamentQualifications.filter(q => q.tournamentId === t.id && q.qualifiedVia === "Direct Invite").map(q => q.teamId)
             expect(invited).toHaveLength(major.inviteSlots!)
@@ -256,6 +267,41 @@ describe("a headless season of the qualification path", () => {
         }
     })
 
+    test("one-week knockouts are played inside their week, rounds in order (COMP-05)", () => {
+        let checked = 0, late = 0
+        for (const d of FULL_TOURNAMENT_CALENDAR.filter(x => x.format === "bracket" && x.duration === 1 && x.startWeek <= 52)) {
+            const t = s1(d.id)
+            expect([d.id, t.knockoutDays]).toEqual([d.id, true])
+            const played = save.completedMatches.filter(m => m.tournamentId === t.id)
+            const rows = (t.playoffBracket ?? []).filter(m => m.isCompleted && m.homeTeamId !== "BYE" && m.awayTeamId !== "BYE")
+            // Every round in the event's week. When its clubs have no day left
+            // (two leagues and a second event in one week), a round is played
+            // early the next week and the rest follow it: never later.
+            const lateRows = rows.filter(r => r.week !== t.startWeek)
+            if (lateRows.length) late++
+            for (const m of lateRows) expect([d.id, m.id, m.week]).toEqual([d.id, m.id, t.startWeek + 1])
+            // The match list keeps about a season: early events are checked by their bracket only.
+            if (played.length === 0) continue
+            checked++
+            // The final is on the Sunday; a round is played after the round before it, a club never twice a day.
+            const final = played.find(m => m.stage === "Grand Final")
+            if (final?.week === t.startWeek) expect([d.id, final.day]).toEqual([d.id, 6])
+            const dayOf = new Map(played.map(m => [m.id, m.week * 7 + (m.day ?? 6)]))
+            for (const m of rows) for (const src of m.sourceMatchIds ?? []) {
+                if (dayOf.has(src) && dayOf.has(m.id)) expect([d.id, m.id, dayOf.get(m.id)! > dayOf.get(src)!]).toEqual([d.id, m.id, true])
+            }
+            const days = new Set<string>()
+            for (const m of played) for (const club of [m.homeTeamId, m.awayTeamId]) {
+                const key = `${club}|${m.week}|${m.day}`
+                expect([d.id, key, days.has(key)]).toEqual([d.id, key, false])
+                days.add(key)
+            }
+        }
+        expect(checked).toBeGreaterThan(3)
+        // Before COMP-05 every event took three weekends; now a late round is the exception.
+        expect(late).toBeLessThanOrEqual(3)
+    })
+
     test("a won qualifier is no title; trophies are kept per season", () => {
         const trophies = save.teams.flatMap(t => t.trophies ?? [])
         expect(trophies.filter(t => t.tier === "QUALIFIER")).toEqual([])
@@ -267,7 +313,7 @@ describe("a headless season of the qualification path", () => {
         for (const d of mainEvents()) {
             const t = s1(d.id)
             const winner = save.teams.find(c => c.id === t.winnerId)!
-            expect([d.id, winner.trophies.some(x => x.tournamentId === t.id)]).toEqual([d.id, true])
+            expect([d.id, winner.trophies?.some(x => x.tournamentId === t.id)]).toEqual([d.id, true])
         }
     })
 })
@@ -277,7 +323,7 @@ describe("season 1 to season 2", () => {
         expect(s1("iem_katowice").name).toBe("Winter Open Katova 2027")
         expect(s1("major_copenhagen").name).toMatch(/2027$/)
         const champion = save.teams.find(c => c.id === s1("iem_katowice").winnerId)!
-        expect(champion.trophies.find(x => x.tournamentId === "iem_katowice_s1")?.tournamentName).toBe("Winter Open Katova 2027")
+        expect(champion.trophies?.find(x => x.tournamentId === "iem_katowice_s1")?.tournamentName).toBe("Winter Open Katova 2027")
         expect(save.careerStats?.seasons?.[0]?.seasonNumber).toBe(1)
     })
 

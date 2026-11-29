@@ -27,6 +27,8 @@ const MAJOR_WIN_BONUS = 0.30       // +30% chance after winning a major
 const TOURNAMENT_WIN_BONUS = 0.15  // +15% chance after any tournament win
 const GOOD_RECORD_BONUS = 0.10     // +10% chance if positive win ratio
 const MAX_RANKS_BELOW_CURRENT = 40 // offering clubs are at most this many places below yours
+/** Owner decision B9 (COMP-04): at most one job offer every this many weeks. */
+export const JOB_OFFER_MIN_GAP_WEEKS = 8
 
 // ===== JOB OFFER GENERATOR =====
 
@@ -57,6 +59,14 @@ export class JobOfferGenerator {
             return
         }
 
+        // B9: the last offer is read from the inbox (compaction keeps the
+        // newest weeks). Checked after the roll so the random stream only
+        // changes in a week an offer would have come.
+        if (this.weeksSinceLastOffer(save) < JOB_OFFER_MIN_GAP_WEEKS) {
+            if (!rng) save.lastRngSeed = activeRng.getState()
+            return
+        }
+
         // Find eligible teams that might make an offer
         const eligibleTeams = this.getEligibleOfferingTeams(save, currentTeam)
         if (eligibleTeams.length === 0) return
@@ -67,6 +77,13 @@ export class JobOfferGenerator {
         // Generate the job offer event
         this.createJobOffer(save, offeringTeam, activeRng)
         if (!rng) save.lastRngSeed = activeRng.getState()
+    }
+
+    /** Weeks since the last job offer while in a job (offers between clubs not counted); Infinity when none. */
+    static weeksSinceLastOffer(save: GameSave): number {
+        let last = -Infinity
+        for (const e of save.eventsLog) if (e.type === "JOB_OFFER" && !e.data?.afterDismissal && e.week > last) last = e.week
+        return save.currentWeek - last
     }
 
     /**
@@ -242,9 +259,11 @@ export class JobOfferGenerator {
     private static getEligibleOfferingTeams(save: GameSave, currentTeam: TeamSaveData): TeamSaveData[] {
         const managerLevel = Math.max(1, save.managerDetails?.level || 1)
 
-        // Get all teams sorted by Elo
-        const rankedTeams = [...save.teams].sort((a, b) => (b.elo || 1000) - (a.elo || 1000))
-        const currentRank = rankedTeams.findIndex(t => t.id === currentTeam.id) + 1
+        // Places on the world ranking, the number the offer card shows
+        // (COMP-04); a club without one falls back to its place by Elo.
+        const eloPlace = new Map([...save.teams].sort((a, b) => (b.elo || 1000) - (a.elo || 1000)).map((t, i) => [t.id, i + 1]))
+        const rankOf = (team: TeamSaveData) => team.worldRanking || eloPlace.get(team.id) || save.teams.length
+        const currentRank = rankOf(currentTeam)
 
         return save.teams.filter(team => {
             // Can't offer from current team
@@ -257,7 +276,7 @@ export class JobOfferGenerator {
             }
 
             // Teams only offer if they're in a similar or higher tier
-            const teamRank = rankedTeams.findIndex(t => t.id === team.id) + 1
+            const teamRank = rankOf(team)
 
             // Higher ranked teams only offer if you've proven yourself
             if (teamRank < currentRank - 5) {

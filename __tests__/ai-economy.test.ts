@@ -274,7 +274,7 @@ describe("staff and youth leaving an AI club (ENGINE-08)", () => {
         save.staff.push({ id: "st_a", teamId: team.id, name: "A", role: "coach", salaryPerWeek: 2_000 } as never,
             { id: "st_b", teamId: team.id, name: "B", role: "analyst", salaryPerWeek: 1_000 } as never)
         team.staffIds = ["st_a", "st_b"]
-        team.academyFacility = { level: 2, builtWeek: 1 } as never
+        team.academyFacility = { level: 2, builtWeek: 1 } as unknown as NonNullable<typeof team.academyFacility>
         save.players.push(player("yth_1", 45, 17), player("yth_2", 44, 16))
         team.youthAcademyIds = ["yth_1", "yth_2"]
         processAIAdministration(save, save.playerTeamId)
@@ -483,8 +483,13 @@ describe("two seasons of the AI economy", () => {
             expect(median(season.cashDelta.small)).toBeLessThanOrEqual(150_000)
             // Wage bills stay within what the clubs earn (no runaway inflation).
             // The first season small clubs can afford better free agents at
-            // fair asks, so their bill steps up once and then holds.
-            const smallCap = seasonsOut.indexOf(season) === 0 ? 3 : 1.25
+            // fair asks, so their bill steps up once and then holds. Owner
+            // decision B8 (MARKET-12): stars refuse clubs far below their
+            // level, so the first step is smaller (3,794 against 4,506 here)
+            // and part of it lands in season two; the bill at the end of
+            // season two is still lower than without the rule (4,785 against
+            // 4,821), so the season-two band is 1.3 instead of 1.25.
+            const smallCap = seasonsOut.indexOf(season) === 0 ? 3 : 1.3
             expect(median(season.wagesEnd.small)).toBeLessThanOrEqual(median(season.wagesStart.small) * smallCap)
             for (const b of ["star", "established"]) expect(median(season.wagesEnd[b])).toBeLessThanOrEqual(median(season.wagesStart[b]) * 1.5)
         }

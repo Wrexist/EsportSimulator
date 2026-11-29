@@ -40,6 +40,7 @@ import { applyRosterChangePenalty } from "../chemistry-engine"
 import { recalculateTeamSynergy } from "../processors/team-synergy-recalc"
 import { SeededRNG } from "../rng"
 import { generateProspect, prospectToPlayerData } from "../prospect-generator"
+import { freeAgentRefusal } from "../free-agent-level"
 
 export interface AIClubBudget {
     /** Weekly recurring income: league central payment, partners, fans and signed deals. */
@@ -251,6 +252,8 @@ export function swapOverpaidStarter(save: GameSave, team: TeamSaveData, pool?: P
     for (const p of candidates) {
         const ask = recruitmentSalary(p, save.currentWeek, team)
         if (ask > maxAsk) continue
+        // B8 (MARKET-12): he won't join a club far below his level.
+        if (freeAgentRefusal(save, p, team)) continue
         const score = aiKeepValue(p) + (recruitmentRole(p.role) === role ? 5 : 0)
         if (!best || score > best.score || (score === best.score && p.id < best.p.id)) best = { p, ask, score }
     }

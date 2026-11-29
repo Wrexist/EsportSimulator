@@ -13,7 +13,8 @@ import type { ManagerStrategy } from "@/engine/match/legacy-series"
 import { REGROUP_ROUND_WIN_PTS, REGROUP_MIN_LOSS_STREAK } from "@/engine/match/manager-controls"
 import { useAppReducedMotion } from "@/lib/reduced-motion"
 
-const money = (n: number) => formatCurrency(Math.round(n), "$", false)
+/** `compact`: "$11k" for a narrow card, where a full price would be cut (MATCHDAY-02). */
+const money = (n: number, compact = false) => formatCurrency(Math.round(n), "$", compact)
 
 export interface DecisionCardProps {
     preview: DecisionPreview
@@ -131,6 +132,14 @@ export function DecisionCard({ preview, names, onPick, onEditLoadout, auto, time
                             <Settings2 size={13} aria-hidden="true" /> {t("decision.editLoadouts")}
                         </button>
                     )}
+                    {folded && (
+                        // Folded (a short window): the timeout sits in the header, inside the first screen (MATCHDAY-09).
+                        <Button variant="outline" size="sm" onClick={timeout.onCall} disabled={timeout.disabled}
+                            title={t("decision.timeoutTitle", { pts: REGROUP_ROUND_WIN_PTS, streak: REGROUP_MIN_LOSS_STREAK })}
+                            className="h-7 shrink-0 gap-1.5 px-2 text-xs">
+                            <Timer size={13} aria-hidden="true" /> {t("decision.timeout", { n: timeout.remaining })}
+                        </Button>
+                    )}
                     {auto.on && (
                         <button
                             type="button"
@@ -151,8 +160,8 @@ export function DecisionCard({ preview, names, onPick, onEditLoadout, auto, time
 
                 {/* Calls × players: what each call buys each player, at its real cost. */}
                 <div className="mt-2.5 overflow-hidden rounded-md border border-line">
-                    <div className="grid grid-cols-[160px_repeat(var(--cols),minmax(0,1fr))] border-b border-line bg-shell @max-[52rem]:grid-cols-[92px_repeat(var(--cols),minmax(0,1fr))]" style={cols}>
-                        <div className="flex items-end px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3">{t("decision.playerCash")}</div>
+                    <div className="grid grid-cols-[160px_repeat(var(--cols),minmax(0,1fr))] border-b border-line bg-shell @max-[52rem]:grid-cols-[72px_repeat(var(--cols),minmax(0,1fr))]" style={cols}>
+                        <div className="flex min-w-0 items-end px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-3"><span className="min-w-0 truncate" title={t("decision.playerCash")}>{t("decision.playerCash")}</span></div>
                         {calls.map(o => {
                             const label = strategyLabel(o.id)
                             const isRec = o.id === recommended
@@ -170,8 +179,8 @@ export function DecisionCard({ preview, names, onPick, onEditLoadout, auto, time
                                     >
                                         <span className={cn("whitespace-nowrap text-sm font-semibold leading-none @max-[52rem]:whitespace-normal @max-[52rem]:text-xs @max-[52rem]:leading-tight", isRec ? "text-gold-on" : "text-ink-1")}>{label}</span>
                                         {/* SMOKE-B-15: a narrow card wraps a long "No spend" (German "Keine Ausgaben") instead of clipping it, as the call name does. */}
-                                        <span className={cn("whitespace-nowrap text-xs leading-none tabular-nums @max-[52rem]:whitespace-normal @max-[52rem]:text-[11px] @max-[52rem]:leading-tight", isRec ? "text-gold-on/80" : "text-ink-3")}>
-                                            {isRec && counting ? <>{t("decision.autoIn")} <Countdown ms={auto.durationMs} restart={auto.key} /> {t("decision.seconds")}</> : o.total > 0 ? <>{money(o.total)}<span className="@max-[52rem]:hidden"> {t("decision.total")}</span></> : t("decision.noSpend")}
+                                        <span className={cn("max-w-full whitespace-nowrap text-xs leading-none tabular-nums @max-[52rem]:whitespace-normal @max-[52rem]:text-[11px] @max-[52rem]:leading-tight", isRec ? "text-gold-on/80" : "text-ink-3")}>
+                                            {isRec && counting ? <span className="whitespace-nowrap">{/* SMOKEA-05: a narrow card keeps the countdown on one line ("2 s"); "Hold auto" in the header names it. */}<span className="@max-[52rem]:hidden">{t("decision.autoIn")} </span><Countdown ms={auto.durationMs} restart={auto.key} /> {t("decision.seconds")}</span> : o.total > 0 ? <><span className="@max-[52rem]:hidden">{money(o.total)} {t("decision.total")}</span><span className="hidden max-w-full truncate @max-[52rem]:block">{money(o.total, true)}</span></> : t("decision.noSpend")}
                                         </span>
                                     </Button>
                                     <button
@@ -188,7 +197,7 @@ export function DecisionCard({ preview, names, onPick, onEditLoadout, auto, time
                         })}
                     </div>
                     {!folded && preview.options[0]?.players.map((p, row) => (
-                        <div key={p.id} className="grid grid-cols-[160px_repeat(var(--cols),minmax(0,1fr))] border-b border-line last:border-b-0 @max-[52rem]:grid-cols-[92px_repeat(var(--cols),minmax(0,1fr))]" style={cols}>
+                        <div key={p.id} className="grid grid-cols-[160px_repeat(var(--cols),minmax(0,1fr))] border-b border-line last:border-b-0 @max-[52rem]:grid-cols-[72px_repeat(var(--cols),minmax(0,1fr))]" style={cols}>
                             <div className="flex h-7 min-w-0 items-center gap-1.5 px-2 text-xs @max-[52rem]:flex-col @max-[52rem]:items-start @max-[52rem]:justify-center @max-[52rem]:gap-0.5 @max-[52rem]:leading-none">
                                 <span className="min-w-0 truncate font-semibold text-ink-1" title={names[p.id] ?? p.id}>{names[p.id] ?? p.id}</span>
                                 <span className="ml-auto shrink-0 tabular-nums text-positive @max-[52rem]:ml-0 @max-[52rem]:text-[11px]">{money(p.cash)}</span>
@@ -211,7 +220,7 @@ export function DecisionCard({ preview, names, onPick, onEditLoadout, auto, time
                 )}
 
                 <footer className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <Button
+                    {!folded && <Button
                         variant="outline"
                         size="sm"
                         onClick={timeout.onCall}
@@ -220,7 +229,7 @@ export function DecisionCard({ preview, names, onPick, onEditLoadout, auto, time
                         className="h-8 shrink-0 gap-1.5 px-3 text-xs"
                     >
                         <Timer size={13} aria-hidden="true" /> {t("decision.timeout", { n: timeout.remaining })}
-                    </Button>
+                    </Button>}
                     <p className="min-w-0 flex-1 text-xs leading-snug text-ink-3 @max-[52rem]:hidden">
                         {timeout.active
                             ? <span className="font-semibold text-ink-1">{t("decision.regrouping", { pts: REGROUP_ROUND_WIN_PTS, streak: REGROUP_MIN_LOSS_STREAK })}</span>

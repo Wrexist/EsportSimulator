@@ -227,7 +227,7 @@ describe("weekly board (Phase 4.4): objectives, moves with causes, reviews, warn
         const save = league(53)
         const team = save.teams.find(t => t.id === save.playerTeamId)!
         team.worldRanking = 1
-        team.trophies = [3, 20, 40, 50].map((week, i) => ({ tournamentId: `cup_${i}`, tournamentName: "Cup", tier: "A_TIER", week })) as never
+        team.trophies = [3, 20, 40, 50].map((week, i) => ({ tournamentId: `cup_${i}`, tournamentName: "Cup", tier: "A_TIER", week })) as unknown as NonNullable<typeof team.trophies>
         expect(trophyAmbition(save, 2)).toBe(BOARD_TUNING.TROPHY_AMBITION_MAX)
         team.trophies = team.trophies.slice(0, 2)
         expect(trophyAmbition(save, 2)).toBe(2)

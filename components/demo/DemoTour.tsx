@@ -14,6 +14,7 @@ import { useSettingsStore } from "@/lib/settings-store"
 import { IS_DEMO, demoWeeksLeft } from "@/lib/edition"
 import { DEMO_TOUR, demoTourDone } from "@/lib/demo-tour"
 import { loadDraftCupRuns } from "@/lib/draft-cup-runs"
+import { loadWeeklyRuns } from "@/lib/weekly-runs"
 import { cn } from "@/lib/utils"
 import { t, tn } from "@/lib/i18n"
 
@@ -29,7 +30,8 @@ export function DemoTour({ demo = IS_DEMO }: { demo?: boolean }) {
         }
     }))
     const [draftCupPlayed, setDraftCupPlayed] = useState(false)
-    useEffect(() => { try { setDraftCupPlayed(loadDraftCupRuns().length > 0) } catch { /* no device storage */ } }, [])
+    // MODES-12 (audit 28): a finished Weekly Challenge run counts too (it keeps its own run list).
+    useEffect(() => { try { setDraftCupPlayed(loadDraftCupRuns().length > 0 || loadWeeklyRuns().length > 0) } catch { /* no device storage */ } }, [])
 
     if (!demo || !inCareer) return null
     const done = demoTourDone(draftCupPlayed ? [...visited, "draftCup"] : visited, { playbook, signedPlayer })

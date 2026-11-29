@@ -75,12 +75,13 @@ import {
 } from "@/store/utils/helpers"
 
 import { persistCommittedMatch } from "@/lib/live-checkpoint-store"
-import { divisionRef, eventText, newsText } from "@/lib/news-ref"
+import { cupRunRef, divisionRef, eventText, newsText } from "@/lib/news-ref"
 import { eventDisplayName } from "@/lib/tournament-instances"
 import { sideScore } from "@/lib/week-changes"
 import { matchFatigueCost } from "@/lib/balance-tuning"
 import { firstWinMilestone, FIRST_WIN_MILESTONE, type MilestoneHit } from "@/engine/milestone-checker"
 import { claimMilestoneToast } from "@/lib/celebration-toasts"
+import { playerWinChance } from "@/lib/match-win-chance"
 const NEWS_FEED_CAP = 50
 /** Pre-match odds under which the own result gets the upset headline (NEWPLAYER-15). */
 const UPSET_NEWS_EXPECTED = 0.25
@@ -116,6 +117,9 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
             const isPlayerMatch = match.homeTeamId === state.playerTeamId || match.awayTeamId === state.playerTeamId
             if (!isPlayerMatch) return
             if (match.week > state.currentWeek) return
+            // NEWPLAYER-06: the win chance the prep screen showed (same preparation), read
+            // before anything below changes the players; the result's wording follows it.
+            const ownWinChance = playerWinChance({ match, home: homeTeam, away: awayTeam, players: state.players, staff: state.staff, playerTeamId: state.playerTeamId })
 
             const rosterIds = [...new Set([...homeTeam.rosterIds.slice(0, 5), ...awayTeam.rosterIds.slice(0, 5)])]
             if (rosterIds.length === 0) return
@@ -259,6 +263,7 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
                 [awayTeam.id]: recorded(awayTeam.id) ?? getActivePlayersByRosterOrder(awayTeam, state.players).map(p => p.id),
             }
             const completedMatch: CompletedMatchSaveData = { ...match, engineVersion, result }
+            if (ownWinChance !== null) completedMatch.homeWinChance = Math.round((state.playerTeamId === homeTeam.id ? ownWinChance : 1 - ownWinChance) * 1000) / 1000
 
             // Remove from scheduled list — match is committed below.
             state.scheduledMatches.splice(matchIndex, 1)
@@ -609,17 +614,20 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
                 // Rounds for a single map, maps for a series, as the result screen shows it (HOME-07).
                 const scoreStr = sideScore(result, homeWon)
                 const names = { winner: winner.name, loser: loser.name, score: scoreStr }
-                // NEWPLAYER-15: a result the odds gave under 25% gets its own headline.
+                // NEWPLAYER-15: a result the odds gave under 25% gets its own headline,
+                // unless the prep screen's win chance had the winner as the favourite (NEWPLAYER-06).
                 const winnerRank = homeWon ? oldHomeRank : oldAwayRank
                 const loserRank = homeWon ? oldAwayRank : oldHomeRank
-                const upset = !isDraw && (homeWon ? homeExpected : 1 - homeExpected) < UPSET_NEWS_EXPECTED
+                const winnerChance = completedMatch.homeWinChance === undefined ? undefined : homeWon ? completedMatch.homeWinChance : 1 - completedMatch.homeWinChance
+                const upset = !isDraw && (homeWon ? homeExpected : 1 - homeExpected) < UPSET_NEWS_EXPECTED && !(winnerChance !== undefined && winnerChance >= 0.5)
                 const title: TextRef = !upset ? { key: "nw.match.t", params: names }
                     : winnerRank < 999 && loserRank < 999 ? { key: "nw.match.giant", params: { ...names, wr: winnerRank, lr: loserRank } }
                         : { key: "nw.head.upset", params: names }
                 // The body names the competition (HOME-10): "… in CIS Division 5".
                 const division = match.tournamentId?.startsWith("league_") ? match.stage?.split(" · ")[0]?.trim() : undefined
                 const eventTournament = state.tournaments.find(tm => tm.id === match.tournamentId)
-                const event: TextParam | undefined = division ? divisionRef(division) : eventTournament?.name ? eventDisplayName(eventTournament.name) : undefined
+                // SMOKEB-01: a cup run's own cup is named in the reader's language.
+                const event: TextParam | undefined = division ? divisionRef(division) : cupRunRef(eventTournament) ?? (eventTournament?.name ? eventDisplayName(eventTournament.name) : undefined)
                 state.newsFeed.unshift({
                     id: nextDeterministicId(state, "news_match"),
                     ...newsText(title, event ? { key: "nw.match.cIn", params: { ...names, event } } : { key: "nw.match.c", params: names }),

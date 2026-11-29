@@ -1,5 +1,5 @@
 "use client"
-import { t } from "@/lib/i18n"
+import { formatPercent, t } from "@/lib/i18n"
 
 import React, { memo, useMemo } from "react"
 import { motion } from "framer-motion"
@@ -112,7 +112,7 @@ function ChemistryMatrix({ players, synergyMatrix = {}, className }: ChemistryMa
                                                 <span className="text-ink-3">+</span>
                                                 <span>{link.target.nickname}</span>
                                                 <span className={cn("ml-2 tabular-nums", style.tone)}>
-                                                    {link.value}%
+                                                    {formatPercent(link.value)}
                                                 </span>
                                             </p>
                                         </TooltipContent>

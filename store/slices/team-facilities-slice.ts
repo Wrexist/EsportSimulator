@@ -20,7 +20,7 @@
  *
  *   - upgradeMerchStore — level up the team's merch store (capped at 5).
  *     Cost doubles each level starting from $50k (50k → 100k → 200k…).
- *     Logs a FACILITIES expense.
+ *     Logs a MERCH expense.
  *
  *   - toggleMerchItem — add/remove an item from activeMerchItems.
  *     BUG FIX: previously the add path never set result.success=true,
@@ -410,7 +410,8 @@ export const createTeamFacilitiesSlice: SliceCreator<TeamFacilitiesActions> = (s
                 week: state.currentWeek,
                 teamId: teamId,
                 type: "EXPENSE",
-                category: "FACILITIES",
+                // MARKET-14 (2026-11-28): with the store's income ("Merch"), not under facilities.
+                category: "MERCH",
                 amount: cost,
                 description: `Merch Store Upgrade to Level ${team.merchStoreLevel}`,
                 balance: team.budget,

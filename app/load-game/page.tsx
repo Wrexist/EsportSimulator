@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react"
 import { DRAFT_CUP_DIFFICULTIES, type DraftCupDifficulty } from "@/engine/draft-cup"
+import { cupDisplayName, weeklyRunParts } from "@/lib/weekly-text"
 import Link from "next/link"
 import { debug } from "@/lib/debug-logger"
 import { intlLocale, t, tn } from "@/lib/i18n"
@@ -50,11 +51,17 @@ function readNoBackupIds(): Set<string> {
     }
 }
 
-/** G7: "Draft Cup · Pro · Semi-finalists · 455" (or "in progress"). */
-function draftCupSlotLabel(cup: { difficulty: string; finish?: string; score?: number; weekly?: boolean }): string {
+/**
+ * G7: "Draft Cup · Pro · Semi-finalists · 455" (or "in progress").
+ * WEEKLY-11 (audit 28): a Weekly Challenge run is named by its week and rule
+ * ("Weekly Challenge · Week of Dec 7 · Straight draft · Champions · 1833 pts"):
+ * its difficulty comes with the rule.
+ */
+function draftCupSlotLabel(cup: NonNullable<SaveSlotMetadata["draftCup"]>): string {
     const difficulty = DRAFT_CUP_DIFFICULTIES.includes(cup.difficulty as DraftCupDifficulty) ? t(`dc.diff.${cup.difficulty}`) : cup.difficulty
     const finish = cup.finish && ["champion", "final", "semi", "quarter"].includes(cup.finish) ? t(`dc.finish.${cup.finish}`) : undefined
-    return [cup.weekly ? t("wch.title") : t("dc.title"), difficulty, finish ?? t("lg.inProgress"), cup.score != null ? t("lg.pts", { n: cup.score }) : null].filter(Boolean).join(" · ")
+    const mode = cup.weekly ? [t("wch.title"), ...weeklyRunParts(cup.weekly, difficulty)] : [t("dc.title"), difficulty]
+    return [...mode, finish ?? t("lg.inProgress"), cup.score != null ? t("lg.pts", { n: cup.score }) : null].filter(Boolean).join(" · ")
 }
 
 /** Audit 17 MODES-17: the career's difficulty, in the names the new-career pickers use. */
@@ -87,9 +94,11 @@ function seasonWeek(week: number | null | undefined) {
 function RecentTitles({ trophies }: { trophies: SaveSlotMetadata["trophies"] }) {
     if (!trophies?.length) return null
     const recent = trophies.slice(-5)
+    // SMOKEB-01: a cup run's title by its mode, in the reader's language.
+    const names = recent.map(tr => cupDisplayName(tr.tournamentId, tr.tournamentName))
     return (
-        <span className="flex items-center gap-0.5" title={recent.map(tr => tr.tournamentName).join(" · ")}>
-            <span className="sr-only">{t("lg.recentTitles", { list: recent.map(tr => tr.tournamentName).join(", ") })}</span>
+        <span className="flex items-center gap-0.5" title={names.join(" · ")}>
+            <span className="sr-only">{t("lg.recentTitles", { list: names.join(", ") })}</span>
             {recent.map((tr, i) => {
                 const art = trophyArtFor(trophyArtKind(tr))
                 return <Image key={`${tr.tournamentId}-${tr.week}-${i}`} src={art.src} alt="" aria-hidden="true" width={28} height={28} className="h-7 w-7 object-contain" />
@@ -278,7 +287,7 @@ function LoadGamePageInner() {
             <ScreenHeader
                 eyebrow={t("lg.eyebrow")}
                 title={t("lg.title")}
-                subtitle={`${isLoading ? "" : `${tn("lg.careers", careers.length)} `}${autoSave ? t("lg.autoOn", { n: autoSaveInterval }) : t("lg.autoOff")} ${t("lg.backups")}`}
+                subtitle={`${isLoading ? "" : `${tn("lg.careers", careers.filter(s => !s.draftCup).length)} `}${autoSave ? t("lg.autoOn", { n: autoSaveInterval }) : t("lg.autoOff")} ${t("lg.backups")}`}
                 aside={
                     <>
                         <Button asChild variant="ghost"><Link href="/main-menu">{t("ng.mainMenu")}</Link></Button>
@@ -304,7 +313,8 @@ function LoadGamePageInner() {
                                 <th data-slot="table-head" className="px-3 text-right">{t("lg.col.record")}</th>
                                 <th data-slot="table-head" className="px-3 text-right">{t("lg.col.titles")}</th>
                                 <th data-slot="table-head" className="px-3 text-right">{t("common.funds")}</th>
-                                <th data-slot="table-head" className="px-3">{t("lg.col.lastSaved")}</th>
+                                {/* SMOKEC-02: below 1280 the save date folds under the progress, so the Load button stays on screen at 1024. */}
+                                <th data-slot="table-head" className="hidden px-3 xl:table-cell">{t("lg.col.lastSaved")}</th>
                                 <th data-slot="table-head" className="pr-4"><span className="sr-only">{t("lg.col.actions")}</span></th>
                             </tr>
                         </thead>
@@ -337,7 +347,10 @@ function LoadGamePageInner() {
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="px-3 text-sm text-ink-2">{slot.draftCup ? draftCupProgress(slot.draftCup) : slot.currentWeek ? seasonWeek(slot.currentWeek) : "—"}</td>
+                                            <td className="px-3 text-sm text-ink-2">
+                                                {slot.draftCup ? draftCupProgress(slot.draftCup) : slot.currentWeek ? seasonWeek(slot.currentWeek) : "—"}
+                                                <span className="block text-xs text-ink-3 xl:hidden">{formatDate(slot.updatedAt)}</span>
+                                            </td>
                                             <td className="px-3 text-right text-sm tabular-nums text-ink-2">{slot.stats ? `${slot.stats.wins}–${slot.stats.losses}` : "—"}</td>
                                             <td className="px-3">
                                                 <div className="flex items-center justify-end gap-2">
@@ -346,7 +359,7 @@ function LoadGamePageInner() {
                                                 </div>
                                             </td>
                                             <td className="px-3 text-right text-sm tabular-nums text-ink-2">{slot.budget !== undefined && !slot.draftCup && !slot.pro ? formatCurrency(slot.budget) : "—"}</td>
-                                            <td className="px-3 text-sm text-ink-3">{formatDate(slot.updatedAt)}</td>
+                                            <td className="hidden px-3 text-sm text-ink-3 xl:table-cell">{formatDate(slot.updatedAt)}</td>
                                             <td className="w-44 pr-4">
                                                 <div className="flex items-center justify-end gap-1.5">
                                                     {corrupted ? (

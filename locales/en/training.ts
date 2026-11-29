@@ -53,7 +53,7 @@ export const TRAINING = {
     "tr.drill.fitness_block": "Gym & Cardio",
     "tr.drill.fitness_block.desc": "Off-keyboard conditioning. Stamina for the third hour of a BO5.",
     "tr.drill.team_dinner": "Team Dinner",
-    "tr.drill.team_dinner.desc": "Coach treats the roster to dinner. Officially \"team bonding,\" actually about the group chat memes.",
+    "tr.drill.team_dinner.desc": "Coach treats the squad to dinner. Officially \"team bonding,\" actually about the group chat memes.",
     "tr.drill.demo_review": "Opponent Demo Review",
     "tr.drill.demo_review.desc": "Watch last week's opponent demos. Build map-specific anti-strats.",
     "tr.drill.molly_lineups": "Molotov Crash Course",
@@ -227,4 +227,5 @@ export const TRAINING = {
     "tr.finRetraining": "Role retraining",
     "tr.finRetrainingNote.one": "{{count}} player, charged at the week update",
     "tr.finRetrainingNote.other": "{{count}} players, charged at the week update",
+    "tr.block.moraleWeek": "This week's morale drill has already run: one per player each week",
 } as const

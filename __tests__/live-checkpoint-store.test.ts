@@ -23,6 +23,8 @@ function memoryStorage(delayMs = 0) {
         async getItem(key) { await wait(); return data.get(key) ?? null },
         async setItem(key, value) { await wait(); writes.push(value); data.set(key, value) },
         async removeItem(key) { await wait(); data.delete(key) },
+        async clear() { data.clear() },
+        async getAllKeys() { return [...data.keys()] },
     }
     return { storage, data, writes }
 }
@@ -62,7 +64,7 @@ describe('reload mid-match, then skip', () => {
         for (let i = 0; i < played; i++) {
             const step = playLegacyRound(ctx, state, { strategy: i === 3 ? 'FORCE' : undefined, customTactics: tactics })
             state = step.state
-            events = step.round.events
+            events = step.round.events ?? []
         }
         const roundEnd = Math.max(...events.map(e => e.time))
         const checkpoint = liveCheckpoint(ctx, state, events, { waiting, processedTime: waiting ? roundEnd + 1 : roundEnd / 2 })

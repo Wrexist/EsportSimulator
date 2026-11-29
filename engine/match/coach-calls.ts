@@ -10,6 +10,11 @@
  */
 
 import { t } from "@/lib/i18n"
+import type { RoundResult } from "@/types"
+import type { RoundMap, RoundScript } from "./round-script-types"
+import { navGraphFor } from "./round-script-nav"
+import { expandLegs, type RoundMoves } from "./round-sim/moves"
+import { COACH_HOLD_REACH } from "./round-sim/sight"
 
 export type CoachCallKind = "go" | "swing" | "rotateA" | "rotateB" | "hold" | "save"
 
@@ -51,6 +56,8 @@ export interface CoachCallState {
     calls: readonly CoachCall[]
     planted: boolean
     over: boolean
+    /** No T is within reach of a site yet: "Hold for retake" has nothing to give up (MATCHENGINE-05). */
+    noSite?: boolean
 }
 
 /** Why a call cannot be made now, or null when it can. */
@@ -63,7 +70,68 @@ export function coachCallBlocked(kind: CoachCallKind, s: CoachCallState): string
     if (wait !== null) return t("coach.blocked.wait", { s: wait })
     // After the plant only the CTs can still save; the Ts play it out.
     if (s.planted && (kind !== "save" || !s.ct)) return t("coach.blocked.planted")
+    if (kind === "hold" && s.noSite) return t("coach.blocked.noSite")
     return null
+}
+
+type SeriesSides = { home: { team: { id: string }; players: readonly { id: string }[] }; away: { team: { id: string }; players: readonly { id: string }[] } }
+
+/** Ids of the players on T in a recorded round. */
+export function roundTIds(ctx: SeriesSides, round: Pick<RoundResult, "tTeam">): Set<string> {
+    return new Set((round.tTeam === ctx.home.team.id ? ctx.home : ctx.away).players.map(p => p.id))
+}
+
+/**
+ * MATCHENGINE-05: "Hold for retake" gives up the site the Ts are on, so it
+ * waits until a T alive is within reach of a site, by the rule the engine's
+ * hold uses (round-sim/sight.ts coachHold), read from the round's recorded
+ * walks. Returns the check for a round second, or null when the round has no
+ * walks to read (the call is then not held back).
+ */
+export function holdSiteCheck(round: Pick<RoundResult, "moves" | "events">, map: RoundMap, tIds: ReadonlySet<string>): ((t: number) => boolean) | null {
+    const moves = round.moves as RoundMoves | undefined
+    if (!moves || moves.v !== 1 || moves.ids.length !== moves.legs.length) return null
+    let g: ReturnType<typeof navGraphFor>
+    try { g = navGraphFor(map) } catch { return null }
+    const sites = [g.siteNodes.A, g.siteNodes.B]
+    const deathAt = new Map<string, number>()
+    for (const e of round.events ?? []) if (e.type === "KILL" && e.victimId && !deathAt.has(e.victimId)) deathAt.set(e.victimId, e.time)
+    const tracks: { track: ReturnType<typeof expandLegs>; diesAt: number }[] = []
+    for (let i = 0; i < moves.ids.length; i++) {
+        if (!tIds.has(moves.ids[i])) continue
+        const track = expandLegs(g, moves.legs[i])
+        if (track.some(p => p.node < 0 || p.node >= g.size)) return null
+        tracks.push({ track, diesAt: deathAt.get(moves.ids[i]) ?? Infinity })
+    }
+    if (!tracks.length) return null
+    return (at: number) => tracks.some(({ track, diesAt }) => {
+        if (diesAt <= at) return false
+        // The node last reached by `at` (the engine's body.node).
+        let node = track[0].node
+        for (const p of track) { if (p.t > at) break; node = p.node }
+        return sites.some(s => g.dist(node, s) <= COACH_HOLD_REACH)
+    })
+}
+
+/**
+ * SMOKEA-02: the round second the round is decided on the radar: the bomb
+ * defused or exploded, the CTs all dead, or the Ts all dead before a plant.
+ * Undefined while it runs to time. From then on every call reads "The round
+ * is over", not "No site under attack yet".
+ */
+export function roundDecidedAt(script: Pick<RoundScript, "bomb" | "deaths" | "sides">): number | undefined {
+    const at: number[] = []
+    if (script.bomb.defuse?.success) at.push(script.bomb.defuse.tEnd)
+    if (script.bomb.explodeAt !== undefined) at.push(script.bomb.explodeAt)
+    const plantT = script.bomb.plant?.t
+    for (const side of ["CT", "T"] as const) {
+        const ids = Object.keys(script.sides).filter(id => script.sides[id] === side)
+        const deaths = ids.map(id => script.deaths.find(d => d.victimId === id)?.t)
+        if (!ids.length || deaths.some(d => d === undefined)) continue
+        const wiped = Math.max(...(deaths as number[]))
+        if (side === "CT" || plantT === undefined || wiped < plantT) at.push(wiped)
+    }
+    return at.length ? Math.min(...at) : undefined
 }
 
 /** Whole seconds until the next call is allowed after the last one, or null when there is no wait. */

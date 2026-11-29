@@ -67,10 +67,10 @@ describe("deadlines and stated defaults", () => {
         expect(res.assigned).toBe(2)
         const meetup = find(save, "fan_meet_8")
         expect(meetup.data).toMatchObject({ deadlineWeek: 9, defaultChoiceId: "ignore_fans" })
-        expect(meetup.data.ifUnanswered).toBe("If you don't answer by Week 9, the club skips the meetup and keeps the squad on practice.")
-        expect(find(save, "morale_p_a2_8").data.ifUnanswered).toBe("If you don't answer by Week 9, the club leaves PlayerA2's complaint unanswered.")
+        expect(meetup.data.ifUnanswered).toBe("If you don't answer by week 9, the club skips the meetup and keeps the squad on practice.")
+        expect(find(save, "morale_p_a2_8").data.ifUnanswered).toBe("If you don't answer by week 9, the club leaves PlayerA2's complaint unanswered.")
         // The inbox shows it under the request and lists the deadline.
-        expect(getEventBody(meetup, ctxOf(save))).toMatch(/\n\nIf you don't answer by Week 9, the club skips the meetup/)
+        expect(getEventBody(meetup, ctxOf(save))).toMatch(/\n\nIf you don't answer by week 9, the club skips the meetup/)
         // Idempotent.
         expect(normalizeDecisions(save)).toEqual({ assigned: 0, refreshed: 0, cooledDown: 0, deferred: 0 })
     })
@@ -93,8 +93,8 @@ describe("deadlines and stated defaults", () => {
 
     test("a pro career decision is the player's own: \"you\", not \"the club\"", () => {
         const r = decisionRuleFor({ id: "pro_offer_t1_8", type: "CONTRACT", week: 8, acknowledged: false, data: {}, choices: [{ id: "stay", text: "Stay" }] } as unknown as GameEventSaveData)!
-        expect(unansweredNote(r, 10, null)).toBe("If you don't answer by Week 10, you stay at your current club.")
-        expect(tRef(unansweredNoteRef(r, 10, null)!)).toBe("If you don't answer by Week 10, you stay at your current club.")
+        expect(unansweredNote(r, 10, null)).toBe("If you don't answer by week 10, you stay at your current club.")
+        expect(tRef(unansweredNoteRef(r, 10, null)!)).toBe("If you don't answer by week 10, you stay at your current club.")
     })
 
     test("past the deadline the default is applied with the same effects as answering it, and logged", () => {
@@ -141,8 +141,8 @@ describe("deadlines and stated defaults", () => {
             { id: "offer_8_ai", type: "TRANSFER_OFFER", week: 8, acknowledged: false, data: { teamId: "ai", teamName: "AI", playerId: "p_a3", playerName: "PlayerA3", offerAmount: 50_000, expiresWeek: 10 }, choices: [{ id: "accept", text: "Accept Offer", effects: {} }, { id: "reject", text: "Reject", effects: {} }] } as GameEventSaveData,
         )
         normalizeDecisions(save)
-        expect(find(save, "job_offer_8_x").data.ifUnanswered).toBe("If you don't answer by Week 9, the club lets the offer lapse.")
-        expect(find(save, "offer_8_ai").data.ifUnanswered).toBe("If you don't answer by Week 9, the club lets the bid lapse.")
+        expect(find(save, "job_offer_8_x").data.ifUnanswered).toBe("If you don't answer by week 9, the club lets the offer lapse.")
+        expect(find(save, "offer_8_ai").data.ifUnanswered).toBe("If you don't answer by week 9, the club lets the bid lapse.")
         const budget = save.teams[0].budget
         save.currentWeek = 10
         const expired = expireDecisions(save)
@@ -218,7 +218,7 @@ describe("no stacking", () => {
         expect(open.map(e => e.id).sort()).toEqual(["fan_meet_3", "media_interview_20", "sponsor_review_5"])
         // At least this week and the next to answer, then the stated default.
         for (const e of open) expect(e.data.deadlineWeek).toBe(21)
-        expect(find(save, "sponsor_review_5").data.ifUnanswered).toBe("If you don't answer by Week 21, the club sends the standard progress report.")
+        expect(find(save, "sponsor_review_5").data.ifUnanswered).toBe("If you don't answer by week 21, the club sends the standard progress report.")
     })
 })
 
@@ -400,7 +400,7 @@ describe("store: the week tick applies defaults and folds the round-up", () => {
         expect(lvlUp.data.digestId).toBeDefined()
         expect(state.eventsLog.some(e => e.type === DIGEST_TYPE && e.id === lvlUp.data.digestId)).toBe(true)
         // Every request the tick left open carries a deadline.
-        for (const e of state.eventsLog.filter(isOpenDecision)) expect(e.data.ifUnanswered).toEqual(expect.stringMatching(/^If you don't answer by Week \d+, the club /))
+        for (const e of state.eventsLog.filter(isOpenDecision)) expect(e.data.ifUnanswered).toEqual(expect.stringMatching(/^If you don't answer by week \d+, the club /))
     })
 
     test("Continue marks the decision it stopped on, so it never stops on it again (also after a reload)", async () => {

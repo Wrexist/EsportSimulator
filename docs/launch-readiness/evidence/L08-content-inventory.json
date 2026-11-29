@@ -6959,8 +6959,8 @@
     },
     {
       "path": "data/snapshot-loader.ts",
-      "sha256": "75c66b6a183bad44ba26eed47355e4075cb924d405a7a2833429328cacabbe16",
-      "bytes": 27350,
+      "sha256": "0707661e3a07ee6542deb68c03a538a9b72c77ad49692046c439146ba7f1acf2",
+      "bytes": 27738,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -7026,6 +7026,11 @@
           "date": "2026-11-18",
           "previousSha256": "15006f20bcd1f0c637d47779247d812034fa1fa0a324f4a5470896bcba5e8f01",
           "change": "Audit 2026-11-17 fixes: opening contracts priced with the market wage model (SQUAD-39). Code only: no new names, media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "75c66b6a183bad44ba26eed47355e4075cb924d405a7a2833429328cacabbe16",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -7101,8 +7106,8 @@
     },
     {
       "path": "data/tournaments.json",
-      "sha256": "19897605b24d1355eb1b5552787a2cf24abbed23b334f207a043fd06afbc15aa",
-      "bytes": 30241,
+      "sha256": "6a7ac8cff714827a54ca7c66db5f83b726c74d2db71dce63127b1f82f718c078",
+      "bytes": 30262,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -7151,6 +7156,11 @@
           "date": "2026-11-18",
           "previousSha256": "ba9620946d28204ebc2573abcc735e28687fe3ba1e70e3859bdb21a5180e5916",
           "change": "Audit 2026-11-17 final fixes: calendar retiming of seven one-week B/C events and the two Showdowns out of the Major and RMR weeks (start weeks only; competition owner decision 2a). Data only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "19897605b24d1355eb1b5552787a2cf24abbed23b334f207a043fd06afbc15aa",
+          "change": "Owner decisions 2026-11-28"
         }
       ]
     },
@@ -90775,8 +90785,8 @@
     },
     {
       "path": "public/data/snapshot/tournaments.json",
-      "sha256": "94e05ffc11e1e6b17340f273bebebc1deee7700a4f825875dccf8dcd2d7c8938",
-      "bytes": 16876,
+      "sha256": "081e5fb4d3d01fe7789b4bdc4a8d265530cd6cb2065f22216250f4eb622559ac",
+      "bytes": 16875,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -90786,7 +90796,14 @@
       "allowedUse": "Include these exact reviewed project bytes in the game.",
       "releaseDisposition": "include",
       "basis": "project implementation and game-data review",
-      "reviewBasis": "project implementation and game-data review"
+      "reviewBasis": "project implementation and game-data review",
+      "reviewHistory": [
+        {
+          "date": "2026-11-28",
+          "previousSha256": "94e05ffc11e1e6b17340f273bebebc1deee7700a4f825875dccf8dcd2d7c8938",
+          "change": "Owner decisions 2026-11-28"
+        }
+      ]
     },
     {
       "path": "public/esport-ui-assets/backgrounds/club-campus-dusk.png",
@@ -92003,8 +92020,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
-      "bytes": 435622,
+      "sha256": "e8085f228abe0e713aac516eab7e064268566eda79e027e86891b4008d5cbf4c",
+      "bytes": 450503,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92194,13 +92211,43 @@
           "date": "2026-11-28",
           "previousSha256": "528dd10d8bdfd084144a0e1dc2cb436b2843df9908f3bd4aa7613bf9f050d8e3",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "2f12ec4f1c3afe8456edb61e6845de5d4277680974627b24cde16c036cfae467",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "ef33f685e294d40e0ad2053d7f771611ed8434ac8c40539f6aa84e79ce18fbb2",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "cce59089388565ca63f15c37c1cf7d3f53b875bc262d8dfa31c2ac367186628f",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "844a82294125728abbb50432faeb58f6293c0f4849287b1e7958b2f54664bb4d",
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e4486a3d26b872cd9cfaec0799f558e4577e9bc88fcdda610586a5e4345b9b94",
+          "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c84921485cf2907f5a4f15719d956d8e54571e49ddf349e0d6bc67d974d663b2",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
-      "bytes": 458668,
+      "sha256": "ae6a657a171b837a8bfe4b2cad04926812ccb8e931e37cab952cbd1152b9169c",
+      "bytes": 474135,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92385,13 +92432,43 @@
           "date": "2026-11-28",
           "previousSha256": "057096bcccd5b7dd6d1496a02e6cc686d2623f6b2a77711cd12def8bbd091251",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "46c55a951e8e2ee89b5a31a29cf6e79e28aafba767bcf366494b78ec8ed93faa",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "34592e1cdff5474776cfda0a5226a0dfaebbf519c4acd46ec14480bc952f9e02",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c02c1967e0a0d4dd9ef1a3a2e831d49ca11d7e7006bc8ada6127851b7c2eae07",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3ac8857d541907ee4bd8ddcf693eb3765fe040f391b6b8e82e69522575aa2e7e",
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "e818dbb9517e2b3db6ec2f31faa75a6232c3a9c05fd33049152a9faf66c71b32",
+          "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "79f8635db85bb2d1b518246811bb97901209ee16dfb69e78cd81dae8f8c84c9b",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
-      "bytes": 467952,
+      "sha256": "8085714eae7066e8151ddfd8d578778104d19dbd4421e7691e13b97d5960057e",
+      "bytes": 483809,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92576,13 +92653,43 @@
           "date": "2026-11-28",
           "previousSha256": "2b4f0cd7e86839b9df8287e4f5c9670ee898c47a6cfc917011505931cdd4da57",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "4b8ea7733fb6a96fca13cfacd6c78bf5848d9a4b87b6a0f0a9614399dbcddbaf",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "d14e9fd4dc8b32d777cc8511dfc8d126cdf4b8e799ec3ccbd289a3654e99f6d8",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "afe831fe5e96b5c6ce8411f0c341bdce0c63a3c00941a46d961e130280dd314b",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "921f4a29d358994483c12fbf4f0caceaf96608cf8ea9dcc2a75c57c698b08d1d",
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3667f3e49dd9e49c564f9409a6de3992299316400d0a7021fdd6424738f61bcb",
+          "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "766be7ef9204f0dcd5219b6d71fb830ad1fda3fa66bb93fa736c7d817629d82d",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
-      "bytes": 467226,
+      "sha256": "39bbac1a63a1af0d4b678c8ff7dcb0e3f46856a45a8a3a353f6c9a0f3ed9402a",
+      "bytes": 482410,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92762,13 +92869,43 @@
           "date": "2026-11-28",
           "previousSha256": "f92725b6974d15cf350cf81af8b3696f1ee42b89f7f6dbf30aa9b0336730fba5",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "d02b55694d5a0750c83a3aaa9bdf216c40f5edceddbb08c54ab3d13e32ac8fe7",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "da4b90cd2067c45758e8985a9888c28b0763b83eb6a57bb569f7cde666fab418",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "f7f905e1dc5ae177863bb13c4e0a6e6f73e378f2e54410d18cd6c200d75e1e1c",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "bdcf5376146622c0252ca01d655b28669e84d47da7bd679ec9fd94ebe143bb3d",
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "9d8ee7bbba2db1b73ba185deabf53546c5c272c3ca168f65dd0c9c1811418da0",
+          "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "9965dbe4a35452c8a14a7a62f1d5f69725ed4393e3cdd194c8260c8847628a34",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
-      "bytes": 452311,
+      "sha256": "0c1a38c6fbaec6d2ea5bd08ff4fcf7cbc6721da481258ddb056b9a0304021044",
+      "bytes": 467548,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -92948,13 +93085,43 @@
           "date": "2026-11-28",
           "previousSha256": "fa1f676821377ba8af2345e107c0f003275ebb78e6a91bfca0e31aecfaadb73a",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "b785b769b5538c72fa7918564ed477268aee6c193d2edaa91665c47cced8c6f2",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "fb358e3ded9ddb7b3d60b0e20e31c4bafb2f53f9943e238c1cd2640b62893082",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "38aded9f49efab04abca63fca479083158fc7e2fca9c92be28af619c1549f3c5",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "3265d6474e58eebead1167ba49d77b44c0aa6cff71e2ed8e7731ebfc944753ce",
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "46d52da1f1aa2451a361fdc4092aede5b2cb59bb12f01194ee77f181618cab1f",
+          "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "2a9046ebf25990dd83015698f668a4dbebb817833259668f327bfc3fee057650",
+          "change": "SMOKEE fixes"
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
-      "bytes": 638855,
+      "sha256": "720c013dd276f7d607be60c1e7cd40697ebde8acada40daba715dc113d3a1e77",
+      "bytes": 660781,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93134,6 +93301,36 @@
           "date": "2026-11-28",
           "previousSha256": "dd9846137872bc22202ed3bd9055c5038236dac708337e090840f743a1e6e4e9",
           "change": "Winter content update: interface text for the Weekly Challenge (rules, setup, result, menu) and one-to-one player talks (talk options, player replies, effects). Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "352e912837d79fb09f72109b8c7d11cd69c6838f78d2dffcc5520afc9d628d60",
+          "change": "Audit 2026-11-28 fixes: interface text for the audit fixes (Weekly Challenge and player talk wording, achievements, help topics, tournaments, market, match day, percent and squad wording). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "725e73f7f7c5528a58d0308d7ebec2225a609eef2ea2c64aeb639430e5c2a77e",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "420da6b3d959ab6be84bb5e99575d6a701c9ad262f19bce754d1f6dee0fae071",
+          "change": "Smoke fixes 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "c0a436680da50c8fedda9bc882a948c2f6570c2ecc27a73a6e32af2f83a535a4",
+          "change": "Owner decisions 2026-11-28"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8cc2313c0d36ddc0332685feb2d4a8e12a6ca3abecf3b9891322572b91764da5",
+          "change": "Round 3 fixes 2026-11-29"
+        },
+        {
+          "date": "2026-11-28",
+          "previousSha256": "8fe88dd032c50fd793be381f58add3bc73d81965517a227982f8b286ecae65ba",
+          "change": "SMOKEE fixes"
         }
       ]
     },

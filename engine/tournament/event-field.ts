@@ -134,8 +134,13 @@ export function buildEventField(
     const remaining = definition.slots - participants.length
     if (remaining > 0) {
         // Clubs with no other event in these weeks first, each group by ranking.
+        // A qualifier is a club's way into its event (SMOKED-04): there only an
+        // event that weighs more counts, as for sign-ups, so a club playing an
+        // event as big in the same weeks (Winter Open Katova during the EU RMR)
+        // keeps its ranked place in the RMR instead of missing the Major.
+        const fillWeight = definition.qualifierFor ? weight + 1 : 0
         let available: TeamSaveData[] = [...save.teams]
-            .sort((a, b) => Number(busy(a.id)) - Number(busy(b.id)) || byRank(a.id, b.id))
+            .sort((a, b) => Number(busy(a.id, fillWeight)) - Number(busy(b.id, fillWeight)) || byRank(a.id, b.id))
             .filter(t => t.id !== playerTeamId && !inField.has(t.id) && !blocked.has(t.id) && !declined.has(t.id))
         if (definition.qualifierFor) {
             available = available.filter(t => regionAllows(definition, t) && !qualifierEntryBlock(save, t.id, definition, season))

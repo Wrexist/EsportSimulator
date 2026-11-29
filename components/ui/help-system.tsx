@@ -9,6 +9,10 @@ import { LOSS_XP_BASE, WIN_XP_BASE } from '@/engine/processors/match-manager-xp'
 import { t } from '@/lib/i18n'
 import { Trans } from '@/lib/trans'
 import { formatCurrency } from '@/lib/utils-extended'
+import { DRAFT_BUDGET } from '@/engine/draft-cup'
+import { NON_PLAYER_BONUS_CAP } from '@/engine/match/team-strength'
+import { TALK_TUNING } from '@/engine/player-talks'
+import { PERSONALITY_TUNING } from '@/lib/balance-tuning'
 
 /** A scouting mission's fee (store/slices/scouting-slice.ts SCOUTING_COST_BASIC), in the game's money format (SMOKE-B-13). */
 const SCOUTING_MISSION_COST = 3000
@@ -125,6 +129,33 @@ export const helpTopics: HelpTopic[] = [
     topic("manager-career", "career", "progression", () => [
         { p: ["help.career.p1", { win: WIN_XP_BASE, loss: LOSS_XP_BASE }] },
         { ul: ["help.career.l1", "help.career.l2", ["help.career.l3", { tiers: TIERS.map(k => t(`cl.tier.${k}`)).join(" → ") }]] },
+    ]),
+    // START-83 / NEWPLAYER-22: the short modes, the randomised world, staff, sponsors and talks.
+    topic("randomised-world", "random", "gameplay", () => [
+        { p: ["help.random.p1", { name: t("ng.randomWorld") }] }, { ul: ["help.random.l1", "help.random.l2", "help.random.l3"] },
+    ]),
+    topic("draft-cup-weekly", "modes", "gameplay", () => [
+        { p: "help.modes.p1" }, { ul: [["help.modes.l1", { budget: DRAFT_BUDGET }], "help.modes.l2", "help.modes.l3", "help.modes.l4"] },
+    ]),
+    topic("staff", "staff", "management", () => [
+        { p: "help.staff.p1" }, { ul: ["help.staff.l1", "help.staff.l2", "help.staff.l3", "help.staff.l4"] },
+        { note: ["help.staff.note", { cap: Math.round(NON_PLAYER_BONUS_CAP * 100) }] },
+    ]),
+    topic("sponsors", "sponsors", "management", () => [
+        { p: "help.sponsors.p1" },
+        { ul: [["help.sponsors.l1", { standard: t("sp.tier.STANDARD"), premium: t("sp.tier.PREMIUM"), elite: t("sp.tier.ELITE") }], "help.sponsors.l2", "help.sponsors.l3"] },
+    ]),
+    topic("player-talks", "talks", "management", () => [
+        { p: ["help.talks.p1", { title: t("talk.title"), weeks: TALK_TUNING.COOLDOWN_WEEKS }] },
+        {
+            ul: [
+                ["help.talks.l1", { name: t("talk.kind.PRAISE") }],
+                ["help.talks.l2", { name: t("talk.kind.PUSH") }],
+                ["help.talks.l3", { name: t("talk.kind.CHECK_IN") }],
+                ["help.talks.l4", { name: t("talk.kind.PROMISE_START"), bench: PERSONALITY_TUNING.PROMISE_START_BENCH_LIMIT }],
+            ],
+        },
+        { note: "help.talks.note" },
     ]),
 ]
 

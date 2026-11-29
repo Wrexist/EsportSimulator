@@ -267,7 +267,7 @@ describe("League completion — round-robin leagues complete, crown standings[0]
 
         // Champion gets the trophy.
         const champ = save.teams.find(tm => tm.id === "A")!
-        expect(champ.trophies.some(tr => tr.tournamentId === "t1")).toBe(true)
+        expect(champ.trophies?.some(tr => tr.tournamentId === "t1")).toBe(true)
 
         // Champion gets the first-place prize (was $0 pre-fix: placements
         // never included position 1 for a league). A 4-club field pays the
@@ -296,7 +296,7 @@ describe("League completion — round-robin leagues complete, crown standings[0]
 
         expect(save.financeLedger.length).toBe(ledgerLen)
         expect(save.circuitPoints!.find(cp => cp.teamId === "A")!.points).toBe(champPoints)
-        expect(save.teams.find(tm => tm.id === "A")!.trophies.filter(tr => tr.tournamentId === "t1").length).toBe(1)
+        expect(save.teams.find(tm => tm.id === "A")!.trophies?.filter(tr => tr.tournamentId === "t1").length).toBe(1)
     })
 })
 
@@ -305,7 +305,7 @@ describe("prize pool exactness — 16-team fields (was paid 112% of pool)", () =
         return {
             id: "t16", name: "Big League", shortName: "BL", tier: "A_TIER", region: "GLOBAL",
             teamIds, format: "league", currentStage: "League Stage",
-            standings: teamIds.map(makeStanding),
+            standings: teamIds.map(id => makeStanding(id)),
             prizePool: 1_000_000, startWeek: 1, duration: 8, endWeek: 9,
             isCompleted: false, rewardsGranted: false,
             playoffBracket: [],

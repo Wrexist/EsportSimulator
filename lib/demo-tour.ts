@@ -40,7 +40,7 @@ export const DEMO_TOUR: readonly DemoTourItem[] = [
     },
     {
         id: "market", label: "Scout and sign a player",
-        detail: "Hunt the market for the piece your roster is missing.",
+        detail: "Hunt the market for the piece your squad is missing.",
         href: "/transfers", routes: [/^\/transfers(\/|$)/, /^\/scouting\/?$/],
     },
     {
@@ -51,7 +51,8 @@ export const DEMO_TOUR: readonly DemoTourItem[] = [
     {
         id: "draftCup", label: "Try a Draft Cup run",
         detail: "Draft five players on a budget and chase the cup in one sitting.",
-        href: "/new-game/draft-cup", routes: [/^\/new-game\/draft-cup(\/|$)/],
+        // MODES-12 (audit 28): the Weekly Challenge is a Draft Cup run too.
+        href: "/new-game/draft-cup", routes: [/^\/new-game\/draft-cup(\/|$)/, /^\/new-game\/weekly-challenge(\/|$)/],
     },
 ]
 

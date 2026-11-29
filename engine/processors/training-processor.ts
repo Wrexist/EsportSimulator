@@ -8,7 +8,8 @@ import type { SaveIndexes } from "@/store/indexes"
 import { CONDITION_TUNING } from "@/lib/balance-tuning"
 import { trainingAgeFactor } from "../development-rates"
 import type { ChangeCause } from "@/lib/week-changes"
-import { ARCHETYPE_INFO, getArchetype, mentorTrainingFactor, trainingFactor } from "../personality"
+import { getArchetype, mentorTrainingFactor, trainingFactor } from "../personality"
+import { tRefEn } from "@/lib/i18n"
 
 const FOCUS_LABEL: Record<string, string> = {
     [TrainingFocus.AIM]: "Aim training",
@@ -53,7 +54,8 @@ export class TrainingProcessor {
             if (player && focus !== TrainingFocus.REST) {
                 const archetype = getArchetype(player)
                 const factor = trainingFactor(archetype)
-                if (Math.abs(factor - 1) > 1e-9) personal.push(`${ARCHETYPE_INFO[archetype].label} ${factor > 1 ? "+" : "−"}${Math.round(Math.abs(factor - 1) * 100)}%`)
+                // I18N-13: the English label, like the rest of the stored cause; the report translates it when shown.
+                if (Math.abs(factor - 1) > 1e-9) personal.push(`${tRefEn({ key: `arch.${archetype}.label` })} ${factor > 1 ? "+" : "−"}${Math.round(Math.abs(factor - 1) * 100)}%`)
                 const lookup = (id: string) => (idx ? idx.playerIndex.get(id) : save.players.find(p => p.id === id))
                 const mentor = mentorTrainingFactor(team, playerId, lookup)
                 if (mentor > 1) personal.push(`mentored +${Math.round((mentor - 1) * 100)}%`)

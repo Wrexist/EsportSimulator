@@ -32,13 +32,67 @@ export function cashRunway(balance: number, weeklyNet: number): number {
     return weeklyNet < 0 ? Math.max(0, Math.floor(balance / -weeklyNet)) : 999
 }
 
+/** Past this many weeks a runway reads "2+ years", as on Home (HOME-13). */
+export const RUNWAY_LONG_WEEKS = 104
+
+/**
+ * SMOKEA-03: how a runway from cashRunway reads. Only a weekly net of zero or
+ * more is "no deficit"; a small loss with a long runway is "2+ years", never
+ * "no deficit". Display only.
+ */
+export function runwayDisplay(runwayWeeks: number, weeklyNet: number): "none" | "long" | "weeks" {
+    if (runwayWeeks >= 999 && weeklyNet >= 0) return "none"
+    return runwayWeeks > RUNWAY_LONG_WEEKS ? "long" : "weeks"
+}
+
+/** The club and contracts after a signing on these terms (fee paid now, the wage from the next settlement). */
+function withSigning(team: TeamSaveData, contracts: ContractSaveData[], currentWeek: number, playerId: string, fee: number, salary: number, duration: number) {
+    const projectedTeam = { ...team, budget: team.budget - fee, rosterIds: [...new Set([...team.rosterIds, playerId])] }
+    const projectedContracts = [...contracts.filter(c => c.playerId !== playerId),
+        { playerId, teamId: team.id, salaryPerWeek: salary, startWeek: currentWeek, endWeek: currentWeek + duration, buyout: 0 }]
+    return { projectedTeam, projectedContracts }
+}
+
 /** Read-only preview of the same roster, fee and salary that the transfer action commits. */
 export function quotePlayerSigning(team: TeamSaveData, players: PlayerSaveData[], contracts: ContractSaveData[], staff: StaffSaveData[], currentWeek: number, playerId: string, fee: number, salary: number, duration: number, academyProspectCount = 0) {
     const cashAfterSigning = team.budget - fee
-    const projectedTeam = { ...team, budget: cashAfterSigning, rosterIds: [...new Set([...team.rosterIds, playerId])] }
-    const projectedContracts = [...contracts.filter(c => c.playerId !== playerId),
-        { playerId, teamId: team.id, salaryPerWeek: salary, startWeek: currentWeek, endWeek: currentWeek + duration, buyout: 0 }]
+    const { projectedTeam, projectedContracts } = withSigning(team, contracts, currentWeek, playerId, fee, salary, duration)
     const report = EconomyEngine.processWeeklyFinances(projectedTeam, players, projectedContracts, staff, currentWeek + 1, academyProspectCount)
+    return { cashAfterSigning, weeklyNet: report.net, runwayWeeks: cashRunway(cashAfterSigning, report.net) }
+}
+
+/**
+ * MARKET-22 (audit 28): the week the board judges the season-end cash in: the
+ * next multiple of 52 after `currentWeek` (the week-52 update runs the season
+ * review, so in week 52 the next season's end is the one ahead).
+ */
+export function seasonEndWeek(currentWeek: number): number {
+    return (Math.floor(Math.max(0, currentWeek) / 52) + 1) * 52
+}
+
+/** MARKET-22: the balance after the season's last settlement, on the same scenario as forecastFinances. Display only. */
+export function projectSeasonEndCash(team: TeamSaveData, players: PlayerSaveData[], contracts: ContractSaveData[], staff: StaffSaveData[], currentWeek: number, academyProspectCount = 0): { week: number; budget: number } {
+    const week = seasonEndWeek(currentWeek)
+    const path = forecastFinances(team, players, contracts, staff, currentWeek, week - currentWeek, academyProspectCount)
+    return { week, budget: path.length ? path[path.length - 1].budget : team.budget }
+}
+
+/** MARKET-22: the same projection after a signing on the deal panel's terms (what quotePlayerSigning previews). */
+export function seasonEndCashAfterSigning(team: TeamSaveData, players: PlayerSaveData[], contracts: ContractSaveData[], staff: StaffSaveData[], currentWeek: number, playerId: string, fee: number, salary: number, duration: number, academyProspectCount = 0): { week: number; budget: number } {
+    const { projectedTeam, projectedContracts } = withSigning(team, contracts, currentWeek, playerId, fee, salary, duration)
+    return projectSeasonEndCash(projectedTeam, players, projectedContracts, staff, currentWeek, academyProspectCount)
+}
+
+/**
+ * MARKET-08 (2026-11-28): read-only preview of a staff hire or renewal on the
+ * same terms hireStaff / renewStaffContract commit (sign-on fee now, the wage
+ * from the next settlement), as quotePlayerSigning does for a player.
+ */
+export function quoteStaffHire(team: TeamSaveData, players: PlayerSaveData[], contracts: ContractSaveData[], staff: StaffSaveData[], currentWeek: number, member: StaffSaveData, salary: number, duration: number, signOnFee: number, academyProspectCount = 0) {
+    const cashAfterSigning = team.budget - Math.max(0, signOnFee)
+    const projectedTeam = { ...team, budget: cashAfterSigning, staffIds: [...new Set([...(team.staffIds ?? []), member.id])] }
+    const projectedStaff = [...staff.filter(s => s.id !== member.id), { ...member, salaryPerWeek: salary, contractEndWeek: currentWeek + duration }]
+    const report = EconomyEngine.processWeeklyFinances(projectedTeam, players, contracts, projectedStaff, currentWeek + 1, academyProspectCount)
     return { cashAfterSigning, weeklyNet: report.net, runwayWeeks: cashRunway(cashAfterSigning, report.net) }
 }
 

@@ -27,13 +27,22 @@ import type { SaveIndexes } from "@/store/indexes"
 import { getMatchTone } from "@/lib/match-stakes"
 import { finalPreview } from "../storylines/narrative"
 import { LIST_REF, type TextParam, type TextRef } from "@/lib/i18n"
-import { divisionRef, newsText } from "@/lib/news-ref"
+import { cupRunRef, divisionRef, newsText } from "@/lib/news-ref"
 import { sideScore } from "@/lib/week-changes"
 import { weekOfSeason } from "@/lib/season-week"
 import { isOfficialMatch } from "../personality"
 
 /** Round margin on a single map that a headline may call domination (HOME-10). */
 export const DOMINANT_ROUND_MARGIN = 7
+/**
+ * HOME-10 (2026-11-28): the most an Elo gap adds to a result's notability. An
+ * upset counts as one (the headline's own test is a 100-point gap), so the
+ * wide gaps of open C-tier events no longer take both weekly slots.
+ */
+export const UPSET_NOTABILITY_CAP = 100
+/** Body variants of a post-match headline, picked with the title's draw (no extra RNG call). */
+const UPSET_BODIES = ["nw.head.cUpset", "nw.head.cUpset1", "nw.head.cUpset2"]
+const WIN_BODIES = ["nw.head.cWon", "nw.head.cWon1", "nw.head.cWon2"]
 
 export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: SaveIndexes): void {
     // 1. Monthly Power Rankings
@@ -72,7 +81,7 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
                 ?? save.tournaments.find(t => t.id === finalsMatch.tournamentId)
             // Phase 5.3: the line comes from the club's active storyline (or
             // its real form), not a canned quote.
-            const preview = finalPreview(save, playerTeam, finalsMatch, tournament?.name || { key: "nw.final.anEvent" })
+            const preview = finalPreview(save, playerTeam, finalsMatch, cupRunRef(tournament) ?? (tournament?.name || { key: "nw.final.anEvent" }))
             save.newsFeed.unshift({
                 id: `match_preview_${finalsMatch.id}`,
                 ...preview,
@@ -92,7 +101,7 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
     const notability = (m: (typeof recentMatches)[number]) => {
         const own = m.homeTeamId === save.playerTeamId || m.awayTeamId === save.playerTeamId ? 1000 : 0
         const winner = m.result.winnerId!, loser = winner === m.homeTeamId ? m.awayTeamId : m.homeTeamId
-        const upset = Math.max(0, eloOf(loser) - eloOf(winner))
+        const upset = Math.min(UPSET_NOTABILITY_CAP, Math.max(0, eloOf(loser) - eloOf(winner)))
         const stature = (eloOf(m.homeTeamId) + eloOf(m.awayTeamId)) / 20
         const league = m.tournamentId!.startsWith("league_") ? 0 : 40
         return own + upset + stature + league
@@ -133,8 +142,9 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
                 ? sideScore(match.result, winnerIsHome)
                 : winnerIsHome ? `${homeScore}–${awayScore}` : `${awayScore}–${homeScore}`
             const division = match.stage?.split(" · ")[0]?.trim()
-            const competition: TextParam = tournament?.name
-                || (match.tournamentId.startsWith("league_") ? (division ? divisionRef(division) : { key: "nw.head.regionalLeague" }) : { key: "nw.head.tournamentPlay" })
+            // SMOKEB-01: a cup run's own cup is named in the reader's language.
+            const competition: TextParam = cupRunRef(tournament) ?? (tournament?.name
+                || (match.tournamentId.startsWith("league_") ? (division ? divisionRef(division) : { key: "nw.head.regionalLeague" }) : { key: "nw.head.tournamentPlay" }))
             const isUpset = (loser?.elo || 0) > (winner?.elo || 0) + 100
 
             const names = { winner: winner.name, loser: loser.name }
@@ -150,10 +160,13 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
                     : [{ key: "nw.head.clinical", params: names }]
 
             const id = `headline_${match.id}_${Math.floor(rng.next() * 1_000_000_000).toString(36)}`
-            const title = headlines[Math.floor(rng.next() * headlines.length)]
+            const roll = rng.next()
+            const title = headlines[Math.floor(roll * headlines.length)]
+            const bodies = isUpset ? UPSET_BODIES : WIN_BODIES
+            const body = bodies[Math.floor(roll * headlines.length * bodies.length) % bodies.length]
             save.newsFeed.unshift({
                 id,
-                ...newsText(title, { key: isUpset ? "nw.head.cUpset" : "nw.head.cWon", params: { ...names, score: scoreLine, event: competition } }),
+                ...newsText(title, { key: body, params: { ...names, score: scoreLine, event: competition } }),
                 category: "MATCH",
                 teamId: winner.id,
                 matchId: match.id,

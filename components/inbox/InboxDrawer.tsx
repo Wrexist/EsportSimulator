@@ -98,7 +98,8 @@ export function InboxDrawer() {
         ? t("ib.noCareer")
         : [
             counts.decisions > 0 ? tn("ib.decisionsWaiting", counts.decisions) : t("ib.noDecisions"),
-            t("ib.unread", { n: counts.unreadMessages }),
+            // HOME-19: messages and news, the unread the tab badges add up to.
+            t("ib.unread", { n: counts.unreadMessages + counts.unreadNews }),
         ].join(" · ")
 
     const tabCount: Record<InboxTab, number> = {
@@ -140,7 +141,7 @@ export function InboxDrawer() {
                 />
             </div>
             <div className={cn("min-h-0", !showPaneOnNarrow && "max-md:hidden")}>
-                {selected && (
+                {selected ? (
                     <InboxReadingPane
                         key={selected.key}
                         item={selected}
@@ -148,7 +149,15 @@ export function InboxDrawer() {
                         onBack={() => setShowPaneOnNarrow(false)}
                         onOpenAwards={season => { close(); setAwardsSeason(season) }}
                     />
-                )}
+                ) : (() => {
+                    // HOME-19: an empty tab (the list says why) no longer leaves two thirds of the sheet blank.
+                    const Icon = EMPTY_ICON[tab]
+                    return (
+                        <div className="flex h-full min-h-40 items-center justify-center text-ink-3" aria-hidden>
+                            <Icon size={40} strokeWidth={1.25} className="opacity-30" />
+                        </div>
+                    )
+                })()}
             </div>
         </div>
     )

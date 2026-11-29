@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { getDynamicTournamentName } from "@/lib/utils-extended"
 import { matchEventName, recordEventName, seasonStartWeek } from "@/lib/tournament-instances"
 import { getSeasonFromWeek } from "@/engine/circuit-engine"
+import { cupDisplayName } from "@/lib/weekly-text"
 import { Panel } from "@/src/components/ui/Panel"
 import { ScreenHeader } from "@/src/components/ui/ScreenHeader"
 import { BookScrimModal } from "@/components/schedule/BookScrimModal"
@@ -72,6 +73,8 @@ export default function SchedulePage() {
     tournaments: state.tournaments,
     hydrated: state._hasHydrated,
   })))
+  // Audit 28 MODES-15: in a pro career only scrims can be booked (the store refuses the rest).
+  const proActive = useGameStore(state => !!state.proCareer && state.proCareer.retiredWeek == null)
   const router = useRouter()
   const [viewOffset, setViewOffset] = useState(() => defaultOffset(currentWeek))
 
@@ -327,8 +330,11 @@ export default function SchedulePage() {
                             className="flex w-full items-start gap-1.5 rounded-sm bg-raised px-2 py-1 text-left text-xs transition-colors hover:bg-hover"
                           >
                             <Trophy size={12} className="mt-px shrink-0 text-gold" />
-                            <span className="line-clamp-2 min-w-0 flex-1 break-words font-semibold text-ink-1">{evName}</span>
-                            <span className="shrink-0 text-[11px] text-ink-3">{tier}</span>
+                            {/* HOME-16: the tier on its own line, so a ~115px cell never splits the name mid-word ("Colo" / "ne…"). */}
+                            <span className="flex min-w-0 flex-1 flex-col">
+                              <span className="line-clamp-2 break-words font-semibold text-ink-1">{evName}</span>
+                              <span className="text-[11px] text-ink-3">{tier}</span>
+                            </span>
                           </button>
                         )
                       })}
@@ -353,7 +359,7 @@ export default function SchedulePage() {
                           key={proj.id}
                           teams={teams as any}
                           playerTeamId={playerTeamId || ""}
-                          projected={{ stage: proj.stage, tournamentName: proj.tournamentName, tournamentId: proj.tournamentId, week: proj.week, reason: proj.reason }}
+                          projected={{ stage: proj.stage, tournamentName: cupDisplayName(proj.tournamentId, proj.tournamentName), tournamentId: proj.tournamentId, week: proj.week, reason: proj.reason }}
                         />
                       ))}
                       {projected.length > 2 && <p className="px-1 text-[11px] text-ink-3">{t("sch.moreForecast", { n: projected.length - 2 })}</p>}
@@ -462,6 +468,7 @@ export default function SchedulePage() {
         week={selectedWeek}
         dayLabel={dayLabel(selectedWeek, selectedDay)}
         onSelectType={handleActivitySelect}
+        scrimOnly={proActive}
       />
 
       <BookScrimModal

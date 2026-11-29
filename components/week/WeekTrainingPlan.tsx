@@ -59,6 +59,8 @@ interface WeekTrainingPlanProps {
     projections: Map<string, PlayerProjection>
     retrainingTarget: Map<string, { targetRole: string; weeksCompleted: number; totalWeeks: number }>
     onSetFocus: (playerId: string, focus: string) => void
+    /** Audit 28 MODES-15: in a pro career only the pro's own focus is his to set; the rest read only. */
+    onlyEditable?: string | null
 }
 
 /**
@@ -66,7 +68,7 @@ interface WeekTrainingPlanProps {
  * regimen each player trains at the update, what it gains, and fatigue /
  * morale now → after the update from the full week projection.
  */
-export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetFocus }: WeekTrainingPlanProps) {
+export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetFocus, onlyEditable }: WeekTrainingPlanProps) {
     const currentWeek = useGameStore(s => s.currentWeek)
     return (
         <Panel
@@ -79,8 +81,9 @@ export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetF
             }
             padded={false}
         >
+            {/* HOME-15: narrow enough for the ~840px column at 1280 (the Gains cell wraps), so Morale and XP stay in view. */}
             <div id="training-focus" className="scroll-mt-24 overflow-x-auto">
-                <table data-slot="table" className="w-full min-w-[960px] border-collapse text-left">
+                <table data-slot="table" className="w-full min-w-[760px] border-collapse text-left">
                     <thead data-slot="table-header">
                         <tr className="border-b border-line">
                             <th data-slot="table-head" className="pl-4">{t("tr.col.player")}</th>
@@ -114,9 +117,11 @@ export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetF
                                     <td className="px-3">
                                         {retraining ? (
                                             <span className="text-sm text-ink-2">{t("tr.wp.retraining", { role: retraining.targetRole.toUpperCase(), done: retraining.weeksCompleted, total: retraining.totalWeeks })}</span>
+                                        ) : onlyEditable && p.id !== onlyEditable ? (
+                                            <span className="text-sm text-ink-2">{focusLabel(value)}</span>
                                         ) : (
                                             <Select value={value} onValueChange={val => onSetFocus(p.id, val)}>
-                                                <SelectTrigger className="h-9 w-[190px] text-sm" aria-label={t("tr.wp.focusAria", { name: p.nickname })}>
+                                                <SelectTrigger className="h-9 w-44 text-sm" aria-label={t("tr.wp.focusAria", { name: p.nickname })}>
                                                     <SelectValue>{focusLabel(value)}</SelectValue>
                                                 </SelectTrigger>
                                                 <SelectContent>

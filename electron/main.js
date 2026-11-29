@@ -69,11 +69,22 @@ const debugLog = (msg) => {
     debugLogLines.push(line);
     if (debugLogLines.length > 2000) debugLogLines.shift();
 };
+let debugFlushTimer = null;
 const flushDebugLog = () => {
+    if (debugFlushTimer) { clearTimeout(debugFlushTimer); debugFlushTimer = null; }
     try {
         writeAtomic(app.getPath('userData'), 'logs/startup-debug.log', debugLogLines.join('\n') + '\n');
     } catch (e) { /* best effort */ }
 };
+// After boot, routine lines (navigations, renderer warnings) are written at most
+// once every 2 s instead of rewriting the whole log for each one on the main
+// process (CROSSCUT-06). Failures and crashes still flush at once, and quitting
+// writes whatever is pending.
+const DEBUG_FLUSH_DELAY_MS = 2000;
+const scheduleDebugFlush = () => {
+    if (!debugFlushTimer) debugFlushTimer = setTimeout(flushDebugLog, DEBUG_FLUSH_DELAY_MS);
+};
+app.on('will-quit', () => { if (debugFlushTimer) flushDebugLog(); });
 app.on('child-process-gone', (_event, details) => {
     const type = details?.type || 'unknown';
     const reason = details?.reason || 'unknown';
@@ -1128,8 +1139,10 @@ body{background:#07090C;color:#F2F4F7;font-family:'Segoe UI',system-ui,sans-seri
 
         // Capture renderer errors and page load events to debug log
         mainWindow.webContents.on('did-start-navigation', (_event, url, isInPlace, isMainFrame) => {
+            // A screen change inside the game (same document) after boot is not worth a log line (CROSSCUT-06).
+            if (isInPlace && bootCompleted) return;
             debugLog(`[Renderer] did-start-navigation url=${url} inPlace=${isInPlace} mainFrame=${isMainFrame}`);
-            flushDebugLog();
+            if (bootCompleted) scheduleDebugFlush(); else flushDebugLog();
             if (isMainFrame && !isInPlace && !navigationGraceArmed && !bootCompleted && !bootFailed && isSuccessfulRendererUrl(url)) {
                 navigationGraceArmed = true;
                 debugLog(`[Renderer] Extending boot grace while the first page loads: ${url}`);
@@ -1152,7 +1165,7 @@ body{background:#07090C;color:#F2F4F7;font-family:'Segoe UI',system-ui,sans-seri
             // level: 0=verbose, 1=info, 2=warning, 3=error
             if (level >= 2) {
                 debugLog(`[Renderer ${level === 3 ? 'ERROR' : 'WARN'}] ${message} (${sourceId}:${line})`);
-                flushDebugLog();
+                if (bootCompleted) scheduleDebugFlush(); else flushDebugLog();
             }
         });
         mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {

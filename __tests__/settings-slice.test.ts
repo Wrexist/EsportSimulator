@@ -89,7 +89,7 @@ describe("settings — tutorial / onboarding flags", () => {
 describe("settings — display setters", () => {
     test("audio settings have one home: the game store carries no duplicate sound/volume fields", () => {
         const h = makeHarness(makeBaseState())
-        const slice = createSettingsSlice(h.set, h.get) as Record<string, unknown>
+        const slice = createSettingsSlice(h.set, h.get) as unknown as Record<string, unknown>
         for (const key of ["setSoundEnabled", "setMasterVolume", "setMusicVolume"]) expect(slice[key]).toBeUndefined()
         for (const key of ["soundEnabled", "masterVolume", "musicVolume"]) expect(settingsInitialState).not.toHaveProperty(key)
     })

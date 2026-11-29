@@ -27,6 +27,7 @@ import { PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
 import { intlLocale, isTextRef, t, tn, tRef, type TextRef } from "@/lib/i18n"
 import { newsContent, newsTitle } from "@/lib/news-text"
 import { storedText } from "@/lib/stored-text"
+import { currentEventName } from "@/lib/tournament-instances"
 import { clubRegionName } from "@/lib/display-names"
 import { weekLabel as seasonWeekLabel, weekNumberText, weekOfSeason } from "@/lib/season-week"
 
@@ -147,17 +148,19 @@ function isWireStory(event: GameEventSaveData, ctx: InboxContext): boolean {
 function isTrophyEvent(event: GameEventSaveData): boolean {
     return event.type === "MEDIA" && event.id.startsWith("trophy_") && !!dataOf(event).tournamentName
 }
+/** The title's event under its current name (owner decision B10: titles won before a rename). */
+const trophyEvent = (data: AnyData) => currentEventName(String(data.tournamentName ?? ""))
 function trophySubject(data: AnyData, ctx: InboxContext): string {
-    if (data.teamId && data.teamId === ctx.playerTeamId) return t("ib.subj.youWon", { event: data.tournamentName })
-    return data.teamName ? t("ib.subj.clubWins", { club: data.teamName, event: data.tournamentName }) : t("ib.subj.hasWinner", { event: data.tournamentName })
+    if (data.teamId && data.teamId === ctx.playerTeamId) return t("ib.subj.youWon", { event: trophyEvent(data) })
+    return data.teamName ? t("ib.subj.clubWins", { club: data.teamName, event: trophyEvent(data) }) : t("ib.subj.hasWinner", { event: trophyEvent(data) })
 }
 function trophyBody(data: AnyData, ctx: InboxContext): string {
     const fans = num(data.fanGain)
     if (data.teamId && data.teamId === ctx.playerTeamId) {
-        const won = t("ib.body.youWon", { event: data.tournamentName })
+        const won = t("ib.body.youWon", { event: trophyEvent(data) })
         return fans ? `${won} ${t("ib.body.titleFans", { n: fans.toLocaleString(intlLocale()) })}` : won
     }
-    return t("ib.body.clubWon", { club: data.teamName || t("ib.aClub"), event: data.tournamentName })
+    return t("ib.body.clubWon", { club: data.teamName || t("ib.aClub"), event: trophyEvent(data) })
 }
 
 /**
@@ -209,7 +212,7 @@ export function getEventSender(event: GameEventSaveData, ctx: InboxContext): str
             if (event.id.startsWith("career_decision_")) return event.id.endsWith("_recovery") ? t("ib.from.medical") : t("ib.from.assistantManager")
             return t("ib.from.board")
         case "TOURNAMENT":
-        case "TOURNAMENT_UPDATE": return data.tournamentName || t("ib.from.tournamentOffice")
+        case "TOURNAMENT_UPDATE": return data.tournamentName ? currentEventName(String(data.tournamentName)) : t("ib.from.tournamentOffice")
         case "MEDIA": return data.outlet || (data.proAwards ? t("ib.from.proAwards") : t("ib.from.press"))
         case "FAN": return t("ib.from.fanClub")
         case "PRESS": return t("ib.from.press")
@@ -296,7 +299,7 @@ export function getEventSubject(event: GameEventSaveData, ctx: InboxContext): st
 
 /**
  * Plain-text body of an event message. An open decision ends with what the
- * club does if it goes unanswered ("If you don't answer by Week 9, ...").
+ * club does if it goes unanswered ("If you don't answer by week 9, ...").
  */
 export function getEventBody(event: GameEventSaveData, ctx: InboxContext): string {
     const body = eventBodyText(event, ctx)

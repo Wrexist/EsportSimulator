@@ -17,6 +17,7 @@ import { ArrowRight } from "lucide-react"
 import { formatCurrency } from "@/lib/utils-extended"
 import { ARCHETYPE_INFO, getArchetype, renewalMultiplier, renewalSalary } from "@/engine/personality"
 import { AI_SQUAD_TUNING } from "@/lib/balance-tuning"
+import { weekNumberText } from "@/lib/season-week"
 
 interface RenewContractModalProps {
     player: PlayerSaveData
@@ -60,7 +61,8 @@ export function RenewContractModal({ player, currentSalary, currentEndWeek, curr
     // SQUAD-61: the store refuses a renewal the club can't cover; say so here instead of closing on a failure.
     const needed = Math.max(0, (newSalary - currentSalary) * AI_SQUAD_TUNING.RENEWAL_RUNWAY_WEEKS)
     const fundsBlock = budget !== undefined && budget < needed
-        ? t("player.releaseBlock.funds", { cost: formatCurrency(needed, "$", false), funds: formatCurrency(Math.max(0, budget), "$", false) })
+        // MARKET-15 (2026-11-28): nothing is charged, so not "Costs"; and the real balance, even below zero.
+        ? t("player.renewBlock.funds", { cost: formatCurrency(needed, "$", false), funds: formatCurrency(budget, "$", false) })
         : null
 
     const handleConfirm = () => {
@@ -98,7 +100,7 @@ export function RenewContractModal({ player, currentSalary, currentEndWeek, curr
                 </div>
 
                 <p className="text-sm text-ink-2">
-                    {t("renew.runs", { week: currentEndWeek + 52, amount: formatCurrency(needed, "$", false) })}
+                    {t("renew.runs", { week: weekNumberText(currentEndWeek + 52, currentWeek), amount: formatCurrency(needed, "$", false) })}
                 </p>
                 {fundsBlock && <p className="text-sm text-negative">{fundsBlock}</p>}
 

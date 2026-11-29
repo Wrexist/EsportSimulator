@@ -9,6 +9,7 @@ import { useShallow } from "zustand/react/shallow"
 import { useGameStore } from "@/store/game-store"
 import { useCurrentTeam } from "@/hooks/useCurrentTeam"
 import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PlayerPortrait, StaffPortrait } from "@/components/ui/asset-images"
 import { LoadingState } from "@/components/ui/loading"
@@ -19,7 +20,7 @@ import { RoleTag } from "@/src/components/ui/RoleTag"
 import { MoneyBreakdown } from "@/components/finance/IncomeBreakdown"
 import { CashChart, type CashPoint } from "@/components/finance/CashChart"
 import { EconomyEngine, merchHypeMultiplier } from "@/engine/economy-engine"
-import { cashRunway, forecastFinances, roleTrainingCost, settlementsLeft } from "@/engine/finance-forecast"
+import { cashRunway, forecastFinances, projectSeasonEndCash, roleTrainingCost, runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 import { ECONOMY_CONSTANTS } from "@/lib/constants"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
@@ -58,8 +59,9 @@ function weeksLabel(weeks: number) {
 }
 
 export default function FinancesPage() {
-  const { currentWeek, players, staff, contracts, academyCount, financeLedger, upgradeMerchStore, toggleMerchItem, careerDifficulty } = useGameStore(useShallow(state => ({
+  const { currentWeek, players, staff, contracts, academyCount, financeLedger, upgradeMerchStore, toggleMerchItem, careerDifficulty, boardState } = useGameStore(useShallow(state => ({
     academyCount: state.academyPlayers.length,
+    boardState: state.boardState,
     careerDifficulty: state.difficulty,
     currentWeek: state.currentWeek,
     players: state.players,
@@ -79,6 +81,9 @@ export default function FinancesPage() {
     : null, [team, players, contracts, staff, currentWeek, academyCount])
 
   const projection = useMemo(() => team ? forecastFinances(team, players, contracts, staff, currentWeek, PROJECTION_WEEKS, academyCount) : [],
+    [team, players, contracts, staff, currentWeek, academyCount])
+  // MARKET-22 (audit 28): the balance after the season's last settlement, on the same scenario (display only).
+  const seasonEnd = useMemo(() => team ? projectSeasonEndCash(team, players, contracts, staff, currentWeek, academyCount) : null,
     [team, players, contracts, staff, currentWeek, academyCount])
 
   const ledger = useMemo(() => (financeLedger as { id: string; week: number; teamId: string; type: "INCOME" | "EXPENSE"; category: string; amount: number; description: string; balance: number }[])
@@ -127,6 +132,8 @@ export default function FinancesPage() {
   const expensesTotal = report.expenses.total + retraining
   const net = report.net - retraining
   const runway = cashRunway(funds, net)
+  // SMOKEA-03: a weekly loss never reads "No weekly deficit"; a long runway reads "2+ years", as on Home.
+  const runwayKind = runwayDisplay(runway, net)
   const season = Math.ceil(currentWeek / 52)
   const repFactor = EconomyEngine.sponsorReputationFactor(team.reputation)
   const sponsorFloor = EconomyEngine.sponsorFloor(team.reputation)
@@ -150,6 +157,19 @@ export default function FinancesPage() {
     ? EconomyEngine.processWeeklyFinances({ ...team, merchStoreLevel: merchLevel + 1, activeMerchItems: [...activeLines.filter(id => id !== nextLine.id), nextLine.id] }, [], [], [], currentWeek + 1).income.fanbase - report.income.fanbase
     : 0
   const paybackWeeks = upgradeGain > 0 ? Math.ceil(upgradeCost / upgradeGain) : null
+  // MARKET-06 (2026-11-28): a payback of decades reads like a bug; say the gain is next to nothing.
+  const upgradeGainText = paybackWeeks === null
+    ? t("fin.upgradeNoGain", { n: merchLevel + 1 })
+    : paybackWeeks > 52 * 20
+      ? t("fin.upgradeTinyGain", { n: merchLevel + 1, gain: money(upgradeGain) })
+      : t("fin.upgradeGain", { n: merchLevel + 1, gain: money(upgradeGain), payback: weeksLabel(paybackWeeks) })
+  // MARKET-05 (2026-11-28): the upgrade is confirmed first, with what it leaves and adds.
+  const cashTarget = boardState?.objectives?.find(o => o.id === "finance")?.target ?? null
+  const upgradeConfirmText = [
+    t("fin.upgradeConfirmBody", { cost: money(upgradeCost), after: money(funds - upgradeCost) }),
+    upgradeGainText,
+    cashTarget !== null && funds - upgradeCost < cashTarget ? t("fin.upgradeBelowTarget", { amount: money(cashTarget) }) : null,
+  ].filter(Boolean).join(" ")
 
   const incomeRows = [
     { label: t("fin.in.sponsors"), amount: report.income.sponsors, note: sponsorsPaid.length
@@ -192,7 +212,7 @@ export default function FinancesPage() {
             <Kpi label={t("fin.kpi.income")} value={formatCurrency(report.income.total, "$", true)} />
             <Kpi label={t("fin.kpi.expenses")} value={formatCurrency(expensesTotal, "$", true)} />
             <Kpi label={t("fin.kpi.net")} value={formatSignedCurrency(net, "$", true)} valueClassName={net < 0 ? "text-negative" : "text-positive"} />
-            <Kpi label={t("fin.kpi.runway")} value={runway >= 999 ? "—" : tn("fin.wks", runway)} hint={runway >= 999 ? t("fin.noDeficit") : undefined} valueClassName={runway < 12 ? "text-caution" : undefined} />
+            <Kpi label={t("fin.kpi.runway")} value={runwayKind === "none" ? "—" : runwayKind === "long" ? t("terms.runwayLong") : tn("fin.wks", runway)} hint={runwayKind === "none" ? t("fin.noDeficit") : undefined} valueClassName={runway < 12 ? "text-caution" : undefined} />
           </KpiStrip>
         }
       />
@@ -213,8 +233,8 @@ export default function FinancesPage() {
             <span>{t("fin.dashed")}</span>
           </span>}
         >
-          <CashChart points={chartPoints} nowWeek={currentWeek} />
-          <dl className="mt-3 grid grid-cols-3 divide-x divide-line rounded border border-line">
+          <CashChart points={chartPoints} nowWeek={currentWeek} target={cashTarget} />
+          <dl className="mt-3 grid grid-cols-4 divide-x divide-line rounded border border-line">
             {[4, 8, 12].map(w => {
               const p = projection[w - 1]
               return (
@@ -224,6 +244,13 @@ export default function FinancesPage() {
                 </div>
               )
             })}
+            {seasonEnd && (
+              <div className="px-4 py-2.5" data-testid="fin-season-end">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("fin.seasonEnd")}</dt>
+                <dd className={cn("mt-1 font-display text-xl font-bold tabular-nums", seasonEnd.budget < 0 ? "text-negative" : cashTarget !== null && seasonEnd.budget < cashTarget ? "text-caution" : "text-ink-1")}>{formatCurrency(seasonEnd.budget, "$", true)}</dd>
+                {cashTarget !== null && <dd className="mt-0.5 text-xs text-ink-3">{t("fin.targetLine", { amount: formatCurrency(cashTarget, "$", true) })}</dd>}
+              </div>
+            )}
           </dl>
         </Panel>
 
@@ -416,16 +443,21 @@ export default function FinancesPage() {
             </ul>
             {merchLevel < MERCH_MAX_LEVEL && (
               <p className={cn("mt-3 text-xs", paybackWeeks === null || paybackWeeks > 52 ? "text-caution" : "text-ink-3")}>
-                {paybackWeeks === null
-                  ? t("fin.upgradeNoGain", { n: merchLevel + 1 })
-                  : t("fin.upgradeGain", { n: merchLevel + 1, gain: money(upgradeGain), payback: weeksLabel(paybackWeeks) })}
+                {upgradeGainText}
               </p>
             )}
             {merchLevel < MERCH_MAX_LEVEL ? (
               funds >= upgradeCost ? (
-                <Button variant="outline" className="mt-2 h-9 w-full" onClick={handleUpgrade}>
-                  {t("fin.upgrade", { n: merchLevel + 1, cost: money(upgradeCost) })}
-                </Button>
+                <ConfirmDialog
+                  title={t("fin.upgradeConfirmTitle", { n: merchLevel + 1 })}
+                  description={upgradeConfirmText}
+                  confirmText={t("fin.upgrade", { n: merchLevel + 1, cost: money(upgradeCost) })}
+                  onConfirm={handleUpgrade}
+                >
+                  <Button variant="outline" className="mt-2 h-9 w-full">
+                    {t("fin.upgrade", { n: merchLevel + 1, cost: money(upgradeCost) })}
+                  </Button>
+                </ConfirmDialog>
               ) : (
                 <p className="mt-2 rounded border border-line bg-shell px-3 py-2 text-center text-sm text-ink-3">{t("fin.short", { n: merchLevel + 1, cost: money(upgradeCost), short: money(upgradeCost - funds) })}</p>
               )

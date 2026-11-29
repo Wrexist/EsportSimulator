@@ -42,6 +42,9 @@ test("pro career: start, staff-run weeks, an offer, retirement", async () => {
     expect(s.teams.find(t => t.id === s.playerTeamId)!.rosterIds).toContain(pro.id)
     expect(s.contracts.some(c => c.playerId === pro.id && c.teamId === s.playerTeamId)).toBe(true)
     expect(Object.values(s.delegation ?? {}).every(Boolean)).toBe(true)
+    // Audit 28 MODES-08: the staff run the chores, the pro plays his league matches.
+    expect(s.delegation?.drills).toBe(true)
+    expect(s.delegation?.matches).toBeFalsy()
     expect(pro.potential).toBeGreaterThanOrEqual(PRO_TUNING.START_POTENTIAL[0])
 
     // A few weeks with the staff in charge: no dismissal, the pro stays, the lineup is by rating.

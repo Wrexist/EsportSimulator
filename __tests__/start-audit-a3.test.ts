@@ -172,7 +172,7 @@ describe("START-33: the Skip guide button", () => {
 describe("START-43: the top bar outside a career", () => {
     test("shows the logotype to the main menu and no career search", () => {
         const bar = src("components/layout/TopBar.tsx")
-        expect(bar).toContain('<Link href="/main-menu" aria-label={t("ng.mainMenu")}')
+        expect(bar).toContain('<Link href="/main-menu" prefetch={false} aria-label={t("ng.mainMenu")}')
         expect(bar).toContain("{!hideCareerControls && <NavigationSearch")
     })
 })

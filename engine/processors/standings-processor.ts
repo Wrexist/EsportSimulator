@@ -113,6 +113,42 @@ export function computePrizeAwards(prizePool: number, placements: { teamId: stri
     return awards.map(a => ({ teamId: a.p.teamId, position: a.p.position, amount: a.amount }))
 }
 
+type PaidPlacement = NonNullable<TournamentSaveData["finalPlacements"]>[number]
+
+function withPrizes(
+    placements: { teamId: string; position: number; tiedFrom?: number; tiedThrough?: number }[],
+    awards: { teamId: string; amount: number }[],
+): PaidPlacement[] {
+    const paid = new Map(awards.map(a => [a.teamId, a.amount]))
+    return placements.map(p => ({
+        teamId: p.teamId, position: p.position,
+        ...(p.tiedFrom !== undefined ? { tiedFrom: p.tiedFrom } : {}),
+        ...(p.tiedThrough !== undefined ? { tiedThrough: p.tiedThrough } : {}),
+        prize: paid.get(p.teamId) ?? 0,
+    }))
+}
+
+/**
+ * Final places of a finished event with what each club was paid (COMP-02):
+ * stored when the rewards were granted. An event from an older save has
+ * none and is recounted with the same split and rounding as the payout.
+ * SMOKEC-05: the recount orders a tied block by today's Elo, so each club's
+ * amount comes from its own prize ledger row when the save still has it.
+ */
+export function paidPlacements(save: Pick<GameSave, "teams"> & Partial<Pick<GameSave, "financeLedger">>, tournament: TournamentSaveData): PaidPlacement[] {
+    if (tournament.finalPlacements) return tournament.finalPlacements
+    const placements = TournamentManager.calculatePlacements(save as GameSave, tournament)
+    const recount = withPrizes(placements, computePrizeAwards(tournament.prizePool, placements))
+    const booked = new Map<string, number>()
+    for (const e of save.financeLedger ?? []) {
+        if (e.category !== "PRIZE" || e.type !== "INCOME" || !e.teamId) continue
+        // `prize_<event>_<team>_p<place>` (updateStandings below).
+        if (e.id.startsWith(`prize_${tournament.id}_${e.teamId}_p`)) booked.set(e.teamId, (booked.get(e.teamId) ?? 0) + e.amount)
+    }
+    if (booked.size === 0) return recount
+    return recount.map(p => booked.has(p.teamId) ? { ...p, prize: booked.get(p.teamId)! } : p)
+}
+
 /** Followers a title adds for a club at this (post-title) reputation. */
 function titleFanGain(tier: string, reputation: number): number {
     const mult = TIER_FAN_MULTIPLIER[tier] || 10
@@ -314,26 +350,31 @@ export function updateStandings(
         // title count, reputation, title moment or legend pick for winning one.
         const isTitle = tournament.tier !== "QUALIFIER"
 
+        // SMOKEC-08: the title is dated to the week its last match (the
+        // final) was played, not to the week tick that settles it a week later.
+        const lastPlayedWeek = tournamentMatches.reduce((week, m) => Math.max(week, m.week || 0), 0)
+        const titleWeek = lastPlayedWeek > 0 ? Math.min(save.currentWeek, lastPlayedWeek) : save.currentWeek
+
         // Season-aware trophy dedup: same series in the same season can't
         // award twice even if completion logic re-enters.
         const seasonAwareTrophyExists = !isTitle || winningTeam.trophies.some(
             trophy =>
                 trophy.tournamentId === tournament.id ||
                 (toBaseTournamentId(trophy.tournamentId) === toBaseTournamentId(tournament.id) &&
-                    trophy.week === save.currentWeek)
+                    (trophy.week === save.currentWeek || trophy.week === titleWeek))
         )
         if (!seasonAwareTrophyExists) {
             winningTeam.trophies.push({
                 tournamentId: tournament.id,
                 tournamentName: tournament.name,
-                week: save.currentWeek,
+                week: titleWeek,
                 tier: tournament.tier,
                 trophyPath: tournament.trophyPath,
                 ...(tournament.mvpPlayerId ? { mvpId: tournament.mvpPlayerId } : {}),
             })
             // Phase 5.1: the roster's players (and the manager) win it too.
             recordTitle(save, winningTeam, {
-                tournamentId: tournament.id, name: tournament.name, tier: tournament.tier, week: save.currentWeek,
+                tournamentId: tournament.id, name: tournament.name, tier: tournament.tier, week: titleWeek,
                 season: tournament.seasonNumber ?? Math.floor(((tournament.endWeek ?? save.currentWeek) - 1) / 52) + 1,
             }, id => idx?.playerIndex.get(id) ?? save.players.find(p => p.id === id))
         }
@@ -352,6 +393,8 @@ export function updateStandings(
         // pool; rounding drift goes to 1st place so the total matches the
         // pool to the dollar.
         const awards = computePrizeAwards(tournament.prizePool, placements)
+        // The places as paid, for the event page (COMP-02).
+        tournament.finalPlacements = withPrizes(placements, awards)
         if (tournament.prizePool > 0) {
             for (const { teamId, position, amount: prizeAmount } of awards) {
                 const p = { teamId, position }

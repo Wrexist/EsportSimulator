@@ -141,7 +141,7 @@ describe("hireStaff", () => {
         const slice = createStaffManagementSlice(h.set, h.get)
         const res = slice.hireStaff("new_one")
         expect(res.success).toBe(false)
-        expect(res.message).toContain("Staff roster full")
+        expect(res.message).toContain("Your staff is full")
     })
 
     test("MAX_PER_ROLE=1: refuses a 2nd coach", () => {

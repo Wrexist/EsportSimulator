@@ -74,7 +74,9 @@ describe("live hook: round end (MATCHDAY-01, MATCHDAY-14)", () => {
     test("NEWPLAYER-07: the Final line lists each map score with the manager's club first", () => {
         const fn = hook.slice(hook.indexOf("function finalFeedLine("), hook.indexOf("function makeRoundView("))
         expect(fn).toMatch(/const ownAway = !!playerTeamId && runtime\.awayTeam\.id === playerTeamId/)
-        expect(fn).toMatch(/ownAway \? `\$\{m\.awayScore \?\? 0\}-\$\{m\.homeScore \?\? 0\}`/)
+        // 2026-11-28 (MATCHDAY-11): own club first through homeFirst; the score dash is "–".
+        expect(fn).toMatch(/const homeFirst = ownHome \|\| \(!ownAway && homeWon\)/)
+        expect(fn).toMatch(/homeFirst \? `\$\{m\.homeScore \?\? 0\}–\$\{m\.awayScore \?\? 0\}` : `\$\{m\.awayScore \?\? 0\}–\$\{m\.homeScore \?\? 0\}`/)
     })
 })
 
@@ -283,7 +285,8 @@ describe("veto cards (MATCHDAY-04, NEWPLAYER-10)", () => {
         expect(veto).toMatch(/<Ban size=\{11\} className="shrink-0"/)
     })
     test("NEWPLAYER-10: read edge hidden at +0.0%; comfort as You / Them chips", () => {
-        expect(veto).toMatch(/\{Math\.abs\(edge\) >= 0\.05 && \(/)
+        // SMOKEA-06: the row is still hidden at +0.0%; an invisible spacer takes its line when another card shows one.
+        expect(veto).toMatch(/\{Math\.abs\(edge\) >= 0\.05 \? \(/)
         expect(veto).toMatch(/data-testid="veto-comfort"/)
         expect(t("veto.comfortYou", { label: "Neutral" })).toBe("You: Neutral")
         expect(t("veto.comfortThem", { label: "Best map" })).toBe("Them: Best map")

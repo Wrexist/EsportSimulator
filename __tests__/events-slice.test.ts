@@ -133,7 +133,7 @@ describe("addNewsItem", () => {
         const h = makeHarness(makeBaseState({ currentWeek: 10 }))
         const slice = createEventsSlice(h.set, h.get)
         slice.addNewsItem({
-            title: "Hot off the press", content: "Detail", category: "INFO",
+            title: "Hot off the press", content: "Detail", category: "TRANSFER",
         })
         expect(h.state().newsFeed.length).toBe(1)
         expect(h.state().newsFeed[0].title).toBe("Hot off the press")
@@ -151,7 +151,7 @@ describe("addNewsItem", () => {
             newsFeed: seeded as any,
         }))
         const slice = createEventsSlice(h.set, h.get)
-        slice.addNewsItem({ title: "Fresh", content: "", category: "INFO" })
+        slice.addNewsItem({ title: "Fresh", content: "", category: "TRANSFER" })
         // Length still capped at 50.
         expect(h.state().newsFeed.length).toBe(50)
         // Newest is at index 0.

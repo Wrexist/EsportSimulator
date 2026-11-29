@@ -44,7 +44,7 @@ function liveCtx(state: StoreState, savedMaps?: string[]) {
     return prepareLegacySeries({
         match: { ...match, maps: savedMaps ?? match.maps }, homeTeam: home, awayTeam: away,
         homePlayers: getActivePlayersByRosterOrder(home, state.players), awayPlayers: getActivePlayersByRosterOrder(away, state.players),
-        staff: state.staff as never, customTactics: state.customTactics, managedTeamId: state.playerTeamId,
+        staff: state.staff as never, customTactics: state.customTactics, managedTeamId: state.playerTeamId ?? undefined,
     })
 }
 

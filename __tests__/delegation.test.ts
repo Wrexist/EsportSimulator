@@ -167,6 +167,14 @@ test("League matches delegated: the assistant plays a due league round and the w
     load([league])
     await useGameStore.getState().advanceWeek()
     expect(useGameStore.getState().currentWeek).toBe(8)
+
+    // Audit 28 MODES-08: in a pro career the league round is the pro's to play,
+    // even in an old save whose pro career switched "League matches" on.
+    save.delegation = { matches: true }
+    save.proCareer = { playerId: save.teams.find((t: { id: string }) => t.id === me)!.rosterIds[0], startWeek: 1, clubs: [{ teamId: me, fromWeek: 1 }] }
+    load([league])
+    expect(await useGameStore.getState().playDelegatedMatch()).toBe(false)
+    expect(useGameStore.getState().completedMatches.some(m => m.id === "m_league")).toBe(false)
     spy.mockRestore()
     await debouncedStorage.flush()
 }, 180_000)

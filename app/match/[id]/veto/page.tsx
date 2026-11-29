@@ -332,8 +332,8 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
         const opponentPlayers = (side === "home" ? awayTeam : homeTeam).rosterIds.map(id => players.find(p => p.id === id)).filter(Boolean) as unknown as Player[]
 
         const opponentStrengths = simulationEngineV2.calculateMapStrengths(opponentPlayers, (side === "home" ? awayTeam : homeTeam).id)
-        // Ban their best; pick the map we lead by most (MATCHENGINE-11), not one they are even better on.
-        if (action === "BAN") targetStrengths = opponentStrengths
+        // Ban the map they lead by most (MATCHENGINE-06), pick the map we lead by most (MATCHENGINE-11).
+        if (action === "BAN") targetStrengths = pickStrengths(opponentStrengths, strengths)
         else if (action === "PICK") targetStrengths = pickStrengths(strengths, opponentStrengths)
 
         const selectedMap = simulationEngineV2.selectMapForVeto(
@@ -446,6 +446,8 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
         const diff = TUNING.READ_IGL * ((homeCall - awayCall) / 50) * tacticalWeight(mapId)
         return Math.max(-20, Math.min(20, (userIsHome ? diff : -diff) * 100))
     }
+    // SMOKEA-06: when any card shows the read edge, the others keep its line empty, so every title sits on one line.
+    const anyEdgeRow = ACTIVE_MAP_POOL.some(m => Math.abs(roundEdge(m)) >= 0.05)
     // NEWPLAYER-07: the manager's club on the left and first in every "A / B" line.
     const [ownTeam, otherTeam] = userIsHome ? [homeTeam, awayTeam] : [awayTeam, homeTeam]
     const ownSideKey = userIsHome ? "home" : "away"
@@ -616,19 +618,22 @@ export default function VetoPage({ params: _initialParams }: { params: Promise<{
                                 {!isBanned && (
                                     <dl className="space-y-0.5 text-[11px] text-ink-3">
                                         {/* No "+0.0%" row when neither IGL out-reads the other (NEWPLAYER-10). */}
-                                        {Math.abs(edge) >= 0.05 && (
+                                        {Math.abs(edge) >= 0.05 ? (
                                             <div className="flex justify-between gap-2" title={t("veto.readEdgeTitle")}>
                                                 <dt>{t("veto.readEdge")}</dt>
                                                 <dd className="tabular-nums text-ink-2">{edge >= 0 ? "+" : "−"}{formatPercent(Math.abs(edge), 1)}</dd>
                                             </div>
-                                        )}
-                                        {/* Comfort as two chips, yours then theirs (NEWPLAYER-10); they wrap rather than cut a long translation (I18N-16). */}
+                                        ) : anyEdgeRow && <div className="invisible" aria-hidden="true" data-testid="veto-edge-spacer"><dt>{t("veto.readEdge")}</dt></div>}
+                                        {/* Comfort as two chips, yours then theirs (NEWPLAYER-10); they wrap rather than cut a long translation (I18N-16).
+                                            One chip per line, so every card's title sits on the same line (NEWPLAYER-23). */}
                                         <div className="flex flex-col gap-0.5" title={t("veto.comfortTitle")}>
                                             <dt>{t("veto.comfort")}</dt>
-                                            <dd className="flex flex-wrap gap-1" data-testid="veto-comfort">
+                                            <dd className="flex flex-col items-start gap-0.5" data-testid="veto-comfort">
                                                 {([[ownTeam, "veto.comfortYou"], [otherTeam, "veto.comfortThem"]] as const).map(([team, key]) => {
                                                     const c = mapComfort(team.id, mapId)
-                                                    return <span key={key} className={cn("rounded-sm px-1 py-px font-semibold", comfortTone(c))} title={`${team.name}: ${mapComfortLabel(c)}`}>{t(key, { label: mapComfortLabel(c) })}</span>
+                                                    // Coloured for the manager: the opponent's best map is bad news, its worst good news (MATCHDAY-04, NEWPLAYER-05).
+                                                    const tone = comfortTone(key === "veto.comfortThem" ? -c : c)
+                                                    return <span key={key} className={cn("max-w-full rounded-sm px-1 py-px font-semibold", tone)} title={`${team.name}: ${mapComfortLabel(c)}`}>{t(key, { label: mapComfortLabel(c) })}</span>
                                                 })}
                                             </dd>
                                         </div>

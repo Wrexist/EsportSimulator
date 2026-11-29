@@ -27,7 +27,7 @@ test("welcome mail rating equals Team OVR", async () => {
     expect(s.error ?? null).toBeNull()
     const welcome = s.eventsLog.find(e => e.id.startsWith("evt_welcome_"))!
     const team = s.teams.find(t => t.id === s.playerTeamId)
-    const rating = (welcome.data.messageRef as { params: { rating: number } }).params.rating
+    const rating = (welcome.data.messageRef as unknown as { params: { rating: number } }).params.rating
     expect(rating).toBe(teamOvr(team, s.players))
-    expect(welcome.data.message).toContain(`average team rating is ${rating}.`)
+    expect(welcome.data.message).toContain(`a team rating of ${rating}.`)
 })
