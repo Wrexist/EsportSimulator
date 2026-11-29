@@ -977,4 +977,23 @@ export const FIRST_HOURS_EARLIER = {
     /** No legend mentorship yet: one comes in a seeded week between these (first season). */
     LEGEND_PITY_FIRST_WEEK: 6,
     LEGEND_PITY_LAST_WEEK: 12,
+ * First hours: the career rival and press conferences for small clubs
+ * (engine/content/career-rival.ts, engine/storylines/press.ts). Part of the
+ * first-hours content (FIRST_HOURS_TUNING); its own block so merges stay simple.
+ */
+export const FIRST_HOURS_RIVAL = {
+    /** Weeks into a manager's spell (tenure) during which press conferences may come closer together. */
+    PRESS_EARLY_WEEKS: 16,
+    /** Weeks between press conferences in that stretch (STORY_TUNING.PRESS_MIN_WEEKS_BETWEEN after it). The career rival's derby and the debut never wait. */
+    PRESS_EARLY_MIN_WEEKS_BETWEEN: 2,
+    /** Division top clash: both clubs in this top of the division table... */
+    TOP_CLASH_TABLE_TOP: 3,
+    /** ...and the managed club has played at least this many league matches this split. */
+    TOP_CLASH_MIN_PLAYED: 4,
+    /** Debut press, "the board's target" answer: promise it (board up, squad feels the pressure)... */
+    TARGET_PROMISE_BOARD: 2,
+    TARGET_PROMISE_MORALE: -1,
+    /** ...or ask for time (board down, squad relaxed). */
+    TARGET_PATIENCE_BOARD: -1,
+    TARGET_PATIENCE_MORALE: 1,
 } as const

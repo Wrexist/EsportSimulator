@@ -90,6 +90,7 @@ import { claimAchievementToast, claimMilestoneToast } from "@/lib/celebration-to
 import { checkLegacyGoals, LEGACY_INIT_ID } from "@/engine/legacy-goals"
 import { startClubGoals } from "@/engine/club-goals"
 import { shortenOpeningContract } from "@/engine/content/early-content"
+import { seedCareerRival } from "@/engine/content/career-rival"
 import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { adjustManagerReputation } from "@/engine/manager-timeline"
 import { awardLegacyLevelXp, managerLevelSettleDue, settleManagerLevelOnLoad } from "@/engine/manager-progression"
@@ -1268,6 +1269,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // nights avoid them) so the fixture list is there on day one, and set
           // the board's objectives against it (Phase 4.4).
           drawDueLeagueSplit(newSave)
+          if (!unemployed && !draftCup) seedCareerRival(newSave, playerTeamId) // first hours: a rival from day one
           // Add Welcome Mail. START-81: after the draw, so the inbox opens on it.
           if (!unemployed && !draftCup) newSave.eventsLog.unshift({
             id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
@@ -1591,6 +1593,7 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
 
           // Regional league draw + board objectives (Phase 4.4).
           drawDueLeagueSplit(newSave)
+          seedCareerRival(newSave, result.teamId) // first hours: a rival from day one
           ensureBoardState(newSave)
           queueWelcomeMoment(newSave, result.teamId)
 

@@ -14,11 +14,18 @@ import { STORY_TUNING as S } from "@/lib/balance-tuning"
 import { getBiggestRival, getRivalryBetween } from "../../history-tracker"
 import { sideScore } from "@/lib/week-changes"
 import { ORDINAL_REF, type TextRef } from "@/lib/i18n"
-import { clubRef, competitionRef, fmtRating, joined, logBeat, nameOf, nextBeat, resolveArc, said, storyNews } from "../common"
+import { clubOf, clubRef, competitionRef, fmtRating, joined, logBeat, nameOf, nextBeat, resolveArc, said, storyNews } from "../common"
+import { careerRivalOf, rivalReasonRef } from "../../content/career-rival"
 
-/** The club's biggest rival, once they have met RIVAL_MIN_MEETINGS times. */
+/**
+ * The club's biggest rival, once they have met RIVAL_MIN_MEETINGS times. The
+ * career rival (engine/content/career-rival.ts) counts from the first
+ * meeting, unless another club has since met them more often.
+ */
 export function biggestRival(team: TeamSaveData | undefined): RivalryData | null {
     const r = team ? getBiggestRival(team) : null
+    const career = team?.rivalries?.find(x => x.career)
+    if (career && !(r && r !== career && r.matchesPlayed >= S.RIVAL_MIN_MEETINGS && r.matchesPlayed > career.matchesPlayed)) return career
     return r && r.matchesPlayed >= S.RIVAL_MIN_MEETINGS ? r : null
 }
 
@@ -63,7 +70,12 @@ export const rivalry: ArcDefinition = {
         const where = m ? competitionRef(ctx, m) : { key: "sl.riv.nextRound" }
         const h2h = headToHeadRef({ wins: Number(arc.facts.wins), losses: Number(arc.facts.losses) })
         const meeting = Number(arc.facts.meetings) + 1
-        storyNews(ctx, arc, "b0", said("sl.riv.newsTitle", { club, opp }),
+        // The career rival's first meeting: the reason, not a 0–0 head-to-head.
+        const career = careerRivalOf(ctx.team(arc.teamId))
+        if (meeting === 1 && career?.career && career.opponentTeamId === arc.clubIds[0]) {
+            storyNews(ctx, arc, "b0", said("sl.riv.newsTitleFirst", { club, opp }),
+                said("sl.riv.newsBodyFirst", { club, opp, week: String(arc.facts.matchWeek), where, why: rivalReasonRef(career.career, clubOf(ctx, arc.teamId), clubOf(ctx, arc.clubIds[0])) }))
+        } else storyNews(ctx, arc, "b0", said("sl.riv.newsTitle", { club, opp }),
             said("sl.riv.newsBody", { club, opp, nth: { key: ORDINAL_REF, count: meeting }, week: String(arc.facts.matchWeek), where, h2h, intensity: { key: `rivalry.intensity.${String(arc.facts.intensity)}` } }))
         logBeat(arc, ctx.week, said("sl.riv.log", { club, h2h, opp, n: meeting, week: String(arc.facts.matchWeek) }))
         nextBeat(arc, ctx.week)
