@@ -1,11 +1,12 @@
 import { stageName } from "@/lib/display-names"
-import { t } from "@/lib/i18n"
+import { t, tRef } from "@/lib/i18n"
 /**
  * Facts for the match intro (Phase 5.4a): the head-to-head record and the
  * one context line, built only from what the career holds.
  */
 import { getHeadToHead, getRivalryBetween, isDerby } from "@/engine/history-tracker"
 import { isTerminalBracketStage } from "@/engine/processors/tournament-completion"
+import { careerRivalInfoBetween, rivalShortRef } from "@/engine/content/career-rival"
 import type { CompletedMatchSaveData, TeamSaveData } from "@/engine/save-types"
 
 export interface HeadToHead {
@@ -52,8 +53,8 @@ export interface IntroContextInput {
 }
 
 /**
- * One line of context, the first that is true: a final, an established
- * rivalry (the engine's derby state), a rematch of a lost last meeting, a
+ * One line of context, the first that is true: a final, the career rival,
+ * an established rivalry (the engine's derby state), a rematch of a lost last meeting, a
  * clash of two top-10 clubs.
  */
 export function introContextLine(input: IntroContextInput): string | null {
@@ -61,6 +62,9 @@ export function introContextLine(input: IntroContextInput): string | null {
     if (stage && isTerminalBracketStage(stage)) return t("intro.ctx.final", { stage: stageName(stage), competition: competitionName })
 
     const rivalry = getRivalryBetween(home as TeamSaveData, away.id) ?? getRivalryBetween(away as TeamSaveData, home.id)
+    // The career rival: a derby from the first meeting, with its reason.
+    const career = careerRivalInfoBetween(home, away)
+    if (career) return t("intro.ctx.rival", { home: home.name, away: away.name, why: tRef(rivalShortRef(career)) })
     if (rivalry && isDerby(rivalry.intensity)) return t(rivalry.intensity === "FIERCE" ? "intro.ctx.fierce" : "intro.ctx.heated", { home: home.name, away: away.name })
 
     const mine = playerTeamId === home.id ? home : playerTeamId === away.id ? away : null

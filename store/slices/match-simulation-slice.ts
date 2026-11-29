@@ -50,6 +50,7 @@ import { processMatchWeaponMastery } from "@/engine/processors/match-weapon-mast
 import { recordOfficialMatch } from "@/engine/official-stats"
 import { queueDecidedTitle } from "@/engine/processors/standings-processor"
 import { updateRivalries } from "@/engine/history-tracker"
+import { noteCareerRivalResult } from "@/engine/content/career-rival"
 import { closePressConference, settlePressStakes } from "@/engine/storylines/press"
 import type { GameSave } from "@/engine/save-types"
 import { proMatchGoal, recordProMatch } from "@/engine/pro-career"
@@ -358,6 +359,7 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
             // Phase 5.3: played matches build rivalries too (the week tick's
             // path already did), and the match's press conference closes.
             updateRivalries(state as unknown as GameSave, completedMatch)
+            noteCareerRivalResult(state as unknown as GameSave, completedMatch, NEWS_FEED_CAP) // first hours: a derby gets its own news line
             closePressConference(state, matchId)
             // A bold claim made to the press is settled by the result.
             // A draw settles nothing.

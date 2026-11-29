@@ -24,6 +24,7 @@ import { bestAILineup } from "./ai/lineup"
 import { ensureBoardState } from "./board-expectations"
 import { queueMoment } from "./moments"
 import { SENIOR_ROSTER_MAX } from "./roster-rules"
+import { clearCareerRival } from "./content/career-rival"
 
 export interface ProCareerState {
     playerId: string
@@ -293,6 +294,8 @@ export function startProCareer(save: GameSave, input: ProStartInput): PlayerSave
     // those are the pro's to play (the switch sits on /staff, which he can't open).
     save.delegation = Object.fromEntries(DELEGATION_AREAS.filter(a => a !== "matches").map(a => [a, true]))
     save.proCareer = { playerId: player.id, startWeek: save.currentWeek, clubs: [{ teamId: team.id, fromWeek: save.currentWeek }] }
+    // The manager's career rival is not the pro's story (first hours: none in a pro career).
+    clearCareerRival(save)
     coachLineup(save, team)
     save.eventsLog.unshift({
         id: `pro_start_${save.saveId}`, type: "CAREER_UPDATE", week: save.currentWeek, acknowledged: false,
