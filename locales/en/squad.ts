@@ -144,4 +144,8 @@ export const SQUAD = {
     "squad.coachPicks": "The coach picks the five",
     "load.chip": "{{band}} · {{risk}} injury risk",
     "squad.subtitlePro": "The coach picks the starting five for every match. Click a player for their profile.",
+    "dressing.talks": "Talks",
+    "dressing.talksReady.one": "{{count}} player ready for a talk",
+    "dressing.talksReady.other": "{{count}} players ready for a talk",
+    "dressing.talksLowest": "Lowest morale: {{name}} ({{morale}})",
 } as const

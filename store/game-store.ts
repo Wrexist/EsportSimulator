@@ -1,6 +1,6 @@
 "use client"
 
-import { isTextRef, liveText, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
+import { isTextRef, JOIN_REF, liveText, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
 import { applyMapRotation } from "@/engine/season/map-rotation"
 import { newFirstSession, restoreFirstSession, restoreWeeklyPlan } from '@/lib/first-session'
 import { createDefaultTactics } from "@/engine/default-tactics"
@@ -1266,19 +1266,30 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // the board's objectives against it (Phase 4.4).
           drawDueLeagueSplit(newSave)
           // Add Welcome Mail. START-81: after the draw, so the inbox opens on it.
-          if (!unemployed && !draftCup) newSave.eventsLog.unshift({
-            id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
-            type: "CAREER_UPDATE",
-            week: 1,
-            acknowledged: false,
-            data: {
-              ...eventText({ key: "wel.t", params: { club: selectedTeam?.name || "your team" } }, {
-                key: "wel.m",
-                params: { club: selectedTeam?.name || "your team", players: { key: "wel.players", count: teamRoster.length }, rating: avgRating, manager: newSave.managerDetails?.name || saveName },
-              }),
-              severity: "success"
-            }
-          })
+          // START-81 (round 3): short, and about this club: the squad, the first
+          // fixture (the draw's own line), the board's objectives and the Home guide.
+          if (!unemployed && !draftCup) {
+            const objectives = ensureBoardState(newSave).objectives ?? []
+            const drawFirst = (newSave.eventsLog.find(e => e.id.startsWith("league_draw_"))?.data as { messageRef?: TextRef } | undefined)?.messageRef?.params?.first
+            newSave.eventsLog.unshift({
+              id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
+              type: "CAREER_UPDATE",
+              week: 1,
+              acknowledged: false,
+              data: {
+                ...eventText({ key: "wel.t", params: { club: selectedTeam?.name || "your team" } }, {
+                  key: "wel.start.m",
+                  params: {
+                    club: selectedTeam?.name || "your team", players: { key: "wel.players", count: teamRoster.length }, rating: avgRating, manager: newSave.managerDetails?.name || saveName,
+                    first: isTextRef(drawFirst) ? drawFirst : "",
+                    objectives: { key: JOIN_REF, params: { ...Object.fromEntries(objectives.map((o, i) => [i, { key: STORED_REF, params: { text: o.label } }])), sep: "\n• " } },
+                    guide: get().showTutorialOnNewGame ? { key: "wel.start.guide" } : "",
+                  },
+                }),
+                severity: "success"
+              }
+            })
+          }
           // The drafted team joins after the draw, so it plays no league.
           const teamId = draftCup ? setupDraftCup(newSave, draftCup.setup) : playerTeamId
           // SMOKE-B-08: the draw's mail went to the club picked before the draft; the cup team plays no league.

@@ -45,6 +45,51 @@ export function assignMatchDay(
     return -1
 }
 
+/** Days each round of a one-week knockout is drawn for, by round count (COMP-05). */
+const KNOCKOUT_ROUND_DAYS: Record<number, number[][]> = {
+    1: [[6]],
+    2: [[4, 5], [6]],
+    3: [[2, 3], [4, 5], [6]], // 8 clubs: quarter-finals Wed/Thu, semi-finals Fri/Sat, final Sun
+    4: [[1, 2], [3], [4, 5], [6]], // 12-16 clubs: first round Tue/Wed, quarter-finals Thu
+}
+
+/**
+ * Day preference (0 = Mon … 6 = Sun) for `round` (1-based) of a one-week
+ * knockout of `rounds` rounds (COMP-05): the round's own days first, then the
+ * days after them, then the days before. The final and the 3rd place decider
+ * are on Sunday, so the whole bracket fits its week; a club with another
+ * match on those days moves on to a later day.
+ */
+export function knockoutRoundDays(rounds: number, round: number): number[] {
+    const r = Math.max(1, Math.min(rounds, round))
+    const own = KNOCKOUT_ROUND_DAYS[rounds]?.[r - 1] ?? [Math.max(0, 6 - (rounds - r))]
+    const days = [...own]
+    for (let d = Math.max(...own) + 1; d <= 6; d++) days.push(d)
+    for (let d = Math.min(...own) - 1; d >= 0; d--) days.push(d)
+    return days
+}
+
+/** A round of a one-week knockout that is already late takes the first free day of the week. */
+const CATCH_UP_DAYS = [0, 1, 2, 3, 4, 5, 6]
+
+/**
+ * Day preference for a round of a one-week knockout drawn since COMP-05, by
+ * week: its own days in the event's week; in a later week (a club had no day
+ * left, so the round is already late) the first free day, so the rounds
+ * after it can still be played that week. Undefined for every other match.
+ */
+function knockoutDaysFor(save: GameSave, match: BracketMatchSaveData): ((week: number) => number[]) | undefined {
+    const tournament = save.tournaments.find(t => t.id === match.tournamentId)
+    if (!tournament?.knockoutDays) return undefined
+    const roundOf = (id: string) => Number(id.match(/_r(\d+)_m\d+$/)?.[1] ?? 0)
+    const rounds = Math.max(0, ...(tournament.playoffBracket ?? []).map(m => roundOf(m.id)))
+    if (rounds < 1) return undefined
+    const round = match.stage === "3rd Place Decider" ? rounds : roundOf(match.id)
+    if (round < 1) return undefined
+    const own = knockoutRoundDays(rounds, round)
+    return week => week > tournament.startWeek ? CATCH_UP_DAYS : own
+}
+
 /**
  * Last week a qualifier may play in: the week before the event it feeds
  * starts (that event's field is built on its first week). Undefined for
@@ -79,8 +124,10 @@ export function scheduleBracketMatch(save: GameSave, match: BracketMatchSaveData
             return
         }
 
+        const knockout = preferredDays ? undefined : knockoutDaysFor(save, match)
+        const daysFor = (w: number) => knockout ? knockout(w) : preferredDays
         let week = Math.max(match.week, save.currentWeek)
-        let day = assignMatchDay(save, [match.homeTeamId, match.awayTeamId], week, preferredDays)
+        let day = assignMatchDay(save, [match.homeTeamId, match.awayTeamId], week, daysFor(week))
         // A qualifier never spills into the week its event starts (its winners
         // would miss the field, COMP-01): in its last week a club may play a
         // second match on Sunday instead.
@@ -91,7 +138,7 @@ export function scheduleBracketMatch(save: GameSave, match: BracketMatchSaveData
                 break
             }
             week += 1
-            day = assignMatchDay(save, [match.homeTeamId, match.awayTeamId], week, preferredDays)
+            day = assignMatchDay(save, [match.homeTeamId, match.awayTeamId], week, daysFor(week))
         }
         match.week = week
         const tournament = save.tournaments.find(t => t.id === match.tournamentId)

@@ -30,7 +30,32 @@ test("START-81: the welcome mail comes first and is signed with the manager's na
     const message = s.eventsLog[0].data.message as string
     expect(message.endsWith("Good luck, Sam Novak!")).toBe(true)
     expect(message).not.toContain("Coach")
+    // Round 3: short and about this club: squad, first fixture, the board's objectives, the Home guide.
+    expect(s.eventsLog[0].data.messageRef.key).toBe("wel.start.m")
+    expect(message).toContain("in the squad and a team rating of")
+    expect(message).toContain("First fixture:")
+    expect(message).toContain("THE BOARD'S OBJECTIVES")
+    const objectives = s.boardState?.objectives ?? []
+    expect(objectives.length).toBeGreaterThan(0)
+    for (const o of objectives) expect(message).toContain(`• ${o.label}`)
+    expect(message).not.toContain("{{")
+    expect(message).not.toContain("qualify for a Major")
+    expect(message.split("\n").length).toBeLessThan(14)
+    // The reader's language at read time: the Russian body has the same parts.
+    const { registerLocale, setLocale, tRef } = jest.requireActual("@/lib/i18n") as typeof import("@/lib/i18n")
+    registerLocale("ru", JSON.parse(require("fs").readFileSync("public/locales/ru.json", "utf8")))
+    setLocale("ru")
+    const ru = tRef(s.eventsLog[0].data.messageRef)
+    setLocale("en")
+    expect(ru).toContain("ЦЕЛИ РУКОВОДСТВА")
+    expect(ru).toContain("Удачи, Sam Novak!")
+    expect(ru).not.toContain("{{")
     const { buildInboxItems } = jest.requireActual("@/components/inbox/inbox-model") as typeof import("@/components/inbox/inbox-model")
     const items = buildInboxItems({ eventsLog: s.eventsLog, newsFeed: s.newsFeed, socialFeed: [] }, { playerTeamId: s.playerTeamId, teams: s.teams, players: s.players } as never)
     expect(items[0].key.startsWith("evt_welcome_")).toBe(true)
 }, 300_000)
+
+test("START-81: the welcome mail links to Squad and Calendar", () => {
+    const pane = require("fs").readFileSync("components/inbox/InboxReadingPane.tsx", "utf8") as string
+    expect(pane).toContain('if (event.id.startsWith("evt_welcome_")) links.push(["/squad", t("nav.roster")], ["/schedule", t("nav.calendar")])')
+})

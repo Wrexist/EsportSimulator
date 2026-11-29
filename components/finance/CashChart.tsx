@@ -48,7 +48,7 @@ export function niceTicks(lo: number, hi: number, target = 4): number[] {
  * Balance (gold line) over weekly net (neutral bars), history solid and
  * projection dashed/lighter, sharing one week axis. Plain SVG: no chart lib.
  */
-export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: number }) {
+export function CashChart({ points, nowWeek, target }: { points: CashPoint[]; nowWeek: number; target?: number | null }) {
     if (points.length < 2) return <p className="py-10 text-center text-sm text-ink-3">{t("fin.chartEmpty")}</p>
 
     const n = points.length
@@ -56,7 +56,9 @@ export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: n
     const step = plotW / n
     const x = (i: number) => PAD_L + step * i + step / 2
 
-    const balances = points.map(p => p.balance)
+    // MARKET-22 (audit 28): the board's season-end cash target is a line on the chart, so it is kept in range.
+    const goal = typeof target === "number" && Number.isFinite(target) ? target : null
+    const balances = [...points.map(p => p.balance), ...(goal !== null ? [goal] : [])]
     const minB = Math.min(...balances)
     const maxB = Math.max(...balances)
     // Zero stays on the axis when the balance gets near or below it; otherwise
@@ -99,6 +101,13 @@ export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: n
                 </g>
             ))}
             {dataLo < 0 && <line x1={PAD_L} x2={W - PAD_R} y1={yB(0)} y2={yB(0)} className="stroke-negative" strokeOpacity="0.5" strokeDasharray="3 3" />}
+
+            {goal !== null && (
+                <g data-testid="cash-target">
+                    <line x1={PAD_L} x2={W - PAD_R} y1={yB(goal)} y2={yB(goal)} className="stroke-ink-2" strokeOpacity="0.7" strokeDasharray="2 4" />
+                    <text x={W - PAD_R - 4} y={yB(goal) - 5} textAnchor="end" fontSize="11" className="fill-ink-2">{t("fin.targetLine", { amount: short(goal) })}</text>
+                </g>
+            )}
 
             {nowIndex >= 0 && (
                 <g>

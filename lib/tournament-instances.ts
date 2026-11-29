@@ -56,11 +56,45 @@ export function instanceName(definition: Pick<TournamentDefinition, "name" | "st
 }
 
 /**
+ * Calendar events renamed after saves already stored their old names
+ * (owner decision B10, 2026-11-28): series id → the old name and short name.
+ * The new ones are the calendar's.
+ */
+const RENAMED_EVENTS: Record<string, { name: string; shortName: string }> = {
+    blast_spring_showdown: { name: "Elite Circuit Spring Showdown", shortName: "Elite Showdown" },
+    blast_fall_showdown: { name: "Elite Circuit Fall Showdown", shortName: "Elite Fall Show" },
+    blast_spring: { name: "Elite Circuit Spring Finals", shortName: "Elite Spring" },
+    blast_fall: { name: "Elite Circuit Fall Finals", shortName: "Elite Fall" },
+}
+
+/**
+ * A stored event name with the event's current name (B10): trophies, history
+ * rows, ledger lines and messages saved before a rename keep the old name in
+ * the save, and show the new one ("Elite Circuit Spring Showdown 2027" →
+ * "Elite Circuit Showdown I 2027"). The old full names are unique, so they
+ * are replaced wherever they appear; an old short name only when the record's
+ * event id says which event it is. Any other text is returned as it is.
+ */
+export function currentEventName(name: string, tournamentId?: string | null): string {
+    if (!name) return name
+    const seriesId = tournamentId ? getSeriesIdFromTournamentId(tournamentId) : undefined
+    const own = seriesId ? RENAMED_EVENTS[seriesId] : undefined
+    if (own && name === own.shortName) return getTournamentById(seriesId!)?.shortName ?? name
+    let out = name
+    for (const [id, old] of Object.entries(RENAMED_EVENTS)) {
+        if (!out.includes(old.name)) continue
+        const now = getTournamentById(id)?.name
+        if (now) out = out.split(old.name).join(now)
+    }
+    return out
+}
+
+/**
  * An instance name for text the player reads (HOME-23): the " S2" season
  * marker stays in the stored name (trophies, ledger) but not in a sentence.
  */
 export function eventDisplayName(name: string): string {
-    return name.replace(/\s+S\d+$/, "")
+    return currentEventName(name).replace(/\s+S\d+$/, "")
 }
 
 /**
@@ -90,7 +124,7 @@ export function eventWeeksFor(tournamentId: string | null | undefined, fallbackW
 /** Display name of a stored record's event, with the year it was played in. */
 export function recordEventName(name: string, tournamentId: string | null | undefined, recordWeek: number, gameStartDate?: string | null): string {
     const { startWeek, duration } = eventWeeksFor(tournamentId, recordWeek)
-    return getDynamicTournamentName(name, startWeek, gameStartDate, duration)
+    return getDynamicTournamentName(currentEventName(name, tournamentId), startWeek, gameStartDate, duration)
 }
 
 /**
@@ -99,6 +133,6 @@ export function recordEventName(name: string, tournamentId: string | null | unde
  * name, which still says the data's year ("Winter Open Katova 2025").
  */
 export function matchEventName(storedName: string | null | undefined, definitionName: string | null | undefined, tournamentId: string | null | undefined, matchWeek: number, gameStartDate?: string | null): string | undefined {
-    if (storedName) return storedName
+    if (storedName) return currentEventName(storedName, tournamentId)
     return definitionName ? recordEventName(definitionName, tournamentId, matchWeek, gameStartDate) : undefined
 }

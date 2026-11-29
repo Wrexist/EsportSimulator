@@ -24,8 +24,9 @@ export const RANDOM_WORLD_TUNING = {
     POTENTIAL_JITTER: 6,
     /**
      * NEWPLAYER-02: rosters are only dealt between clubs whose starting fives
-     * were at most this many OVR points apart before the shuffle, so rank and
-     * strength still agree. (The tier pool alone spans world #52 to #198.)
+     * were at most this many OVR points apart before the shuffle (after the
+     * rating jitter, SMOKEA-09), so rank and strength still agree. (The tier
+     * pool alone spans world #52 to #198.)
      */
     SHUFFLE_OVR_BAND: 3,
 } as const
@@ -96,7 +97,6 @@ function startingFiveStrength(save: GameSave): Map<string, number> {
 export function randomizeWorld(save: GameSave, seed: number = deriveSeed(save.saveId, "random-world")): void {
     const rng = new SeededRNG(seed)
     const T = RANDOM_WORLD_TUNING
-    const strength = startingFiveStrength(save)
 
     // New identities: a handle nobody had before, a face from someone else.
     const taken = new Set(save.players.map(p => p.nickname.toLowerCase()))
@@ -125,7 +125,10 @@ export function randomizeWorld(save: GameSave, seed: number = deriveSeed(save.sa
 
     // Shuffle the rosters between clubs of the same tier and region (so a
     // club's players still come from its scene) and of about the same
-    // strength (NEWPLAYER-02); contracts go with the players.
+    // strength (NEWPLAYER-02); contracts go with the players. SMOKEA-09: the
+    // strength is measured after the rating jitter, so the five a club is
+    // dealt is within the band of the five it had, as the picker shows it.
+    const strength = startingFiveStrength(save)
     const byTier = new Map<string, GameSave["teams"]>()
     for (const t of save.teams) {
         const key = `${t.leagueTier || t.tier}|${t.region ?? ""}`

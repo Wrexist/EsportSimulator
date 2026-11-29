@@ -20,7 +20,7 @@ import { RoleTag } from "@/src/components/ui/RoleTag"
 import { MoneyBreakdown } from "@/components/finance/IncomeBreakdown"
 import { CashChart, type CashPoint } from "@/components/finance/CashChart"
 import { EconomyEngine, merchHypeMultiplier } from "@/engine/economy-engine"
-import { cashRunway, forecastFinances, roleTrainingCost, runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
+import { cashRunway, forecastFinances, projectSeasonEndCash, roleTrainingCost, runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 import { ECONOMY_CONSTANTS } from "@/lib/constants"
 import { toast } from "@/lib/toast"
 import { cn } from "@/lib/utils"
@@ -81,6 +81,9 @@ export default function FinancesPage() {
     : null, [team, players, contracts, staff, currentWeek, academyCount])
 
   const projection = useMemo(() => team ? forecastFinances(team, players, contracts, staff, currentWeek, PROJECTION_WEEKS, academyCount) : [],
+    [team, players, contracts, staff, currentWeek, academyCount])
+  // MARKET-22 (audit 28): the balance after the season's last settlement, on the same scenario (display only).
+  const seasonEnd = useMemo(() => team ? projectSeasonEndCash(team, players, contracts, staff, currentWeek, academyCount) : null,
     [team, players, contracts, staff, currentWeek, academyCount])
 
   const ledger = useMemo(() => (financeLedger as { id: string; week: number; teamId: string; type: "INCOME" | "EXPENSE"; category: string; amount: number; description: string; balance: number }[])
@@ -230,8 +233,8 @@ export default function FinancesPage() {
             <span>{t("fin.dashed")}</span>
           </span>}
         >
-          <CashChart points={chartPoints} nowWeek={currentWeek} />
-          <dl className="mt-3 grid grid-cols-3 divide-x divide-line rounded border border-line">
+          <CashChart points={chartPoints} nowWeek={currentWeek} target={cashTarget} />
+          <dl className="mt-3 grid grid-cols-4 divide-x divide-line rounded border border-line">
             {[4, 8, 12].map(w => {
               const p = projection[w - 1]
               return (
@@ -241,6 +244,13 @@ export default function FinancesPage() {
                 </div>
               )
             })}
+            {seasonEnd && (
+              <div className="px-4 py-2.5" data-testid="fin-season-end">
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("fin.seasonEnd")}</dt>
+                <dd className={cn("mt-1 font-display text-xl font-bold tabular-nums", seasonEnd.budget < 0 ? "text-negative" : cashTarget !== null && seasonEnd.budget < cashTarget ? "text-caution" : "text-ink-1")}>{formatCurrency(seasonEnd.budget, "$", true)}</dd>
+                {cashTarget !== null && <dd className="mt-0.5 text-xs text-ink-3">{t("fin.targetLine", { amount: formatCurrency(cashTarget, "$", true) })}</dd>}
+              </div>
+            )}
           </dl>
         </Panel>
 

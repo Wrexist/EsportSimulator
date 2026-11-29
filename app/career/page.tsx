@@ -102,9 +102,13 @@ export default function CareerPage() {
             playerName: id => useGameStore.getState().players.find(p => p.id === id)?.nickname,
         }
         const rows: { e: GameEventSaveData; text: string }[] = []
-        for (const e of eventsLog) {
+        // SMOKEE-05: newest week first (the log mixes prepended and appended events); same-week order is kept.
+        const newestFirst = [...eventsLog].sort((a, b) => (b.week ?? 0) - (a.week ?? 0))
+        for (const e of newestFirst) {
             if (rows.length >= 16) break
             if (proActive && e.type === "MANAGER_LEVEL_UP") continue
+            // SMOKEC-07: a pro was never appointed manager (pro careers started before the welcome was removed).
+            if (proActive && e.id.startsWith("evt_welcome_")) continue
             const text = eventText(e, ctx)
             if (text) rows.push({ e, text })
         }
@@ -159,7 +163,7 @@ export default function CareerPage() {
             <ScreenHeader
                 eyebrow={proActive ? [t("pro.panelTitle"), team?.name].filter(Boolean).join(" · ") : team ? t("car.eyebrowClub", { club: team.name }) : t("car.eyebrow")}
                 title={managerDetails?.name || t("car.profile")}
-                subtitle={t("car.subtitle")}
+                subtitle={proActive ? t("car.subtitlePro") : t("car.subtitle")}
                 aside={
                     <KpiStrip>
                         {!proActive && <Kpi label={t("car.kpi.level")} value={level} hint={xpProgress.atCap ? t("car.levelCap") : xpBlocked ? undefined : t("car.kpi.xp", { xp: xpProgress.xp.toLocaleString(intlLocale()), next: xpProgress.xpForNext.toLocaleString(intlLocale()) })} />}

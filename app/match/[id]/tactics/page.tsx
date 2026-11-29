@@ -644,7 +644,7 @@ export default function TacticalHQPage() {
                 </p>
             </div>
 
-            {!isCompleted && <FirstVisitTip tip={coachPicksLineup ? SCREEN_TIPS.tacticsPro : SCREEN_TIPS.tactics} />}
+            {!isCompleted && <FirstVisitTip tip={coachPicksLineup || cupRun ? SCREEN_TIPS.tacticsPro : SCREEN_TIPS.tactics} />}
 
             {/* Every screen has an h1; here it is for screen readers only (CROSSCUT-11). */}
             <h1 className="sr-only">{t("prep.versus", { a: myTeam.name, b: opponent.name })}</h1>

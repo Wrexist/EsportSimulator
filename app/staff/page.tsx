@@ -44,7 +44,8 @@ function contractTone(weeksLeft: number): string {
     return "text-ink-2"
 }
 
-function StaffIdentity({ s }: { s: StaffSaveData }) {
+/** SMOKEC-02: below 1280 the Role column folds under the name, so the actions stay on screen at 1024. */
+function StaffIdentity({ s, roleExtra }: { s: StaffSaveData; roleExtra?: React.ReactNode }) {
     return (
         <div className="flex min-w-0 items-center gap-3">
             <div className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
@@ -56,6 +57,7 @@ function StaffIdentity({ s }: { s: StaffSaveData }) {
                     {s.nationality && <CountryFlag country={s.nationality} size={14} />}
                     <span className="truncate">{specializationLabel(s.specialization)}{s.rarity && s.rarity !== "Common" ? ` · ${t(`st.rarity.${s.rarity}`)}` : ""}</span>
                 </div>
+                <p className="text-xs text-ink-2 xl:hidden">{roleLabel(s.role)}{roleExtra}</p>
             </div>
         </div>
     )
@@ -158,11 +160,11 @@ export default function StaffPage() {
                             <p className="px-4 py-5 text-sm text-ink-3">{t("st.noneHired")}</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table data-slot="table" className="w-full min-w-[900px] border-collapse text-left">
+                                <table data-slot="table" className="w-full border-collapse text-left xl:min-w-[900px]">
                                     <thead data-slot="table-header">
                                         <tr className="border-b border-line">
                                             <th data-slot="table-head" className="pl-4">{t("st.col.staff")}</th>
-                                            <th data-slot="table-head" className="px-3">{t("st.col.role")}</th>
+                                            <th data-slot="table-head" className="hidden px-3 xl:table-cell">{t("st.col.role")}</th>
                                             <th data-slot="table-head" className="px-3">{t("st.col.level")}</th>
                                             <th data-slot="table-head" className="px-3">{t("st.col.effect")}</th>
                                             <th data-slot="table-head" className="px-3 text-right">{t("st.col.wage")}</th>
@@ -189,7 +191,7 @@ export default function StaffPage() {
                                                     className="h-16 cursor-pointer border-b border-line outline-none focus-visible:bg-hover"
                                                 >
                                                     <td className="py-2 pl-4 pr-3"><StaffIdentity s={s} /></td>
-                                                    <td className="px-3 text-sm text-ink-2">{roleLabel(s.role)}</td>
+                                                    <td className="hidden px-3 text-sm text-ink-2 xl:table-cell">{roleLabel(s.role)}</td>
                                                     <td className="px-3"><StaffLevel s={s} /></td>
                                                     <td className="px-3 py-2"><Effects lines={staffEffects(s, counted.has(s.id) || s.role === "scout")} /></td>
                                                     <td className="px-3 text-right text-sm tabular-nums text-ink-2">{formatCurrency(s.salaryPerWeek, "$", false)}</td>
@@ -268,11 +270,11 @@ export default function StaffPage() {
                             <p className="px-4 py-5 text-sm text-ink-3">{t("st.marketEmpty")}</p>
                         ) : (
                             <div className="overflow-x-auto">
-                                <table data-slot="table" className="w-full min-w-[900px] border-collapse text-left">
+                                <table data-slot="table" className="w-full border-collapse text-left xl:min-w-[900px]">
                                     <thead data-slot="table-header">
                                         <tr className="border-b border-line">
                                             <th data-slot="table-head" className="pl-4">{t("st.col.staff")}</th>
-                                            <th data-slot="table-head" className="px-3">{t("st.col.role")}</th>
+                                            <th data-slot="table-head" className="hidden px-3 xl:table-cell">{t("st.col.role")}</th>
                                             <th data-slot="table-head" className="px-3">{t("st.col.level")}</th>
                                             <th data-slot="table-head" className="px-3">{t("st.col.effectIfHired")}</th>
                                             <th data-slot="table-head" className="px-3 text-right">{t("st.col.asking")}</th>
@@ -284,12 +286,13 @@ export default function StaffPage() {
                                         {[...marketStaff].sort((a, b) => STAFF_ROLE_ORDER.indexOf(a.role) - STAFF_ROLE_ORDER.indexOf(b.role)).map(s => {
                                             const duplicate = s.role !== "scout" && hired.some(h => h.role === s.role)
                                             const marginal = Math.max(0, Math.min(summary.capPct, summary.uncappedMatchPct + staffMatchPct(s)) - summary.matchPct)
+                                            const specialistChip = isSpecialist(s) && s.role !== "analyst" ? <span className="ml-2 rounded-sm border border-line-strong px-1 text-[11px] text-ink-3" title={t("st.specialistTip")}>{t("st.specialist")}</span> : null
                                             return (
                                                 <tr key={s.id} data-slot="table-row" className="h-16 border-b border-line">
-                                                    <td className="py-2 pl-4 pr-3"><StaffIdentity s={s} /></td>
-                                                    <td className="px-3 text-sm text-ink-2">
+                                                    <td className="py-2 pl-4 pr-3"><StaffIdentity s={s} roleExtra={specialistChip} /></td>
+                                                    <td className="hidden px-3 text-sm text-ink-2 xl:table-cell">
                                                         {roleLabel(s.role)}
-                                                        {isSpecialist(s) && s.role !== "analyst" && <span className="ml-2 rounded-sm border border-line-strong px-1 text-[11px] text-ink-3" title={t("st.specialistTip")}>{t("st.specialist")}</span>}
+                                                        {specialistChip}
                                                     </td>
                                                     <td className="px-3"><StaffLevel s={s} /></td>
                                                     <td className="px-3 py-2">

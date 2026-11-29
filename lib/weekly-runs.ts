@@ -70,6 +70,21 @@ export function weeklyBest(week: string, runs: WeeklyRunRecord[] = loadWeeklyRun
     return weeklyRunsFor(week, runs).find(r => !r.sandbox && !r.modded) ?? null
 }
 
+/**
+ * WEEKLY-15 (audit 28): the best counted run of each earlier week on this
+ * device, newest week first, at most `limit` weeks.
+ */
+export function pastWeeklyBests(current: string, runs: WeeklyRunRecord[] = loadWeeklyRuns(), limit = 3): WeeklyRunRecord[] {
+    const weeks = [...new Set(runs.map(r => r.week))].filter(w => w < current).sort().reverse()
+    const bests: WeeklyRunRecord[] = []
+    for (const week of weeks) {
+        if (bests.length >= limit) break
+        const best = weeklyBest(week, runs)
+        if (best) bests.push(best)
+    }
+    return bests
+}
+
 /** Same run: the cup's id when both have one, else the save. */
 export const sameRun = (a: { saveId: string; runId?: string }, b: { saveId: string; runId?: string }): boolean =>
     a.runId && b.runId ? a.runId === b.runId : a.saveId === b.saveId

@@ -59,14 +59,19 @@ test('halftime swaps identities, resets money/equipment and preserves the score 
 })
 
 test('12-12 enters overtime, tied sets repeat, and a threshold reached on a boundary wins before swapping',()=>{
+    // CS2 overtime (SMOKED-03, same rule as legacy-series): sides are kept into
+    // overtime and into each new set, and switch only at the set's half-time.
     const j=fixture();for(let i=0;i<24;i++)round(j,i%2===0)
-    expect(j.series).toMatchObject({overtimeSet:1,homeSide:'CT',phase:'buy'})
-    expect(j.settlement.homeEconomy.h0.cash).toBe(10000)
-    for(let i=0;i<3;i++)round(j,true)
     expect(j.series).toMatchObject({overtimeSet:1,homeSide:'T',phase:'buy'})
+    expect(j.settlement.homeEconomy.h0.cash).toBe(10000)
+    expect(j.settlement.homeEconomy.h0.weapon).toBe('glock')
+    for(let i=0;i<3;i++)round(j,true)
+    expect(j.series).toMatchObject({overtimeSet:1,homeSide:'CT',phase:'buy'})
     expect(j.settlement.homeScore).toBe(15)
+    expect(j.settlement.homeEconomy.h0.weapon).toBe('usp')
     for(let i=0;i<3;i++)round(j,false)
     expect(j.series).toMatchObject({overtimeSet:2,homeSide:'CT',phase:'buy'})
+    expect(j.settlement.homeEconomy.h0).toMatchObject({cash:10000,weapon:'usp'})
     for(let i=0;i<3;i++)round(j,true)
     expect(j.series!.phase).toBe('buy')
     round(j,true)
@@ -76,7 +81,7 @@ test('12-12 enters overtime, tied sets repeat, and a threshold reached on a boun
     const clinch=fixture();for(let i=0;i<24;i++)round(clinch,i%2===0)
     for(let i=0;i<3;i++)round(clinch,true)
     round(clinch,false);round(clinch,false);round(clinch,true)
-    expect(clinch.series).toMatchObject({phase:'finished',homeSide:'T',overtimeSet:1})
+    expect(clinch.series).toMatchObject({phase:'finished',homeSide:'CT',overtimeSet:1})
 })
 
 test.each(['BO1','BO3','BO5'] as const)('%s clinches early and final settlement is immutable, preview-only and idempotent',format=>{

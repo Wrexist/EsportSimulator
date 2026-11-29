@@ -51,6 +51,8 @@ export function WeekPlan() {
         scheduledMatches: st.scheduledMatches,
         completedMatches: st.completedMatches,
         setPlayerTrainingFocus: st.setPlayerTrainingFocus,
+        // SMOKEE-07: a Draft Cup or Weekly Challenge run has no club money to show.
+        cupRun: !!st.draftCup,
         // Audit 17 MODES-12: in a pro career the staff plan and pay for the club's week.
         proActive: !!st.proCareer && st.proCareer.retiredWeek == null,
         proPlayerId: st.proCareer && st.proCareer.retiredWeek == null ? st.proCareer.playerId : null,
@@ -126,7 +128,7 @@ export function WeekPlan() {
                         <Kpi label={t("wk.kpi.matches")} value={preview.fixturesToPlay.length} />
                         <Kpi label={t("wk.restDays")} value={`${preview.restDays.length} / 7`} />
                         {/* Audit 28 MODES-15: no club cash for a pro (the staff run the money). */}
-                        {!s.proActive && <Kpi label={t("wk.kpi.cash")} value={<span className={cashAtUpdate < 0 ? "text-negative" : undefined}>{formatSignedCurrency(cashAtUpdate, "$", true)}</span>} hint={t("wk.kpi.cashHint")} />}
+                        {!s.proActive && !s.cupRun && <Kpi label={t("wk.kpi.cash")} value={<span className={cashAtUpdate < 0 ? "text-negative" : undefined}>{formatSignedCurrency(cashAtUpdate, "$", true)}</span>} hint={t("wk.kpi.cashHint")} />}
                     </KpiStrip>
                 }
             />
@@ -156,7 +158,7 @@ export function WeekPlan() {
                     )}
                 </div>
                 <aside className="min-w-0 space-y-4">
-                    <WeekForecast preview={preview} settlementNet={settlementNet} restDayLabels={preview.restDays.map(dayLabel)} showCash={!s.proActive} />
+                    <WeekForecast preview={preview} settlementNet={settlementNet} restDayLabels={preview.restDays.map(dayLabel)} showCash={!s.proActive && !s.cupRun} />
                     <LastWeekPanel />
                 </aside>
             </div>

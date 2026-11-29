@@ -1,8 +1,9 @@
 "use client"
 import { Trans } from "@/lib/trans"
-import { formatPercent, t } from "@/lib/i18n"
+import { formatPercent, t, tn } from "@/lib/i18n"
 
 import { useMemo, useState } from "react"
+import Link from "next/link"
 import { useShallow } from "zustand/react/shallow"
 import { useGameStore } from "@/store/game-store"
 import { Panel } from "@/src/components/ui/Panel"
@@ -17,6 +18,7 @@ import { PERSONALITY_TUNING } from "@/lib/balance-tuning"
 import type { PlayerSaveData, TeamSaveData } from "@/engine/save-types"
 import { storedText } from "@/lib/stored-text"
 import { weekNumberText } from "@/lib/season-week"
+import { nextTalkWeek } from "@/engine/player-talks"
 
 const AUTO = "__auto__"
 
@@ -24,11 +26,23 @@ const AUTO = "__auto__"
 const minus = (v: number) => (v < 0 ? `−${Math.abs(v)}` : String(v))
 
 /**
+ * SQUAD-74 (audit 28): who can be talked to now (engine/player-talks.ts
+ * cooldown) and the one with the lowest morale among them, so the Squad page
+ * says it without opening every profile; with nobody ready, the first week
+ * anyone is.
+ */
+export function talkLine(roster: readonly PlayerSaveData[], currentWeek: number): { ready: PlayerSaveData[]; lowest?: PlayerSaveData; nextWeek: number | null } {
+    const ready = roster.filter(p => currentWeek >= nextTalkWeek(p))
+    const lowest = ready.reduce<PlayerSaveData | undefined>((low, p) => (!low || (p.morale ?? 0) < (low.morale ?? 0) ? p : low), undefined)
+    return { ready, lowest, nextWeek: roster.length ? Math.min(...roster.map(p => nextTalkWeek(p))) : null }
+}
+
+/**
  * Captain, mentors and open promises for the managed club. Every line states
  * the effect the engine applies (engine/personality.ts).
  */
 export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
-    const { players, currentWeek, setCaptain, assignMentor, endMentorship, proActive } = useGameStore(useShallow(s => ({
+    const { players, currentWeek, setCaptain, assignMentor, endMentorship, proActive, talksOffered } = useGameStore(useShallow(s => ({
         players: s.players,
         currentWeek: s.currentWeek,
         setCaptain: s.setCaptain,
@@ -36,6 +50,8 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
         endMentorship: s.endMentorship,
         // Audit 28 MODES-11: in a pro career the staff pick the captain and the mentors.
         proActive: !!s.proCareer && s.proCareer.retiredWeek == null,
+        // SQUAD-74: talks are the manager's (the profile offers none in a pro career or a cup run).
+        talksOffered: !s.proCareer && !s.draftCup,
     })))
     const roster = useMemo(() => {
         const byId = new Map(players.map(p => [p.id, p]))
@@ -56,6 +72,7 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
     const [menteeId, setMenteeId] = useState<string>("")
     const promises = roster.filter(p => p.personality?.promise)
     const mentorBonus = Math.round((PERSONALITY_TUNING.MENTOR_TRAINING - 1) * 100)
+    const { ready: talkReady, lowest, nextWeek: nextTalk } = talkLine(roster, currentWeek)
 
     return (
         <Panel title={t("dressing.title")} padded={false}>
@@ -84,6 +101,23 @@ export function DressingRoomPanel({ team }: { team: TeamSaveData }) {
                         : t("dressing.noCaptain")}
                 </p>
             </section>
+
+            {talksOffered && roster.length > 0 && (
+                <section className="space-y-1 border-t border-line px-4 py-3" data-testid="dressing-talks">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">{t("dressing.talks")}</h3>
+                    {lowest ? (
+                        <div className="flex items-center justify-between gap-3">
+                            <p className="min-w-0 text-sm text-ink-2">
+                                {tn("dressing.talksReady", talkReady.length)}
+                                <span className="block text-xs text-ink-3">{t("dressing.talksLowest", { name: lowest.nickname, morale: Math.round(lowest.morale ?? 0) })}</span>
+                            </p>
+                            <Button asChild size="sm" variant="outline" className="h-8 shrink-0 px-3 text-xs">
+                                <Link href={`/player/${lowest.id}#talk`}>{t("talk.title")}</Link>
+                            </Button>
+                        </div>
+                    ) : nextTalk !== null && <p className="text-xs text-ink-3">{t("talk.nextWeek", { week: weekNumberText(nextTalk, currentWeek) })}</p>}
+                </section>
+            )}
 
             {!proActive && <section className="space-y-2 border-t border-line px-4 py-3">
                 <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-3">{t("dressing.mentors")}</h3>

@@ -28,7 +28,7 @@ import { negotiationBaseWage } from "@/engine/recruitment"
 import { evaluatePlayer } from "@/engine/player-evaluation"
 import { SeededRNG } from "@/engine/rng"
 import { getBoardSanctionedFee } from "@/engine/board-expectations"
-import { quotePlayerSigning } from "@/engine/finance-forecast"
+import { quotePlayerSigning, seasonEndCashAfterSigning } from "@/engine/finance-forecast"
 import { contractDemandLines, contractLengthFactor, getArchetype } from "@/engine/personality"
 import { formatCurrency } from "@/lib/utils-extended"
 import { clauseFields, NO_CLAUSES, wageWithClauses, type ClauseTerms } from "@/engine/contract-clauses"
@@ -155,6 +155,11 @@ export function useNegotiation(playerId: string | null, active = true) {
 
     const costPreview = useMemo(() => myTeam && playerId ? quotePlayerSigning(myTeam, players, contracts, staff, currentWeek, playerId, buyoutOffer, salaryOffer, durationOffer, academyCount) : null,
         [myTeam, players, contracts, staff, currentWeek, playerId, buyoutOffer, salaryOffer, durationOffer, academyCount])
+    // MARKET-22 (audit 28): the season-end cash after this deal, against the board's target (display only).
+    const seasonEndPreview = useMemo(() => myTeam && playerId && cashTarget !== null && stage === "CONTRACT"
+        ? seasonEndCashAfterSigning(myTeam, players, contracts, staff, currentWeek, playerId, currentTeam ? buyoutOffer : 0, salaryOffer, durationOffer, academyCount)
+        : null,
+    [myTeam, players, contracts, staff, currentWeek, playerId, cashTarget, stage, currentTeam, buyoutOffer, salaryOffer, durationOffer, academyCount])
 
     const ready = !!playerSave && initializedKey === sessionKey
     const evaluation = useMemo(() => playerSave ? evaluatePlayer(playerSave, undefined, undefined, currentWeek) : null, [playerSave, currentWeek])
@@ -452,6 +457,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         negotiationLog,
         failureMessage,
         costPreview,
+        seasonEndPreview,
         feeChance,
         wageChance,
         sureWage,

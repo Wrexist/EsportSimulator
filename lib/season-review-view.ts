@@ -48,6 +48,7 @@ import { objectiveLabel } from "@/components/career/board-view"
 import { unlockLabel } from "@/lib/level-unlock-text"
 import { storyKindName } from "@/lib/story-names"
 import { lineText } from "@/lib/news-text"
+import { currentEventName } from "@/lib/tournament-instances"
 
 export type ReviewPageId = "club" | "mvp" | "rookie" | "top20" | "team" | "records" | "story" | "next"
 
@@ -285,7 +286,7 @@ function reviewTrophy(lk: Lookups, t: SeasonTitle): ReviewTrophy {
     const league = t.tier === "LEAGUE" || isLeagueMatchId(t.tournamentId)
     const major = !!t.major
     return {
-        name: t.name,
+        name: currentEventName(t.name, t.tournamentId),
         tier: t.tier,
         week: t.week,
         major,
