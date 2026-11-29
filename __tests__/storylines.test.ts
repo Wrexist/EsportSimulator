@@ -11,7 +11,7 @@
 import type { CompletedMatchSaveData, GameEventSaveData, GameSave, PersonalityArchetype, PlayerSaveData, TeamSaveData } from "@/engine/save-types"
 import { CURRENT_SAVE_VERSION } from "@/engine/save-types"
 import type { StoryArc } from "@/engine/storylines/types"
-import { PERSONALITY_TUNING as P, STORY_TUNING as S } from "@/lib/balance-tuning"
+import { FIRST_HOURS_RIVAL as FH, PERSONALITY_TUNING as P, STORY_TUNING as S } from "@/lib/balance-tuning"
 import { ARC_DEFINITIONS, eligible, processStorylines } from "@/engine/storylines"
 import { buildContext } from "@/engine/storylines/common"
 import { answerPressConference, bigMatchReason, closePressConference, settlePressStakes, createPressConference, pressDataOf, type PressTarget } from "@/engine/storylines/press"
@@ -564,7 +564,11 @@ describe("press conferences", () => {
         const save = finalWeek()
         expect(bigMatchReason(save, save.scheduledMatches[0], "us")?.reason).toBe("FINAL")
         const group = { ...save.scheduledMatches[0], stage: "Semi-final" }
+        // First hours: #5 is a cup giant for #30 (STORY_TUNING.GIANT_RANK_GAP); #20 is not.
+        expect(bigMatchReason(save, group, "us")?.reason).toBe("CUP_GIANT")
+        T_(save, "them").worldRanking = 20
         expect(bigMatchReason(save, group, "us")).toBeNull()
+        T_(save, "them").worldRanking = 5
         T_(save, "us").rivalries = [{ opponentTeamId: "them", matchesPlayed: 3, wins: 2, losses: 1, lastPlayed: 8, intensity: "NEUTRAL" }]
         expect(bigMatchReason(save, group, "us")?.reason).toBe("DERBY")
         T_(save, "us").rivalries = []
@@ -574,9 +578,11 @@ describe("press conferences", () => {
 
     test("a derby or top-10 clash waits PRESS_MIN_WEEKS_BETWEEN weeks after the last press conference; a final never waits", () => {
         const save = finalWeek()
+        // Past the first weeks of the spell (they use FIRST_HOURS_RIVAL.PRESS_EARLY_MIN_WEEKS_BETWEEN, career-rival.test.ts).
+        const settled = (s: GameSave) => { s.managerDetails.tenureStartWeek = s.currentWeek - FH.PRESS_EARLY_WEEKS; return s }
         save.eventsLog.push({ id: "press_m_old", type: "PRESS", week: 8, data: {}, acknowledged: true } as unknown as GameSave["eventsLog"][number])
         expect(createPressConference(save)?.data).toBeDefined()
-        const derby = finalWeek()
+        const derby = settled(finalWeek())
         derby.scheduledMatches[0] = { ...derby.scheduledMatches[0], stage: "Semi-final" }
         T_(derby, "us").rivalries = [{ opponentTeamId: "them", matchesPlayed: 3, wins: 2, losses: 1, lastPlayed: 8, intensity: "NEUTRAL" }]
         derby.eventsLog.push({ id: "press_m_old", type: "PRESS", week: 8, data: {}, acknowledged: true } as unknown as GameSave["eventsLog"][number])

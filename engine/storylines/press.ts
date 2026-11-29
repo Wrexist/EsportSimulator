@@ -21,11 +21,12 @@
 import type { GameEventSaveData, GameSave, MatchSaveData, TeamSaveData } from "../save-types"
 import type { StoryArc } from "./types"
 import { applyChoiceEffects, type ChoiceEffects, type ChoiceTarget } from "../event-choice"
-import { LEAGUE_TUNING, STORY_TUNING as S } from "@/lib/balance-tuning"
+import { FIRST_HOURS_RIVAL as FH, LEAGUE_TUNING, STORY_TUNING as S } from "@/lib/balance-tuning"
 import { getMatchTone } from "@/lib/match-stakes"
 import { getRivalryBetween, isDerby } from "../history-tracker"
 import { captainId } from "../personality"
-import { divisionOfTeam, isLeagueMatchId, tablePosition } from "../season/regional-league"
+import { divisionOfTeam, isLeagueMatchId, playedInSplit, tablePosition } from "../season/regional-league"
+import { careerRivalOf, isCareerRivalMatch, rivalReasonRef } from "../content/career-rival"
 import { biggestRival } from "./arcs/rivalry"
 import { divisionRef, fmtRating, formOver, logBeat, nameOf } from "./common"
 import { weekRef } from "@/lib/season-week"
@@ -51,8 +52,28 @@ const answer = (id: string, key: string, effects: ChoiceEffects, afterResult?: P
 const h2hRef = (r: { wins: number; losses: number }): TextRef =>
     ({ key: r.wins > r.losses ? "press.h2h.lead" : r.wins < r.losses ? "press.h2h.trail" : "press.h2h.level", params: { w: r.wins, l: r.losses } })
 
+/** Places above the club a cup opponent must be for a cup giant tie (the giant-killer arc's rank gap). */
+const giantGap = (rank: number) => Math.max(S.GIANT_RANK_GAP, Math.ceil(rank * S.GIANT_RANK_SHARE))
+
+/** Once-only id of a manager's debut press conference at a club (kept by the save compactor). */
+export const debutPressOnceId = (teamId: string, tenureStart: number) => `once:press:debut:${teamId}:${tenureStart}`
+
+type ReasonSave = Pick<GameSave, "teams" | "tournaments" | "league"> & Partial<Pick<GameSave, "completedMatches" | "managerDetails" | "acknowledgedEventIds" | "draftCup" | "proCareer">>
+
+/**
+ * The manager's first official match at the club: none played since his spell
+ * began (managerDetails.tenureStartWeek, week 1 for a new career) and no debut
+ * press yet. Needs the match history; without it, never.
+ */
+function isDebut(save: ReasonSave, teamId: string): boolean {
+    if (!save.completedMatches) return false
+    const since = save.managerDetails?.tenureStartWeek ?? 1
+    if (save.acknowledgedEventIds?.includes(debutPressOnceId(teamId, since))) return false
+    return !save.completedMatches.some(m => m.week >= since && (m.homeTeamId === teamId || m.awayTeamId === teamId) && official(m))
+}
+
 /** Why a fixture is a big match for the managed club, or null. */
-export function bigMatchReason(save: Pick<GameSave, "teams" | "tournaments" | "league">, match: Pick<MatchSaveData, "id" | "homeTeamId" | "awayTeamId" | "stage" | "tournamentId">, teamId: string): BigMatch | null {
+export function bigMatchReason(save: ReasonSave, match: Pick<MatchSaveData, "id" | "homeTeamId" | "awayTeamId" | "stage" | "tournamentId">, teamId: string): BigMatch | null {
     const team = save.teams.find(t => t.id === teamId)
     const oppId = match.homeTeamId === teamId ? match.awayTeamId : match.homeTeamId
     const opp = save.teams.find(t => t.id === oppId)
@@ -61,7 +82,7 @@ export function bigMatchReason(save: Pick<GameSave, "teams" | "tournaments" | "l
     if (!isLeagueMatchId(match.id) && getMatchTone(match.stage ?? undefined, true) === "championship") return { reason: "FINAL", detail: event?.name ? { key: "press.detail.final", params: { event: event.name } } : { key: "press.detail.finalPlain" } }
     const rival = biggestRival(team)
     const rivalry = getRivalryBetween(team, oppId)
-    if ((rival && rival.opponentTeamId === oppId) || isDerby(rivalry?.intensity)) return { reason: "DERBY", detail: rivalry ? { key: "press.detail.derby", params: { team: team.name, h2h: h2hRef(rivalry) } } : null }
+    if ((rival && rival.opponentTeamId === oppId) || isDerby(rivalry?.intensity)) return { reason: "DERBY", detail: rivalry && rivalry.matchesPlayed > 0 ? { key: "press.detail.derby", params: { team: team.name, h2h: h2hRef(rivalry) } } : null }
     if (rankOf(team) <= 10 && rankOf(opp) <= 10) return { reason: "TOP10", detail: { key: "press.detail.top10", params: { rank: rankOf(team), oppRank: rankOf(opp) } } }
     if (isLeagueMatchId(match.id)) {
         const division = divisionOfTeam(save, teamId)
@@ -77,6 +98,20 @@ export function bigMatchReason(save: Pick<GameSave, "teams" | "tournaments" | "l
             }
         }
     }
+    // First hours (FIRST_HOURS_RIVAL): the small club's big matches. Not in a
+    // Draft Cup or Weekly Challenge, nor for a pro (the press is the manager's).
+    if (save.draftCup || save.proCareer) return null
+    if (isDebut(save, teamId)) return { reason: "DEBUT", detail: { key: "press.detail.debut" } }
+    if (isLeagueMatchId(match.id)) {
+        const division = divisionOfTeam(save, teamId)
+        const pos = tablePosition(division, teamId), oppPos = tablePosition(division, oppId)
+        if (division && pos && oppPos && pos <= FH.TOP_CLASH_TABLE_TOP && oppPos <= FH.TOP_CLASH_TABLE_TOP && playedInSplit(division, teamId) >= FH.TOP_CLASH_MIN_PLAYED) {
+            return { reason: "TOP_CLASH", detail: { key: "press.detail.topClash", params: { pos: { key: ORDINAL_REF, count: pos }, oppPos: { key: ORDINAL_REF, count: oppPos }, division: divisionRef(division.name) } } }
+        }
+        return null
+    }
+    const rank = rankOf(team), oppRank = rankOf(opp)
+    if (rank < 999 && oppRank < 999 && oppRank <= rank - giantGap(rank)) return { reason: "CUP_GIANT", detail: { key: "press.detail.cupGiant", params: { rank, oppRank } } }
     return null
 }
 
@@ -102,9 +137,12 @@ function matchQuestion(save: GameSave, team: TeamSaveData, opp: TeamSaveData, ma
         }
         case "DERBY": {
             const r = getRivalryBetween(team, opp.id)
+            const career = r?.career ?? careerRivalOf(opp)?.career
             return {
                 id: "match", topic: "MATCH",
-                ...(r ? said("press.q.derby", { opp: opp.name, n: r.matchesPlayed + 1, team: team.name, h2h: h2hRef(r) }) : said("press.q.derbyPlain", { opp: opp.name })),
+                ...(r && r.matchesPlayed > 0 ? said("press.q.derby", { opp: opp.name, n: r.matchesPlayed + 1, team: team.name, h2h: h2hRef(r) })
+                    : career && careerRivalOf(team)?.opponentTeamId === opp.id ? said("press.q.derbyFirst", { opp: opp.name, why: rivalReasonRef(career, team.name, opp.name) })
+                    : said("press.q.derbyPlain", { opp: opp.name })),
                 answers: [answer("bold", "derby.bold", bold(), boldStakes()), answer("measured", "derby.measured", measured())],
             }
         }
@@ -118,6 +156,36 @@ function matchQuestion(save: GameSave, team: TeamSaveData, opp: TeamSaveData, ma
             ...said("press.q.decider", { team: team.name, detail: big.detail ?? "" }),
             answers: [answer("bold", "decider.bold", bold(), boldStakes()), answer("measured", "decider.measured", measured())],
         }
+        case "DEBUT": return {
+            id: "match", topic: "MATCH",
+            ...said("press.q.debut", { team: team.name, opp: opp.name }),
+            answers: [answer("bold", "debut.bold", bold(), boldStakes()), answer("measured", "debut.measured", measured())],
+        }
+        case "TOP_CLASH": return {
+            id: "match", topic: "MATCH",
+            ...said("press.q.topClash", { team: team.name, opp: opp.name, ...(big.detail?.params ?? {}) }),
+            answers: [answer("bold", "topClash.bold", bold(), boldStakes()), answer("measured", "topClash.measured", measured())],
+        }
+        case "CUP_GIANT": return {
+            id: "match", topic: "MATCH",
+            ...said("press.q.cupGiant", { team: team.name, opp: opp.name, rank: rankOf(team), oppRank: rankOf(opp) }),
+            answers: [answer("bold", "cupGiant.bold", bold(), boldStakes()), answer("measured", "cupGiant.measured", measured())],
+        }
+    }
+}
+
+/** Debut press: the board's league target for the season, promised or not. */
+function targetQuestion(save: GameSave, team: TeamSaveData): PressQuestion | null {
+    const o = save.boardState?.teamId === team.id ? save.boardState.objectives?.find(x => x.id === "league" && x.divisionId) : undefined
+    const division = o ? save.league?.current?.divisions.find(d => d.id === o.divisionId) : undefined
+    if (!o || !division || !(o.target > 0)) return null
+    return {
+        id: "target", topic: "FORM",
+        ...said("press.q.target", { team: team.name, pos: { key: ORDINAL_REF, count: o.target }, division: divisionRef(division.name) }),
+        answers: [
+            answer("promise", "target.promise", { board: FH.TARGET_PROMISE_BOARD, morale: FH.TARGET_PROMISE_MORALE }),
+            answer("patience", "target.patience", { board: FH.TARGET_PATIENCE_BOARD, morale: FH.TARGET_PATIENCE_MORALE }),
+        ],
     }
 }
 
@@ -291,18 +359,24 @@ export function createPressConference(save: GameSave): GameEventSaveData | null 
         .filter(m => m.week === week && (m.homeTeamId === team.id || m.awayTeamId === team.id) && official(m) && !done.has(m.id))
         .sort((a, b) => (a.day ?? 6) - (b.day ?? 6) || a.id.localeCompare(b.id))
     const lastPress = save.eventsLog.reduce((w, e) => e.id.startsWith(PRESS_PREFIX) ? Math.max(w, e.week) : w, -Infinity)
+    // The first weeks of a spell may hold press conferences closer together (FIRST_HOURS_RIVAL).
+    const tenureStart = save.managerDetails?.tenureStartWeek ?? 1
+    const gap = week - tenureStart < FH.PRESS_EARLY_WEEKS ? FH.PRESS_EARLY_MIN_WEEKS_BETWEEN : S.PRESS_MIN_WEEKS_BETWEEN
     for (const match of fixtures) {
         const big = bigMatchReason(save, match, team.id)
         if (!big) continue
-        if (big.reason !== "FINAL" && week - lastPress < S.PRESS_MIN_WEEKS_BETWEEN) continue
         const opp = save.teams.find(t => t.id === (match.homeTeamId === team.id ? match.awayTeamId : match.homeTeamId))!
+        // A final, the debut and the career rival's derby never wait.
+        const never = big.reason === "FINAL" || big.reason === "DEBUT" || (big.reason === "DERBY" && isCareerRivalMatch(team, opp))
+        if (!never && week - lastPress < gap) continue
         const questions: PressQuestion[] = [matchQuestion(save, team, opp, match, big)]
-        const second = storyQuestion(save, team, save.storylines ?? []) ?? playerQuestion(save, team)
+        const second = (big.reason === "DEBUT" ? targetQuestion(save, team) : null) ?? storyQuestion(save, team, save.storylines ?? []) ?? playerQuestion(save, team)
         if (second) questions.push(second)
         const form = formQuestion(save, team)
         if (form) questions.push(form)
-        // Early in a career there may be no story, form or results yet: ask about the captain.
-        const captain = questions.length < 2 ? captainQuestion(save, team) : null
+        // Early in a career there may be no story, form or results yet: ask about the captain
+        // (the debut asks about him too, as its third question).
+        const captain = questions.length < 2 || (big.reason === "DEBUT" && questions.length < 3) ? captainQuestion(save, team) : null
         if (captain) questions.push(captain)
         if (questions.length < 2) return null
         const press: PressData = { reason: big.reason, matchId: match.id, opponentId: opp.id, questions: questions.slice(0, 3) }
@@ -328,6 +402,10 @@ export function createPressConference(save: GameSave): GameEventSaveData | null 
             choices: [{ id: "no_one", text: "Send no one", effects: {} }],
         } as unknown as GameEventSaveData
         save.eventsLog.push(event)
+        if (big.reason === "DEBUT") {
+            const once = debutPressOnceId(team.id, tenureStart)
+            if (!save.acknowledgedEventIds.includes(once)) save.acknowledgedEventIds.push(once)
+        }
         return event
     }
     return null
