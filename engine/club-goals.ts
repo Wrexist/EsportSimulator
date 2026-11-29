@@ -31,6 +31,7 @@ import { isOfficialMatch } from "./personality"
 import { isProActive } from "./pro-career"
 import { isLeagueMatchId } from "./season/regional-league"
 import { TEAM_TIER_THRESHOLDS } from "./tier-system"
+import { formatCurrency } from "@/lib/utils-extended"
 
 /** Goal id → the week it was completed (0 = already met when club goals arrived). */
 export interface ClubGoalsState {
@@ -55,6 +56,8 @@ export interface ClubGoal {
     href: (save: GameSave, team: TeamSaveData) => string
     /** True when the career meets the goal now (save only). */
     isMet: (save: GameSave, team: TeamSaveData) => boolean
+    /** While open: a concrete next move that replaces the "why" line (null: keep it). */
+    hint?: (save: GameSave, team: TeamSaveData) => TextRef | null
 }
 
 export const CLUB_GOAL_CHAPTERS = 4
@@ -72,6 +75,11 @@ const PRO_RANK = TEAM_TIER_THRESHOLDS.pro
  * Kept here so the engine does not read a screen module; club-goals.test.ts checks the three agree.
  */
 const PREMIUM_RANK = 30
+/**
+ * The fee of one scouting mission (store/slices/scouting-slice.ts SCOUTING_COST_BASIC).
+ * Kept here so the engine does not read a store module; club-goals.test.ts checks they agree.
+ */
+export const SCOUT_MISSION_COST = 3000
 
 const owns = (teamId: string) => (m: { homeTeamId?: string; awayTeamId?: string }) => m.homeTeamId === teamId || m.awayTeamId === teamId
 
@@ -96,9 +104,29 @@ function wins(save: GameSave, teamId: string, filter: (m: CompletedMatchSaveData
 const rank = (team: TeamSaveData) => team.worldRanking && team.worldRanking > 0 ? team.worldRanking : 0
 const rankWithin = (team: TeamSaveData, cutoff: number) => rank(team) > 0 && rank(team) <= cutoff
 
-function activeStaffOfRole(save: GameSave, team: TeamSaveData, role: string): boolean {
-    return (save.staff ?? []).some(s => s.role === role && s.teamId === team.id && team.staffIds?.includes(s.id)
+function staffOfRole(save: GameSave, team: TeamSaveData, role: string) {
+    return (save.staff ?? []).find(s => s.role === role && s.teamId === team.id && team.staffIds?.includes(s.id)
         && (s.contractEndWeek == null || s.contractEndWeek > save.currentWeek))
+}
+function activeStaffOfRole(save: GameSave, team: TeamSaveData, role: string): boolean {
+    return !!staffOfRole(save, team, role)
+}
+
+/**
+ * FIXES-05: the scout goal stalled for weeks in the first hours playthrough (Home said "Hire a
+ * scout and scout a player" with only why it matters). While it is open, Home names the
+ * cheapest way: the cheapest scout on the staff market and his listed wage, then one mission
+ * at its fee; with a scout already hired, the mission alone.
+ */
+function scoutHint(save: GameSave, team: TeamSaveData): TextRef | null {
+    const cost = formatCurrency(SCOUT_MISSION_COST, "$", true)
+    const hired = staffOfRole(save, team, "scout")
+    if (hired) return { key: "goal.scout.hintMission", params: { name: hired.name, cost } }
+    const cheapest = (save.marketStaff ?? [])
+        .filter(s => s.role === "scout" && Number.isFinite(s.salaryPerWeek) && s.salaryPerWeek > 0)
+        .sort((a, b) => a.salaryPerWeek - b.salaryPerWeek || a.id.localeCompare(b.id))[0]
+    if (!cheapest) return null
+    return { key: "goal.scout.hintHire", params: { name: cheapest.name, wage: formatCurrency(cheapest.salaryPerWeek, "$", true), cost } }
 }
 
 /** League wins: the finished splits' tables plus the split being played (results survive the match-log cap there). */
@@ -177,6 +205,7 @@ export const CLUB_GOALS: readonly ClubGoal[] = [
         href: (save, team) => activeStaffOfRole(save, team, "scout") ? "/scouting" : "/staff",
         // A mission needs a scout on the staff, so a report or a mission running means both are done.
         isMet: save => !!save.activeScoutingMission || (save.scoutedPlayers ?? []).length > 0,
+        hint: scoutHint,
     },
     {
         id: "signing", chapter: 2, href: fixed("/transfers"),
@@ -362,7 +391,9 @@ export function clubGoalsView(save: GameSave): ClubGoalsView | null {
     const row = (g: ClubGoal): ClubGoalRow => {
         let href = "/"
         try { href = g.href(save, team) } catch { href = "/" }
-        return { id: g.id, chapter: g.chapter, done: isDone(g.id), titleRef: clubGoalTitleRef(g.id), reasonRef: clubGoalReasonRef(g.id), href }
+        let hint: TextRef | null = null
+        if (!isDone(g.id) && g.hint) { try { hint = g.hint(save, team) } catch { hint = null } }
+        return { id: g.id, chapter: g.chapter, done: isDone(g.id), titleRef: clubGoalTitleRef(g.id), reasonRef: hint ?? clubGoalReasonRef(g.id), href }
     }
     let chapter = CLUB_GOAL_CHAPTERS
     for (let c = 1; c <= CLUB_GOAL_CHAPTERS; c++) {
