@@ -12,8 +12,8 @@ import type { CompletedMatchSaveData, GameSave, LeagueDivision, PlayerSaveData, 
 import { CURRENT_SAVE_VERSION } from "@/engine/save-types"
 import { FIRST_HOURS_RIVAL as FH, STORY_TUNING as S } from "@/lib/balance-tuning"
 import {
-    CAREER_RIVAL_EVENT_PREFIX, DERBY_NEWS_PREFIX, careerRivalInfoBetween, careerRivalOf, clearCareerRival, isCareerRivalMatch,
-    noteCareerRivalResult, pickCareerRival, rivalReasonRef, seedCareerRival,
+    CAREER_RIVAL_EVENT_PREFIX, careerRivalInfoBetween, careerRivalOf, careerRivalReasonRef, clearCareerRival, isCareerRival, isCareerRivalMatch,
+    pickCareerRival, rivalReasonRef, seedCareerRival,
 } from "@/engine/content/career-rival"
 import { isDerby, updateRivalries } from "@/engine/history-tracker"
 import { biggestRival } from "@/engine/storylines/arcs/rivalry"
@@ -189,19 +189,14 @@ describe("career rival: seeded as a derby from the first meeting", () => {
         expect(save.newsFeed[0]).toMatchObject({ title: "US v G: the first derby", content: `US meet G in Week 10 (CIS Division 4), the first derby since the new manager arrived. ${why}` })
     })
 
-    test("a rival result gets its own news line, once; not for other clubs or when the rivalry storyline follows the match", () => {
+    test("isCareerRival and the reason ref for the own-result story's derby angle", () => {
         const save = world()
         seedCareerRival(save, "us")
-        const m = played("g", "us", "g", 10, "m1")
-        updateRivalries(save, m)
-        expect(noteCareerRivalResult(save, m)).toBe(true)
-        expect(save.newsFeed[0]).toMatchObject({ id: `${DERBY_NEWS_PREFIX}m1`, title: "G win the derby against US", content: "G beat US 13–9. In the rivalry, US trails 0–1.", matchId: "m1", category: "MATCH" })
-        expect(noteCareerRivalResult(save, m)).toBe(false)
-        const other = played("us", "b", "us", 2, "m2")
-        expect(noteCareerRivalResult(save, other)).toBe(false)
-        const followed = played("us", "g", "us", 22, "m3")
-        save.storylines = [{ kind: "RIVALRY", state: "ACTIVE", facts: { matchId: "m3" } } as never]
-        expect(noteCareerRivalResult(save, followed)).toBe(false)
+        expect(isCareerRival(save, "g")).toBe(true)
+        expect(isCareerRival(save, "b")).toBe(false)
+        expect(tRefEn(careerRivalReasonRef(save, "g")!)).toBe(tRefEn(rivalReasonRef(careerRivalOf(T_(save, "us"))!.career!, "US", "G")))
+        expect(careerRivalReasonRef(save, "b")).toBeNull()
+        expect(isCareerRival(world(), "g")).toBe(false)
     })
 })
 

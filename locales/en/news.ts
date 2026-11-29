@@ -235,10 +235,6 @@ export const NEWS = {
     "rival.inbox.t": "Your rival: {{rival}}",
     "rival.inbox.m": "{{reason}}\n\nEvery match against {{rival}} is a derby: the result moves morale and fans more than usual, and the press will want a word. First meeting: Week {{week}} in {{where}}.",
     "rival.inbox.mLater": "{{reason}}\n\nEvery match against {{rival}} is a derby: the result moves morale and fans more than usual, and the press will want a word.",
-    "rival.news.wonT": "{{club}} win the derby against {{rival}}",
-    "rival.news.lostT": "{{rival}} win the derby against {{club}}",
-    "rival.news.won": "{{club}} beat {{rival}} {{score}}. In the rivalry, {{club}} {{h2h}}.",
-    "rival.news.lost": "{{rival}} beat {{club}} {{score}}. In the rivalry, {{club}} {{h2h}}.",
     "rnd.gear.t": "{{brand}} equipment deal",
     "rnd.gear.m": "{{brand}} is offering your team a {{discount}}% discount on new peripherals. Accepting lifts the squad's morale.",
 

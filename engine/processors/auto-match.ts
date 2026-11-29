@@ -13,7 +13,6 @@ import { MatchEngine } from "../match-engine"
 import { debug } from "@/lib/debug-logger"
 import { MatchAnalyzer } from "../match-analyzer"
 import { updateRivalries, getRivalryBetween, derbyMultiplier } from "../history-tracker"
-import { noteCareerRivalResult } from "../content/career-rival"
 import { psychologistMoraleDampen } from "../staff-specialization"
 import { applyFormResult, applyMoraleResult, resultSurpriseFactor } from "../player-lifecycle"
 import { applyMatchSponsorGoalProgress } from "./match-sponsor-goals"
@@ -304,7 +303,6 @@ export function playAutoMatch(
 
         // Phase 11: Update team rivalries
         updateRivalries(save, completedMatch)
-        if (isPlayerMatch) noteCareerRivalResult(save, completedMatch) // first hours: a derby gets its own news line
 
         // Phase 19: Update Elo ratings and Recent Form
         const scoreDiff = Math.abs(result.homeScore - result.awayScore)

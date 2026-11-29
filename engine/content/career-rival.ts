@@ -21,12 +21,11 @@
  * Engine safe: no store, no React. Deterministic: no RNG.
  */
 
-import type { CareerRivalInfo, CompletedMatchSaveData, GameSave, MatchSaveData, RivalryData, TeamSaveData } from "../save-types"
+import type { CareerRivalInfo, GameSave, MatchSaveData, RivalryData, TeamSaveData } from "../save-types"
 import { deriveSeed } from "../rng"
 import { divisionOfTeam } from "../season/regional-league"
-import { eventText, newsText, divisionRef } from "@/lib/news-ref"
+import { eventText, divisionRef } from "@/lib/news-ref"
 import { weekRef } from "@/lib/season-week"
-import { sideScore } from "@/lib/week-changes"
 import type { TextParam, TextRef } from "@/lib/i18n"
 
 /** The reason pool. "player" needs a player on the rival's roster to name. */
@@ -34,7 +33,6 @@ export const RIVAL_REASONS = ["city", "player", "final", "spat", "sponsor", "pro
 export type RivalReason = (typeof RIVAL_REASONS)[number]
 
 export const CAREER_RIVAL_EVENT_PREFIX = "career_rival_"
-export const DERBY_NEWS_PREFIX = "news_derby_"
 
 const rankOf = (t: Pick<TeamSaveData, "worldRanking"> | undefined) => (t?.worldRanking && t.worldRanking > 0 ? t.worldRanking : 999)
 const official = (m: { isScrim?: boolean; tournamentId?: string | null }) => !m.isScrim && !!m.tournamentId && m.tournamentId !== "SCRIM"
@@ -162,42 +160,21 @@ export function clearCareerRival(save: GameSave): void {
     save.eventsLog = save.eventsLog.filter(e => !e.id.startsWith(CAREER_RIVAL_EVENT_PREFIX))
 }
 
-type NewsTarget = Pick<GameSave, "teams" | "newsFeed" | "playerTeamId" | "storylines">
-
 /**
- * A played match against the career rival gets its own news line (after
- * updateRivalries, so the head-to-head includes it). Skipped when the
- * rivalry storyline already follows this match (it writes the aftermath),
- * for a draw, and when the line is already there.
+ * True when the opponent is the managed club's career rival. For the own-result
+ * news story (engine/content/own-result-news.ts ownResultStory) to give a
+ * derby its own angle; this module writes no result news of its own.
  */
-export function noteCareerRivalResult(save: NewsTarget, match: Pick<CompletedMatchSaveData, "id" | "homeTeamId" | "awayTeamId" | "result" | "day" | "week" | "isScrim" | "tournamentId">, newsCap = 50): boolean {
-    const ownHome = match.homeTeamId === save.playerTeamId
-    if (!ownHome && match.awayTeamId !== save.playerTeamId) return false
-    if (!official(match) || !match.result?.winnerId) return false
+export function isCareerRival(save: Pick<GameSave, "teams" | "playerTeamId">, opponentId: string): boolean {
+    return careerRivalOf(save.teams.find(t => t.id === save.playerTeamId))?.opponentTeamId === opponentId
+}
+
+/** The career rival's reason (full sentence) as a translatable value, or null when the opponent is not the rival. */
+export function careerRivalReasonRef(save: Pick<GameSave, "teams" | "playerTeamId">, opponentId: string): TextRef | null {
     const team = save.teams.find(t => t.id === save.playerTeamId)
-    const oppId = ownHome ? match.awayTeamId : match.homeTeamId
-    const rivalry = careerRivalOf(team)
-    if (!team || !rivalry || rivalry.opponentTeamId !== oppId) return false
-    const id = `${DERBY_NEWS_PREFIX}${match.id}`
-    if (save.newsFeed.some(n => n.id === id)) return false
-    if ((save.storylines ?? []).some(a => a.kind === "RIVALRY" && a.state === "ACTIVE" && a.facts?.matchId === match.id)) return false
-    const rival = save.teams.find(t => t.id === oppId)
-    if (!rival) return false
-    const won = match.result.winnerId === team.id
-    const score = sideScore(match.result, won ? ownHome : !ownHome)
-    const h2h = rivalryHeadToHeadRef(team, oppId)!
-    const params = { club: team.name, rival: rival.name, score, h2h }
-    save.newsFeed.unshift({
-        id,
-        ...newsText({ key: won ? "rival.news.wonT" : "rival.news.lostT", params }, { key: won ? "rival.news.won" : "rival.news.lost", params }),
-        category: "MATCH",
-        teamId: won ? team.id : rival.id,
-        matchId: match.id,
-        week: match.week,
-        ...(typeof match.day === "number" ? { day: match.day } : {}),
-    })
-    if (save.newsFeed.length > newsCap) save.newsFeed.pop()
-    return true
+    const r = careerRivalOf(team)
+    const rival = save.teams.find(t => t.id === opponentId)
+    return team && rival && r?.career && r.opponentTeamId === opponentId ? rivalReasonRef(r.career, team.name, rival.name) : null
 }
 
 /** The career rival info between two clubs (either side's record), for the match screens. */
