@@ -5,7 +5,7 @@
 import { createLaunchFixture } from "@/scripts/launch/fixtures"
 import type { GameEventSaveData, GameSave, PersonalityArchetype } from "@/engine/save-types"
 import {
-    LIFE_TEMPLATES, agendaWantsDecision, buildLifeEvent, lifeRecords, pickLifeEvent, processPlayerLife, templatesFor, weekHasDecision,
+    LIFE_TEMPLATES, agendaWantsDecision, buildLifeEvent, fanMeetText, lifeRecords, pickLifeEvent, processPlayerLife, templatesFor, weekHasDecision,
 } from "@/engine/content/player-life"
 import { decisionRuleFor, expireDecisions, isOpenDecision, normalizeDecisions } from "@/engine/decision-deadlines"
 import { applyChoiceEffects } from "@/engine/event-choice"
@@ -291,6 +291,40 @@ describe("form effect", () => {
         applyChoiceEffects(save, e, { form: 25 }, { id: () => "x", description: "x" })
         expect(p.form).toBe(60)
         expect(describeChoice(e, { id: "c", text: "c", effects: { form: -2 } }, 0).chips.map(c => c.label)).toEqual(["-2 form"])
+    })
+})
+
+describe("cooldowns of repeated prompts", () => {
+    const streak = (week: number): GameEventSaveData => ({ id: `streak_win_${week}`, type: "win_streak", week, acknowledged: false, data: { streak: 3 }, choices: [{ id: "focus", text: "Stay focused", effects: { reputation: 1 } }] })
+    const fan = (week: number): GameEventSaveData => ({ id: `fan_meet_${week}`, type: "FAN", week, acknowledged: false, data: {}, choices: [{ id: "ignore_fans", text: "Practice", effects: { morale: 2 } }] })
+
+    test.each([["win streak", streak, T.WIN_STREAK_COOLDOWN_WEEKS], ["fan meetup", fan, T.FAN_MEET_COOLDOWN_WEEKS]])("%s stays quiet for its cooldown after one was settled", (_name, make, cooldown) => {
+        expect(cooldown).toBe(8)
+        const save = fixture(4)
+        const first = make(4)
+        first.selectedChoiceId = first.choices![0].id
+        ;(first.data as Record<string, unknown>).resolvedWeek = 4
+        save.eventsLog.push(first)
+        save.currentWeek = 4 + cooldown - 1
+        save.eventsLog.push(make(save.currentWeek))
+        expect(normalizeDecisions(save).cooledDown).toBe(1)
+        save.currentWeek = 4 + cooldown
+        save.eventsLog.push(make(save.currentWeek))
+        expect(normalizeDecisions(save).cooledDown).toBe(0)
+        expect(save.eventsLog.filter(isOpenDecision)).toHaveLength(1)
+    })
+
+    test("the fan meetup turns through its text variants", () => {
+        const save = fixture(4)
+        const seen: string[] = []
+        for (let i = 0; i < T.FAN_MEET_VARIANTS; i++) {
+            const text = fanMeetText(save, "QA Aurora")
+            expect(text.title).not.toMatch(/^rnd\./)
+            expect(text.message).toContain("QA Aurora")
+            seen.push(text.titleRef.key)
+            save.eventsLog.push({ id: `fan_meet_${i}`, type: "FAN", week: i, acknowledged: true, data: {} })
+        }
+        expect(new Set(seen).size).toBe(T.FAN_MEET_VARIANTS)
     })
 })
 

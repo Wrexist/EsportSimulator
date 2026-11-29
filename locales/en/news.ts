@@ -222,6 +222,16 @@ export const NEWS = {
     "rnd.rivalry.m": "After {{count}} meetings ({{w}}W–{{l}}L), a rivalry is forming with {{club}}. The community is buzzing about the next clash!",
     "rnd.gear.t": "{{brand}} equipment deal",
     "rnd.gear.m": "{{brand}} is offering your team a {{discount}}% discount on new peripherals. Accepting lifts the squad's morale.",
+    // First hours: fan meetup texts (engine/content/player-life.ts fanMeetText)
+    "rnd.fan.t0": "Fans want a meetup",
+    "rnd.fan.m0": "The {{club}} fan club has found a gaming bar that will host the team for an evening. They are asking for signatures, photos and a show match against the regulars.",
+    "rnd.fan.t1": "The fan club asks for an evening",
+    "rnd.fan.m1": "A group of local {{club}} fans wrote to the club. They have been following every match on stream and would like to meet the players in person, even for an hour.",
+    "rnd.fan.t2": "A viewing party for the next match",
+    "rnd.fan.m2": "Fans want to watch the next {{club}} match together and asked if a player or two could drop in afterwards. The bar has already printed the posters.",
+    "rnd.fan.t3": "Young fans want to meet the team",
+    "rnd.fan.m3": "A school esports club wrote to {{club}}. Their students play your maps every week and would like a visit, a quick Q&A and maybe one game against the squad.",
+
     // First hours: player life events (engine/content/player-life.ts). ".t" title, ".m" message, ".c.*" answers, ".fu.<answer>" the follow-up.
     "life.remembers": "He will remember this answer",
     "life.fuNote": "{{text}} Change: {{effects}}.",
