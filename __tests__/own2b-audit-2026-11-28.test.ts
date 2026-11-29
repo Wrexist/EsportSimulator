@@ -8,7 +8,10 @@ import { autoVetoMaps } from "@/lib/auto-veto"
 import { MapId } from "@/types"
 import type { Player } from "@/types"
 import { AIManager } from "@/engine/ai-manager"
-import type { GameSave, PlayerSaveData, TeamSaveData } from "@/engine/save-types"
+import type { GameSave, PlayerSaveData, TeamSaveData, CompletedMatchSaveData, TournamentSaveData, BracketMatchSaveData } from "@/engine/save-types"
+import { eventMatchesTrimmed } from "@/engine/tournament-stats"
+import { updateStandings } from "@/engine/processors/standings-processor"
+import { TournamentManager } from "@/engine/tournament-manager"
 
 // SMOKED-02 tests: the club can always afford the training.
 jest.mock("@/engine/ai/club-budget", () => ({ ...jest.requireActual("@/engine/ai/club-budget"), aiCanCommit: () => true, aiClubBudget: () => ({ income: 0, costs: 0, net: 0, margin: 0, reserveDraw: 0, headroom: 1e9 }) }))
@@ -130,3 +133,59 @@ describe("SMOKED-02: computer clubs retrain only into a missing role, never thei
     })
 })
 
+// ---------------------------------------------------------------- SMOKEC-06 / SMOKEC-08
+
+const row = (id: string, stage: string, home: string, away: string, week: number, winner?: string): BracketMatchSaveData =>
+    ({ id, tournamentId: "cup_s1", stage, homeTeamId: home, awayTeamId: away, week, format: "BO3", seed: 1, isCompleted: !!winner, winnerId: winner, loserId: winner ? (winner === home ? away : home) : undefined } as BracketMatchSaveData)
+const played = (r: BracketMatchSaveData, star: string, rating: number, other: string, otherRating: number): CompletedMatchSaveData => ({
+    id: r.id, tournamentId: r.tournamentId, stage: r.stage, homeTeamId: r.homeTeamId!, awayTeamId: r.awayTeamId!, week: r.week, format: "BO3", seed: 1,
+    result: { homeScore: r.winnerId === r.homeTeamId ? 2 : 0, awayScore: r.winnerId === r.homeTeamId ? 0 : 2, winnerId: r.winnerId!, mvpPlayerId: star, maps: [],
+        playerStats: { [star]: { kills: 40, deaths: 20, rating, mapsPlayed: 2 }, [other]: { kills: 30, deaths: 30, rating: otherRating, mapsPlayed: 2 } } },
+} as unknown as CompletedMatchSaveData)
+
+describe("SMOKEC-06: an event whose matches were partly trimmed shows no statistics and names no MVP from what is left", () => {
+    const sf1 = row("cup_s1_sf1", "Semi-final", "a", "b", 9, "a"), sf2 = row("cup_s1_sf2", "Semi-final", "c", "d", 9, "c")
+    const bye = row("cup_s1_bye", "Round 1", "a", "BYE", 8, "a")
+    const gf = row("cup_s1_gf", "Grand Final", "a", "c", 10)
+    const event = { id: "cup_s1", format: "single_elim", playoffBracket: [bye, sf1, sf2, gf], standings: [] } as unknown as TournamentSaveData
+
+    test("eventMatchesTrimmed: every completed row between two clubs needs its match; byes have none", () => {
+        const all = [played(sf1, "a1", 1.3, "b1", 0.9), played(sf2, "c1", 1.2, "d1", 0.8)]
+        expect(eventMatchesTrimmed(event, all)).toBe(false)
+        expect(eventMatchesTrimmed(event, all.slice(1))).toBe(true)
+        const league = { id: "lg", format: "league", playoffBracket: [], standings: [{ teamId: "a", matchesPlayed: 2 }, { teamId: "b", matchesPlayed: 1 }, { teamId: "c", matchesPlayed: 1 }] } as unknown as TournamentSaveData
+        const m = (id: string) => ({ id, tournamentId: "lg" }) as CompletedMatchSaveData
+        expect(eventMatchesTrimmed(league, [m("1"), m("2")])).toBe(false)
+        expect(eventMatchesTrimmed(league, [m("2")])).toBe(true)
+    })
+
+    test("the Grand Final names no MVP when the semi-finals are gone, and the right one when they are kept", () => {
+        const run = (keepSemis: boolean) => {
+            const t = structuredClone({ ...event, name: "Cup", tier: "B_TIER", teamIds: ["a", "b", "c", "d"], currentStage: "Playoffs", prizePool: 0, startWeek: 8, duration: 3, endWeek: 10 }) as TournamentSaveData
+            const final = t.playoffBracket!.find(r => r.id === gf.id)!
+            const finalPlayed = played({ ...final, winnerId: "a" }, "a2", 1.1, "c2", 1.0)
+            // A semi-finalist from a club out in the semis rated 1.9: only his match is left if the other was trimmed.
+            const semis = keepSemis ? [played(sf1, "a2", 1.4, "b1", 0.9), played(sf2, "c1", 1.2, "d9", 1.9)] : [played(sf2, "c1", 1.2, "d9", 1.9)]
+            const save = { tournaments: [t], completedMatches: [...semis, finalPlayed], scheduledMatches: [], players: [], teams: [], tournamentQualifications: [] } as unknown as GameSave
+            TournamentManager.processMatchResult(save, t.id, gf.id, "a", "c")
+            return t
+        }
+        expect(run(false).mvpPlayerId).toBeUndefined()
+        expect(run(true).mvpPlayerId).toBe("d9")
+    })
+})
+
+describe("SMOKEC-08: a title is dated to the week of its final", () => {
+    test("the trophy and the record book carry the final's week, not the next tick's", () => {
+        const t = { id: "lg_s1", name: "Test League", shortName: "TL", tier: "B_TIER", region: "EU", teamIds: ["a", "b"], format: "league", currentStage: "League",
+            standings: ["a", "b"].map(teamId => ({ teamId, matchesPlayed: 0, wins: 0, losses: 0, mapsWon: 0, mapsLost: 0, points: 0, mapDiff: 0, roundDiff: 0 })),
+            prizePool: 0, startWeek: 8, duration: 3, endWeek: 10, seasonNumber: 1 } as unknown as TournamentSaveData
+        const final = { id: "lg_m1", tournamentId: "lg_s1", stage: "League", homeTeamId: "a", awayTeamId: "b", week: 10, format: "BO3", seed: 1, result: { homeScore: 2, awayScore: 0, winnerId: "a", maps: [] } } as unknown as CompletedMatchSaveData
+        const save = { currentWeek: 11, playerTeamId: "x", teams: ["a", "b", "x"].map(id => ({ id, name: id, rosterIds: [], reputation: 50, followers: 0, budget: 0, trophies: [] })),
+            players: [], contracts: [], staff: [], tournaments: [t], scheduledMatches: [], completedMatches: [final], financeLedger: [], eventsLog: [], newsFeed: [], tournamentQualifications: [] } as unknown as GameSave
+        updateStandings(save)
+        const team = save.teams.find(x => x.id === "a")!
+        expect(team.trophies).toEqual([expect.objectContaining({ tournamentId: "lg_s1", week: 10 })])
+        expect(save.recordBook!.open.flatMap(b => b.titles)).toEqual([expect.objectContaining({ tournamentId: "lg_s1", week: 10 })])
+    })
+})

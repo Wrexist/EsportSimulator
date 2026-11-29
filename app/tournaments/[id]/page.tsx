@@ -65,6 +65,7 @@ import { Kpi } from "@/src/components/ui/Kpi"
 import { TierTag } from "@/src/components/ui/TierTag"
 import TournamentBracket from "@/components/tournament/TournamentBracket"
 import TournamentStats from "@/components/tournament/TournamentStats"
+import { eventMatchesTrimmed } from "@/engine/tournament-stats"
 import { TeamLink } from "@/components/ui/EntityLink"
 import { EmptyState } from "@/src/components/ui/EmptyState"
 
@@ -505,6 +506,9 @@ export default function TournamentDetailPage() {
     // A finished event whose matches have left the capped match list (they
     // keep about the last year): say so instead of "no matches" (COMP-09).
     const matchesArchived = !!isCompleted && tournamentMatches.length === 0
+    // SMOKEC-06: once part of a finished event's matches are gone, its
+    // statistics (and the MVP they name) would come from what is left.
+    const statsArchived = matchesArchived || (!!isCompleted && !!displayTournament && eventMatchesTrimmed(displayTournament, completedMatches))
     const archivedBlock = () => emptyBlock(History, t("tm.archived.t"), t("tm.archived.m"))
 
     const prizeSplitPanel = (
@@ -1215,7 +1219,7 @@ export default function TournamentDetailPage() {
                     )
                 })())}
 
-                {activeTab === "stats" && (matchesArchived ? archivedBlock() :
+                {activeTab === "stats" && (statsArchived ? archivedBlock() :
                     <TournamentStats
                         tournamentId={displayTournament.id}
                         completedMatches={completedMatches}

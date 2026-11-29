@@ -3,7 +3,7 @@
  * Pro-style aggregation of player and team stats across tournament matches
  */
 
-import { CompletedMatchSaveData, PlayerSaveData, TeamSaveData } from "./save-types"
+import { CompletedMatchSaveData, PlayerSaveData, TeamSaveData, TournamentSaveData } from "./save-types"
 import { TournamentPlayerStats, TournamentTeamStats, TournamentMVP } from "@/types/match"
 
 /**
@@ -306,4 +306,26 @@ export function getAllTournamentPlayerStats(
     teams: TeamSaveData[]
 ): TournamentPlayerStats[] {
     return getTournamentTopPlayers(completedMatches, tournamentId, players, teams, 999)
+}
+
+/**
+ * SMOKEC-06: whether some of an event's played matches have left the capped
+ * completedMatches list (it keeps about the last year and drops the oldest
+ * first). Statistics or an MVP built from what is left would be wrong. Every
+ * completed bracket, Swiss and group row between two clubs has a completed
+ * match with the same id; a league counts the matches in its table.
+ */
+export function eventMatchesTrimmed(
+    tournament: Pick<TournamentSaveData, "id" | "format" | "playoffBracket" | "standings">,
+    completedMatches: readonly Pick<CompletedMatchSaveData, "id" | "tournamentId">[],
+): boolean {
+    const kept = new Set<string>()
+    for (const m of completedMatches) if (m.tournamentId === tournament.id) kept.add(m.id)
+    if (tournament.format === "league") {
+        const played = (tournament.standings ?? []).reduce((n, s) => n + (s.matchesPlayed || 0), 0) / 2
+        if (kept.size < played) return true
+    }
+    const club = (id?: string) => !!id && id !== "BYE"
+    return (tournament.playoffBracket ?? []).some(b =>
+        b.isCompleted && club(b.homeTeamId) && club(b.awayTeamId) && b.homeTeamId !== b.awayTeamId && !kept.has(b.id))
 }
