@@ -7594,5 +7594,7 @@
  "dressing.talksReady.one": "{{count}} jugador listo para una charla",
  "dressing.talksReady.many": "{{count}} jugadores listos para una charla",
  "dressing.talksReady.other": "{{count}} jugadores listos para una charla",
- "dressing.talksLowest": "Moral más baja: {{name}} ({{morale}})"
+ "dressing.talksLowest": "Moral más baja: {{name}} ({{morale}})",
+ "fin.seasonEnd": "Fin de temporada (previsión)",
+ "fin.targetLine": "Objetivo de la directiva {{amount}}"
 }

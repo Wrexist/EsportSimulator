@@ -7594,5 +7594,7 @@
  "dressing.talksReady.one": "{{count}} jogador liberado para conversar",
  "dressing.talksReady.many": "{{count}} jogadores liberados para conversar",
  "dressing.talksReady.other": "{{count}} jogadores liberados para conversar",
- "dressing.talksLowest": "Moral mais baixa: {{name}} ({{morale}})"
+ "dressing.talksLowest": "Moral mais baixa: {{name}} ({{morale}})",
+ "fin.seasonEnd": "Fim da temporada (projeção)",
+ "fin.targetLine": "Meta da diretoria {{amount}}"
 }

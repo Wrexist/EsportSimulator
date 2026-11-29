@@ -7842,5 +7842,7 @@
  "dressing.talksReady.few": "Можно поговорить: {{count}}",
  "dressing.talksReady.many": "Можно поговорить: {{count}}",
  "dressing.talksReady.other": "Можно поговорить: {{count}}",
- "dressing.talksLowest": "Самая низкая мораль: {{name}} ({{morale}})"
+ "dressing.talksLowest": "Самая низкая мораль: {{name}} ({{morale}})",
+ "fin.seasonEnd": "Конец сезона (прогноз)",
+ "fin.targetLine": "Цель руководства {{amount}}"
 }

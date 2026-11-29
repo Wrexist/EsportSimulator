@@ -7346,5 +7346,7 @@
  "dressing.talks": "Gespräche",
  "dressing.talksReady.one": "{{count}} Spieler gesprächsbereit",
  "dressing.talksReady.other": "{{count}} Spieler gesprächsbereit",
- "dressing.talksLowest": "Niedrigste Moral: {{name}} ({{morale}})"
+ "dressing.talksLowest": "Niedrigste Moral: {{name}} ({{morale}})",
+ "fin.seasonEnd": "Saisonende (Prognose)",
+ "fin.targetLine": "Ziel des Vorstands {{amount}}"
 }

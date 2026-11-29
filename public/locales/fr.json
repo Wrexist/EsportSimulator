@@ -7594,5 +7594,7 @@
  "dressing.talksReady.one": "{{count}} joueur disponible pour un entretien",
  "dressing.talksReady.many": "{{count}} joueurs disponibles pour un entretien",
  "dressing.talksReady.other": "{{count}} joueurs disponibles pour un entretien",
- "dressing.talksLowest": "Moral le plus bas : {{name}} ({{morale}})"
+ "dressing.talksLowest": "Moral le plus bas : {{name}} ({{morale}})",
+ "fin.seasonEnd": "Fin de saison (prévision)",
+ "fin.targetLine": "Objectif de la direction {{amount}}"
 }

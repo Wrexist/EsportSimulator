@@ -7842,5 +7842,7 @@
  "dressing.talksReady.few": "Można porozmawiać: {{count}}",
  "dressing.talksReady.many": "Można porozmawiać: {{count}}",
  "dressing.talksReady.other": "Można porozmawiać: {{count}}",
- "dressing.talksLowest": "Najniższe morale: {{name}} ({{morale}})"
+ "dressing.talksLowest": "Najniższe morale: {{name}} ({{morale}})",
+ "fin.seasonEnd": "Koniec sezonu (prognoza)",
+ "fin.targetLine": "Cel zarządu {{amount}}"
 }
