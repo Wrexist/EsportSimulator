@@ -114,7 +114,8 @@ export const risingStar: ArcDefinition = {
             }
             storyNews(ctx, arc, "b1", said("sl.rs.marketTitle", { name: n }), joined(" ", said("sl.rs.marketBody", { name: n, value: usd(value) }), ableText))
             Object.assign(arc.facts, { value, able })
-            logBeat(arc, ctx.week, able === 0 ? said("sl.rs.logNone", { value: usd(value) }) : said("sl.rs.logAble", { value: usd(value) }, able))
+            // HOME-02: the beat names the player (it may lead the week report's headline).
+            logBeat(arc, ctx.week, able === 0 ? said("sl.rs.logValueNone", { name: n, value: usd(value) }) : said("sl.rs.logValue", { name: n, value: usd(value) }, able))
             return nextBeat(arc, ctx.week)
         }
 

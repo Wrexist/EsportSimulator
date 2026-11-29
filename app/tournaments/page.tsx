@@ -31,7 +31,8 @@ import {
 } from "@/engine/tournament-qualification"
 import { getSeasonFromWeek, getSeasonFromTournamentId, buildInstanceId, isQualificationForTournament, resolveTournamentIdentity } from "@/engine/circuit-engine"
 import { currentSeasonInstance, instanceName, seasonStartWeek } from "@/lib/tournament-instances"
-import { entryPathText, registerBlockText } from "@/engine/tournament/qualification-path"
+import { canWithdraw, entryPathText, registerBlockText } from "@/engine/tournament/qualification-path"
+import { clubEliminated } from "@/engine/tournament/club-elimination"
 import { CountryFlag } from "@/components/ui/CountryFlag"
 import { TeamLogoDisplay } from "@/components/ui/TeamLogoDisplay"
 import { pressable } from "@/lib/accessibility"
@@ -65,8 +66,8 @@ export default function TournamentsPage() {
         circuitPoints: storeCircuitPoints,
         tournamentQualifications,
         registerForTournament,
+        withdrawFromTournament,
         scheduledMatches,
-        completedMatches
     } = useGameStore(useShallow(state => ({
         tournaments: state.tournaments,
         teams: state.teams,
@@ -76,13 +77,15 @@ export default function TournamentsPage() {
         circuitPoints: state.circuitPoints,
         tournamentQualifications: state.tournamentQualifications,
         registerForTournament: state.registerForTournament,
+        withdrawFromTournament: state.withdrawFromTournament,
         scheduledMatches: state.scheduledMatches,
-        completedMatches: state.completedMatches,
     })))
 
     const router = useRouter()
 
     const viewCareerId = useGameStore(state => state.saveId)
+    // SMOKEB-04: a cup run has no rankings screen to link to.
+    const cupRun = useGameStore(state => !!state.draftCup)
     const [activeTab, setActiveTab] = useRouteViewState<ViewTab>(viewCareerId, "tournaments:tab", "ALL")
     const [searchTerm, setSearchTerm] = useRouteViewState(viewCareerId, "tournaments:search", "")
 
@@ -215,30 +218,9 @@ export default function TournamentsPage() {
             (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId)
         )
 
-        // Check if player's team was eliminated (format-specific logic)
-        const isEliminated = (() => {
-            if (!playerTeamId) return false
-            const matchesTournament = (m: { tournamentId?: string | null }) => m.tournamentId === instanceId
-            switch (tournament.format) {
-                case "bracket":
-                    // Single elimination: any loss = eliminated
-                    return completedMatches.some(
-                        m => matchesTournament(m) &&
-                            (m.homeTeamId === playerTeamId || m.awayTeamId === playerTeamId) &&
-                            m.result && m.result.winnerId && m.result.winnerId !== playerTeamId
-                    )
-                case "swiss": {
-                    const standing = liveTournament?.standings?.find((s: { teamId: string }) => s.teamId === playerTeamId)
-                    return (standing?.losses ?? 0) >= 3
-                }
-                case "double_elim": {
-                    const standing = liveTournament?.standings?.find((s: { teamId: string }) => s.teamId === playerTeamId)
-                    return (standing?.losses ?? 0) >= 2
-                }
-                default:
-                    return false
-            }
-        })()
+        // Out of a running event: a knockout loss or three Swiss losses, the
+        // same rule as the event page (COMP-06).
+        const isEliminated = !!playerTeamId && !!liveTournament && clubEliminated(liveTournament, playerTeamId)
         const isTournamentCompleted = liveTournament?.isCompleted === true
 
         const status: RowStatus =
@@ -254,6 +236,9 @@ export default function TournamentsPage() {
         const teamsEntered = liveTournament?.teamIds?.length || 0
         // A live event's field is set: no sign-up once it has started.
         const canRegister = !!eligibility?.canRegister && !entryBlock && !isRegistered && !isQualified && !isPast && !isActive && !isEliminated
+        // A sign-up or invite can be taken back until the event starts, a place won in a qualifier cannot (COMP-03).
+        const canPullOut = !!playerTeam && (isRegistered || isQualified) && !isStarted && !isPast && !isActive
+            && canWithdraw({ tournamentQualifications: qualificationStatuses, tournaments }, playerTeam.id, instanceId)
         // SMOKE-A-10: the name its saved instance carries (a qualifier takes its event's year).
         const name = instanceName(tournament, rowSeason, gameStartDate)
 
@@ -273,13 +258,17 @@ export default function TournamentsPage() {
                                 ? <Image src={tournament.logoPath} alt="" width={36} height={36} className="object-contain" />
                                 : <Image src={trophyArtFor(trophyKindForTournament(tournament.tier)).src} alt="" width={32} height={32} className="h-8 w-8 object-contain" />}
                         </div>
-                        <div className="min-w-0">
-                            <p className={cn("truncate text-[15px] font-semibold group-hover:text-gold", isLocked ? "text-ink-2" : "text-ink-1")}>{name}</p>
-                            <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
+                        {/* SMOKEC-01: capped so a long name or subline truncates instead of pushing Register out of view (Russian at 1024 and 1920). */}
+                        <div className="min-w-0 max-w-[250px] 2xl:max-w-[310px]">
+                            <p className={cn("truncate text-[15px] font-semibold group-hover:text-gold", isLocked ? "text-ink-2" : "text-ink-1")} title={name}>{name}</p>
+                            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs text-ink-3">
                                 <CountryFlag country={tournament.region} size={12} />
                                 <span>{eventRegionName(tournament.region)}</span>
                                 <span aria-hidden="true">·</span>
                                 <span>{eventFormatName(tournament.format)}</span>
+                                {/* SMOKEC-01: below xl the Access column hides; its text moves here. */}
+                                <span aria-hidden="true" className="xl:hidden">·</span>
+                                <span className="truncate xl:hidden">{getEntryTypeLabel(tournament.entryType, tournament.id)}</span>
                             </div>
                         </div>
                     </div>
@@ -299,7 +288,7 @@ export default function TournamentsPage() {
                     {!isPast && !isActive && <span className="block text-xs text-ink-3">{weeksUntil > 0 ? tn("tm.inWeeks", weeksUntil) : t("tm.starting")}</span>}
                     {isActive && <span className="block text-xs text-ink-3">{tn("tm.eventLength", tournament.duration)}</span>}
                 </td>
-                <td className="px-3 text-right text-sm tabular-nums text-ink-2">
+                <td className="hidden px-3 text-right text-sm tabular-nums text-ink-2 xl:table-cell">
                     {liveTournament && teamsEntered > 0 ? `${teamsEntered}/${tournament.slots}` : tournament.slots}
                 </td>
                 <td className="px-3 text-right font-display text-lg font-bold tabular-nums text-ink-1">
@@ -309,11 +298,15 @@ export default function TournamentsPage() {
                         <span className="block font-sans text-xs font-normal text-ink-3">{t("tm.qualification")}</span>
                     )}
                 </td>
-                <td className="px-3 text-xs text-ink-3">{getEntryTypeLabel(tournament.entryType, tournament.id)}</td>
+                <td className="hidden px-3 text-xs text-ink-3 xl:table-cell">{getEntryTypeLabel(tournament.entryType, tournament.id)}</td>
                 <td className="w-32 pr-4 text-right" onClick={e => e.stopPropagation()}>
                     {canRegister ? (
                         <Button size="sm" variant="outline" className="h-8 px-3 text-xs" onClick={() => registerForTournament(displayId)}>
                             {t("tm.register")}
+                        </Button>
+                    ) : canPullOut ? (
+                        <Button size="sm" variant="ghost" className="h-8 px-3 text-xs" onClick={() => withdrawFromTournament(instanceId)}>
+                            {t("tm.withdraw")}
                         </Button>
                     ) : isOnSchedule && !isPast ? (
                         <Button size="sm" variant="ghost" className="h-8 gap-1 px-2 text-xs" onClick={() => router.push("/schedule")}>
@@ -375,21 +368,23 @@ export default function TournamentsPage() {
                 </div>
             </div>
 
-            {/* The table needs ~1000px: below 1440px the world-rank panel goes under it. */}
+            {/* The table needs ~1000px: below 1440px the world-rank panel goes under it. Below xl
+                the Teams and Access columns hide so the row's action stays in view at the 1024px window
+                in every language (CROSSCUT-03, SMOKEC-01); the access text moves under the event name. */}
             <div className="grid grid-cols-1 gap-4 min-[1440px]:grid-cols-[minmax(0,1fr)_340px]">
                 <Panel padded={false} className="self-start overflow-hidden">
                     {filteredTournaments.length > 0 ? (
                         <div className="overflow-x-auto">
-                            <table data-slot="table" className="w-full min-w-[980px] border-collapse text-left">
+                            <table data-slot="table" className="w-full min-w-[920px] border-collapse text-left">
                                 <thead data-slot="table-header">
                                     <tr className="border-b border-line">
                                         <th data-slot="table-head" className="pl-4">{t("tm.col.event")}</th>
                                         <th data-slot="table-head" className="px-3">{t("rk.col.tier")}</th>
                                         <th data-slot="table-head" className="px-3">{t("tm.col.status")}</th>
                                         <th data-slot="table-head" className="px-3">{t("tm.col.starts")}</th>
-                                        <th data-slot="table-head" className="px-3 text-right">{t("tm.col.teams")}</th>
+                                        <th data-slot="table-head" className="hidden px-3 text-right xl:table-cell">{t("tm.col.teams")}</th>
                                         <th data-slot="table-head" className="px-3 text-right">{t("tm.col.prizePool")}</th>
-                                        <th data-slot="table-head" className="px-3">{t("tm.col.entry")}</th>
+                                        <th data-slot="table-head" className="hidden px-3 xl:table-cell">{t("tm.col.entry")}</th>
                                         <th data-slot="table-head" className="pr-4"><span className="sr-only">{t("sp.col.actions")}</span></th>
                                     </tr>
                                 </thead>
@@ -402,7 +397,7 @@ export default function TournamentsPage() {
                 </Panel>
 
                 <aside className="min-w-0">
-                    <Panel title={t("rk.kpi.world")} actions={<Link href="/rankings" className="text-xs font-semibold text-ink-3 hover:text-gold">{t("tm.fullTable")}</Link>} padded={false}>
+                    <Panel title={t("rk.kpi.world")} actions={cupRun ? undefined : <Link href="/rankings" className="text-xs font-semibold text-ink-3 hover:text-gold">{t("tm.fullTable")}</Link>} padded={false}>
                         {leaders.length === 0 && (
                             <p className="px-4 py-4 text-sm text-ink-3">{t("tm.leadersEmpty")}</p>
                         )}

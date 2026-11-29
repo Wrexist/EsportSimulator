@@ -11,8 +11,10 @@
 import { MatchAnalyzer } from "@/engine/match-analyzer"
 import type { MatchResult, PlayerStats } from "@/types"
 
+// The analyzer reads per-match lines (kills, rating, clutches) that the
+// shared PlayerStats type does not list, so overrides are loose here.
 function makePlayerStats(
-    overrides: Partial<PlayerStats> = {}
+    overrides: Record<string, number> = {}
 ): PlayerStats {
     return {
         kills: 20,
@@ -23,9 +25,8 @@ function makePlayerStats(
         rating: 1.10,
         clutches: 0,
         openingKills: 3,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ...(overrides as any),
-    } as PlayerStats
+        ...overrides,
+    } as unknown as PlayerStats
 }
 
 interface RoundLike {

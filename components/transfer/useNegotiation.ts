@@ -28,7 +28,7 @@ import { negotiationBaseWage } from "@/engine/recruitment"
 import { evaluatePlayer } from "@/engine/player-evaluation"
 import { SeededRNG } from "@/engine/rng"
 import { getBoardSanctionedFee } from "@/engine/board-expectations"
-import { quotePlayerSigning } from "@/engine/finance-forecast"
+import { quotePlayerSigning, seasonEndCashAfterSigning } from "@/engine/finance-forecast"
 import { contractDemandLines, contractLengthFactor, getArchetype } from "@/engine/personality"
 import { formatCurrency } from "@/lib/utils-extended"
 import { clauseFields, NO_CLAUSES, wageWithClauses, type ClauseTerms } from "@/engine/contract-clauses"
@@ -38,6 +38,7 @@ import {
 } from "./negotiation-rules"
 import { rivalFeePremium, rivalInterest } from "@/engine/transfer-hype"
 import { strategicRefusalEndsWeek, strategicRefusalWeek } from "@/engine/roster-rules"
+import { freeAgentRefusal } from "@/engine/free-agent-level"
 import type { SigningSignature } from "@/engine/moments"
 
 export type NegotiationStage = "BUYOUT" | "CONTRACT" | "SIGN" | "SUCCESS" | "FAILED"
@@ -77,6 +78,11 @@ const money = (value: number) => formatCurrency(value, "$", false)
  * Kept for the session only (a full reload starts the talks again).
  */
 const agreedFees = new Map<string, { fee: number; clubId: string }>()
+/**
+ * MARKET-03 (2026-11-28): the counter-offers made this week, by the same key,
+ * so the odds stay honest when the panel is reopened (session only, like agreedFees).
+ */
+const weekCounters = new Map<string, { fee: number | null; wage: { value: number; key: string } | null }>()
 
 export function formatWeeksAsYears(weeks: number): string {
     const years = weeks / 52
@@ -101,6 +107,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         queueSigningMoment: state.queueSigningMoment,
         scheduledMatches: state.scheduledMatches,
     })))
+    const league = useGameStore(state => state.league)
 
     const playerSave = playerId ? players.find(p => p.id === playerId) : undefined
     const currentTeam = playerId ? teams.find(t => t.rosterIds.includes(playerId)) : undefined
@@ -118,6 +125,11 @@ export function useNegotiation(playerId: string | null, active = true) {
         const week = strategicRefusalWeek(scheduledMatches, currentWeek, currentTeam.id, myTeam.id)
         return week === null ? null : { week, endsWeek: strategicRefusalEndsWeek(scheduledMatches, currentWeek, currentTeam.id, myTeam.id) }
     }, [scheduledMatches, currentWeek, currentTeam, myTeam])
+    /** B8 (MARKET-12): a free agent who won't join a club this far below his level (the store's rule), said before any offer. */
+    const levelRefusal = useMemo(() => {
+        if (!active || currentTeam || !playerSave || !myTeam) return null
+        return freeAgentRefusal({ league, teams, players, currentWeek }, playerSave, myTeam)
+    }, [active, currentTeam, playerSave, myTeam, league, teams, players, currentWeek])
 
     const [stage, setStage] = useState<NegotiationStage>("BUYOUT")
     const [buyoutOffer, setBuyoutOfferRaw] = useState<number>(0)
@@ -143,6 +155,11 @@ export function useNegotiation(playerId: string | null, active = true) {
 
     const costPreview = useMemo(() => myTeam && playerId ? quotePlayerSigning(myTeam, players, contracts, staff, currentWeek, playerId, buyoutOffer, salaryOffer, durationOffer, academyCount) : null,
         [myTeam, players, contracts, staff, currentWeek, playerId, buyoutOffer, salaryOffer, durationOffer, academyCount])
+    // MARKET-22 (audit 28): the season-end cash after this deal, against the board's target (display only).
+    const seasonEndPreview = useMemo(() => myTeam && playerId && cashTarget !== null && stage === "CONTRACT"
+        ? seasonEndCashAfterSigning(myTeam, players, contracts, staff, currentWeek, playerId, currentTeam ? buyoutOffer : 0, salaryOffer, durationOffer, academyCount)
+        : null,
+    [myTeam, players, contracts, staff, currentWeek, playerId, cashTarget, stage, currentTeam, buyoutOffer, salaryOffer, durationOffer, academyCount])
 
     const ready = !!playerSave && initializedKey === sessionKey
     const evaluation = useMemo(() => playerSave ? evaluatePlayer(playerSave, undefined, undefined, currentWeek) : null, [playerSave, currentWeek])
@@ -239,8 +256,9 @@ export function useNegotiation(playerId: string | null, active = true) {
             setDurationOfferRaw(openingWeeks)
             setClausesRaw(NO_CLAUSES)
             setNegotiationLog([])
-            setFeeCounter(null)
-            setWageCounter(null)
+            const counters = weekCounters.get(sessionKey)
+            setFeeCounter(counters?.fee ?? null)
+            setWageCounter(counters?.wage ?? null)
             setFailureMessage(null)
             setPendingDeal(null)
             setAgreedFee(null)
@@ -308,6 +326,7 @@ export function useNegotiation(playerId: string | null, active = true) {
             // when even its lowest price is beyond it, say so.
             const { counter, reachable } = feeCounterOffer(minPrice * ACCEPT_WITHIN, feeRange[1], feeLimit, getNegotiationRng("BUYOUT_COUNTER").range(1.02, 1.1))
             setFeeCounter(counter)
+            weekCounters.set(sessionKey, { fee: counter, wage: weekCounters.get(sessionKey)?.wage ?? null })
             const line = t("nego.log.feeRejected", { fee: money(sanitizedBuyoutOffer), club: currentTeam?.name ?? t("nego.log.theClub"), counter: money(counter) })
             setNegotiationLog(prev => [...prev, reachable ? line : `${line} ${t("nego.log.feeOverLimit", { max: money(feeLimit) })}`])
         }
@@ -344,7 +363,9 @@ export function useNegotiation(playerId: string | null, active = true) {
             // MARKET-07: a counter-offer at this length and these clauses, never the exact minimum.
             const sure = wageRangeFor(wageBeforeClauses(sanitizedDuration), clauses)[1]
             const counter = counterOffer(minimumSalary * ACCEPT_WITHIN, sure, getNegotiationRng("CONTRACT_COUNTER").range(1.02, 1.1))
-            setWageCounter({ value: counter, key: termsKey(sanitizedDuration) })
+            const wage = { value: counter, key: termsKey(sanitizedDuration) }
+            setWageCounter(wage)
+            weekCounters.set(sessionKey, { fee: weekCounters.get(sessionKey)?.fee ?? null, wage })
             setNegotiationLog(prev => [...prev, t("nego.log.wageRejected", { wage: money(sanitizedSalary), counter: money(counter) })])
         }
     }
@@ -379,6 +400,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         )
         if (result.success) {
             agreedFees.delete(sessionKey)
+            weekCounters.delete(sessionKey)
             setNegotiationLog(prev => [...prev, t("nego.log.signed")])
             setStage("SUCCESS")
             celebrateSigning({
@@ -418,6 +440,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         boardSanction,
         cashTarget,
         refusal,
+        levelRefusal,
         agreedFee,
         evaluation,
         rivals,
@@ -434,6 +457,7 @@ export function useNegotiation(playerId: string | null, active = true) {
         negotiationLog,
         failureMessage,
         costPreview,
+        seasonEndPreview,
         feeChance,
         wageChance,
         sureWage,

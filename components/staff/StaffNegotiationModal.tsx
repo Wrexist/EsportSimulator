@@ -1,6 +1,6 @@
 "use client"
 import { Trans } from "@/lib/trans"
-import { t, tRef } from "@/lib/i18n"
+import { t, tn, tRef } from "@/lib/i18n"
 
 import { useFocusTrap } from "@/lib/accessibility"
 
@@ -18,7 +18,7 @@ import { CheckCircle2, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 import { formatCurrency } from "@/lib/utils-extended"
-import { settlementsLeft } from "@/engine/finance-forecast"
+import { quoteStaffHire, runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 import { roleLabel, scoutReportTier, specializationLabel } from "@/components/staff/staff-effects"
 interface StaffNegotiationModalProps {
     staffId: string
@@ -35,8 +35,11 @@ const MIN_CONTRACT_WEEKS = 12
 const MAX_CONTRACT_WEEKS = 156
 
 export function StaffNegotiationModal({ staffId, isOpen, onClose, isRenewal = false }: StaffNegotiationModalProps) {
-    const { marketStaff, staff: activeStaff, hireStaff, renewStaffContract, currentWeek, saveId } = useGameStore(useShallow(state => ({
+    const { marketStaff, staff: activeStaff, hireStaff, renewStaffContract, currentWeek, saveId, players, contracts, academyCount } = useGameStore(useShallow(state => ({
         marketStaff: state.marketStaff,
+        players: state.players,
+        contracts: state.contracts,
+        academyCount: state.academyPlayers.length,
         staff: state.staff,
         hireStaff: state.hireStaff,
         renewStaffContract: state.renewStaffContract,
@@ -120,6 +123,13 @@ export function StaffNegotiationModal({ staffId, isOpen, onClose, isRenewal = fa
     }
 
     const signingBonus = Math.min(MAX_STAFF_SIGNING_BONUS, Math.max(0, Math.floor(salaryOffer)) * 2)
+    const funds = myTeam?.budget ?? 0
+    // MARKET-07 (2026-11-28): why Send offer is off, said next to it.
+    const fundsShort = !isRenewal && funds < signingBonus
+    // MARKET-08 (2026-11-28): the weekly net and runway after the deal, as the player deal panel shows them.
+    const quote = myTeam && salaryOffer > 0
+        ? quoteStaffHire(myTeam, players, contracts, activeStaff, currentWeek, staffMember, Math.floor(salaryOffer), Math.max(MIN_CONTRACT_WEEKS, Math.min(MAX_CONTRACT_WEEKS, Math.floor(durationOffer))), isRenewal ? 0 : signingBonus, academyCount)
+        : null
 
     if (typeof window === "undefined") return null
 
@@ -216,12 +226,14 @@ export function StaffNegotiationModal({ staffId, isOpen, onClose, isRenewal = fa
                                     {!isRenewal && <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("st.neg.now")}</dt><dd className="font-semibold tabular-nums text-ink-1">{formatCurrency(signingBonus, "$", false)}</dd></div>}
                                     <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("st.neg.everyWeek")}</dt><dd className="font-semibold tabular-nums text-ink-1">{formatCurrency(salaryOffer, "$", false)}</dd></div>
                                     <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("st.neg.total", { n: durationOffer })}</dt><dd className="font-semibold tabular-nums text-ink-1">{formatCurrency((isRenewal ? 0 : signingBonus) + Math.max(0, Math.floor(salaryOffer)) * settlementsLeft(currentWeek + durationOffer, currentWeek), "$", false)}</dd></div>
+                                    {quote && <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("terms.weeklyNet")}</dt><dd className={cn("font-semibold tabular-nums", quote.weeklyNet < 0 ? "text-negative" : "text-positive")}>{formatCurrency(quote.weeklyNet, "$", false)}</dd></div>}
+                                    {quote && <div className="flex justify-between px-3 py-2"><dt className="text-ink-3">{t("terms.runway")}</dt><dd className={cn("font-semibold tabular-nums", quote.runwayWeeks < 12 ? "text-caution" : "text-ink-1")}>{runwayDisplay(quote.runwayWeeks, quote.weeklyNet) === "none" ? t("terms.noDeficit") : runwayDisplay(quote.runwayWeeks, quote.weeklyNet) === "long" ? t("terms.runwayLong") : tn("deal.weeks", quote.runwayWeeks)}</dd></div>}
                                 </dl>
 
                                 <div className="flex items-center justify-between text-sm">
                                     <span className="text-ink-3">{t("st.neg.budget")}</span>
                                     <span className={cn("font-semibold tabular-nums", myTeam && myTeam.budget < signingBonus ? "text-negative" : "text-ink-1")}>
-                                        {formatCurrency(myTeam?.budget ?? 0, "$", false)}
+                                        {formatCurrency(funds, "$", false)}
                                     </span>
                                 </div>
                             </div>
@@ -250,9 +262,14 @@ export function StaffNegotiationModal({ staffId, isOpen, onClose, isRenewal = fa
                                     {negotiationLog.map((log, i) => <li key={i}>{log}</li>)}
                                 </ul>
                             )}
+                            {fundsShort && (
+                                <p role="status" className="text-sm text-negative">
+                                    {t("st.neg.short", { fee: formatCurrency(signingBonus, "$", false), funds: formatCurrency(funds, "$", false), short: formatCurrency(signingBonus - funds, "$", false) })}
+                                </p>
+                            )}
                             <Button
                                 onClick={handleOfferSubmit}
-                                disabled={!isRenewal && (myTeam?.budget || 0) < signingBonus}
+                                disabled={fundsShort}
                                 className="h-11 w-full"
                             >
                                 {isRenewal ? t("st.neg.offerRenewal") : t("st.neg.send")}

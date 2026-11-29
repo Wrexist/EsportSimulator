@@ -18,6 +18,10 @@
  *
  * MODES-09: a club's offer to the pro in a pro career blocks Continue like a
  * moment until it is answered (Skip week still lets it lapse to "stay").
+ *
+ * MARKET-10 (2026-11-28): a bid for one of your players stops only while it
+ * can be accepted (no unplayed match of yours this week), so it is not marked
+ * seen on a day the sale is shut.
  */
 
 import { isPendingDecisionEvent, isTransferRumor, getEventTitle } from "@/lib/event-format"
@@ -216,6 +220,12 @@ export function collectStopSignals(state: StopSource): AdvanceStop[] {
         out.push(makeStop(`injury:${p.id}:${p.injury.name ?? ""}`, "injury", reason, `/player/${p.id}`, ref("stop.viewPlayer")))
     }
 
+    // MARKET-10 (2026-11-28): the store refuses a sale while this week's match is
+    // unplayed (acceptTransferOffer, the bid card says so). A bid waits until it
+    // can be accepted, so Continue stops on it once the sale is open, not before.
+    const saleBlocked = state.scheduledMatches.some(m => m.week === state.currentWeek && !(m as { result?: unknown }).result
+        && (m.homeTeamId === me || m.awayTeamId === me))
+
     for (const e of state.eventsLog) {
         if (e.week < state.currentWeek - 2) continue
         const data = (e.data ?? {}) as Record<string, unknown>
@@ -238,7 +248,7 @@ export function collectStopSignals(state: StopSource): AdvanceStop[] {
             if (isTransferRumor(e)) continue
             // acceptTransferOffer treats currentWeek >= expiresWeek as expired.
             const expires = typeof data.expiresWeek === "number" ? data.expiresWeek : e.week + 2
-            if (expires <= state.currentWeek) continue
+            if (expires <= state.currentWeek || saleBlocked) continue
             const club: TextParam = data.teamName != null ? String(data.teamName) : ref("stop.aClub")
             const player: TextParam = data.playerName != null ? String(data.playerName) : ref("stop.yourPlayer")
             const reason = typeof data.offerAmount === "number" ? ref("stop.bidAmount", { club, amount: money(data.offerAmount), player }) : ref("stop.bid", { club, player })

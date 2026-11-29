@@ -160,7 +160,9 @@ export function decideAwards(rows: SeasonRow[], season: number, currentWeek: num
         mvp: ranked[0],
         top20: ranked.slice(0, 20),
         teamOfSeason: pickTeamOfSeason(ranked),
-        rookie: ranked.find(r => isRookie(r.player, season, currentWeek)),
+        // The best rookie other than the Player of the season, so the review
+        // never shows the same player twice in a row (COMP-15).
+        rookie: ranked.find(r => r !== ranked[0] && isRookie(r.player, season, currentWeek)),
     }
 }
 

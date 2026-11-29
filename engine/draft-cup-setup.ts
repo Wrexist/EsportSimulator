@@ -15,6 +15,7 @@ import { SeededRNG } from "./rng"
 import { SynergyCalculator } from "./synergy-calculator"
 import { DRAFT_CUP_TEAM_PREFIX } from "./world-ranking"
 import { clubStrength, draftComplete, draftSpent, type DraftCupDifficulty, type DraftCupState, type DraftPick, type DraftRole } from "./draft-cup"
+import { weeklyChallengeForKey, weeklyDeal, type WeeklyRunTag } from "./weekly-challenge"
 import type { GameSave, TeamSaveData, TournamentSaveData } from "./save-types"
 
 export interface DraftCupSetup {
@@ -27,7 +28,7 @@ export interface DraftCupSetup {
     picks: DraftPick[]
     opponentIds: string[]
     /** A Weekly Challenge run (engine/weekly-challenge.ts): its week and rule. */
-    weekly?: { key: string; rule: string }
+    weekly?: WeeklyRunTag
 }
 
 /** Contract length for the drafted five (the cup lasts three weeks). */
@@ -36,6 +37,38 @@ const DRAFT_WAGE_PER_WEEK = 2_000
 /** Cash for the run: wages and match-week costs, nothing to spend on the market. */
 const DRAFT_CUP_BUDGET_CASH = 150_000
 const CUP_PRIZE_POOL = 250_000
+
+/**
+ * CODE-01: a Weekly Challenge run must be the week's own deal. The screen
+ * restores its board from device storage, so a pool or prices edited there
+ * would otherwise start the cup. Checked on the world exactly as the draft
+ * screen dealt it (before the new career touches it): the rule, budget and
+ * difficulty are the week's, the seven opponents are the week's field, and
+ * every pick is in the week's pool for its role at the pool's price.
+ * Returns the weekly tag to store, with `modded` when community data built
+ * the world (CODE-02); throws when the setup is not the week's deal.
+ */
+export function checkWeeklySetup(
+    world: Pick<GameSave, "players" | "teams">,
+    setup: DraftCupSetup,
+    /** data/snapshot-loader.ts description of the loaded game data ("Snapshot + Community Import" with a mod). */
+    snapshotDescription?: string,
+): WeeklyRunTag {
+    const fail = (why: string): never => { throw new Error(`Not this week's challenge: ${why}.`) }
+    const weekly = setup.weekly ?? fail("no week")
+    const challenge = weeklyChallengeForKey(weekly.key) ?? fail(`unknown week ${weekly.key}`)
+    const rule = challenge.rule
+    if (weekly.rule !== rule.id) fail(`rule ${weekly.rule}, the week's is ${rule.id}`)
+    if (setup.budget !== rule.budget || setup.difficulty !== rule.difficulty) fail("budget or difficulty")
+    const deal = weeklyDeal(world as never, challenge)
+    const opponents = new Set(setup.opponentIds)
+    if (opponents.size !== deal.opponentIds.length || !deal.opponentIds.every(id => opponents.has(id))) fail("opponents")
+    for (const pick of setup.picks) {
+        const option = deal.pool[pick.role]?.find(o => o.playerId === pick.playerId)
+        if (!option || option.price !== pick.price) fail(`pick ${pick.playerId}`)
+    }
+    return { key: weekly.key, rule: weekly.rule, ...(/Community Import/.test(snapshotDescription ?? "") ? { modded: true } : {}) }
+}
 
 export function draftCupTeamId(saveId: string): string {
     return `${DRAFT_CUP_TEAM_PREFIX}${saveId}`
@@ -167,9 +200,10 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         seriesId: "draft_cup",
         instanceId: tournamentId,
         seasonNumber: 1,
-        // Also on a Weekly Challenge run: the cup is a Draft Cup, the week is the mode.
-        name: "Draft Cup",
-        shortName: "Draft Cup",
+        // SMOKEB-01: named by its mode (English, like every saved event name).
+        // Screens show it in the reader's language through cupDisplayName (lib/weekly-text.ts).
+        name: setup.weekly ? "Weekly Challenge" : "Draft Cup",
+        shortName: setup.weekly ? "Weekly Challenge" : "Draft Cup",
         tier: "C_TIER",
         region: "INTERNATIONAL",
         teamIds: [],
@@ -208,7 +242,7 @@ export function setupDraftCup(save: GameSave, setup: DraftCupSetup): string {
         week,
         acknowledged: false,
         data: {
-            ...eventText({ key: "dcw.t", params: { club: team.name } }, {
+            ...eventText({ key: setup.weekly ? "dcw.wt" : "dcw.t", params: { club: team.name } }, {
                 key: "dcw.m",
                 params: {
                     roster: { key: LIST_REF, params: Object.fromEntries(roster.map((p, i) => [i, p.nickname])) },

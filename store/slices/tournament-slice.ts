@@ -3,8 +3,9 @@
 /**
  * Tournament slice.
  *
- * Holds the four tournament-related store actions: registerForTournament,
- * checkTournamentEligibility, qualifyForTournament, awardCircuitPoints.
+ * Holds the tournament-related store actions: registerForTournament,
+ * withdrawFromTournament, checkTournamentEligibility, qualifyForTournament,
+ * awardCircuitPoints.
  *
  * Extracted from game-store.ts. Reads/writes go through state.teams.find()
  * — see ARCHITECTURE.md: Immer's draft graph can't share a draft between a
@@ -31,7 +32,8 @@ import { nextDeterministicId } from "@/store/utils/helpers"
 import { eventText, newsText } from "@/lib/news-ref"
 import { instanceName } from "@/lib/tournament-instances"
 import { eventRegionName } from "@/lib/display-names"
-import { registerBlockText } from "@/engine/tournament/qualification-path"
+import { WITHDRAWN, registerBlockText, withdrawFromEvent } from "@/engine/tournament/qualification-path"
+import type { GameSave } from "@/engine/save-types"
 
 export const createTournamentSlice: SliceCreator<TournamentActions> = (set, get) => ({
     registerForTournament: (tournamentId: string) => {
@@ -66,10 +68,10 @@ export const createTournamentSlice: SliceCreator<TournamentActions> = (set, get)
         if (!entryCheck.canRegister) return { success: false, message: entryCheck.reason }
         if ((seasonNumber - 1) * 52 + definition.startWeek < state.currentWeek) return { success: false, message: "Registration for this tournament has closed" }
 
-        // Already registered for this exact instance?
-        const existing = state.tournamentQualifications.find(
-            q => q.teamId === state.playerTeamId && isQualificationForTournament(q, instanceId, state.currentWeek)
-        )
+        // Already registered for this exact instance? A sign-up taken back
+        // may be made again (COMP-03).
+        const existing = state.tournamentQualifications.find(q =>
+            q.teamId === state.playerTeamId && q.qualifiedVia !== WITHDRAWN && isQualificationForTournament(q, instanceId, state.currentWeek))
         if (existing) return { success: false, message: "Already registered or qualified" }
 
         // Region, a projected invite, the main event or a sibling qualifier
@@ -115,6 +117,9 @@ export const createTournamentSlice: SliceCreator<TournamentActions> = (set, get)
 
         set(state => {
             if (!state.playerTeamId) return
+            const playerTeamId = state.playerTeamId
+            state.tournamentQualifications = state.tournamentQualifications.filter(q =>
+                !(q.teamId === playerTeamId && q.qualifiedVia === WITHDRAWN && isQualificationForTournament(q, instanceId, state.currentWeek)))
             const registration = normalizeQualificationStatus({
                 tournamentId: instanceId,
                 seriesId: baseId,
@@ -140,6 +145,19 @@ export const createTournamentSlice: SliceCreator<TournamentActions> = (set, get)
             })
         })
         return { success: true, message: liveText({ key: "lv.registered", params: { event: eventName(definition) } }) }
+    },
+
+    // COMP-03: take back a sign-up or turn down an invite before the event
+    // starts (not a place won in a qualifier); the same rule as the invite
+    // clash's Skip.
+    withdrawFromTournament: (instanceId: string) => {
+        const state = get()
+        if (!state.playerTeamId) return false
+        let done = false
+        set(draft => {
+            if (draft.playerTeamId) done = withdrawFromEvent(draft as unknown as GameSave, draft.playerTeamId, instanceId)
+        })
+        return done
     },
 
     checkTournamentEligibility: (tournamentId: string) => {

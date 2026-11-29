@@ -7,7 +7,7 @@ enableMapSet()
 function harness() {
     const save = createLaunchFixture('first-week')
     save.scheduledMatches[0].maps = ['Nuke']
-    let state = { ...save, saveId: save.id, managerDetails: save.managerDetails, newsFeed: [] } as unknown as StoreState
+    let state = { ...save, saveId: save.saveId, managerDetails: save.managerDetails, newsFeed: [] } as unknown as StoreState
     const set = (fn: Partial<StoreState> | ((s: StoreState) => void)) => { state = typeof fn === 'function' ? produce(state, fn) : { ...state, ...fn } }
     const slice = createMatchSimulationSlice(set, () => state)
     const match = state.scheduledMatches[0]

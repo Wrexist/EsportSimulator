@@ -107,11 +107,14 @@ export function advancePhysicalSeries(journal: PhysicalCareerJournal, preview: R
         series.phase = Math.max(series.homeWins,series.awayWins) >= getMapsToWinForFormat(series.format) ? 'finished' : 'map-complete'
         return
     }
-    if (state.nextRound === 13 || state.nextRound === 25 || (series.overtimeSet > 0 && (state.nextRound - 25) % 3 === 0)) {
-        series.homeSide = series.homeSide === 'CT' ? 'T' : 'CT'
-        if (state.nextRound >= 25 && (state.nextRound - 25) % 6 === 0) series.overtimeSet++
-        resetEconomy(state, series.homeSide === 'CT', series.overtimeSet > 0)
-    }
+    // CS2 overtime, as in legacy-series (MATCHENGINE-01): each overtime set starts on
+    // the sides the last half ended on and switches only at the set's half-time.
+    // Money resets at every half and every set.
+    const overtimeStart = state.nextRound >= 25 && (state.nextRound - 25) % 6 === 0
+    const overtimeHalf = state.nextRound > 25 && (state.nextRound - 25) % 6 === 3
+    if (state.nextRound === 13 || overtimeHalf) series.homeSide = series.homeSide === 'CT' ? 'T' : 'CT'
+    if (overtimeStart) series.overtimeSet++
+    if (state.nextRound === 13 || overtimeHalf || overtimeStart) resetEconomy(state, series.homeSide === 'CT', series.overtimeSet > 0)
     series.phase = 'buy'
 }
 export function progressPhysicalMap(input: PhysicalCareerJournal): PhysicalCareerJournal {

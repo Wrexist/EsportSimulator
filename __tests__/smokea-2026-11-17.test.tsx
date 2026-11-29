@@ -76,7 +76,8 @@ describe("SMOKE-A-11: one runway", () => {
 
 describe("SMOKE-A-08 / A-12: one record and one rank", () => {
     test("/stats leaves scrims out of its record", () => {
-        expect(src("app/stats/page.tsx")).toMatch(/const official = teamMatches\.filter\(m => !m\.isScrim\)/)
+        // COMP-12 (audit 11-28): this season's official matches only.
+        expect(src("app/stats/page.tsx")).toMatch(/const official = teamMatches\.filter\(m => !m\.isScrim && seasonOfWeek\(m\.week\) === season\)/)
     })
     test("/rankings orders by the stored world rank", () => {
         const page = src("app/rankings/page.tsx")

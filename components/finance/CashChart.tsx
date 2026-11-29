@@ -25,10 +25,30 @@ const H = PAD_T + LINE_H + GAP + BAR_H + 22
 const short = (v: number) => formatCurrency(v, "$", true)
 
 /**
+ * MARKET-17 (2026-11-28): axis ticks on a round step (1, 2 or 5 × 10^n) inside
+ * [lo, hi], about `target` of them; 0 is one of them whenever the range crosses it.
+ */
+export function niceTicks(lo: number, hi: number, target = 4): number[] {
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi <= lo) return [Math.round(lo)]
+    const raw = (hi - lo) / Math.max(1, target - 1)
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)))
+    const steps = [1, 2, 5, 10].map(m => m * pow)
+    for (let i = steps.length - 1; i >= 0; i--) {
+        // The largest round step that still gives at least `target - 1` ticks in range (2 at the least).
+        const step = steps[i]
+        const first = Math.ceil(lo / step) * step
+        const ticks: number[] = []
+        for (let v = first; v <= hi + step * 1e-9; v += step) ticks.push(Math.round(v / step) * step)
+        if (ticks.length >= Math.max(2, target - 1) || i === 0) return ticks.map(v => (Object.is(v, -0) ? 0 : v))
+    }
+    return [Math.round(lo)]
+}
+
+/**
  * Balance (gold line) over weekly net (neutral bars), history solid and
  * projection dashed/lighter, sharing one week axis. Plain SVG: no chart lib.
  */
-export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: number }) {
+export function CashChart({ points, nowWeek, target }: { points: CashPoint[]; nowWeek: number; target?: number | null }) {
     if (points.length < 2) return <p className="py-10 text-center text-sm text-ink-3">{t("fin.chartEmpty")}</p>
 
     const n = points.length
@@ -36,7 +56,9 @@ export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: n
     const step = plotW / n
     const x = (i: number) => PAD_L + step * i + step / 2
 
-    const balances = points.map(p => p.balance)
+    // MARKET-22 (audit 28): the board's season-end cash target is a line on the chart, so it is kept in range.
+    const goal = typeof target === "number" && Number.isFinite(target) ? target : null
+    const balances = [...points.map(p => p.balance), ...(goal !== null ? [goal] : [])]
     const minB = Math.min(...balances)
     const maxB = Math.max(...balances)
     // Zero stays on the axis when the balance gets near or below it; otherwise
@@ -61,7 +83,8 @@ export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: n
         .map((p, i) => `${i === 0 ? "M" : "L"}${x(i + from).toFixed(1)},${yB(p.balance).toFixed(1)}`).join(" ")
 
     // One gridline per distinct label: a flat range would print "$1.4M" three times (SMOKE-A-13).
-    const ticks = [dataHi, (dataHi + dataLo) / 2, dataLo].map(v => Math.round(v))
+    // MARKET-17 (2026-11-28): round values within the data's range, top first (not its max, middle and min).
+    const ticks = niceTicks(dataLo, dataHi).reverse()
         .filter((v, i, all) => all.findIndex(o => short(o) === short(v)) === i)
     const nowIndex = points.findIndex(p => p.week === nowWeek)
     const labelEvery = n > 16 ? 4 : 2
@@ -78,6 +101,13 @@ export function CashChart({ points, nowWeek }: { points: CashPoint[]; nowWeek: n
                 </g>
             ))}
             {dataLo < 0 && <line x1={PAD_L} x2={W - PAD_R} y1={yB(0)} y2={yB(0)} className="stroke-negative" strokeOpacity="0.5" strokeDasharray="3 3" />}
+
+            {goal !== null && (
+                <g data-testid="cash-target">
+                    <line x1={PAD_L} x2={W - PAD_R} y1={yB(goal)} y2={yB(goal)} className="stroke-ink-2" strokeOpacity="0.7" strokeDasharray="2 4" />
+                    <text x={W - PAD_R - 4} y={yB(goal) - 5} textAnchor="end" fontSize="11" className="fill-ink-2">{t("fin.targetLine", { amount: short(goal) })}</text>
+                </g>
+            )}
 
             {nowIndex >= 0 && (
                 <g>

@@ -3,6 +3,7 @@ import { t } from "@/lib/i18n"
 
 import { Lightbulb, X } from "lucide-react"
 import { useSettingsStore } from "@/lib/settings-store"
+import { cn } from "@/lib/utils"
 
 /** A tip names its text by translation key, so it reads in the active language. */
 export interface ScreenTip {
@@ -22,6 +23,12 @@ export const SCREEN_TIPS = {
         title: "tip.tactics.title",
         lines: ["tip.tactics.1", "tip.tactics.2", "tip.tactics.3"],
     },
+    /** A pro career or a cup run: the same card without the VOD review line (neither can book one, MODES-09, SMOKEE-03). */
+    tacticsPro: {
+        id: "tactics-v1",
+        title: "tip.tactics.title",
+        lines: ["tip.tactics.1", "tip.tactics.3"],
+    },
     veto: {
         id: "veto-v1",
         title: "tip.veto.title",
@@ -34,12 +41,13 @@ export const SCREEN_TIPS = {
     },
 } as const satisfies Record<string, ScreenTip>
 
-export function FirstVisitTip({ tip }: { tip: ScreenTip }) {
+/** `className` places the card (the live screen floats it over the radar, MATCHDAY-10). */
+export function FirstVisitTip({ tip, className }: { tip: ScreenTip; className?: string }) {
     const seen = useSettingsStore(s => s.seenTips.includes(tip.id))
     const markTipSeen = useSettingsStore(s => s.markTipSeen)
     if (seen) return null
     return (
-        <aside role="note" aria-labelledby={`tip-${tip.id}`} className="flex gap-3 rounded-lg border border-gold/40 bg-panel px-4 py-3">
+        <aside role="note" aria-labelledby={`tip-${tip.id}`} className={cn("flex gap-3 rounded-lg border border-gold/40 bg-panel px-4 py-3", className)}>
             <Lightbulb size={16} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
             <div className="min-w-0 flex-1 space-y-1">
                 <p id={`tip-${tip.id}`} className="text-sm font-semibold text-ink-1">{t(tip.title)}</p>

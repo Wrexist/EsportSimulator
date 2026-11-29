@@ -102,6 +102,7 @@ export function getPrestigeLabel(score: number): string {
     if (score >= 50) return "Established Pro"
     if (score >= 40) return "Proven Competitor"
     if (score >= 30) return "Notable Name"
+    // NEWPLAYER-18 (audit 28): a fame band, not an age one; the key prestige.RisingTalent reads "Little-known".
     if (score >= 10) return "Rising Talent"
     return "Unknown"
 }

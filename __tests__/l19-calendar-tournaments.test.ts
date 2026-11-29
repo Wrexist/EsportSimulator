@@ -22,7 +22,7 @@ function complete(save: GameSave, row: BracketMatchSaveData, winner = row.homeTe
         result: { winnerId: winner, homeScore: winner === row.homeTeamId ? 2 : 0, awayScore: winner === row.awayTeamId ? 2 : 0, maps: [] } } as unknown as CompletedMatchSaveData
     save.completedMatches.push(record)
     save.scheduledMatches = save.scheduledMatches.filter(m => m.id !== row.id)
-    TournamentManager.processMatchResult(save, row.id, winner, loser)
+    TournamentManager.processMatchResult(save, row.tournamentId, row.id, winner, loser)
     return record
 }
 
@@ -70,11 +70,11 @@ describe('L19 calendar and tournament boundaries', () => {
         const save = tournamentFixture('bracket', 8), tournament = save.tournaments[0]
         TournamentManager.initializeTournament(save, tournament.id, tournament.teamIds, new SeededRNG(19))
         const first = tournament.playoffBracket![0]
-        TournamentManager.processMatchResult(save, first.id, 'outsider', first.homeTeamId!)
+        TournamentManager.processMatchResult(save, tournament.id, first.id, 'outsider', first.homeTeamId!)
         expect(first.isCompleted).toBe(false)
         complete(save, first)
         const snapshot = JSON.stringify(tournament.playoffBracket)
-        TournamentManager.processMatchResult(save, first.id, first.awayTeamId!, first.homeTeamId!)
+        TournamentManager.processMatchResult(save, tournament.id, first.id, first.awayTeamId!, first.homeTeamId!)
         expect(JSON.stringify(tournament.playoffBracket)).toBe(snapshot)
     })
 

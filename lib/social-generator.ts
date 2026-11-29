@@ -45,16 +45,7 @@ const FANS: Persona[] = [
 ]
 const INSIDER = FANS[0]
 
-// ============ Template pools (locales/en/social.ts) ============
-// Each pool is a key prefix and its line count; lines are `<prefix>.<n>`.
-const POOL = {
-    fanWin: 4, fanLoss: 4, fanGeneral: 4,
-    preview: 2, rankings: 2,
-    coachWin: 2, coachLoss: 2,
-    playerWin: 2, playerLoss: 2, rivalWin: 2,
-} as const
-type PoolName = keyof typeof POOL
-
+// ============ Template pools (locales/en/social.ts) =====
 const roleRef = (role?: string): TextRef => {
     const r = (role || "RIFLER").toString().toUpperCase()
     if (r === "AWPER") return { key: "soc.role.awper" }

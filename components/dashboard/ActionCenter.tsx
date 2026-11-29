@@ -23,9 +23,10 @@ import { useGameStore } from "@/store/game-store"
 import { useShallow } from "zustand/react/shallow"
 import { Button } from "@/components/ui/button"
 import { Panel } from "@/src/components/ui/Panel"
-import { cn } from "@/lib/utils"
 import { ChevronRight, Mail, Dumbbell, CalendarClock, CheckCircle2, Mic } from "lucide-react"
 import { choiceLabel, describeChoice, getEventSubject, homeDecisions, type ChoiceLike, type EffectChip } from "@/components/inbox/inbox-model"
+// HOME-12: one chip component, so a cost reads the same colour here and in the inbox.
+import { Chips } from "@/components/inbox/InboxDecision"
 import { selectInboxContext } from "@/components/inbox/inbox-store-bindings"
 import { t, tn } from "@/lib/i18n"
 import { weekLabel } from "@/lib/season-week"
@@ -34,16 +35,6 @@ import { toast } from "@/lib/toast"
 const DEFAULT_MAX_TRAINING_SLOTS = 10
 /** Weeks into a job the "Plan this week" reminder shows while no focus is picked. */
 const PLAN_PROMPT_WEEKS = 4
-
-function StoryChips({ chips }: { chips: EffectChip[] }) {
-    return (
-        <span className="flex flex-wrap justify-end gap-x-2 gap-y-0.5">
-            {chips.map((c, i) => (
-                <span key={i} className={cn("text-xs font-semibold tabular-nums", c.tone === "positive" ? "text-positive" : c.tone === "negative" ? "text-caution" : "text-ink-3")}>{c.label}</span>
-            ))}
-        </span>
-    )
-}
 
 function PromptRow({ href, icon, title, detail }: { href?: string; icon: ReactNode; title: ReactNode; detail: ReactNode }) {
     const body = (
@@ -152,7 +143,7 @@ export function ActionCenter({ children, className }: { children?: ReactNode; cl
                                                 className="h-auto w-full justify-between gap-3 whitespace-normal px-3 py-2 text-left"
                                             >
                                                 <span className="text-[13px] font-semibold">{choiceLabel(choice)}</span>
-                                                <StoryChips chips={outcome.chips} />
+                                                <Chips chips={outcome.chips} />
                                             </Button>
                                         )
                                     })}

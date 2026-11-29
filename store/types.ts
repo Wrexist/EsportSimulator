@@ -273,6 +273,8 @@ export interface MatchActions extends PhysicalPreviewActions {
 
 export interface TournamentActions {
   registerForTournament: (tournamentId: string) => { success: boolean; message: string }
+  /** COMP-03: take back a sign-up or turn down an invite before the event starts; false when the club can no longer pull out. */
+  withdrawFromTournament: (instanceId: string) => boolean
   checkTournamentEligibility: (tournamentId: string) => { eligible: boolean; reason: string }
   qualifyForTournament: (tournamentId: string, via: string) => void
   awardCircuitPoints: (teamId: string, tournamentId: string, placement: number) => void

@@ -24,12 +24,24 @@ function readDatabase(dir) {
     }
     return database;
 }
+// The database being replaced, for the backup. One that cannot be read (damaged
+// by hand or by a disk error) must not block installing or removing a mod: its
+// bytes are set aside as database.corrupt.json and the backup is empty (CODE-07).
+function readPreviousDatabase(dir) {
+    try {
+        return readDatabase(dir);
+    } catch (_) {
+        const current = containedPath(dir, 'database.json', true);
+        if (fs.existsSync(current)) fs.copyFileSync(current, containedPath(dir, 'database.corrupt.json', true));
+        return {};
+    }
+}
 function installDatabase(dir, text) {
     const result = parseModContent(text);
     if (!result.ok) return false;
     fs.mkdirSync(dir, { recursive: true });
     // Preserve the entire previous database before the single commit point.
-    const previous = readDatabase(dir);
+    const previous = readPreviousDatabase(dir);
     const backup = JSON.stringify(previous);
     if (Buffer.byteLength(backup) > MAX_MOD_BYTES) throw new Error('Previous database exceeds backup limit');
     writeAtomic(dir, 'database.previous.json', backup);
@@ -38,8 +50,13 @@ function installDatabase(dir, text) {
     return true;
 }
 function restoreDatabase(dir) {
-    const text = readBounded(dir, 'database.previous.json', MAX_MOD_BYTES);
-    const old = JSON.parse(text);
+    // No backup, or one that cannot be read: nothing to restore (the page says so).
+    let text, old;
+    try {
+        text = readBounded(dir, 'database.previous.json', MAX_MOD_BYTES);
+        old = JSON.parse(text);
+    } catch (_) { return false; }
+    if (!old || typeof old !== 'object' || Array.isArray(old)) return false;
     if (Object.keys(old).length && !parseModContent(text).ok) return false;
     // Keep the backup intact, including if the commit fails. Repeated restore is idempotent.
     writeAtomic(dir, 'database.json', text);
@@ -47,7 +64,7 @@ function restoreDatabase(dir) {
 }
 function clearDatabase(dir) {
     fs.mkdirSync(dir, { recursive: true });
-    const previous = readDatabase(dir);
+    const previous = readPreviousDatabase(dir);
     if (SECTIONS.some(key => previous[key] !== undefined)) writeAtomic(dir, 'database.previous.json', JSON.stringify(previous));
     // A tombstone masks legacy files without deleting the user's originals or assets.
     writeAtomic(dir, 'database.json', '{}');

@@ -44,7 +44,7 @@ test("a much stronger player still beats role coverage", () => {
 test("injured players sit out", () => {
     const roster = [
         player("a", "RIFLER"), player("b", "RIFLER"), player("c", "RIFLER"), player("d", "RIFLER"),
-        player("e", "RIFLER", { injury: { type: "x", weeksOut: 2 } } as Partial<PlayerSaveData>), player("f", "RIFLER", { skill: 50 }),
+        player("e", "RIFLER", { injury: { type: "x", weeksOut: 2 } } as unknown as Partial<PlayerSaveData>), player("f", "RIFLER", { skill: 50 }),
     ]
     const { five } = bestAILineup(roster, 10)
     expect(five.map(p => p.id)).not.toContain("e")

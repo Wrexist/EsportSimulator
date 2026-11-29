@@ -30,6 +30,7 @@ import { AdvancementAnimation } from "@/components/tournament/AdvancementAnimati
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
 import { matchEventName } from "@/lib/tournament-instances"
+import { cupEventName } from "@/lib/weekly-text"
 import { celebrationPlayed, markCelebrationPlayed } from "@/lib/match-celebration"
 import { MAP_NAMES } from "@/data/map-pool"
 import { ROUND_ECONOMY_TUNING } from "@/lib/balance-tuning"
@@ -67,6 +68,10 @@ export default function MatchResultPage() {
     const [match, setMatch] = useState<CompletedMatchSaveData | null>(null)
     // NEWPLAYER-12: this match was the club's first official win (recorded with the result).
     const firstWin = useGameStore(state => state.eventsLog.some(e => e.id === FIRST_WIN_MILESTONE && (e.data as { matchId?: string } | undefined)?.matchId === id))
+    // NEWPLAYER-13 / MATCHDAY-07 / MODES-02 (audit 28): a Draft Cup or Weekly Challenge side has no
+    // world ranking and no money; the run score is what counts.
+    const inCup = useGameStore(state => !!state.draftCup)
+    const weeklyCup = useGameStore(state => !!state.draftCup?.weekly)
     const [activeTab, setActiveTab] = useState<"overview" | "analysis">("overview")
     const [selectedMapIndex, setSelectedMapIndex] = useState(0)
     const confettiTriggered = useRef(false)
@@ -230,7 +235,8 @@ export default function MatchResultPage() {
                 setAdvancementData({
                     fromStage: currentBracketMatch.stage ? stageName(currentBracketMatch.stage) : t("result.currentRound"),
                     toStage: nextMatch.stage ? stageName(nextMatch.stage) : t("result.nextRound"),
-                    tournamentName: matchEventName(tournament.name, tournamentDef?.name, match.tournamentId, match.week, useGameStore.getState().gameStartDate) || t("intro.tournament"),
+                    tournamentName: tournament.seriesId === "draft_cup" ? cupEventName(!!useGameStore.getState().draftCup?.weekly)
+                        : matchEventName(tournament.name, tournamentDef?.name, match.tournamentId, match.week, useGameStore.getState().gameStartDate) || t("intro.tournament"),
                     isChampionship
                 })
                 setShowAdvancement(true)
@@ -288,9 +294,12 @@ export default function MatchResultPage() {
     // A fixture that is still scheduled has simply not been played yet (e.g.
     // the simulation was refused); say so instead of "not found".
     const stillScheduled = !match && scheduledMatches.some(m => m.id === id)
+    // A loaded career that never recorded this match answers at once, as match prep,
+    // live and veto do; the timer above only covers a store that never loads (CROSSCUT-04).
+    const missing = !match && teams.length > 0 && !completedMatches.some(m => m.id === id)
     if (!match) return (
         <div className="flex min-h-[60vh] items-center justify-center">
-            {notFound || stillScheduled ? (
+            {notFound || stillScheduled || missing ? (
                 // CROSSCUT-09: the shared not-found card, with both ways out inside it.
                 <div role="alert" className="w-full max-w-xl px-6">
                     <EmptyState
@@ -365,7 +374,9 @@ export default function MatchResultPage() {
     const isTournament = !leagueStage && !!match.tournamentId && match.tournamentId !== "SCRIM"
     const liveTournament = isTournament ? tournaments?.find(t => t.id === match.tournamentId) : undefined
     const tournamentDef = isTournament ? FULL_TOURNAMENT_CALENDAR.find(t => t.id === match.tournamentId!.replace(/_s\d+$/, '') || t.id === match.tournamentId) : undefined
-    const competitionName = leagueStage ?? (isTournament ? (matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("intro.tournament")) : match.tournamentId === "SCRIM" ? t("result.scrim") : t("intro.friendly"))
+    // A Weekly Challenge run reads as the Weekly Challenge, not the "Draft Cup" the save stores.
+    const competitionName = leagueStage ?? (isTournament ? (liveTournament?.seriesId === "draft_cup" ? cupEventName(weeklyCup)
+        : matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("intro.tournament")) : match.tournamentId === "SCRIM" ? t("result.scrim") : t("intro.friendly"))
     let tournamentLine: string | null = null
     let tournamentTone = "text-positive"
     if (isPlayerMatch && leagueStage) {
@@ -409,7 +420,9 @@ export default function MatchResultPage() {
             <div className="min-w-0">
                 <p className={cn("line-clamp-2 font-display text-[28px] font-bold uppercase leading-none [overflow-wrap:anywhere] xl:text-[36px]", won ? "text-ink-1" : "text-ink-2")} title={team?.name}><TeamLink id={team?.id}>{team?.name}</TeamLink></p>
                 <p className={cn("mt-2 flex items-center gap-2 text-sm text-ink-3", align === "right" && "justify-end")}>
-                    {t("intro.world")} <span className="font-semibold tabular-nums text-ink-2">#{team?.worldRanking || "—"}</span>
+                    {inCup && team?.id === playerTeamId
+                        ? t("home.draftedSide")
+                        : <>{t("intro.world")} <span className="font-semibold tabular-nums text-ink-2">#{team?.worldRanking || "—"}</span></>}
                     {isPlayerMatch && <span className="text-xs uppercase tracking-[0.06em]">· {team?.id === match.homeTeamId ? t("result.home") : t("result.away")}</span>}
                 </p>
             </div>
@@ -531,6 +544,8 @@ export default function MatchResultPage() {
                                 {/* NEWPLAYER-18: the same words as the rest of the game; a scrim says it counts for nothing. */}
                                 {match.tournamentId === "SCRIM" ? (
                                     <div className="px-4 py-2.5 text-ink-3" data-testid="practice-no-ranking">{t("result.practiceNoRanking")}</div>
+                                ) : inCup ? (
+                                    <div className="px-4 py-2.5 text-ink-3" data-testid="cup-no-ranking">{t("result.cupNoRanking")}</div>
                                 ) : (
                                     <>
                                         <div className="flex items-center justify-between px-4 py-2.5">
@@ -550,7 +565,7 @@ export default function MatchResultPage() {
                                     <dt className="text-ink-3">{t("result.playerXp")}</dt>
                                     <dd className="font-semibold tabular-nums text-ink-1">+{xpEarned.toLocaleString(intlLocale())}</dd>
                                 </div>
-                                <div className="px-4 py-2.5">
+                                {!inCup && <div className="px-4 py-2.5">
                                     <div className="flex items-center justify-between">
                                         <dt className="text-ink-3">{t("result.money")}</dt>
                                         <dd className={cn("font-semibold tabular-nums", moneyNet > 0 ? "text-positive" : moneyNet < 0 ? "text-ink-1" : "text-ink-3")}>
@@ -569,7 +584,7 @@ export default function MatchResultPage() {
                                     )}
                                     {/* Prize money only exists for a league or an event; a scrim or friendly pays none (MATCHDAY-10). */}
                                     {moneyLines.length === 0 && <p className="mt-1 text-xs text-ink-3">{t("result.noMoney")}{leagueStage ? ` ${t("result.prizeLeague")}` : isTournament ? ` ${t("result.prizeEvent")}` : ""}</p>}
-                                </div>
+                                </div>}
                             </dl>
                         </Panel>
                     )}
@@ -605,7 +620,8 @@ export default function MatchResultPage() {
                         </div>
                         <p className="text-sm text-ink-2">{insights.headline}</p>
                         {(() => {
-                            const odds = oddsLine(match.homeExpected === undefined ? undefined : (isPlayerHome ? match.homeExpected : 1 - match.homeExpected), !!insights.won)
+                            const odds = oddsLine(match.homeExpected === undefined ? undefined : (isPlayerHome ? match.homeExpected : 1 - match.homeExpected), !!insights.won,
+                                match.homeWinChance === undefined ? undefined : (isPlayerHome ? match.homeWinChance : 1 - match.homeWinChance))
                             // MATCHDAY-11: not the prep screen's win chance; say which odds these are.
                             return odds ? <p className="text-sm text-ink-3" data-testid="odds-line">{odds} <span className="text-ink-3">{t("why.odds.note")}</span></p> : null
                         })()}

@@ -1,5 +1,5 @@
 "use client"
-import { t, tn } from "@/lib/i18n"
+import { formatPercent, t, tn } from "@/lib/i18n"
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
@@ -18,7 +18,7 @@ import { releaseClauseFee, releaseTriggerChance, type ReleaseClause } from "@/en
 import type { MarketStanding } from "@/engine/transfer-hype"
 import { ContractPaper } from "./ContractPaper"
 import { feeOfferBlock, parseMoneyInput } from "./negotiation-rules"
-import { settlementsLeft } from "@/engine/finance-forecast"
+import { runwayDisplay, settlementsLeft } from "@/engine/finance-forecast"
 
 const money = (value: number) => formatCurrency(value, "$", false)
 
@@ -42,7 +42,7 @@ function Chance({ label, value, hint }: { label: string; value: number; hint: Re
         <div className="rounded border border-line bg-shell px-3 py-2.5">
             <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-ink-2">{label}</span>
-                <span className={cn("font-display text-xl font-bold leading-none tabular-nums", pct >= 70 ? "text-positive" : pct >= 30 ? "text-ink-1" : "text-caution")}>~{pct}%</span>
+                <span className={cn("font-display text-xl font-bold leading-none tabular-nums", pct >= 70 ? "text-positive" : pct >= 30 ? "text-ink-1" : "text-caution")}>~{formatPercent(pct)}</span>
             </div>
             <Meter value={pct} label={label} tone={tone} showValue={false} className="mt-2" trackClassName="w-full" />
             <p className="mt-1.5 text-xs text-ink-3">{hint}</p>
@@ -168,6 +168,16 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
         )
     }
 
+    // B8 (MARKET-12): a free agent won't join a club far below his level (the store refuses it at signing).
+    if (!n.currentTeam && n.levelRefusal && n.playerSave) {
+        return (
+            <div role="status" data-testid="fa-level-refusal" className="flex items-start gap-3 rounded border border-caution/30 bg-caution/5 px-3 py-3">
+                <CircleAlert size={18} className="mt-0.5 shrink-0 text-caution" />
+                <p className="text-xs leading-relaxed text-ink-2">{t("terms.levelRefusal", { name: n.playerSave.nickname, level: n.levelRefusal.level, club: n.levelRefusal.clubLevel })}</p>
+            </div>
+        )
+    }
+
     if (n.stage === "BUYOUT") {
         // MARKET-02: a fee over the board's limit is blocked here like one over the funds.
         const block = feeOfferBlock(n.buyoutOffer, n.budget, n.boardSanction)
@@ -179,7 +189,7 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                 <MoneyInput label={t("terms.feeOffer")} value={n.buyoutOffer} onChange={n.setBuyoutOffer} />
                 <dl className="divide-y divide-line">
                     <Row label={t("terms.marketValue")} value={money(value)} />
-                    {n.feePremium > 0 && <Row label={tn("terms.rivalPremium", n.rivals.length)} value={`+${Math.round(n.feePremium * 100)}% · ${money(n.askingValue)}`} tone="text-gold" />}
+                    {n.feePremium > 0 && <Row label={tn("terms.rivalPremium", n.rivals.length)} value={`+${formatPercent(Math.round(n.feePremium * 100))} · ${money(n.askingValue)}`} tone="text-gold" />}
                     <Row label={t("terms.yourFunds")} value={money(n.budget)} tone={n.budget < value * 0.5 ? "text-caution" : undefined} />
                     {n.boardSanction.fraction < 1 && (
                         <Row label={boardLimitLabel} value={money(n.boardSanction.maxFee)} tone={overBoard ? "text-negative" : "text-caution"} />
@@ -219,6 +229,9 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
     // MARKET-15: a fee that takes the club under the board's season-end cash target.
     const feeDue = n.currentTeam ? n.buyoutOffer : 0
     const belowCashTarget = feeDue > 0 && n.cashTarget !== null && n.budget - feeDue < n.cashTarget
+    // MARKET-22 (audit 28): the wage counts too: the season-end projection with this deal, against the same target.
+    const seasonEnd = n.seasonEndPreview
+    const seasonEndBelow = !!seasonEnd && n.cashTarget !== null && seasonEnd.budget < n.cashTarget
     return (
         <div className="space-y-3">
             {/* NEWPLAYER-11 (2026-11-17): the fee outcome at the top of the step, not under the runway rows. */}
@@ -237,7 +250,8 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                 <div className="space-y-2">
                     <div className="flex items-baseline justify-between">
                         <span className="text-xs text-ink-3">{t("terms.length")}</span>
-                        <span className="text-sm font-semibold tabular-nums text-ink-1">{t("terms.lengthValue", { weeks: n.durationOffer, length: formatWeeksAsYears(n.durationOffer) })}</span>
+                        {/* MARKET-02 (2026-11-28): under a year the two parts said the same ("35 wks · 35 weeks"). */}
+                        <span className="text-sm font-semibold tabular-nums text-ink-1">{n.durationOffer < 52 ? formatWeeksAsYears(n.durationOffer) : t("terms.lengthValue", { weeks: n.durationOffer, length: formatWeeksAsYears(n.durationOffer) })}</span>
                     </div>
                     <Slider
                         aria-label={t("terms.contractLength")}
@@ -273,10 +287,17 @@ export function DealTerms({ n, onDone, standing }: { n: NegotiationState; onDone
                     value={money(n.budget - n.buyoutOffer)}
                     tone={n.budget < n.buyoutOffer ? "text-negative" : belowCashTarget ? "text-caution" : undefined}
                 />
+                {seasonEnd && (
+                    <Row
+                        label={<>{t("fin.seasonEnd")}{seasonEndBelow && <span className="mt-0.5 block text-caution" data-testid="deal-season-end-below">{t("terms.belowCashTarget", { amount: formatCurrency(n.cashTarget ?? 0, "$", true) })}</span>}</>}
+                        value={money(seasonEnd.budget)}
+                        tone={seasonEnd.budget < 0 ? "text-negative" : seasonEndBelow ? "text-caution" : undefined}
+                    />
+                )}
                 <Row label={t("terms.wagesTerm")} value={money(n.salaryOffer * settlementsLeft(n.durationOffer, 0))} />
                 <Row label={n.clauses.appearanceBonus > 0 || n.clauses.titleBonus > 0 ? t("terms.totalBeforeBonuses", { weeks: n.durationOffer }) : t("terms.total", { weeks: n.durationOffer })} value={money((n.currentTeam ? n.buyoutOffer : 0) + n.salaryOffer * settlementsLeft(n.durationOffer, 0))} />
                 {preview && <Row label={t("terms.weeklyNet")} value={formatCurrency(preview.weeklyNet, "$", false)} tone={preview.weeklyNet < 0 ? "text-negative" : "text-positive"} />}
-                {preview && <Row label={t("terms.runway")} value={preview.runwayWeeks >= 999 ? t("terms.noDeficit") : tn("deal.weeks", preview.runwayWeeks)} tone={preview.runwayWeeks < 12 ? "text-caution" : undefined} />}
+                {preview && <Row label={t("terms.runway")} value={runwayDisplay(preview.runwayWeeks, preview.weeklyNet) === "none" ? t("terms.noDeficit") : runwayDisplay(preview.runwayWeeks, preview.weeklyNet) === "long" ? t("terms.runwayLong") : tn("deal.weeks", preview.runwayWeeks)} tone={preview.runwayWeeks < 12 ? "text-caution" : undefined} />}
             </dl>
             <Log lines={n.negotiationLog} />
             {n.failureMessage && <p className="text-xs text-negative">{n.failureMessage}</p>}

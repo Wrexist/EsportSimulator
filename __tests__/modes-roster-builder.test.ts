@@ -10,7 +10,7 @@ import type { PlayerSaveData } from "@/engine/save-types"
 
 const rostered = new Set((teams as unknown as Array<{ rosterIds: string[] }>).flatMap(t => t.rosterIds))
 const freeAgents = (players as unknown as PlayerSaveData[]).filter(p => !rostered.has(p.id) && !p.isRetired)
-const asFreeAgent = (p: PlayerSaveData): PlayerWithTeamInfo => ({ ...p, currentTeamId: null, currentTeamName: null, existingContract: null, isFreeAgent: true, ovr: 0 })
+const asFreeAgent = (p: PlayerSaveData): PlayerWithTeamInfo => ({ ...p, currentTeamId: null, currentTeamName: null, existingContract: null, isFreeAgent: true, ovr: 0, potOvr: 0 })
 
 test("every snapshot free agent's builder wage is his market wage ask, for the new club's reputation", () => {
     expect(freeAgents.length).toBeGreaterThan(50)

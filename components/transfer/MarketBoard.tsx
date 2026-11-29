@@ -26,6 +26,7 @@ import { getBoardSanctionedFee } from "@/engine/board-expectations"
 import { ALL_REGIONS } from "@/engine/scouting-helpers"
 import type { PlayerSaveData, TeamSaveData } from "@/engine/save-types"
 import { SENIOR_ROSTER_MAX, strategicRefusalWeek } from "@/engine/roster-rules"
+import { freeAgentRefusal } from "@/engine/free-agent-level"
 import { cn } from "@/lib/utils"
 import { formatCurrency, formatRole } from "@/lib/utils-extended"
 import { ScoutedRating } from "./ScoutedRating"
@@ -128,6 +129,19 @@ function SortHead({ field, label, sort, dir, onSort, className }: { field: SortF
     )
 }
 
+/**
+ * NEWPLAYER-17 (audit 28): the picked player the deal panel keeps showing:
+ * still on the market, and either picked under the current filters (a marquee
+ * card may sit outside the list) or still in the filtered list. Else null.
+ */
+export function keptMarketSelection(
+    selection: { id: string; filters: string } | null, filters: string,
+    onMarket: (id: string) => boolean, inList: (id: string) => boolean,
+): string | null {
+    if (!selection || !onMarket(selection.id)) return null
+    return selection.filters === filters || inList(selection.id) ? selection.id : null
+}
+
 const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting, standing, onSelect }: {
     row: Row; selected: boolean; watchlisted: boolean; scouting: boolean; standing?: MarketStanding; onSelect: (id: string) => void
 }) {
@@ -160,16 +174,16 @@ const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting
                         </div>
                         <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-3">
                             <CountryFlag country={player.nationality} size={12} />
-                            <span className="truncate xl:max-2xl:hidden">{player.name && player.name !== player.nickname ? player.name : countryName(player.nationality).toUpperCase()}</span>
-                            {/* MARKET-13: with the deal panel docked (xl to 2xl) the club and status columns fold in here. */}
-                            <span className="hidden truncate xl:max-2xl:inline">
+                            <span className="truncate max-2xl:hidden">{player.name && player.name !== player.nickname ? player.name : countryName(player.nationality).toUpperCase()}</span>
+                            {/* MARKET-13: with the deal panel docked (xl to 2xl) the club and status columns fold in here; SMOKEC-02 (audit 28): below xl too, so the last column never sits off-screen at 1024 in long languages. */}
+                            <span className="hidden truncate max-2xl:inline">
                                 {team ? team.name : t("market.row.free")}{scouting ? ` · ${t("market.scouting")}` : status === "listed" ? ` · ${t("market.row.listed")}` : ""}
                             </span>
                         </div>
                     </div>
                 </div>
             </td>
-            <td className="px-3 xl:max-2xl:hidden">
+            <td className="px-3 max-2xl:hidden">
                 {team ? (
                     <span className="flex min-w-0 items-center gap-2 text-sm text-ink-2">
                         <TeamLogoImage src={(team as { logoPath?: string }).logoPath} alt={team.name} team={team as never} size={18} />
@@ -182,7 +196,7 @@ const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting
             <td className="px-3 text-center"><ScoutedRating knowledge={knowledge} size="sm" /></td>
             <td className="px-3 text-right text-sm tabular-nums text-ink-1">{team ? formatCurrency(value, "$", true) : <span className="text-ink-3">{t("market.free")}</span>}</td>
             <td className="px-3 text-right text-sm tabular-nums text-ink-2">{formatCurrency(wage, "$", true)}</td>
-            <td className="pl-3 pr-4 text-xs text-ink-3 xl:max-2xl:hidden">
+            <td className="pl-3 pr-4 text-xs text-ink-3 max-2xl:hidden">
                 {scouting ? <span className="text-ink-2">{t("market.scouting")}</span> : <span className={cn(status === "listed" && "text-ink-2")}>{t(`market.row.${status}`)}</span>}
             </td>
         </tr>
@@ -219,6 +233,7 @@ export function MarketBoard({ mode }: { mode: Mode }) {
         toggleMarketSearchAlerts: state.toggleMarketSearchAlerts,
         scheduledMatches: state.scheduledMatches,
     })))
+    const league = useGameStore(state => state.league)
 
     // The server renders without a career; match it on the first client render.
     const [isMounted, setIsMounted] = useState(false)
@@ -233,11 +248,17 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const [maxFee, setMaxFee] = useRouteViewState<number>(saveId, `${prefix}:fee`, 0)
     const [contractMax, setContractMax] = useRouteViewState<number>(saveId, `${prefix}:contract`, 0)
     const [region, setRegion] = useRouteViewState<string>(saveId, `${prefix}:region`, "ALL")
-    const [sort, setSort] = useRouteViewState<SortField>(saveId, `${prefix}:sort`, mode === "scouting" ? "ovr" : "value")
+    // MARKET-20 (2026-11-28): with no report yet every rating is hidden, so OVR would sort by name; open on value then.
+    const [sort, setSort] = useRouteViewState<SortField>(saveId, `${prefix}:sort`, mode === "scouting" && scoutedPlayers.length > 0 ? "ovr" : "value")
     const [dir, setDir] = useRouteViewState<"asc" | "desc">(saveId, `${prefix}:dir`, "desc")
     const [page, setPage] = useRouteViewState(saveId, `${prefix}:page`, 0)
     const [showFilters, setShowFilters] = useState(false)
-    const [selectedId, setSelectedId] = useState<string | null>(null)
+    // NEWPLAYER-17 (audit 28): a pick is kept with the filters it was made under,
+    // so the deal panel drops a player the new filters leave out of the list.
+    const [selection, setSelection] = useState<{ id: string; filters: string } | null>(null)
+    const selectedId = selection?.id ?? null
+    const filterKey = [debouncedSearch, role, status, age, maxFee, contractMax, region].join("|")
+    const setSelectedId = useCallback((id: string) => setSelection({ id, filters: filterKey }), [filterKey])
     const [naming, setNaming] = useState(false)
     const [searchName, setSearchName] = useState("")
 
@@ -300,7 +321,15 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const marquee = useMemo<MarqueeTarget[]>(() => {
         if (mode !== "transfers" || !myTeam) return []
         const maxFee = getBoardSanctionedFee(boardState, myTeam.budget).maxFee
-        const reachable = (p: Omit<MarqueeTarget, "rivalCount">) => p.reason === "free" || p.value <= maxFee * 1.1
+        // B8 (MARKET-12): a free agent who won't join a club this far below his level is out of reach too.
+        const levelSave = { league, teams, players, currentWeek }
+        const refuses = new Map<string, boolean>()
+        const refusesUs = (p: PlayerSaveData) => {
+            let v = refuses.get(p.id)
+            if (v === undefined) { v = !!freeAgentRefusal(levelSave, p, myTeam); refuses.set(p.id, v) }
+            return v
+        }
+        const reachable = (p: Omit<MarqueeTarget, "rivalCount">) => p.reason === "free" ? !refusesUs(p.player) : p.value <= maxFee * 1.1
         const picks: Omit<MarqueeTarget, "rivalCount">[] = []
         for (const r of market) {
             const standing = standings.get(r.player.id)
@@ -308,7 +337,7 @@ export function MarketBoard({ mode }: { mode: Mode }) {
             const weeks = contractWeeks.get(r.player.id)
             const reason = !r.team ? "free" : r.player.forSale ? "listed" : weeks !== undefined && weeks <= MARQUEE_CONTRACT_WEEKS ? "expiring" : null
             if (!reason) continue
-            picks.push({ player: r.player, team: r.team, standing, value: r.value, reason, contractWeeksLeft: weeks })
+            picks.push({ player: r.player, team: r.team, standing, value: r.value, wage: r.wage, reason, contractWeeksLeft: weeks })
         }
         picks.sort((a, b) => Number(reachable(b)) - Number(reachable(a)) || STANDING_ORDER[a.standing] - STANDING_ORDER[b.standing] || b.value - a.value || a.player.id.localeCompare(b.player.id))
         return picks.slice(0, MARQUEE_COUNT).map(p => ({
@@ -316,7 +345,7 @@ export function MarketBoard({ mode }: { mode: Mode }) {
             outOfReach: !reachable(p),
             rivalCount: rivalInterest(p.player, { teams, players, currentWeek, playerTeamId, saveId, standing: p.standing }).length,
         }))
-    }, [mode, myTeam, boardState, market, standings, contractWeeks, teams, players, currentWeek, playerTeamId, saveId])
+    }, [mode, myTeam, boardState, market, standings, contractWeeks, teams, players, currentWeek, playerTeamId, saveId, league])
 
     // NEWPLAYER-03 (2026-11-17): a fee the club can't get near (the marquee's MARKET-24 rule).
     const feeCap = myTeam ? getBoardSanctionedFee(boardState, myTeam.budget).maxFee : 0
@@ -352,8 +381,8 @@ export function MarketBoard({ mode }: { mode: Mode }) {
     const refusingClubs = useMemo(() => new Set(playerTeamId
         ? teams.filter(tm => tm.id !== playerTeamId && strategicRefusalWeek(scheduledMatches, currentWeek, tm.id, playerTeamId) !== null).map(tm => tm.id)
         : []), [teams, scheduledMatches, currentWeek, playerTeamId])
-    const activeId = (selectedId && market.some(r => r.player.id === selectedId)) ? selectedId
-        : (pageRows.find(r => withinReach(r) && !(r.team && refusingClubs.has(r.team.id))) ?? pageRows.find(withinReach))?.player.id ?? null
+    const activeId = keptMarketSelection(selection, filterKey, id => market.some(r => r.player.id === id), id => filtered.some(r => r.player.id === id))
+        ?? (pageRows.find(r => withinReach(r) && !(r.team && refusingClubs.has(r.team.id))) ?? pageRows.find(withinReach))?.player.id ?? null
 
     // MARKET-20: below xl the deal panel sits under the table; bring it into
     // view when a player is picked, so the click visibly does something.
@@ -524,17 +553,17 @@ export function MarketBoard({ mode }: { mode: Mode }) {
                     {/* Market table */}
                     <Panel padded={false} className="overflow-hidden">
                         <div className="overflow-x-auto">
-                            <table data-slot="table" className="w-full min-w-[920px] border-collapse text-left xl:max-2xl:min-w-0">
+                            <table data-slot="table" className="w-full min-w-[920px] border-collapse text-left max-2xl:min-w-0">
                                 <thead data-slot="table-header">
                                     <tr className="border-b border-line">
                                         <SortHead field="name" label={t("market.col.player")} sort={sort} dir={dir} onSort={onSort} className="pl-4" />
-                                        <th data-slot="table-head" className="px-3 xl:max-2xl:hidden">{t("market.col.club")}</th>
+                                        <th data-slot="table-head" className="px-3 max-2xl:hidden">{t("market.col.club")}</th>
                                         <th data-slot="table-head" className="px-3">{t("common.role")}</th>
                                         <SortHead field="age" label={t("market.col.age")} sort={sort} dir={dir} onSort={onSort} className="text-center" />
                                         <SortHead field="ovr" label={t("common.ovr")} sort={sort} dir={dir} onSort={onSort} className="text-center" />
                                         <SortHead field="value" label={t("market.col.value")} sort={sort} dir={dir} onSort={onSort} className="text-right" />
                                         <SortHead field="wage" label={t("market.col.wageAsk")} sort={sort} dir={dir} onSort={onSort} className="text-right" />
-                                        <th data-slot="table-head" className="pl-3 pr-4 xl:max-2xl:hidden">{t("market.col.status")}</th>
+                                        <th data-slot="table-head" className="pl-3 pr-4 max-2xl:hidden">{t("market.col.status")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>

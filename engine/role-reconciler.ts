@@ -30,6 +30,16 @@ const SPECIALTIES = [
     }
 ]
 
+/**
+ * Whether a player still qualifies for the specialty role he holds (the same
+ * check the hysteresis pass below uses). True for Rifler and any role without
+ * criteria. START-72: the randomised world keeps its specialists eligible.
+ */
+export function meetsRoleCriteria(p: PlayerSaveData, role: string | undefined = p.role): boolean {
+    const spec = SPECIALTIES.find(s => s.id === role)
+    return !spec || spec.criteria(p)
+}
+
 /** The pro of a pro career (engine/pro-career.ts startProCareer gives him this id). */
 const isProPlayer = (p: PlayerSaveData) => p.id.startsWith("pro_")
 

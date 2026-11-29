@@ -96,7 +96,7 @@ export const STORYLINES = {
     "sl.rs.newsBody": "{{name}} is rated {{rating}} over his last {{maps}} official maps for {{club}}, at {{age}}.",
     "sl.rs.career.one": "His career rating stands at {{rating}} over {{count}} official map.",
     "sl.rs.career.other": "His career rating stands at {{rating}} over {{count}} official maps.",
-    "sl.rs.log": "{{name}} rated {{rating}} over his last {{maps}} maps at {{age}}.",
+    "sl.rs.log": "{{name}}, {{age}}, is rated {{rating}} over his last {{maps}} maps.",
     "sl.rs.ans.promise": "You promised {{name}} a starting place.",
     "sl.rs.ans.quietDefault": "No answer by the deadline, so the club says nothing.",
     "sl.rs.ans.quiet": "The club says nothing.",
@@ -252,4 +252,7 @@ export const STORYLINES = {
     "sl.managerLeft": "You left the club, which ends the story.",
     "sl.toldPress": "You told the press, \"{{answer}}\"",
     "sl.rs.noBidder": "No club can fit {{name}}'s wage right now, so a listing would bring no bids.",
+    "sl.rs.logValueNone": "{{name}}'s market value is {{value}}; no higher-ranked club could pay it.",
+    "sl.rs.logValue.one": "{{name}}'s market value is {{value}}; {{count}} higher-ranked club could pay it.",
+    "sl.rs.logValue.other": "{{name}}'s market value is {{value}}; {{count}} higher-ranked clubs could pay it.",
 }

@@ -9,7 +9,9 @@
  * rebuilds the same players (lib/draft-cup-world.ts). A deal that no longer
  * fits the rebuilt world (new game data) is dropped and dealt again.
  */
-import { DRAFT_CUP_DIFFICULTIES, DRAFT_REROLLS, DRAFT_ROLES, type DraftCupDifficulty, type DraftOption, type DraftPool, type DraftRole } from "@/engine/draft-cup"
+import { DRAFT_CUP_DIFFICULTIES, DRAFT_REROLLS, DRAFT_ROLES, type DraftCupDifficulty, type DraftOption, type DraftPool, type DraftRole, type DraftSourcePlayer, type DraftSourceTeam } from "@/engine/draft-cup"
+import { weeklyChallenge, weeklyDealMatches, type WeeklyChallenge } from "@/engine/weekly-challenge"
+import { t } from "@/lib/i18n"
 
 const KEY = "esim_draft_cup_board_v1"
 /** The Weekly Challenge keeps its own board: its deal is fixed, a normal run's board is not touched. */
@@ -80,7 +82,11 @@ function normalizeDeal(d: Partial<DraftCupDeal> | undefined): DraftCupDeal | nul
 export function loadDraftCupBoard(weekly?: boolean): DraftCupBoard | null {
     try {
         const stored = window.localStorage.getItem(keyOf(weekly))
-        if (stored) return normalizeDraftCupBoard(JSON.parse(stored))
+        if (stored) {
+            const board = normalizeDraftCupBoard(JSON.parse(stored))
+            if (weekly && board?.deal && board.worldSeed !== weeklyChallenge().worldSeed) noteNewWeek(board)
+            return board
+        }
         if (weekly) return null
         const legacy = window.sessionStorage.getItem(KEY)
         if (legacy) window.sessionStorage.removeItem(KEY)
@@ -97,7 +103,38 @@ export function clearDraftCupBoard(weekly?: boolean): void {
     try { window.localStorage.removeItem(keyOf(weekly)); if (!weekly) window.sessionStorage.removeItem(KEY) } catch { /* nothing kept */ }
 }
 
-/** True when every option and opponent of a stored deal exists in the rebuilt world. */
-export function dealFitsWorld(deal: DraftCupDeal, playerIds: ReadonlySet<string>, teamIds: ReadonlySet<string>): boolean {
+/**
+ * WEEKLY-10: a half-done weekly board from an earlier week is not this
+ * week's deal (the screen keeps only the names). Say so once: the stale deal
+ * is dropped from storage, so the next open does not repeat it.
+ */
+function noteNewWeek(board: DraftCupBoard): void {
+    saveDraftCupBoard({ ...board, step: "setup", deal: undefined, otherDeals: undefined }, true)
+    // Loaded on demand: the toast goes through the game store, which this storage helper does not need otherwise.
+    void import("@/lib/toast").then(({ toast }) => toast.info(t("wch.newWeek"))).catch(() => { /* no toast surface: the reset still holds */ })
+}
+
+/**
+ * WEEKLY-06 / NEWPLAYER-12 (audit 28): what a Weekly Challenge keeps when its
+ * cup starts: the side (manager, team name, tag, colours), no deal. "Try
+ * again" then opens the setup with the same side, and the draft deals the
+ * week's fixed pool again.
+ */
+export function sideOnlyBoard(board: DraftCupBoard): DraftCupBoard {
+    const { version, worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls } = board
+    return { version, step: "setup", worldSeed, managerName, teamName, shortName, swatch, difficulty, rerolls }
+}
+
+/**
+ * True when every option and opponent of a stored deal exists in the rebuilt
+ * world. For a Weekly Challenge board (`weekly`), the deal must also be the
+ * week's own deal from its seeds (CODE-01: a pool or prices edited in
+ * storage, or dealt by a build with other data, is dealt again).
+ */
+export function dealFitsWorld(
+    deal: DraftCupDeal, playerIds: ReadonlySet<string>, teamIds: ReadonlySet<string>,
+    weekly?: { world: { players: DraftSourcePlayer[]; teams: DraftSourceTeam[] }; challenge: WeeklyChallenge } | null,
+): boolean {
     return deal.opponentIds.every(id => teamIds.has(id)) && DRAFT_ROLES.every(role => deal.pool[role].every(o => playerIds.has(o.playerId)))
+        && (!weekly || weeklyDealMatches(weekly.world, weekly.challenge, deal))
 }

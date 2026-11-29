@@ -219,8 +219,13 @@ export function TopBar() {
         date.setUTCDate(date.getUTCDate() + 6)
         return date
     }, [getDateForWeek, currentWeek])
+    const dateWithYear = timeMode === "HYBRID_DAILY"
+        ? formatGameCalendarDate(currentDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })
+        : formatGameCalendarRange(currentDate, weekEnd, { day: "numeric", month: "short", year: "numeric" })
     const playerTeam = useCurrentTeam()
     const budget = playerTeam?.budget || 0
+    // MARKET-16 (2026-11-28): funds below zero read red here too, as on /finances.
+    const fundsTone = budget < 0 ? "text-negative" : "text-ink-1"
 
     const managerInitials = useMemo(() => {
         // Trim + collapse whitespace so a trailing space ("Neo ") doesn't
@@ -282,9 +287,11 @@ export function TopBar() {
                     </Link>
                 )}
 
-                {/* START-43: outside a career the left side is the game's logotype, back to the main menu. */}
+                {/* START-43: outside a career the left side is the game's logotype, back to the main menu.
+                    Not prefetched: it also shows for a moment while a career loads, and the prefetch
+                    preloaded the title screen's stylesheet on every screen, unused (CROSSCUT-02). */}
                 {hideCareerControls && (
-                    <Link href="/main-menu" aria-label={t("ng.mainMenu")} title={t("ng.mainMenu")} className="flex shrink-0 items-center rounded-sm pr-2">
+                    <Link href="/main-menu" prefetch={false} aria-label={t("ng.mainMenu")} title={t("ng.mainMenu")} className="flex shrink-0 items-center rounded-sm pr-2">
                         <Logotype size="compact" decorative />
                     </Link>
                 )}
@@ -295,7 +302,7 @@ export function TopBar() {
                         {/* Hidden copy of the labels: their natural width decides labels vs icons. */}
                         <div ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute left-0 top-0 flex w-max gap-1">
                             {hubs.map((hub, i) => (
-                                <span key={hub.id} className="nav-hub whitespace-nowrap px-2 font-display text-[16px] font-semibold uppercase tracking-[0.03em] 2xl:px-3 2xl:text-[17px]">{hubLabels[i]}</span>
+                                <span key={hub.id} className="nav-hub whitespace-nowrap px-2 font-display text-[16px] font-semibold uppercase tracking-[0.03em] @max-[80rem]/topbar:px-1.5 2xl:px-3 2xl:text-[17px]">{hubLabels[i]}</span>
                             ))}
                         </div>
                         {/* Hidden copy of the icons: their width decides how many fit before "More". */}
@@ -316,7 +323,7 @@ export function TopBar() {
                                     title={hubsFit ? undefined : hubLabels[i]}
                                     className={cn(
                                         "nav-hub relative flex shrink-0 items-center whitespace-nowrap font-display text-[16px] font-semibold uppercase tracking-[0.03em] transition-colors 2xl:text-[17px]",
-                                        hubsFit ? "px-2 2xl:px-3" : "px-1.5",
+                                        hubsFit ? "px-2 @max-[80rem]/topbar:px-1.5 2xl:px-3" : "px-1.5",
                                         active ? "text-ink-1" : "text-ink-3 hover:text-ink-1"
                                     )}
                                 >
@@ -326,7 +333,7 @@ export function TopBar() {
                                             <span className="sr-only">{hubLabels[i]}</span>
                                         </>
                                     )}
-                                    {active && <span aria-hidden="true" className={cn("absolute bottom-0 h-0.5 bg-gold", hubsFit ? "inset-x-2 2xl:inset-x-3" : "inset-x-1")} />}
+                                    {active && <span aria-hidden="true" className={cn("absolute bottom-0 h-0.5 bg-gold", hubsFit ? "inset-x-2 @max-[80rem]/topbar:inset-x-1.5 2xl:inset-x-3" : "inset-x-1")} />}
                                 </Link>
                             )
                         })}
@@ -341,7 +348,7 @@ export function TopBar() {
 
                     {/* Below 80rem (Steam Deck width) the funds stay as one compact value without the label (NEWPLAYER-22). No funds in a Draft Cup: no money to manage (SMOKE-B-09). */}
                     {!hideCareerControls && !betweenClubs && !pro && !draftCup && (
-                        <span suppressHydrationWarning className="whitespace-nowrap text-sm font-semibold tabular-nums text-ink-1 @min-[80rem]/topbar:hidden" title={`${t("topbar.funds")}: ${formatCurrency(budget, "$", false)}`}>
+                        <span suppressHydrationWarning className={cn("whitespace-nowrap text-sm font-semibold tabular-nums @min-[80rem]/topbar:hidden", fundsTone)} title={`${t("topbar.funds")}: ${formatCurrency(budget, "$", false)}`}>
                             {formatCurrency(budget)}
                         </span>
                     )}
@@ -352,10 +359,10 @@ export function TopBar() {
                                 <AnimatedNumber
                                     value={budget}
                                     format={(n) => formatCurrency(Math.round(n), "$", false)}
-                                    className="mt-1 text-sm font-semibold tabular-nums text-ink-1"
+                                    className={cn("mt-1 text-sm font-semibold tabular-nums", fundsTone)}
                                 />
                             ) : (
-                                <span suppressHydrationWarning className="mt-1 text-sm font-semibold tabular-nums text-ink-1">
+                                <span suppressHydrationWarning className={cn("mt-1 text-sm font-semibold tabular-nums", fundsTone)}>
                                     {formatCurrency(budget, "$", false)}
                                 </span>
                             )}
@@ -366,11 +373,15 @@ export function TopBar() {
                     {!hideCareerControls && <div className="hidden h-8 w-px bg-line @min-[80rem]/topbar:block" aria-hidden="true" />}
 
                     {!hideCareerControls && <div className="flex flex-col items-end leading-none">
-                        <span suppressHydrationWarning className="topbar-date whitespace-nowrap text-sm font-semibold tabular-nums text-ink-1">
-                            {/* Weekly mode: the whole week, so results already played this week are never "in the future" (HOME-18). */}
+                        {/* Weekly mode: the whole week, so results already played this week are never "in the future" (HOME-18).
+                            Below 80rem the year is left out, so the hub labels keep their room in longer languages (I18N-08). */}
+                        <span suppressHydrationWarning className="topbar-date hidden whitespace-nowrap text-sm font-semibold tabular-nums text-ink-1 @min-[80rem]/topbar:inline">
+                            {dateWithYear}
+                        </span>
+                        <span suppressHydrationWarning className="topbar-date whitespace-nowrap text-sm font-semibold tabular-nums text-ink-1 @min-[80rem]/topbar:hidden" title={dateWithYear}>
                             {timeMode === "HYBRID_DAILY"
-                                ? formatGameCalendarDate(currentDate, { weekday: "short", day: "numeric", month: "short", year: "numeric" })
-                                : formatGameCalendarRange(currentDate, weekEnd, { day: "numeric", month: "short", year: "numeric" })}
+                                ? formatGameCalendarDate(currentDate, { weekday: "short", day: "numeric", month: "short" })
+                                : formatGameCalendarRange(currentDate, weekEnd, { day: "numeric", month: "short" })}
                         </span>
                         <button
                             type="button"
@@ -378,9 +389,18 @@ export function TopBar() {
                             title={t("topbar.timeModeHint")}
                             className="mt-1 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3 hover:text-ink-1"
                         >
-                            {timeMode === "HYBRID_DAILY"
-                                ? t("topbar.weekDayLine", { week: weekOfSeason(currentWeek), day: currentDay + 1, mode: t("common.daily") })
-                                : t("topbar.weekLine", { week: weekOfSeason(currentWeek), mode: t("common.weekly") })}
+                            {/* Below 80rem the mode word goes (the date already reads as a day or a week), so French,
+                                Portuguese and Russian keep their hub labels at 1280px (I18N-08). */}
+                            <span className="hidden @min-[80rem]/topbar:inline">
+                                {timeMode === "HYBRID_DAILY"
+                                    ? t("topbar.weekDayLine", { week: weekOfSeason(currentWeek), day: currentDay + 1, mode: t("common.daily") })
+                                    : t("topbar.weekLine", { week: weekOfSeason(currentWeek), mode: t("common.weekly") })}
+                            </span>
+                            <span className="@min-[80rem]/topbar:hidden">
+                                {timeMode === "HYBRID_DAILY"
+                                    ? t("topbar.weekDayShort", { week: weekOfSeason(currentWeek), day: currentDay + 1 })
+                                    : t("topbar.weekShort", { week: weekOfSeason(currentWeek) })}
+                            </span>
                         </button>
                     </div>}
 

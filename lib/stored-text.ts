@@ -16,8 +16,14 @@
 import { EN } from "@/locales/en"
 import { formatDecimal, getLocale, intlLocale, liveTextRef, ordinalLabel, setStoredTextResolver, t, tn, tRef } from "@/lib/i18n"
 import { divisionName, stageName } from "@/lib/display-names"
+import { currentEventName } from "@/lib/tournament-instances"
 
 type Rule = [RegExp, (m: RegExpMatchArray) => string]
+
+/** English archetype label → its key ("Professional" → arch.PROFESSIONAL.label), from the English table. */
+const ARCHETYPE_BY_LABEL = new Map(Object.entries(EN as Record<string, string>).filter(([k]) => /^arch\.[A-Z]+\.label$/.test(k)).map(([k, v]) => [v, k]))
+// The labels are plain words ("Professional", "Hothead"): no regex characters to escape.
+const ARCHETYPE_FACTOR = new RegExp(`^(${[...ARCHETYPE_BY_LABEL.keys()].join("|")}) ([+−-]\\d+%)$`)
 
 let reverse: Map<string, string> | null = null
 
@@ -41,8 +47,8 @@ const RULES: Rule[] = [
     [/^Recovered from (.+)$/, m => t("svd.p.recovered", { injury: segment(m[1]) })],
     [/^Contract extended to week (\d+)$/, m => t("svd.p.extended", { week: m[1] })],
     [/^Contract now ends week (\d+)$/, m => t("svd.p.endsWeek", { week: m[1] })],
-    [/^If you don't answer by Week (\d+), the club (.+)\.$/, m => t("dl.note", { week: m[1], consequence: segment(m[2]) })],
-    [/^If you don't answer by Week (\d+), you (.+)\.$/, m => t("dl.noteYou", { week: m[1], consequence: segment(m[2]) })],
+    [/^If you don't answer by [Ww]eek (\d+), the club (.+)\.$/, m => t("dl.note", { week: m[1], consequence: segment(m[2]) })],
+    [/^If you don't answer by [Ww]eek (\d+), you (.+)\.$/, m => t("dl.noteYou", { week: m[1], consequence: segment(m[2]) })],
     [/^Unanswered: (.+)$/, m => t("svd.p.unanswered", { what: segment(m[1]) })],
     [/^Staff answered: (.+)$/, m => t("svd.p.staffAnswered", { what: segment(m[1]) })],
     [/^Drill: (.+)$/, m => t("svd.p.drill", { drill: segment(m[1]) })],
@@ -52,7 +58,8 @@ const RULES: Rule[] = [
     [/^Beat (.+) (\d+[–-]\d+)$/, m => t("svd.p.beat", { opp: m[1], score: m[2] })],
     [/^Lost to (.+) (\d+[–-]\d+)$/, m => t("svd.p.lostTo", { opp: m[1], score: m[2] })],
     [/^(\d+) rest days?$/, m => plural(Number(m[1]), "svd.p.restDays")],
-    [/^coach ×([\d.]+)$/, m => t("svd.p.coach", { x: m[1] })],
+    // I18N-13: the factor with the language's decimal mark ("×1,15").
+    [/^coach ×([\d.]+)$/, m => t("svd.p.coach", { x: formatDecimal(Number(m[1]), 2) })],
     [/^training facility L(\d+)$/, m => t("svd.p.trainingFacility", { level: m[1] })],
     [/^recovery room L(\d+)$/, m => t("svd.p.recoveryRoom", { level: m[1] })],
     [/^mentored ([+−-]\d+%)$/, m => t("svd.p.mentored", { pct: m[1] })],
@@ -83,6 +90,8 @@ const RULES: Rule[] = [
     [/^Signing Bonus: (.+)$/, m => t("svd.p.signingBonus", { name: m[1] })],
     [/^Transfer Received: (.+)$/, m => t("svd.p.transferReceived", { name: m[1] })],
     [/^Sell-on owed: (.+)$/, m => t("svd.p.sellOnOwed", { name: m[1] })],
+    // I18N-06 (2026-11-28): another club paid a release clause (engine/ai/transfer-market.ts).
+    [/^Release clause: (.+)$/, m => t("svd.p.releaseClause", { name: m[1] })],
     [/^Sell-on: (.+)$/, m => t("svd.p.sellOn", { name: m[1] })],
     [/^Contract settlement: (.+) \((\d+) weeks\)$/, m => t("svd.p.settlement", { name: m[1], weeks: m[2] })],
     [/^Specialist treatment for (.+)$/, m => t("svd.p.treatment", { name: m[1] })],
@@ -94,7 +103,7 @@ const RULES: Rule[] = [
     [/^Youth Academy — Upgrade to Level (\d+)$/, m => t("svd.p.academyUpgrade", { level: m[1] })],
     [/^(\w+) Facility — Upgrade to Level (\d+)$/, m => t("svd.p.facilityUpgrade", { facility: known(`fac.${m[1]}.name`, m[1]), level: m[2] })],
     [/^(\w+) Facility — Construction$/, m => t("svd.p.facilityBuild", { facility: known(`fac.${m[1]}.name`, m[1]) })],
-    // SQUAD-26: rows since then keep the English the key gives ("Performance Center: construction").
+    // SQUAD-26: rows since then keep the English the key gives ("Performance Centre: construction").
     [/^(.+): upgrade to level (\d+)$/, m => t("svd.p.facilityUpgrade", { facility: segment(m[1]), level: m[2] })],
     [/^(.+): construction$/, m => t("svd.p.facilityBuild", { facility: segment(m[1]) })],
     [/^Activity income: (.+)$/, m => t("svd.p.activityIncome", { name: segment(m[1]) })],
@@ -176,6 +185,8 @@ const RULES: Rule[] = [
     [/^Team is INSOLVENT\. This is week (\d+) of 8 consecutive insolvent settlements before the club disbands\. Restore a positive balance by a weekly settlement to reset this counter\.$/, m => t("evn.budget.INSOLVENT", { week: m[1] })],
     // "Unhappy player (ace)": a label with a name in brackets.
     [/^(.+) \(([^()]+)\)$/, m => `${segment(m[1])} (${m[2]})`],
+    // I18N-13: a training cause's archetype factor ("Professional +20%") is the archetype, not a club tier of the same English.
+    [ARCHETYPE_FACTOR, m => `${t(ARCHETYPE_BY_LABEL.get(m[1])!)} ${localNumber(m[2])}`],
     // "AWP +0.3", "Leader +10%": a label with a signed number.
     [/^(.+?) ([+−-][\d.]+%?)$/, m => `${segment(m[1])} ${localNumber(m[2])}`],
 ]
@@ -192,6 +203,21 @@ const LEGACY_CHOICES: Record<string, string> = {
     "Stay Focused": "rnd.c.focus",
     "Crisis Meeting": "rnd.c.crisis",
     "Roster Shakeup Warning": "rnd.c.shakeup",
+    // Deadline consequence written before "roster" became "squad" (I18N-14).
+    "issues the standard roster shakeup warning": "dl.c.losing_run",
+    // Ledger lines written before the British spelling (I18N-15): "Performance Center: construction".
+    "Performance Center": "fac.TRAINING.name",
+    // Stored English the engine writes, reworded on screen since (I18N-14, I18N-15).
+    "Player is already on the main roster": "svd.msg.onMain",
+    "Player is not on the source team roster": "svd.msg.notOnSource",
+    "Player is not on the source team's roster.": "svd.msg.notOnSource2",
+    "You can only release players on your own senior roster.": "svd.msg.releaseOwn",
+    "You need 5 starters assigned in the roster tab to play matches": "svd.msg.need5Starters",
+    "Your organization has been dissolved.": "svd.msg.dissolved",
+    "Roster News": "svd.evt.rosterNews",
+    "Settled roster": "svd.settledRoster",
+    "Roster Architect": "svd.legend.rosterArchitect",
+    "Founded three top-10 rosters": "svd.legend.threeRosters",
     "Host Fan Meetup": "rnd.c.fanMeet",
     "Social Media Campaign": "rnd.c.social",
     "Focus purely on practice": "rnd.c.practice",
@@ -250,12 +276,20 @@ function segment(s: string): string {
     return stageName(text)
 }
 
-/** The stored English label in the active language (unchanged in English). */
+/**
+ * The stored English label in the active language. MARKET-13 (2026-11-28):
+ * English runs the same table, so old engine wording ("Transfer Fee: X",
+ * "Hired X (scout) - Sign-on Fee") reads as the polished English keys do;
+ * text no entry or pattern knows stays as stored.
+ */
 export function storedText(s: string | null | undefined): string {
     if (!s) return s ?? ""
-    if (getLocale() === "en") return s
     const live = liveTextRef(s)
     if (live) return tRef(live)
+    // Owner decision B10: an event renamed since the line was saved shows its current name.
+    s = currentEventName(s)
+    // English keeps a segment exactly as stored (spacing included) unless an entry or pattern rewords it.
+    if (getLocale() === "en") return s.split(" · ").map(part => { const out = segment(part); return out === part.trim() ? part : out }).join(" · ")
     return s.split(" · ").map(segment).join(" · ")
 }
 

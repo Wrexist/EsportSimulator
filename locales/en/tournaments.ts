@@ -236,4 +236,8 @@ export const TOURNAMENTS: Record<string, string> = {
     "tm.block.declined": "You turned down the invite to {{event}}",
     "tm.qual.DECLINED": "invite declined",
     "tm.path.invited": "The invites went to the world top {{n}}",
+    "tm.withdraw": "Withdraw",
+    "tm.qual.WITHDRAWN": "withdrawn",
+    "tm.archived.t": "Match details archived",
+    "tm.archived.m": "Match lists and stats are kept for recent events only. This event's bracket, tables and final standings stay.",
 }

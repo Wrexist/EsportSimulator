@@ -71,7 +71,7 @@ export const HOME = {
     "home.eyebrowDay": "Season {{season}} · Week {{week}} · Day {{day}}",
     "home.title": "Club overview",
     "home.worldRank": "World rank",
-    "home.seasonRecord": "Season, all matches",
+    "home.seasonRecord": "Season, official matches",
     "home.squadStatus": "Squad status",
     "home.squad": "Squad",
     "home.starter": "Starter",
@@ -99,7 +99,7 @@ export const HOME = {
     "home.schedule": "Calendar",
     "home.noMatchesPlayed": "No matches played yet.",
     "home.news": "News",
-    "home.openRosterBuilder": "Open the roster builder",
+    "home.openRosterBuilder": "Open the squad builder",
 
     // Decisions panel (components/dashboard/ActionCenter.tsx)
     "decisions.title": "Decisions",
@@ -150,7 +150,7 @@ export const HOME = {
     "firstSession.decision.short.one": "You are {{count}} player short. Signing one counts as your decision. You can also pick a weekly focus or a player's training focus.",
     "firstSession.decision.short.other": "You are {{count}} players short. Signing one counts as your decision. You can also pick a weekly focus or a player's training focus.",
     "firstSession.decision.full": "Pick a weekly focus or a player's training focus in the week plan, or sign a player. This step completes when you make the choice.",
-    "firstSession.decision.help": "Regular training is free and is a valid choice. Paid weekly plans are charged when the week is processed, and only offered when you have the cash.",
+    "firstSession.decision.help": "Regular training is free and is a valid choice. Paid weekly plans are charged when the week is processed, and only offered when you have the cash. Hiring a coach on the Staff screen counts too: a coach adds match strength in every match, for a weekly wage.",
     "firstSession.match.help": "You can watch the match live or simulate it. Tactics are optional. Your choices and pending rounds are saved if you leave mid-match.",
     "firstSession.match.inProgress": "You have a match in progress. Continue it before starting another.",
     "firstSession.resumeMatch": "Resume match",
@@ -208,7 +208,7 @@ export const HOME = {
     "demo.tour.training.label": "Train the squad",
     "demo.tour.training.detail": "Drills, roles and weapon work that shape how your five play.",
     "demo.tour.market.label": "Scout and sign a player",
-    "demo.tour.market.detail": "Hunt the market for the piece your roster is missing.",
+    "demo.tour.market.detail": "Hunt the market for the piece your squad is missing.",
     "demo.tour.league.label": "Climb the league table",
     "demo.tour.league.detail": "Your division, the promotion race and the world ranking.",
     "demo.tour.draftCup.label": "Try a Draft Cup run",
@@ -332,4 +332,9 @@ export const HOME = {
     "rivalry.intensity.FIERCE": "fierce",
     "topbar.moreHubs": "More sections",
     "decisions.offerDetailOne": "Answer it in your inbox",
+    "home.runwayLong": "Runway 2+ years",
+    "home.onPace": "on pace for {{value}}",
+    // Top bar below 80rem: the week line without the time mode (I18N-08)
+    "topbar.weekDayShort": "Week {{week}} · Day {{day}}",
+    "topbar.weekShort": "Week {{week}}",
 } as const

@@ -50,7 +50,11 @@ import { fixtureBlockReason } from "@/lib/playable-match"
 import { sideScore } from "@/lib/week-changes"
 import { ordinalLabel, t, tn } from "@/lib/i18n"
 
-const tierLabel = (tier: string) => ["S_TIER", "A_TIER", "B_TIER", "C_TIER"].includes(tier) ? t(`common.tier.${tier}`) : tier
+// I18N-02: qualifiers too (12 calendar events), never the raw "QUALIFIER".
+const tierLabel = (tier: string) => ["S_TIER", "A_TIER", "B_TIER", "C_TIER", "QUALIFIER"].includes(tier) ? t(`common.tier.${tier}`) : tier
+/** HOME-13: runway beyond two years is shown as "2+ years"; under half a season it is a caution. */
+const RUNWAY_LONG_WEEKS = 104
+const RUNWAY_SHORT_WEEKS = 26
 /** Short names for the board's objectives (the full sentence is the row's tooltip and on Club → Board). */
 const OBJECTIVE_SHORT = new Set(["league", "ranking", "finance"])
 
@@ -377,6 +381,9 @@ export default function Page() {
   // SMOKE-A-11: the net and runway /finances shows (role retraining included, runway from today's funds).
   const homeNet = (finance?.net ?? 0) - (playerTeam ? roleTrainingCost(playerTeam) : 0)
   const homeRunway = cashRunway(playerTeam?.budget ?? 0, homeNet)
+  // NEWPLAYER-14: the cash objective is judged at season end; with a weekly loss, show where the funds are heading.
+  // This week's settlement and every one up to week 52's (the board judges after the season's last tick).
+  const cashAtSeasonEnd = (playerTeam?.budget ?? 0) + homeNet * Math.max(0, 53 - weekInSeason)
 
   // G7: a Draft Cup run shows its round and record instead of the season.
   const cupBracket = draftCup ? (tournaments.find(t => t.id === draftCup.tournamentId)?.playoffBracket ?? []).filter(m => m.homeTeamId === draftCup.teamId || m.awayTeamId === draftCup.teamId) : []
@@ -451,8 +458,11 @@ export default function Page() {
         <div className="min-w-0 space-y-4 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           <ProCareerPanel />
           {renderHero()}
+          {/* HOME-07: below xl the single column would put Decisions two screens down; here they follow the hero. */}
+          <ActionCenter className="xl:hidden" />
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+          {/* HOME-08: panels keep their own height (no empty block under the five starters). */}
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
             {/* Squad status */}
             <Panel title={t("home.squadStatus")} actions={<PanelLink href="/squad">{t("home.squad")}</PanelLink>} padded={false} className="overflow-hidden">
               <table data-slot="table" className="w-full border-collapse text-left">
@@ -520,7 +530,9 @@ export default function Page() {
                     <dt className="min-w-0 truncate text-ink-3" title={objectiveLabel(o)}>{OBJECTIVE_SHORT.has(o.id) ? t(`home.objective.${o.id}`) : objectiveLabel(o)}</dt>
                     <dd className="shrink-0 text-xs tabular-nums">
                       <span className="text-ink-3">{t("home.target", { value: objectiveTarget(o) })}</span>
-                      <span className={cn("ml-2", o.current === undefined ? "text-ink-3" : o.status === "ON_TRACK" || o.status === "MET" ? "text-positive" : "text-caution")}>{t("home.now", { value: objectiveProgress(o) })}</span>
+                      {o.id === "finance" && o.status === "ON_TRACK" && homeNet < 0 && cashAtSeasonEnd < o.target
+                        ? <span className="ml-2 text-caution" title={t("home.now", { value: objectiveProgress(o) })}>{t("home.onPace", { value: formatCurrency(Math.round(cashAtSeasonEnd)) })}</span>
+                        : <span className={cn("ml-2", o.current === undefined ? "text-ink-3" : o.status === "ON_TRACK" || o.status === "MET" ? "text-positive" : "text-caution")}>{t("home.now", { value: objectiveProgress(o) })}</span>}
                     </dd>
                   </div>
                 )) : (
@@ -551,7 +563,7 @@ export default function Page() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
             {/* Finances strip */}
             {!draftCup && !proActive && <Panel
               title={t("home.finances")}
@@ -564,7 +576,10 @@ export default function Page() {
                   className="px-4 py-3"
                   label={t("home.netWeek")}
                   value={<span className={homeNet < 0 ? "text-negative" : "text-ink-1"}>{formatSignedCurrency(homeNet)}</span>}
-                  hint={finance && homeNet < 0 ? tn("home.runway", homeRunway) : t("home.projected")}
+                  // HOME-13: "Runway 955 weeks" says nothing; past two years it reads "2+ years", under half a season in caution.
+                  hint={finance && homeNet < 0
+                    ? homeRunway > RUNWAY_LONG_WEEKS ? t("home.runwayLong") : <span className={homeRunway < RUNWAY_SHORT_WEEKS ? "text-caution" : undefined}>{tn("home.runway", homeRunway)}</span>
+                    : t("home.projected")}
                 />
               </div>
               <dl className="grid grid-cols-3 divide-x divide-line text-sm">
@@ -602,7 +617,8 @@ export default function Page() {
                           {/* The opponent's name wins the space; a long league label truncates (HOME-15). */}
                           <span className="min-w-[6rem] flex-1 truncate text-sm font-semibold text-ink-1">{opp?.name ?? t("common.unknown")}</span>
                           <span className="hidden min-w-0 max-w-[45%] truncate text-xs text-ink-3 sm:inline" title={`${comp} · ${weekLabelShort(m.week, currentWeek)}`}>{comp} · {weekLabelShort(m.week, currentWeek)}</span>
-                          <span className="w-12 text-right font-display text-lg font-bold tabular-nums text-ink-1">{sideScore(m.result, m.homeTeamId === playerTeamId)}</span>
+                          {/* HOME-05: never squeezed below its width, so "13–11" stays on one line at 1280. */}
+                          <span className="min-w-12 shrink-0 whitespace-nowrap text-right font-display text-lg font-bold tabular-nums text-ink-1">{sideScore(m.result, m.homeTeamId === playerTeamId)}</span>
                         </Link>
                       </li>
                     )
@@ -624,8 +640,9 @@ export default function Page() {
         {/* Right rail: decisions first */}
         <aside className="min-w-0 space-y-4 xl:col-start-2 xl:row-start-2">
           <DemoTour />
-          <ActionCenter />
-          <StorylinesPanel />
+          <ActionCenter className="hidden xl:block" />
+          {/* MODES-05 (audit 28): no storyline starts in a cup run. */}
+          {!draftCup && <StorylinesPanel />}
           <LastWeekPanel />
           <Panel title={t("home.news")} padded={false} className="xl:hidden">
             <div className="max-h-[420px] overflow-y-auto">

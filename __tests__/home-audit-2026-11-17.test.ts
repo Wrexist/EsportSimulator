@@ -49,7 +49,7 @@ describe("HOME-22 / SQUAD-57 / SQUAD-42: one season-week helper", () => {
     })
     test("decision notes use the season week", () => {
         const rule = { family: "x", defaultChoiceId: null, consequence: "skips it" } as never
-        expect(unansweredNote(rule, 60, null)).toBe("If you don't answer by Week 8, the club skips it.")
+        expect(unansweredNote(rule, 60, null)).toBe("If you don't answer by week 8, the club skips it.")
     })
 })
 
@@ -107,15 +107,15 @@ describe("weekly report", () => {
         kpis: { budget: [0, 0], rank: [10, 10], elo: [0, 0], board: [50, 50], chemistry: [0, 0], morale: [50, 50], reputation: [0, 0] },
         changes: changes as ChangeEntry[], ...over,
     }) as never
-    const gain = (delta: number) => ({ kind: "attribute", subjectId: "p1", label: "Pistol", delta, cause: { type: "training", label: "Aim training" } })
-    const settle = (delta: number, type = "finance") => ({ kind: "money", subjectId: "t", label: "Weekly settlement", delta, cause: { type, label: "Weekly settlement" } })
+    const gain = (delta: number) => ({ kind: "attribute", subjectId: "p1", label: "Pistol", delta, cause: { type: "training", label: "Aim training" } }) as Partial<ChangeEntry>
+    const settle = (delta: number, type = "finance") => ({ kind: "money", subjectId: "t", label: "Weekly settlement", delta, cause: { type, label: "Weekly settlement" } }) as Partial<ChangeEntry>
 
     test("HOME-09: a +0.2 training gain and the usual settlement are not headline news", () => {
-        expect(weekHeadline(report([gain(0.2), settle(862)]))).toBe("A quiet week: nothing on your club changed.")
+        expect(weekHeadline(report([gain(0.2), settle(862)]))).toBe("Training week")
     })
     test("HOME-09: a whole-point gain, a loss or prize money still are", () => {
         expect(weekHeadline(report([gain(1.2)]))).toContain("k1ncu's Pistol +1.2")
-        expect(weekHeadline(report([settle(-900)]))).toContain("finances −\u2060$900") // SMOKE-B-21: the sign stays on the amount
+        expect(weekHeadline(report([settle(-1900)]))).toContain("finances −\u2060$1.9k") // SMOKE-B-21: the sign stays on the amount
         expect(weekHeadline(report([settle(5000, "prize")]))).toContain("finances +\u2060$5.0k")
     })
     test("HOME-14: a plain first word reads lower case after the story label", () => {

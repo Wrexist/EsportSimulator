@@ -10,9 +10,9 @@ import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { Activity, AlertTriangle, FileWarning, Wallet } from "lucide-react"
 import { cn } from "@/lib/utils"
-import type { WeekReport } from "@/lib/week-report"
+import { officialMatches, type WeekReport } from "@/lib/week-report"
 import { FormGuide } from "@/src/components/ui/FixtureBanner"
-import { formatMoney, moneyLines, playerGroups, resultsLabel, teamRows, unansweredRows, warningText, type Tone } from "./report-model"
+import { formatMoney, matchCountText, moneyLines, playerGroups, resultsLabel, teamRows, unansweredRows, warningText, type ReportMode, type Tone } from "./report-model"
 import { t, tn } from "@/lib/i18n"
 import { weekLabelShort } from "@/lib/season-week"
 import { useGameStore } from "@/store/game-store"
@@ -22,11 +22,12 @@ import { useGameStore } from "@/store/game-store"
  * money, world rank or board to speak of; in a pro career the staff run the
  * money and the board judges them, not the player.
  */
-function useReportMode(): "club" | "pro" | "cup" {
+export function useReportMode(): ReportMode {
     return useGameStore(s => s.draftCup ? "cup" : s.proCareer && s.proCareer.retiredWeek == null ? "pro" : "club")
 }
 const KPI_COLUMNS: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-4", 5: "sm:grid-cols-5" }
 import { stageName } from "@/lib/display-names"
+import { cupDisplayName } from "@/lib/weekly-text"
 
 const TONE_TEXT: Record<Tone, string> = { up: "text-positive", down: "text-negative", neutral: "text-ink-2" }
 
@@ -73,7 +74,7 @@ export function WeekReportKpis({ report }: { report: WeekReport }) {
     return (
         <div className={cn("grid grid-cols-2 divide-line border-y border-line sm:divide-x", KPI_COLUMNS[columns])}>
             {mode === "club" && <KpiCell label={t("wr.kpi.money")} value={formatMoney(money.net, true)} tone={money.net > 0 ? "up" : money.net < 0 ? "down" : "neutral"} hint={t("wr.kpi.funds", { amount: formatMoney(report.kpis.budget[1]) })} />}
-            <KpiCell label={t("wr.kpi.results")} value={resultsLabel(report)} hint={report.matches.length ? tn("wr.kpi.matches", report.matches.length) : t("wr.kpi.trainingWeek")} />
+            <KpiCell label={t("wr.kpi.results")} value={resultsLabel(report)} hint={matchCountText(report) ?? t("wr.kpi.trainingWeek")} />
             {mode !== "cup" && <KpiCell label={t("svd.worldRank")} value={r1 != null ? `#${r1}` : "—"} tone={rankMove > 0 ? "up" : rankMove < 0 ? "down" : "neutral"} hint={rankMove ? `${rankMove > 0 ? "▲" : "▼"} ${tn("wr.kpi.places", Math.abs(rankMove))}` : t("wr.kpi.noChange")} />}
             {mode === "club" && <KpiCell label={t("svd.board")} value={b1 != null ? Math.round(b1) : "—"} tone={boardMove > 0 ? "up" : boardMove < 0 ? "down" : "neutral"} hint={boardMove ? t("wr.kpi.confidence", { n: `${boardMove > 0 ? "+" : "−"}${Math.abs(boardMove)}` }) : t("wr.kpi.confidenceSame")} />}
             <KpiCell label={t("wr.kpi.morale")} value={m1 != null ? Math.round(m1) : "—"} tone={m0 != null && m1 != null && Math.round(m1) !== Math.round(m0) ? (m1 > m0 ? "up" : "down") : "neutral"} hint={m0 != null && m1 != null ? t("wr.kpi.was", { n: Math.round(m0) }) : undefined} />
@@ -84,9 +85,12 @@ export function WeekReportKpis({ report }: { report: WeekReport }) {
 export function WeekReportView({ report }: { report: WeekReport }) {
     const players = playerGroups(report)
     const money = moneyLines(report)
-    const team = teamRows(report)
-    const unanswered = unansweredRows(report)
     const mode = useReportMode()
+    // MODES-02: the board row only where the board is the player's (not a pro career or a cup, NO_BOARD_MODES).
+    const team = teamRows(report, mode)
+    const unanswered = unansweredRows(report)
+    // A scrims-only week: "2 scrims" rather than "No matches" over two rows.
+    const matchesAside = officialMatches(report).length === 0 && report.matches.length > 0 ? matchCountText(report) : resultsLabel(report)
     const [showAllRows, setShowAllRows] = useState(readShowAllRows)
     const hiddenRows = players.reduce((n, g) => n + g.rows.length - 1, 0)
     const setRows = (all: boolean) => { setShowAllRows(all); writeShowAllRows(all) }
@@ -140,27 +144,29 @@ export function WeekReportView({ report }: { report: WeekReport }) {
             <div className="min-w-0 space-y-4">
                 {/* Matches */}
                 <section className="rounded-lg border border-line bg-panel" aria-label={t("wr.matches")}>
-                    <SectionTitle aside={<span className="text-xs tabular-nums text-ink-3">{resultsLabel(report)}</span>}>{t("wr.matches")}</SectionTitle>
+                    <SectionTitle aside={<span className="text-xs tabular-nums text-ink-3">{matchesAside}</span>}>{t("wr.matches")}</SectionTitle>
                     {report.matches.length === 0 ? (
                         <p className="px-4 py-3 text-sm text-ink-3">{t("wr.noMatches")}</p>
                     ) : (
                         <ul className="divide-y divide-line">
-                            {report.matches.map(m => (
+                            {report.matches.map(m => { const competitionText = m.forfeit ? t("wr.forfeit") : m.competition === "Scrim" ? t("wr.scrim") : m.competition === "Match" ? t("wr.match") : cupDisplayName(null, stageName(m.competition)); return (
                                 <li key={m.id}>
                                     <Link href={`/match/${m.id}/result`} className="flex h-10 items-center gap-3 px-4 hover:bg-raised">
                                         <FormGuide results={[m.won ? "W" : "L"]} />
-                                        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-1">{m.opponentName}</span>
-                                        <span className="hidden truncate text-xs text-ink-3 sm:inline">{m.forfeit ? t("wr.forfeit") : m.competition === "Scrim" ? t("wr.scrim") : m.competition === "Match" ? t("wr.match") : stageName(m.competition)}</span>
-                                        <span className="w-12 text-right font-display text-lg font-bold tabular-nums text-ink-1">{m.score}</span>
+                                        {/* CROSSCUT-07: the opponent keeps its name; a long event name takes the ellipsis. */}
+                                        <span className="max-w-[45%] shrink-0 truncate text-sm font-semibold text-ink-1" title={m.opponentName}>{m.opponentName}</span>
+                                        <span className="hidden min-w-0 flex-1 truncate text-right text-xs text-ink-3 sm:inline" title={competitionText}>{competitionText}</span>
+                                        <span className="ml-auto min-w-12 shrink-0 whitespace-nowrap text-right font-display text-lg font-bold tabular-nums text-ink-1">{m.score}</span>
                                     </Link>
                                 </li>
-                            ))}
+                            ) })}
                         </ul>
                     )}
                 </section>
 
                 {/* Money by line (the club's; a Draft Cup run has none to manage) */}
-                {mode !== "cup" && <section className="rounded-lg border border-line bg-panel" aria-label={t("wr.money")}>
+                {/* MODES-02: in a pro career the staff run the money too. */}
+                {mode === "club" && <section className="rounded-lg border border-line bg-panel" aria-label={t("wr.money")}>
                     <SectionTitle aside={<span className={cn("text-xs font-semibold tabular-nums", money.net < 0 ? "text-negative" : "text-positive")}>{formatMoney(money.net, true)}</span>}>{t("wr.money")}</SectionTitle>
                     {money.income.length + money.expenses.length === 0 ? (
                         <p className="px-4 py-3 text-sm text-ink-3">{t("wr.noMoney")}</p>
@@ -171,8 +177,9 @@ export function WeekReportView({ report }: { report: WeekReport }) {
                                     <dt className="min-w-0">
                                         <span className="text-ink-1">{line.label}</span>
                                         {line.cause && line.cause !== line.label && <span className="ml-2 text-xs text-ink-3">{line.cause}</span>}
-                                        {/* MARKET-08 (2026-11-17): the ledger (and the /finances chart) books this row under another week. */}
-                                        {line.week !== undefined && <span className="ml-2 text-xs text-ink-3">· {weekLabelShort(line.week, report.week)}</span>}
+                                        {/* MARKET-08 (2026-11-17): the ledger (and the /finances chart) books this row under another week;
+                                            NEWPLAYER-19: said as such, so "Wk 2" in the week 1 report does not read as next week's money. */}
+                                        {line.week !== undefined && <span className="ml-2 text-xs text-ink-3">· {t("wr.bookedIn", { week: weekLabelShort(line.week, report.week) })}</span>}
                                     </dt>
                                     <dd className={cn("shrink-0 font-semibold tabular-nums", line.amount < 0 ? "text-negative" : "text-positive")}>{formatMoney(line.amount, true)}</dd>
                                 </div>

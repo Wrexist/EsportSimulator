@@ -19,7 +19,7 @@ import { createTransferContractSlice } from "@/store/slices/transfer-contract-sl
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
 import { proStaffRunRefusal } from "@/store/utils/pro-guard"
 import { reconcileTeamRoles } from "@/engine/role-reconciler"
-import { coachLineup, handClubDecisionsToStaff, ovrOf, processProWeek, proWage, PRO_TUNING } from "@/engine/pro-career"
+import { coachLineup, handClubDecisionsToStaff, moveProPlayer, ovrOf, processProWeek, proClubWage, proWage, PRO_TUNING, startProCareer } from "@/engine/pro-career"
 import { boardPressure } from "@/engine/storylines/arcs/board-pressure"
 import { generateNarrativeNews } from "@/engine/processors/narrative-news"
 import { getDecisionKind, getEventSender, type InboxContext } from "@/components/inbox/inbox-model"
@@ -118,8 +118,15 @@ describe("MODES-14 / MODES-28: menus follow what the mode can open", () => {
     test("a Draft Cup run drops the screens it blocks, and the Recruitment hub with them", () => {
         const hrefs = navHubsFor(false, true).flatMap(h => h.items.map(i => i.href))
         for (const blocked of ["/transfers", "/scouting", "/finances", "/sponsorships", "/basecamp", "/staff", "/academy"]) expect(hrefs).not.toContain(blocked)
-        expect(hrefs).toEqual(expect.arrayContaining(["/squad", "/training", "/match", "/league"]))
+        expect(hrefs).toEqual(expect.arrayContaining(["/squad", "/training", "/match", "/tournaments", "/trophies"]))
         expect(navHubsFor(false, true).some(h => h.id === "recruitment")).toBe(false)
+    })
+
+    test("Audit 28 MODES-04: a Draft Cup run has no League, Rankings or Hall of Fame tab; a manager keeps them", () => {
+        const cup = navHubsFor(false, true).find(h => h.id === "competition")!.items.map(i => i.href)
+        expect(cup).toEqual(["/tournaments", "/trophies"])
+        const career = navHubsFor(false).find(h => h.id === "competition")!.items.map(i => i.href)
+        expect(career).toEqual(expect.arrayContaining(["/league", "/rankings", "/hall-of-fame"]))
     })
 
     test("between clubs only the screens that still open are listed", () => {
@@ -130,6 +137,12 @@ describe("MODES-14 / MODES-28: menus follow what the mode can open", () => {
     test("a manager with a club sees every hub", () => {
         expect(navHubsFor(false)).toBe(navHubs)
         expect(navHubsFor(false, false, false)).toBe(navHubs)
+    })
+
+    test("Audit 28 MODES-14: a pro's /career tab is named Career, the manager's stays Manager", () => {
+        const tab = (pro: boolean) => navHubsFor(pro).flatMap(h => h.items).find(i => i.href === "/career")
+        expect(tab(true)).toMatchObject({ key: "player.career", label: "Career" })
+        expect(tab(false)).toMatchObject({ key: "nav.manager", label: "Manager" })
     })
 })
 
@@ -204,6 +217,67 @@ describe("MODES-08: a raise when the pro outgrows his deal", () => {
         save.contracts[0].salaryPerWeek = close
         processProWeek(save)
         expect(save.contracts[0].salaryPerWeek).toBe(close)
+    })
+})
+
+describe("Owner decision B5 (MODES-10): the pro's wage follows the club's pay scale", () => {
+    const starters = (wages: number[]) => {
+        const five = ["a", "b", "c", "d", "e"].map((id, i) => makePlayer(id, { skill: 72 - i, rifle: 72 - i }))
+        const contracts = five.map((p, i) => ({ playerId: p.id, teamId: "player", salaryPerWeek: wages[i], startWeek: 1, endWeek: 200, buyout: 0 }))
+        return { five, contracts }
+    }
+    const wageOf = (save: GameSave) => save.contracts.find(c => c.playerId === save.proCareer!.playerId)!.salaryPerWeek
+
+    test("a new pro starts on the lower of his rating's wage and the starters' middle wage", () => {
+        const { five, contracts } = starters([200, 200, 250, 900, 900])
+        const save = { ...proSave(five, { contracts } as never), proCareer: undefined, delegation: {}, managerDetails: {} } as unknown as GameSave
+        const pro = startProCareer(save, { nickname: "kid", role: PlayerRole.RIFLER })!
+        const full = proWage(ovrOf(pro, save.currentWeek))
+        expect(full).toBeGreaterThan(250)
+        expect(wageOf(save)).toBe(250)
+        // The weekly raise rule does not lift a bench rookie straight back up.
+        save.proCareer!.lastOfferWeek = save.currentWeek
+        processProWeek(save)
+        expect(wageOf(save)).toBe(250)
+    })
+
+    test("with no starter wages known, the rating wage stays", () => {
+        const { five } = starters([])
+        const save = { ...proSave(five), proCareer: undefined, delegation: {}, managerDetails: {} } as unknown as GameSave
+        const pro = startProCareer(save, { nickname: "kid", role: PlayerRole.RIFLER })!
+        expect(wageOf(save)).toBe(proWage(ovrOf(pro, save.currentWeek)))
+    })
+
+    test("once he is rated at the starters' middle, the raise rule lifts him to his rating's wage", () => {
+        const { five, contracts } = starters([200, 200, 200, 200, 200])
+        const pro = makePlayer(PRO, { skill: 85, rifle: 85, reaction: 85 })
+        const save = proSave([...five, pro], { contracts: [...contracts, { playerId: PRO, teamId: "player", salaryPerWeek: 200, startWeek: 1, endWeek: 200, buyout: 0 }] } as never)
+        expect(proClubWage(save, save.teams[0], pro)).toBe(proWage(ovrOf(pro, save.currentWeek)))
+        processProWeek(save)
+        expect(wageOf(save)).toBe(proWage(ovrOf(pro, save.currentWeek)))
+    })
+
+    test("an older save's higher wage is never cut", () => {
+        const { five, contracts } = starters([200, 200, 200, 200, 200])
+        const pro = makePlayer(PRO, { skill: 40, rifle: 40 })
+        const save = proSave([...five, pro], { contracts: [...contracts, { playerId: PRO, teamId: "player", salaryPerWeek: 430, startWeek: 1, endWeek: 30, buyout: 0 }] } as never)
+        processProWeek(save) // inside the renewal window: renewed, wage kept
+        expect(wageOf(save)).toBe(430)
+    })
+
+    test("a move pays the new club's middle starter wage when that is lower", () => {
+        const { five, contracts } = starters([300, 300, 300, 300, 300])
+        const pro = makePlayer(PRO, { skill: 60, rifle: 60 })
+        const big = makeTeam("big", { rosterIds: ["x1", "x2", "x3", "x4", "x5"] })
+        const bigFive = big.rosterIds.map((id, i) => makePlayer(id, { skill: 75 - i, rifle: 75 - i }))
+        const bigWages = [400, 500, 600, 700, 800].map((w, i) => ({ playerId: bigFive[i].id, teamId: "big", salaryPerWeek: w, startWeek: 1, endWeek: 200, buyout: 0 }))
+        const save = proSave([...five, pro, ...bigFive], { contracts: [...contracts, ...bigWages], managerDetails: {}, managerStints: [] } as never)
+        save.teams.push(big)
+        save.teams[0].rosterIds.push(PRO)
+        save.proCareer = { ...proCareer, clubs: [...proCareer.clubs], lastOfferWeek: 20 }
+        expect(proWage(ovrOf(pro, save.currentWeek))).toBeGreaterThan(600)
+        expect(moveProPlayer(save, "big")).toBe(true)
+        expect(wageOf(save)).toBe(600)
     })
 })
 

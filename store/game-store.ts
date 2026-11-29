@@ -1,6 +1,6 @@
 "use client"
 
-import { isTextRef, liveText, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
+import { isTextRef, JOIN_REF, liveText, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
 import { applyMapRotation } from "@/engine/season/map-rotation"
 import { newFirstSession, restoreFirstSession, restoreWeeklyPlan } from '@/lib/first-session'
 import { createDefaultTactics } from "@/engine/default-tactics"
@@ -97,8 +97,9 @@ import { createSandboxSlice } from "@/store/slices/sandbox-slice"
 import { createProCareerSlice } from "@/store/slices/pro-career-slice"
 import { createDraftCupSlice } from "@/store/slices/draft-cup-slice"
 import { draftCupOutcome } from "@/engine/draft-cup"
-import { setupDraftCup } from "@/engine/draft-cup-setup"
+import { checkWeeklySetup, setupDraftCup } from "@/engine/draft-cup-setup"
 import { createDressingRoomSlice } from "@/store/slices/dressing-room-slice"
+import type { TalkKind } from "@/engine/player-talks"
 import { createPlayerDevelopmentSlice } from "@/store/slices/player-development-slice"
 import { createStaffManagementSlice } from "@/store/slices/staff-management-slice"
 import { createTeamFacilitiesSlice } from "@/store/slices/team-facilities-slice"
@@ -601,6 +602,7 @@ interface GameStoreActions extends PhysicalPreviewActions, AdvanceActions, Momen
 
   // Phase 20: Tournament System
   registerForTournament: (tournamentId: string) => { success: boolean; message: string }
+  withdrawFromTournament: (instanceId: string) => boolean
   checkTournamentEligibility: (tournamentId: string) => { eligible: boolean; reason: string } // New action
   qualifyForTournament: (tournamentId: string, via: string) => void
   awardCircuitPoints: (teamId: string, tournamentId: string, placement: number) => void
@@ -684,7 +686,7 @@ function achievementToast(get: () => { addToast: (toast: { message: string; type
   return (achievement: { id: string; name: string }) => {
     // One toast when a career milestone marks the same thing (HOME-17).
     if (!claimAchievementToast(achievement.id)) return
-    get().addToast({ message: liveText({ key: "lv.achievement", params: { name: { key: STORED_REF, params: { text: achievement.name } } } }), type: "achievement" })
+    get().addToast({ message: liveText({ key: "lv.achievement", params: { name: { key: `ach.${achievement.id}.name` } } }), type: "achievement" })
   }
 }
 
@@ -757,6 +759,7 @@ function weekRecordedActions(set: unknown, get: unknown) {
   const settings = slice(createTeamSettingsSlice as never) as ReturnType<typeof createTeamSettingsSlice>
   const ops = slice(createMatchOperationsSlice as never) as ReturnType<typeof createMatchOperationsSlice>
   const transfers = slice(createTransferContractSlice as never) as ReturnType<typeof createTransferContractSlice>
+  const dressing = slice(createDressingRoomSlice as never) as ReturnType<typeof createDressingRoomSlice>
 
   return {
     // The ranking refreshes after the managed match: its rank move is split
@@ -785,6 +788,11 @@ function weekRecordedActions(set: unknown, get: unknown) {
     releasePlayer: recordWeekChanges(g, s, transfers.releasePlayer, (st, playerId: string) =>
       ({ type: "transfer", label: `Released ${store(st).players.find(p => p.id === playerId)?.nickname ?? "a player"}` })),
     acceptTransferOffer: recordWeekChanges(g, s, transfers.acceptTransferOffer, () => ({ type: "transfer", label: "Transfer offer accepted" })),
+    // HOME-09: a one-to-one talk is its own cause ("Praise his form"), not "Your decisions this week". A blocked talk changes nothing.
+    talkToPlayer: recordWeekChanges(g, s, dressing.talkToPlayer, (_st, _playerId: string, kind: TalkKind) => {
+      const ref: TextRef = { key: `talk.kind.${kind}` }
+      return { type: "dressing_room", label: tRefEn(ref), ref }
+    }),
   }
 }
 
@@ -832,6 +840,9 @@ function applyPlayerFieldDefaults(players: PlayerSaveData[]): void {
     ensurePersonality(p)
   })
 }
+
+/** SMOKEB-02: the store's start date before any career loads (never "now", see the initial state). */
+export const DEFAULT_GAME_START_DATE = "2025-01-06T00:00:00.000Z"
 
 export const useGameStore = create<GameStoreState & GameStoreActions>()(
   persist(
@@ -961,7 +972,11 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
       currentWeek: 0,
       currentDay: 0,
       timeMode: "HYBRID_DAILY",
-      gameStartDate: new Date().toISOString(),
+      // SMOKEB-02: a fixed date until a career loads. Pages are prerendered at build
+      // time and first rendered in the browser before the save loads, so a "now"
+      // here made event years differ between the two (React #418 on /tournaments).
+      // Every career sets its own date (snapshot loader, save file).
+      gameStartDate: DEFAULT_GAME_START_DATE,
       managerDetails: {
         name: "Unknown",
         level: 1,
@@ -1142,6 +1157,9 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // Initialize Steam Achievements
           steamAchievements.initialize(achievementToast(get))
 
+          // CODE-01/02: a weekly run is the week's own deal (checked before the world is touched); community data is marked.
+          if (draftCup?.setup.weekly) draftCup.setup.weekly = checkWeeklySetup(draftCup.world, draftCup.setup, snapshotLoader.getSnapshot()?.description)
+
           // Create new save from snapshot
           // A world the club picker built and previewed is used as it is (START-01/02).
           const previewed = !draftCup && options?.world ? options.world : null
@@ -1231,21 +1249,6 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // The starting five's OVR, the Team OVR Home and the club picker show (HOME-22).
           const avgRating = teamOvr(selectedTeam, newSave.players) ?? 0
 
-          // Add Welcome Mail
-          if (!unemployed && !draftCup) newSave.eventsLog.unshift({
-            id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
-            type: "CAREER_UPDATE",
-            week: 1,
-            acknowledged: false,
-            data: {
-              ...eventText({ key: "wel.t", params: { club: selectedTeam?.name || "your team" } }, {
-                key: "wel.m",
-                params: { club: selectedTeam?.name || "your team", players: { key: "wel.players", count: teamRoster.length }, rating: avgRating },
-              }),
-              severity: "success"
-            }
-          })
-
           // Seed preseason friendlies so Week 1 isn't an empty calendar — gives
           // the player scrims to play immediately and a real "next match" on the
           // dashboard while the first tournaments are still weeks away.
@@ -1255,6 +1258,31 @@ export const useGameStore = create<GameStoreState & GameStoreActions>()(
           // nights avoid them) so the fixture list is there on day one, and set
           // the board's objectives against it (Phase 4.4).
           drawDueLeagueSplit(newSave)
+          // Add Welcome Mail. START-81: after the draw, so the inbox opens on it.
+          // START-81 (round 3): short, and about this club: the squad, the first
+          // fixture (the draw's own line), the board's objectives and the Home guide.
+          if (!unemployed && !draftCup) {
+            const objectives = ensureBoardState(newSave).objectives ?? []
+            const drawFirst = (newSave.eventsLog.find(e => e.id.startsWith("league_draw_"))?.data as { messageRef?: TextRef } | undefined)?.messageRef?.params?.first
+            newSave.eventsLog.unshift({
+              id: `evt_welcome_${newSave.currentWeek}_${newSave.saveId}`,
+              type: "CAREER_UPDATE",
+              week: 1,
+              acknowledged: false,
+              data: {
+                ...eventText({ key: "wel.t", params: { club: selectedTeam?.name || "your team" } }, {
+                  key: "wel.start.m",
+                  params: {
+                    club: selectedTeam?.name || "your team", players: { key: "wel.players", count: teamRoster.length }, rating: avgRating, manager: newSave.managerDetails?.name || saveName,
+                    first: isTextRef(drawFirst) ? drawFirst : "",
+                    objectives: { key: JOIN_REF, params: { ...Object.fromEntries(objectives.map((o, i) => [i, { key: STORED_REF, params: { text: o.label } }])), sep: "\n• " } },
+                    guide: get().showTutorialOnNewGame ? { key: "wel.start.guide" } : "",
+                  },
+                }),
+                severity: "success"
+              }
+            })
+          }
           // The drafted team joins after the draw, so it plays no league.
           const teamId = draftCup ? setupDraftCup(newSave, draftCup.setup) : playerTeamId
           // SMOKE-B-08: the draw's mail went to the club picked before the draft; the cup team plays no league.

@@ -64,17 +64,22 @@ export const createDraftCupSlice: SliceCreator<DraftCupActions> = (set, get) => 
         // the achievements here ("Champion", MODES-03).
         try { evaluatePostTickAchievements(get() as unknown as GameSave) } catch { /* achievements never block the result */ }
         // A Weekly Challenge run goes on the week's list, not the Draft Cup's (other rules, other start).
+        // MATCHENGINE-03: keyed by the cup, so an exported and re-imported copy (new saveId) is the same run.
         if (cup.weekly) recordWeeklyRun({
             week: cup.weekly.key,
             saveId: state.saveId ?? "",
+            runId: cup.tournamentId,
             teamName: team?.name ?? "Draft side",
             finish: outcome.finish,
             score: outcome.score,
             at: new Date().toISOString(),
             ...(state.sandbox ? { sandbox: true } : {}),
+            // CODE-02: community data built this world, so it is not the week's shared start.
+            ...(cup.weekly.modded ? { modded: true } : {}),
         })
         else recordDraftCupRun({
             saveId: state.saveId ?? "",
+            runId: cup.tournamentId,
             teamName: team?.name ?? "Draft side",
             difficulty: cup.difficulty,
             finish: outcome.finish,

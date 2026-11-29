@@ -24,6 +24,7 @@ import {
     type DelegationArea, type DelegationSettings,
 } from "@/engine/delegation"
 import { DrillManager } from "@/engine/drill-manager"
+import { isMoraleDrill, moraleDrillUsed } from "@/engine/drill-gains"
 import { employedScout } from "@/engine/recruitment"
 import type { PlayerSaveData } from "@/engine/save-types"
 import { formatCurrency } from "@/lib/utils-extended"
@@ -32,6 +33,7 @@ import { JOIN_REF, liveText, type TextRef, tRefEn } from "@/lib/i18n"
 import { soundManager } from "@/lib/sound-manager"
 import { nextDeterministicId } from "@/store/utils/helpers"
 import { pendingPlayableMatch } from "@/lib/playable-match"
+import { proRunsNoClub } from "@/store/utils/pro-guard"
 
 /** startScoutingMission's fee (scouting-slice). */
 const SCOUTING_MISSION_COST = 3000
@@ -95,7 +97,9 @@ export const createDelegationSlice: SliceCreator<DelegationActions> = (set, get)
                 // the drills' fatigue carries into next week's match.
                 const matchWeek = now.scheduledMatches.some(m => (m.week === week || m.week === week + 1) && (m.homeTeamId === teamId || m.awayTeamId === teamId) && !now.completedMatches.some(c => c.id === m.id))
                 const ran: TextRef[] = []
-                for (const drill of planDrills(squad, DrillManager.getDrills(), slotsLeft, matchWeek)) {
+                // B6: a morale drill that already ran this week is not on offer.
+                const offered = DrillManager.getDrills().filter(d => !(isMoraleDrill(d) && moraleDrillUsed(t, now.currentWeek)))
+                for (const drill of planDrills(squad, offered, slotsLeft, matchWeek)) {
                     const res = get().runTeamDrill(drill.id, drill.rewards.map(r => ({ stat: r.stat, amount: r.value })), drill.fatigueCost)
                     if (!res.success) break
                     ran.push({ key: `tr.drill.${drill.id}` })
@@ -142,6 +146,9 @@ export const createDelegationSlice: SliceCreator<DelegationActions> = (set, get)
         const start = get()
         const teamId = start.playerTeamId
         if (!start.delegation?.matches || !teamId || start.gameOverReason || start.activeMatchId || start.activeMatchState) return false
+        // Audit 28 MODES-08: a pro plays his own league matches, also in a save
+        // whose pro career started with this switch on.
+        if (proRunsNoClub(start)) return false
         const match = pendingPlayableMatch(start, new Set(start.completedMatches.map(m => m.id)), { respectDay: true })
         if (!match || !isDelegableMatch(match)) return false
         const played = await get().simulateInstantMatch(match.id)

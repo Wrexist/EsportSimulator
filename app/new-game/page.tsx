@@ -30,6 +30,8 @@ import { cn } from "@/lib/utils"
 import { snapshotLoader } from "@/data"
 import type { GameSave } from "@/engine/save-types"
 import { randomizeWorld } from "@/engine/random-world"
+import { reconcileAllRoles } from "@/engine/role-reconciler"
+import { deriveSeed, generateSeed } from "@/engine/rng"
 import { difficultyStartingCash, previewClubStart, type ClubStartPreview } from "@/lib/career-start-preview"
 import { calculateTeamTier, type TierLevel } from "@/engine/tier-system"
 import { resolvePlayerRole } from "@/engine/role-determination"
@@ -95,6 +97,8 @@ export default function TeamSelectionPage() {
     // START-01/02: the world the career will start from. Ratings and cash in
     // the picker are read from it, and Start Career hands it to the store.
     const [world, setWorld] = useState<GameSave | null>(null)
+    // START-77: the seed that world was built from, kept in the draft so a reload deals the same world.
+    const [worldSeed, setWorldSeed] = useState<number | null>(null)
     const [selectedTeam, setSelectedTeam] = useState<RankedTeam | null>(null)
     const [searchTerm, setSearchTerm] = useState("")
     const [selectedTier, setSelectedTier] = useState<TierFilter>("ALL")
@@ -132,8 +136,8 @@ export default function TeamSelectionPage() {
         setDraftReady(true)
     }, [])
     useEffect(() => {
-        if (draftReady && !isStarting) setDraftSaved(saveCareerDraft({ managerName, sandbox: sandboxMode, randomWorld, difficulty, step: currentStep, ...(selectedTeam ? { teamId: selectedTeam.id } : {}) }))
-    }, [draftReady, managerName, sandboxMode, randomWorld, difficulty, currentStep, selectedTeam, isStarting])
+        if (draftReady && !isStarting) setDraftSaved(saveCareerDraft({ managerName, sandbox: sandboxMode, randomWorld, difficulty, step: currentStep, ...(selectedTeam ? { teamId: selectedTeam.id } : {}), ...(worldSeed ? { worldSeed } : {}) }))
+    }, [draftReady, managerName, sandboxMode, randomWorld, difficulty, currentStep, selectedTeam, isStarting, worldSeed])
 
     // Load snapshot data
     useEffect(() => {
@@ -146,9 +150,11 @@ export default function TeamSelectionPage() {
                     if (!loaded.success) throw Error(loaded.error || 'Game data unavailable')
                 }
                 const snapshot = snapshotLoader.getSnapshot()
-                const built = snapshot?.teams.length ? snapshotLoader.createCareerFromSnapshot("", snapshot.teams[0].id, 1) : null
+                const seed = loadCareerDraft()?.worldSeed ?? generateSeed()
+                const built = snapshot?.teams.length ? snapshotLoader.createCareerFromSnapshot("", snapshot.teams[0].id, 1, seed) : null
                 if (!snapshot || !built) throw Error('Invalid game data')
                 setTeams(snapshot.teams as unknown as SnapshotTeam[])
+                setWorldSeed(seed)
                 setWorld(built)
             } catch (error) {
                 setDataError(true)
@@ -176,14 +182,17 @@ export default function TeamSelectionPage() {
             }))
     }, [teams])
 
-    // The randomised world is dealt from the previewed one (seeded by its
-    // save id), so the picker shows the shuffled rosters the career gets.
+    // The randomised world is dealt from the previewed one (seeded by the
+    // draft's world seed), so the picker shows the shuffled rosters the career gets.
+    // START-72 / NEWPLAYER-03: and the roles it starts with (initializeNewGame
+    // runs the same sweep, which then changes nothing).
     const startWorld = useMemo(() => {
         if (!world || !randomWorld) return world
         const shuffled = structuredClone(world)
-        randomizeWorld(shuffled)
+        randomizeWorld(shuffled, worldSeed ? deriveSeed(worldSeed, "random-world") : undefined)
+        reconcileAllRoles(shuffled.teams, shuffled.players)
         return shuffled
-    }, [world, randomWorld])
+    }, [world, randomWorld, worldSeed])
 
     // Per-club numbers for the picker table, computed once per world: the
     // career's own rating and starting-cash code (lib/career-start-preview.ts).
@@ -470,7 +479,9 @@ export default function TeamSelectionPage() {
 
     return (
         <div className="mx-auto flex h-dvh w-full max-w-[1680px] flex-col gap-5 bg-ink px-8 py-6">
+            {/* SMOKEA-01: Back / Cancel stay beside a long subtitle (it wraps instead), so the squad's fifth row fits at 1280x720. */}
             <ScreenHeader
+                className="lg:flex-nowrap"
                 eyebrow={t("ng.step2.eyebrow")}
                 title={t("ng.step2.title")}
                 subtitle={sandboxMode
@@ -614,6 +625,9 @@ export default function TeamSelectionPage() {
                                         <p className="mt-0.5 hidden truncate text-xs tabular-nums text-ink-2 [@media(max-height:760px)]:block">
                                             #{selectedTeam.worldRanking} · {t("common.ovr")} {selectedStats.ovr} · {t("ng.col.budget")} {formatCurrency(selectedBudget)} · {t("ng.col.value")} {formatCurrency(selectedStats.value)}
                                         </p>
+                                        {/* START-73: one short line here, not a block above the roster; on a short
+                                            window it gives way to the roster (the step-1 switch explains it). */}
+                                        {randomWorld && <p className="mt-1 text-xs text-ink-3 [@media(max-height:760px)]:hidden">{t("ng.randomRoster")}</p>}
                                     </div>
                                 </div>
 
@@ -634,12 +648,11 @@ export default function TeamSelectionPage() {
                                 <section aria-labelledby="club-roster-title">
                                     <div className="flex items-center justify-between px-5 pb-2 pt-4">
                                         <h3 id="club-roster-title" className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("ng.roster")}</h3>
+                                        {/* START-78: a bench reads "5 / 5 · Bench 2", never "7 / 5". */}
                                         <span className={cn("text-xs tabular-nums", selectedRoster.length < 5 ? "text-caution" : "text-ink-3")}>
-                                            {selectedRoster.length} / 5{selectedRoster.length < 5 ? ` · ${t("ng.rosterSign", { n: 5 - selectedRoster.length })}` : ""}
+                                            {Math.min(selectedRoster.length, 5)} / 5{selectedRoster.length < 5 ? ` · ${t("ng.rosterSign", { n: 5 - selectedRoster.length })}` : selectedRoster.length > 5 ? ` · ${t("squad.bench")} ${selectedRoster.length - 5}` : ""}
                                         </span>
                                     </div>
-                                    {/* The previewed world is the one the career gets, so the shuffled roster is shown as it will be. */}
-                                    {randomWorld && <p className="border-t border-line px-5 py-3 text-sm text-ink-2">{t("ng.randomRoster")}</p>}
                                     <table data-slot="table" className="w-full border-collapse text-left">
                                         <tbody>
                                             {selectedRoster.map(({ player, ovr }) => (

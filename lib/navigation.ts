@@ -203,7 +203,8 @@ export const navHubs: NavHub[] = [
             { icon: Building2, key: "nav.facilities", label: "Facilities", href: "/basecamp", keywords: "gear equipment basecamp" },
             // The board employs the manager: objectives, confidence, warnings.
             { icon: Landmark, key: "nav.board", label: "Board", href: "/career/board", keywords: "objectives confidence expectations warning notice dismissal job security" },
-            { icon: UserRound, key: "nav.manager", label: "Manager", href: "/career", keywords: "career profile saves" },
+            // HOME-14: no "saves" keyword: "save" + Enter must run the Save game command, not open this screen.
+            { icon: UserRound, key: "nav.manager", label: "Manager", href: "/career", keywords: "career profile" },
         ],
         // `/equipment` redirects into Facilities → Gear.
         prefixes: ["/equipment"],
@@ -213,8 +214,12 @@ export const navHubs: NavHub[] = [
 /** C10: club-running screens a pro career leaves to the staff. */
 export const PRO_HIDDEN_HREFS: ReadonlySet<string> = new Set(["/staff", "/academy", "/transfers", "/scouting", "/finances", "/sponsorships", "/basecamp", "/career/board"])
 
-/** G7: club-running screens a Draft Cup side has no use for (no market, staff, money or facilities). */
-export const DRAFT_CUP_HIDDEN_HREFS: ReadonlySet<string> = new Set(["/transfers", "/academy", "/sponsorships", "/finances", "/scouting", "/staff", "/basecamp"])
+/**
+ * G7: club-running screens a Draft Cup side has no use for (no market, staff, money or facilities).
+ * MODES-04 (audit 28): nor the career's world record: the drafted side plays no league, has no world
+ * ranking and makes no Hall of Fame (after the run these tabs only showed the result card).
+ */
+export const DRAFT_CUP_HIDDEN_HREFS: ReadonlySet<string> = new Set(["/transfers", "/academy", "/sponsorships", "/finances", "/scouting", "/staff", "/basecamp", "/league", "/rankings", "/hall-of-fame"])
 
 const pathMatches = (pathname: string, route: string) => pathname === route || pathname.startsWith(`${route}/`)
 
@@ -241,8 +246,10 @@ export const BETWEEN_CLUBS_HREFS: ReadonlySet<string> = new Set(["/", inboxHref(
 export function navHubsFor(pro: boolean, draftCup = false, betweenClubs = false): NavHub[] {
     if (!pro && !draftCup && !betweenClubs) return navHubs
     const hidden = (href: string) => (pro && PRO_HIDDEN_HREFS.has(href)) || (draftCup && DRAFT_CUP_HIDDEN_HREFS.has(href)) || (betweenClubs && !BETWEEN_CLUBS_HREFS.has(href))
+    // Audit 28 MODES-14: a pro's /career tab is his career, not the manager's.
+    const relabel = (item: MenuItem): MenuItem => pro && item.href === "/career" ? { ...item, key: "player.career", label: "Career" } : item
     return navHubs
-        .map(hub => ({ ...hub, items: hub.items.filter(item => !hidden(item.href)) }))
+        .map(hub => ({ ...hub, items: hub.items.filter(item => !hidden(item.href)).map(relabel) }))
         .filter(hub => hub.items.length > 0)
 }
 

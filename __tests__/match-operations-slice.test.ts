@@ -382,3 +382,31 @@ test('L21 generic mental reset is weekly and zero morale receives exactly fiftee
     const after = JSON.stringify(h.state()); slice.performMentalReset()
     expect(JSON.stringify(h.state())).toBe(after)
 })
+
+test('Audit 28 MODES-09: in an active pro career VOD review and mental reset spend nothing and change nothing', () => {
+    const pro = { playerId: 'p1', startWeek: 1, clubs: [{ teamId: 'player', fromWeek: 1 }] }
+    const h = makeHarness(makeBaseState({ scheduledMatches: [makeMatch('m1')], proCareer: pro } as any))
+    const slice = createMatchOperationsSlice(h.set, h.get), before = JSON.stringify(h.state())
+    slice.performVODReview('m1'); slice.performMentalReset('m1'); slice.performMentalReset()
+    expect(JSON.stringify(h.state())).toBe(before)
+    // Once the pro retires, the manager's prep is paid as before.
+    const retired = makeHarness(makeBaseState({ scheduledMatches: [makeMatch('m1')], proCareer: { ...pro, retiredWeek: 5 } } as any))
+    const s2 = createMatchOperationsSlice(retired.set, retired.get)
+    s2.performVODReview('m1'); s2.performMentalReset('m1')
+    expect(retired.state().teams[0].budget).toBe(100_000 - VOD_REVIEW_COST - MENTAL_RESET_COST)
+})
+
+test('Owner decision B4 (MODES-01): no paid prep in a Draft Cup or Weekly Challenge run', () => {
+    const cup = { tournamentId: 't', teamId: 'player', difficulty: 'open', budget: 0, picks: [], startWeek: 1 }
+    for (const draftCup of [cup, { ...cup, weekly: { key: '2026-W48', rule: 'standard' } }]) {
+        const h = makeHarness(makeBaseState({ scheduledMatches: [makeMatch('m1')], draftCup } as any))
+        const slice = createMatchOperationsSlice(h.set, h.get), before = JSON.stringify(h.state())
+        slice.performVODReview('m1'); slice.performMentalReset('m1'); slice.performMentalReset()
+        expect(JSON.stringify(h.state())).toBe(before)
+    }
+    // A normal career still pays for prep.
+    const career = makeHarness(makeBaseState({ scheduledMatches: [makeMatch('m1')], draftCup: null } as any))
+    const s2 = createMatchOperationsSlice(career.set, career.get)
+    s2.performVODReview('m1')
+    expect(career.state().teams[0].budget).toBe(100_000 - VOD_REVIEW_COST)
+})

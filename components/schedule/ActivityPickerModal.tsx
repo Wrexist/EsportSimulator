@@ -14,6 +14,8 @@ interface ActivityPickerModalProps {
     /** Readable date of the clicked day, e.g. "Mon, Oct 12". */
     dayLabel?: string
     onSelectType: (type: ActivityKind) => void
+    /** Audit 28 MODES-15: a pro career books scrims only; the staff book the rest. */
+    scrimOnly?: boolean
 }
 
 const OPTIONS: { type: ActivityKind; icon: typeof Swords }[] = [
@@ -23,7 +25,7 @@ const OPTIONS: { type: ActivityKind; icon: typeof Swords }[] = [
     { type: "MARKETING", icon: Megaphone },
 ]
 
-export function ActivityPickerModal({ isOpen, onClose, week, dayLabel, onSelectType }: ActivityPickerModalProps) {
+export function ActivityPickerModal({ isOpen, onClose, week, dayLabel, onSelectType, scrimOnly }: ActivityPickerModalProps) {
     const handleSelect = (type: ActivityKind) => {
         onSelectType(type)
         onClose()
@@ -38,7 +40,7 @@ export function ActivityPickerModal({ isOpen, onClose, week, dayLabel, onSelectT
             subtitle={dayLabel ? `${t("common.week", { n: week })} · ${dayLabel}` : t("common.week", { n: week })}
         >
             <ul className="divide-y divide-line">
-                {OPTIONS.map(({ type, icon: Icon }) => (
+                {OPTIONS.filter(o => !scrimOnly || o.type === "SCRIM").map(({ type, icon: Icon }) => (
                     <li key={type}>
                         <button
                             type="button"
@@ -57,6 +59,7 @@ export function ActivityPickerModal({ isOpen, onClose, week, dayLabel, onSelectT
                     </li>
                 ))}
             </ul>
+            {scrimOnly && <p className="border-t border-line px-6 py-3 text-xs text-ink-3">{t("lv.proStaffRun")}</p>}
         </ScheduleDialog>
     )
 }

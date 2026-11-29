@@ -91,7 +91,7 @@ export const EN = {
     "search.placeholder": "Where would you like to go?",
     "search.empty": "Nothing found. Try a screen such as squad or finances, a player or a club.",
     "search.preferences": "Preferences",
-    "search.footer": "Type to find a screen \u00b7 Enter to open \u00b7 Esc to close",
+    "search.footer": "Find a screen, a player, a club or a command \u00b7 Enter to open \u00b7 Esc to close",
 
     // Main menu
     "menu.label": "Main menu",

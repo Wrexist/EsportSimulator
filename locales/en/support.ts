@@ -104,7 +104,7 @@ export const SUPPORT = {
     "demo.hl.seasons": "Season after season",
     "demo.hl.seasons.detail": "Careers run for as long as you like, with job offers, the board and the Hall of Fame.",
     "demo.hl.legends": "Legends",
-    "demo.hl.legends.detail": "Win a Major and pick an all-time great to join your roster.",
+    "demo.hl.legends.detail": "Win a Major and pick an all-time great to join your squad.",
     "demo.ea": "Esports Manager: FPS is in Early Access. What you tell us in reviews and on the forums shapes the next patches.",
     "demo.newCareer": "New demo career",
     "demo.getFull": "Get the full game",

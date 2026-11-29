@@ -11,7 +11,7 @@
  */
 
 import { deriveSeed } from "./rng"
-import { DRAFT_BUDGET, type DraftCupDifficulty, type DraftSourcePlayer } from "./draft-cup"
+import { buildDraftPool, pickCupField, DRAFT_BUDGET, DRAFT_ROLES, type DraftCupDifficulty, type DraftPool, type DraftSourcePlayer, type DraftSourceTeam } from "./draft-cup"
 
 export type WeeklyRuleId = "standard" | "tight" | "elite" | "youth" | "veterans" | "underdogs"
 
@@ -119,4 +119,62 @@ export function weeklyChallengeForKey(key: string): WeeklyChallenge | null {
     thursday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 4) + (week - 1) * 7)
     const challenge = weeklyChallenge(thursday)
     return challenge.key === key ? challenge : null
+}
+
+/**
+ * The instant the challenge after `from` starts: the next Monday 00:00 UTC
+ * (for a challenge, the Monday after its week). One instant worldwide; the
+ * screens show it in the player's own time zone.
+ */
+export function nextWeeklyChangeAt(from: Date | Pick<WeeklyChallenge, "starts"> = new Date()): Date {
+    const monday = from instanceof Date ? isoWeek(from).monday : new Date(`${from.starts}T00:00:00Z`)
+    return new Date(monday.getTime() + 7 * 86_400_000)
+}
+
+/** What a run stores about its week (DraftCupState.weekly). */
+export interface WeeklyRunTag {
+    key: string
+    rule: string
+    /** Community data was active when the world was built: not the same start as everyone's. */
+    modded?: boolean
+}
+
+/**
+ * The challenge a run was played in (CODE-04): the dates from its week, and
+ * the rule stored with the run, not the one today's rotation would give the
+ * key (a later change to the rule list must not rename an old run).
+ * `current` is false once that week is over (WEEKLY-09). Null for a malformed key.
+ */
+export function weeklyChallengeOfRun(weekly: WeeklyRunTag, now: Date = new Date()): (WeeklyChallenge & { current: boolean }) | null {
+    const challenge = weeklyChallengeForKey(weekly.key)
+    if (!challenge) return null
+    const rule = WEEKLY_RULES.find(r => r.id === weekly.rule) ?? challenge.rule
+    return { ...challenge, rule, current: challenge.key === weeklyChallenge(now).key }
+}
+
+/** The week's deal from its seeds: the seven opponents and the pool (the same for everyone on the same world). */
+export function weeklyDeal(
+    world: { players: DraftSourcePlayer[]; teams: DraftSourceTeam[] },
+    challenge: Pick<WeeklyChallenge, "rule" | "fieldSeed" | "poolSeed">,
+): { opponentIds: string[]; pool: DraftPool } {
+    const byId = new Map(world.players.map(p => [p.id, p]))
+    const opponentIds = pickCupField(world.teams, byId, challenge.rule.difficulty, challenge.fieldSeed)
+    return { opponentIds, pool: buildDraftPool(world.players, world.teams, opponentIds, challenge.poolSeed, p => ruleAllows(challenge.rule, p)) }
+}
+
+/**
+ * True when a stored deal is exactly the week's deal on this world (same
+ * opponents, same options at the same prices). A deal edited in storage, or
+ * dealt by a build with other game data, is not (CODE-01).
+ */
+export function weeklyDealMatches(
+    world: { players: DraftSourcePlayer[]; teams: DraftSourceTeam[] },
+    challenge: Pick<WeeklyChallenge, "rule" | "fieldSeed" | "poolSeed">,
+    deal: { opponentIds: readonly string[]; pool: DraftPool },
+): boolean {
+    const expected = weeklyDeal(world, challenge)
+    const sig = (pool: DraftPool) => DRAFT_ROLES.map(role => (pool[role] ?? []).map(o => `${o.playerId}:${o.price}:${o.overall}:${o.role}`).join(",")).join("|")
+    return expected.opponentIds.length === deal.opponentIds.length
+        && expected.opponentIds.every(id => deal.opponentIds.includes(id))
+        && sig(expected.pool) === sig(deal.pool)
 }

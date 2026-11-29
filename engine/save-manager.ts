@@ -931,8 +931,9 @@ export class SaveManager {
                 // menu does not parse and rate every career on each visit.
                 const metaKey = SLOT_META_PREFIX + key.slice(STORAGE_KEYS.SAVE_PREFIX.length)
                 // "m3": slot summaries gained the career difficulty (audit 17 MODES-17) and the
-                // official record, cup round and pro (START-48/57); older cached ones are rebuilt once.
-                const stamp = `${CURRENT_SAVE_VERSION}:m3:${data.length}:${data.slice(-160)}`
+                // official record, cup round and pro (START-48/57); "m4": a Weekly Challenge run's
+                // week and rule (WEEKLY-11, audit 28). Older cached ones are rebuilt once.
+                const stamp = `${CURRENT_SAVE_VERSION}:m4:${data.length}:${data.slice(-160)}`
                 const cached = await this.readSlotMeta(metaKey, stamp, key)
                 if (cached) { slots.push(cached); continue }
 
@@ -999,7 +1000,7 @@ export class SaveManager {
                     ...(betweenClubs ? { betweenClubs: true } : {}),
                     ...(parsed.sandbox ? { sandbox: true } : {}),
                     ...(parsed.proCareer && parsed.proCareer.retiredWeek == null ? { pro: parsed.players?.find((p: { id: string }) => p.id === parsed.proCareer!.playerId)?.nickname ?? "Pro" } : {}),
-                    ...(parsed.draftCup ? { draftCup: { difficulty: parsed.draftCup.difficulty, ...(parsed.draftCup.weekly ? { weekly: true } : {}), finish: parsed.draftCup.result?.finish, score: parsed.draftCup.result?.score, ...(parsed.draftCup.result ? {} : { round: draftCupRound(parsed) }) } } : {}),
+                    ...(parsed.draftCup ? { draftCup: { difficulty: parsed.draftCup.difficulty, ...(parsed.draftCup.weekly ? { weekly: { key: parsed.draftCup.weekly.key, rule: parsed.draftCup.weekly.rule } } : {}), finish: parsed.draftCup.result?.finish, score: parsed.draftCup.result?.score, ...(parsed.draftCup.result ? {} : { round: draftCupRound(parsed) }) } } : {}),
                     ...(!parsed.draftCup && !parsed.proCareer && !betweenClubs
                         ? playerTeam?.customTeamData?.difficulty ? { difficulty: { kind: "created" as const, id: playerTeam.customTeamData.difficulty } }
                             : parsed.difficulty ? { difficulty: { kind: "club" as const, id: parsed.difficulty } } : {}

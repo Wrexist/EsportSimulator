@@ -44,8 +44,9 @@ import { PlaybookEditor } from "@/components/tactics/PlaybookEditor"
 import { COUNTER_EFFECT, counterSite, sanitizeHabitState, teamHabits } from "@/engine/match/habits"
 import { formatDecimal, formatPercent, intlLocale, t, tn } from "@/lib/i18n"
 import { Trans } from "@/lib/trans"
-import { stageName } from "@/lib/display-names"
+import { bracketRoundOf, stageName } from "@/lib/display-names"
 import { instanceName, instanceSeason, matchEventName } from "@/lib/tournament-instances"
+import { cupEventName } from "@/lib/weekly-text"
 import { FirstVisitTip, SCREEN_TIPS } from "@/components/ui/FirstVisitTip"
 import { autoVetoMaps } from "@/lib/auto-veto"
 import { liveMatchInProgress } from "@/app/match/match-centre"
@@ -182,7 +183,8 @@ function ActionCard({ icon, title, cost, effect, done, doneLabel, disabled, onCl
     )
 }
 
-function TeamBlock({ team, ovr, rank, align }: { team: any; ovr: number; rank?: number; align: "left" | "right" }) {
+/** `drafted`: a Draft Cup side, which has no world ranking (MATCHDAY-07, audit 28). */
+function TeamBlock({ team, ovr, rank, align, drafted = false }: { team: any; ovr: number; rank?: number; align: "left" | "right"; drafted?: boolean }) {
     return (
         <div className={cn("flex min-w-0 flex-1 items-center gap-3 xl:gap-5", align === "right" && "flex-row-reverse text-right")}>
             <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-raised xl:h-20 xl:w-20">
@@ -192,7 +194,7 @@ function TeamBlock({ team, ovr, rank, align }: { team: any; ovr: number; rank?: 
                 {/* Below 1280 px the name gets a smaller size and may wrap to a second line instead of being cut (CROSSCUT-11). */}
                 <h2 className="line-clamp-2 font-display text-[30px] font-bold uppercase leading-none text-ink-1 [overflow-wrap:anywhere] xl:text-[40px]" title={team.name}><TeamLink id={team.id}>{team.name}</TeamLink></h2>
                 <div className={cn("mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3", align === "right" && "justify-end")}>
-                    <span className="whitespace-nowrap"><Trans k="prep.worldRank" params={{ rank: rank || "—" }} tags={{ b: v => <span className="font-semibold tabular-nums text-ink-2">{v}</span> }} /></span>
+                    <span className="whitespace-nowrap">{drafted ? t("home.draftedSide") : <Trans k="prep.worldRank" params={{ rank: rank || "—" }} tags={{ b: v => <span className="font-semibold tabular-nums text-ink-2">{v}</span> }} />}</span>
                     <span className="h-3 w-px bg-line-strong" aria-hidden="true" />
                     <span className="flex items-center gap-1.5 whitespace-nowrap">{t("common.teamOvr")} <RatingChip value={ovr} size="sm" bare /></span>
                 </div>
@@ -248,8 +250,11 @@ export default function TacticalHQPage() {
     })))
     const league = useGameStore(state => state.league)
     const gameStartDate = useGameStore(state => state.gameStartDate)
+    const weeklyCup = useGameStore(state => !!state.draftCup?.weekly)
     // C10: in a pro career the coach picks the lineup, so prep offers no swap.
     const coachPicksLineup = useGameStore(state => !!state.proCareer && state.proCareer.retiredWeek == null)
+    // Owner decision B4 (MODES-01): a Draft Cup or Weekly Challenge run has no paid prep.
+    const cupRun = useGameStore(state => !!state.draftCup)
     // A live match that was started and left: its prep is locked, so the hub
     // offers only "Resume match" (with where it stands), not a new veto.
     const liveProgress = useGameStore(useShallow(state => {
@@ -500,7 +505,9 @@ export default function TacticalHQPage() {
     const tournamentDef = isTournament
         ? FULL_TOURNAMENT_CALENDAR.find(t => t.id === match.tournamentId!.replace(/_s\d+$/, '') || t.id === match.tournamentId)
         : undefined
-    const competitionName = leagueStage ?? (isTournament ? (matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("prep.tournament")) : match.tournamentId === "SCRIM" ? t("common.scrim") : t("prep.friendly"))
+    // A Weekly Challenge run reads as the Weekly Challenge, not the "Draft Cup" the save stores.
+    const competitionName = leagueStage ?? (isTournament ? (liveTournament?.seriesId === "draft_cup" ? cupEventName(weeklyCup)
+        : matchEventName(liveTournament?.name, tournamentDef?.name, match.tournamentId, match.week, gameStartDate) || t("prep.tournament")) : match.tournamentId === "SCRIM" ? t("common.scrim") : t("prep.friendly"))
     const tableContext = leagueStage ? leagueMatchContext(league, match, myTeam.id) : null
     const competitionDetail = leagueStage
         ? (tableContext ? t("prep.tableContext", { context: tableContext }) : t("common.regionalLeague"))
@@ -614,7 +621,9 @@ export default function TacticalHQPage() {
         const dest = getTournamentById(tournamentDef.qualifierFor)
         if (!dest) return null
         const k = Math.min(tournamentDef.qualifierSlots || ((tournamentDef.slots || 16) <= 8 ? 2 : 4), Math.max(1, dest.slots || 1))
-        const teamsInStage = 2 * liveTournament.playoffBracket.filter(m => m.stage === match.stage).length
+        // Stages are stored per match ("Round of 16 Match 1"): count the whole round (NEWPLAYER-07).
+        const round = bracketRoundOf(match.stage)
+        const teamsInStage = 2 * liveTournament.playoffBracket.filter(m => bracketRoundOf(m.stage) === round).length
         const wins = Math.log2(teamsInStage / k)
         if (!Number.isInteger(wins) || wins < 1) return null
         return tn("prep.qualPath", wins, { event: instanceName(dest, instanceSeason(liveTournament), gameStartDate), k })
@@ -635,7 +644,7 @@ export default function TacticalHQPage() {
                 </p>
             </div>
 
-            {!isCompleted && <FirstVisitTip tip={SCREEN_TIPS.tactics} />}
+            {!isCompleted && <FirstVisitTip tip={coachPicksLineup || cupRun ? SCREEN_TIPS.tacticsPro : SCREEN_TIPS.tactics} />}
 
             {/* Every screen has an h1; here it is for screen readers only (CROSSCUT-11). */}
             <h1 className="sr-only">{t("prep.versus", { a: myTeam.name, b: opponent.name })}</h1>
@@ -643,7 +652,7 @@ export default function TacticalHQPage() {
             {/* Broadcast header */}
             <section className="overflow-hidden rounded-[10px] border border-line bg-panel" aria-label={t("prep.versus", { a: myTeam.name, b: opponent.name })}>
                 <div className="flex items-center gap-5 px-6 py-6 xl:gap-8 xl:px-8">
-                    <TeamBlock team={myTeam} ovr={avgOvr(myLineup)} rank={myTeam.worldRanking} align="left" />
+                    <TeamBlock team={myTeam} ovr={avgOvr(myLineup)} rank={myTeam.worldRanking} align="left" drafted={liveTournament?.seriesId === "draft_cup"} />
                     <div className="flex w-[240px] shrink-0 flex-col items-center text-center xl:w-[300px]">
                         <div className="flex items-center gap-2">
                             {/* MODES-06 (audit 17): the Draft Cup's tier is internal, not a C-Tier event. */}
@@ -812,7 +821,8 @@ export default function TacticalHQPage() {
                     </Panel>
 
                     {/* R3: their habits (shown by the VOD review) and the counters for this match */}
-                    {!isCompleted && (
+                    {/* MODES-09 (audit 28): a pro can't buy the VOD review this panel needs. */}
+                    {!isCompleted && !((coachPicksLineup || cupRun) && !vodReviewed) && (
                         <Panel title={t("prep.antiStratPrep")} actions={<span className="text-xs text-ink-3">{vodReviewed ? t("prep.fromVod") : t("prep.needsVod")}</span>}>
                             {!vodReviewed ? (
                                 <p className="text-sm text-ink-3">{t("prep.needsVodBody")}</p>
@@ -1001,6 +1011,16 @@ export default function TacticalHQPage() {
                     </Panel>
 
                     {/* Preparation: one-off paid sessions for this match */}
+                    {/* MODES-09 (audit 28): in a pro career the club's money is the staff's. */}
+                    {coachPicksLineup ? (
+                        <Panel title={t("prep.preparation")}>
+                            <p className="text-sm text-ink-2" data-testid="prep-pro-staff">{t("lv.proStaffRun")}</p>
+                        </Panel>
+                    ) : cupRun ? (
+                        <Panel title={t("prep.preparation")}>
+                            <p className="text-sm text-ink-2" data-testid="prep-cup-none">{t("prep.cupNoPrep")}</p>
+                        </Panel>
+                    ) : (
                     <Panel title={t("prep.preparation")} actions={<span className="text-xs text-ink-3">{t("prep.paidOnce")}</span>}>
                         <div className="space-y-2">
                             <ActionCard
@@ -1026,6 +1046,7 @@ export default function TacticalHQPage() {
                             />
                         </div>
                     </Panel>
+                    )}
                 </aside>
             </div>
         </div>

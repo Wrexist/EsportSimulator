@@ -1,5 +1,5 @@
 import { SeededRNG } from "./rng"
-import { eventText } from "@/lib/news-ref"
+import { cupRunRef, eventText } from "@/lib/news-ref"
 import { debug } from "@/lib/debug-logger"
 import {
     GameSave,
@@ -13,7 +13,7 @@ import {
 import { LeagueEngine } from "./league-engine"
 import { STAFF_EFFECTS } from "@/types"
 import { QualificationEngine } from "./tournament-qualification"
-import { getTournamentMVP } from "./tournament-stats"
+import { eventMatchesTrimmed, getTournamentMVP } from "./tournament-stats"
 import { recordOfficialMatch } from "./official-stats"
 import { resultForSave } from "./processors/match-detail"
 import { resolveTournamentIdentity } from "./circuit-engine"
@@ -113,7 +113,7 @@ export class TournamentManager {
             type: "MEDIA",
             week: save.currentWeek,
             data: {
-                ...eventText({ key: "evn.elim.t" }, { key: "evn.elim.m", params: { event: tournament.name } }),
+                ...eventText({ key: "evn.elim.t" }, { key: "evn.elim.m", params: { event: cupRunRef(tournament) ?? tournament.name } }),
                 tournamentId: tournament.id
             },
             acknowledged: false
@@ -218,8 +218,9 @@ export class TournamentManager {
                 tournament.isCompleted = true
                 tournament.winnerId = grandFinal.winnerId
 
-                // Calculate Tournament MVP if not already set
-                if (!tournament.mvpPlayerId) {
+                // Calculate Tournament MVP if not already set, and only from
+                // the whole event (SMOKEC-06: not from matches left after trimming).
+                if (!tournament.mvpPlayerId && !eventMatchesTrimmed(tournament, save.completedMatches)) {
                     const mvp = getTournamentMVP(save.completedMatches, tournament.id, save.players, save.teams)
                     if (mvp) {
                         tournament.mvpPlayerId = mvp.playerId
@@ -920,8 +921,8 @@ export class TournamentManager {
                 tournament.isCompleted = true
                 tournament.winnerId = winnerId
 
-                // Calculate Tournament MVP
-                const mvp = getTournamentMVP(save.completedMatches, tournament.id, save.players, save.teams)
+                // Calculate Tournament MVP (SMOKEC-06: only from the whole event)
+                const mvp = eventMatchesTrimmed(tournament, save.completedMatches) ? null : getTournamentMVP(save.completedMatches, tournament.id, save.players, save.teams)
                 if (mvp) {
                     tournament.mvpPlayerId = mvp.playerId
                     tournament.mvpRating = mvp.avgRating
@@ -1366,6 +1367,14 @@ export class TournamentManager {
             previousRoundMatches = currentRoundMatches
             matchesByRound.push(currentRoundMatches)
             currentRoundTeams /= 2
+        }
+
+        // COMP-05: a one-week knockout plays each round on its own days, so
+        // the final is on the Sunday of its week (weekend-first days left one
+        // round a weekend, three weekends for an 8-club event). Marked on the
+        // event, so a bracket drawn by an older build keeps its old days.
+        if (startWeekOverride === undefined && tournament.format === "bracket" && duration === 1 && totalRounds >= 2) {
+            tournament.knockoutDays = true
         }
 
         // Add all matches to save

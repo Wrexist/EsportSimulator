@@ -80,4 +80,9 @@ export const REPORT = {
     "wr.smallStatsCause": "Under 0.5 each: all on the player page",
     "wr.showAll": "Show all changes",
     "wr.showMain": "Main changes only",
+    "wr.kpi.scrims.one": "{{count}} scrim",
+    "wr.kpi.scrims.other": "{{count}} scrims",
+    "wr.bookedIn": "booked in {{week}}",
+    "wr.runWeeks.one": "{{count}} week played · see week {{week}}",
+    "wr.runWeeks.other": "{{count}} weeks played · see week {{week}}",
 } as const

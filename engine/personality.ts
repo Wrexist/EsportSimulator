@@ -30,7 +30,7 @@ import type {
 } from "./save-types"
 import { AI_SQUAD_TUNING, PERSONALITY_TUNING as T } from "@/lib/balance-tuning"
 import { evaluatePlayer } from "./player-evaluation"
-import { t } from "@/lib/i18n"
+import { formatNumber, formatPercent, t } from "@/lib/i18n"
 
 export type { PersonalityArchetype, PlayerPersonality, PlayerPromise, PromiseKind }
 
@@ -426,7 +426,10 @@ export function recordAppearances(team: Pick<TeamSaveData, "id" | "rosterIds">, 
             apps.starts++
             apps.benched = 0
             if (apps.starts >= T.REGULAR_STARTS) apps.regular = true
-            if (promise?.kind === "START") promise.benchedRun = 0
+            if (promise?.kind === "START") {
+                promise.benchedRun = 0
+                promise.starts = (promise.starts ?? 0) + 1
+            }
         } else if (!p.injury) {
             apps.benched++
             apps.starts = 0
@@ -454,7 +457,7 @@ export function recordPromise(save: Pick<GameSave, "currentWeek" | "teams">, pla
         teamId: team?.id ?? "",
         madeWeek: save.currentWeek,
         deadlineWeek: save.currentWeek + promiseWindow(kind),
-        ...(kind === "COMPETE" ? { baselineRank: team?.worldRanking ?? 999 } : { benchedRun: 0 }),
+        ...(kind === "COMPETE" ? { baselineRank: team?.worldRanking ?? 999 } : { benchedRun: 0, starts: 0 }),
     }
     player.personality!.promise = promise
     return promise
@@ -465,18 +468,22 @@ export function activePromise(p: Partial<PlayerSaveData>): PlayerPromise | null 
     return p.personality?.promise ?? null
 }
 
-export type PromiseVerdict = "KEPT" | "BROKEN" | "OPEN"
+export type PromiseVerdict = "KEPT" | "BROKEN" | "OPEN" | "LAPSED"
 
 /**
  * Where a promise stands this week. START is broken once he sits out
- * PROMISE_START_BENCH_LIMIT official matches in a row while fit, kept at the
- * deadline otherwise. COMPETE is kept by a trophy or a climb of
- * PROMISE_COMPETE_RANK_GAIN world-ranking places, broken at the deadline.
+ * PROMISE_START_BENCH_LIMIT official matches in a row while fit; at the
+ * deadline it is kept if he started at least one official match since it was
+ * made, and lapses without effect if he never did (injured throughout, or no
+ * official matches). A START promise from before `starts` was counted keeps
+ * the old rule (kept at the deadline). COMPETE is kept by a trophy or a climb
+ * of PROMISE_COMPETE_RANK_GAIN world-ranking places, broken at the deadline.
  */
 export function promiseVerdict(promise: PlayerPromise, team: Pick<TeamSaveData, "worldRanking" | "trophies"> | undefined, week: number): PromiseVerdict {
     if (promise.kind === "START") {
         if ((promise.benchedRun ?? 0) >= T.PROMISE_START_BENCH_LIMIT) return "BROKEN"
-        return week >= promise.deadlineWeek ? "KEPT" : "OPEN"
+        if (week < promise.deadlineWeek) return "OPEN"
+        return promise.starts === 0 ? "LAPSED" : "KEPT"
     }
     const trophy = (team?.trophies ?? []).some(t => t.week >= promise.madeWeek)
     // An unranked club (no baseline) can only keep it with a trophy.
@@ -505,8 +512,10 @@ export interface ArchetypeInfo {
     readonly effects: string[]
 }
 
-const pct = (x: number) => `${Math.round(Math.abs(x) * 100)}%`
+// In the active language's style ("−10 %", "0,5×"; I18N-05), so only called when the text is read.
+const pct = (x: number) => formatPercent(Math.round(Math.abs(x) * 100))
 const plusPct = (factor: number) => `${factor >= 1 ? "+" : "−"}${pct(factor - 1)}`
+const times = (factor: number) => formatNumber(factor, 2)
 
 /** Lines shared by every archetype (shown once on the player page). */
 export function dressingRoomRules(): string[] {
@@ -518,27 +527,27 @@ export function dressingRoomRules(): string[] {
 
 type Line = readonly [key: string, params?: Record<string, string | number>]
 const MENTOR: Line = ["mentor", { maxAge: T.MENTEE_MAX_AGE, minAge: T.MENTOR_MIN_AGE }]
-const WAGE_UNHAPPY: Line = ["wageUnhappy", { perWeek: T.WAGE_MORALE_PER_WEEK, floor: T.WAGE_MORALE_FLOOR, share: pct(T.WAGE_FAIRNESS_SHARE), gap: T.WAGE_FAIRNESS_MIN_GAP }]
+const wageUnhappy = (): Line => ["wageUnhappy", { perWeek: T.WAGE_MORALE_PER_WEEK, floor: T.WAGE_MORALE_FLOOR, share: pct(T.WAGE_FAIRNESS_SHARE), gap: T.WAGE_FAIRNESS_MIN_GAP }]
 const REQUEST: Line = ["request", { weeks: T.REQUEST_AFTER_WEEKS, morale: T.UNHAPPY_MORALE }]
-const DISTRACTED: Line = ["training", { gain: plusPct(T.TRAINING_DISTRACTED) }]
+const distracted = (): Line => ["training", { gain: plusPct(T.TRAINING_DISTRACTED) }]
 
-/** Every effect the engine applies per archetype, as translation keys under personality.effect.*. */
-const ARCHETYPE_EFFECTS: Record<PersonalityArchetype, Line[]> = {
+/** Every effect the engine applies per archetype, as translation keys under personality.effect.* (built when read: the numbers follow the language). */
+const archetypeEffects = (): Record<PersonalityArchetype, Line[]> => ({
     PROFESSIONAL: [["training", { gain: plusPct(T.TRAINING_PROFESSIONAL) }], ["professionalLoss", { pct: pct(1 - T.RESULT_PROFESSIONAL_LOSS) }], MENTOR],
-    AMBITIOUS: [["benchFast", { factor: T.BENCH_FACTOR_HIGH }], WAGE_UNHAPPY, ["ambitiousWage", { wage: plusPct(T.WAGE_AMBITIOUS_BELOW), gap: T.AMBITIOUS_GAP }], REQUEST],
-    LOYAL: [["loyalWage", { wage: plusPct(T.WAGE_LOYAL), length: plusPct(T.LENGTH_LOYAL) }], ["loyalRaise", { pct: pct(T.RENEWAL_RAISE_LOYAL) }], ["loyalBench", { factor: T.BENCH_FACTOR_LOW }]],
-    MERCENARY: [["mercWage", { wage: plusPct(T.WAGE_MERCENARY), length: pct(1 - T.LENGTH_MERCENARY) }], ["mercRaise", { factor: T.RENEWAL_RAISE_MERCENARY }], WAGE_UNHAPPY, ["mercBid", { n: Math.abs(T.MERCENARY_BID_REJECT_MORALE) }], REQUEST],
-    HOTHEAD: [["hothead", { factor: T.RESULT_HOTHEAD }], DISTRACTED],
+    AMBITIOUS: [["benchFast", { factor: times(T.BENCH_FACTOR_HIGH) }], wageUnhappy(), ["ambitiousWage", { wage: plusPct(T.WAGE_AMBITIOUS_BELOW), gap: T.AMBITIOUS_GAP }], REQUEST],
+    LOYAL: [["loyalWage", { wage: plusPct(T.WAGE_LOYAL), length: plusPct(T.LENGTH_LOYAL) }], ["loyalRaise", { pct: pct(T.RENEWAL_RAISE_LOYAL) }], ["loyalBench", { factor: times(T.BENCH_FACTOR_LOW) }]],
+    MERCENARY: [["mercWage", { wage: plusPct(T.WAGE_MERCENARY), length: pct(1 - T.LENGTH_MERCENARY) }], ["mercRaise", { factor: times(T.RENEWAL_RAISE_MERCENARY) }], wageUnhappy(), ["mercBid", { n: Math.abs(T.MERCENARY_BID_REJECT_MORALE) }], REQUEST],
+    HOTHEAD: [["hothead", { factor: times(T.RESULT_HOTHEAD) }], distracted()],
     LEADER: [["leaderCaptain", { pct: pct(T.CAPTAIN_LEADER_BONUS) }], MENTOR],
-    SHOWMAN: [["showmanWin", { pct: plusPct(T.RESULT_SHOWMAN_WIN) }], ["benchFast", { factor: T.BENCH_FACTOR_HIGH }], DISTRACTED],
-    QUIET: [["quiet", { pct: pct(1 - T.RESULT_QUIET) }], ["benchFast", { factor: T.BENCH_FACTOR_LOW }]],
-}
+    SHOWMAN: [["showmanWin", { pct: plusPct(T.RESULT_SHOWMAN_WIN) }], ["benchFast", { factor: times(T.BENCH_FACTOR_HIGH) }], distracted()],
+    QUIET: [["quiet", { pct: pct(1 - T.RESULT_QUIET) }], ["benchFast", { factor: times(T.BENCH_FACTOR_LOW) }]],
+})
 
 /** Label, one-liner and effects per archetype, translated when read. */
 export const ARCHETYPE_INFO = Object.fromEntries(ARCHETYPES.map(a => [a, {
     get label() { return t(`arch.${a}.label`) },
     get short() { return t(`arch.${a}.short`) },
-    get effects() { return ARCHETYPE_EFFECTS[a].map(([key, params]) => t(`personality.effect.${key}`, params)) },
+    get effects() { return archetypeEffects()[a].map(([key, params]) => t(`personality.effect.${key}`, params)) },
 }])) as Record<PersonalityArchetype, ArchetypeInfo>
 
 

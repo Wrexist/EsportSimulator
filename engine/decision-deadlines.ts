@@ -36,11 +36,11 @@ export interface DecisionRule {
     cooldown: number
     /** Choice applied when unanswered; null = the request lapses with no effect. */
     defaultChoiceId: string | null
-    /** Completes "If you don't answer by Week N, the club …" ({name} = the player). */
+    /** Completes "If you don't answer by week N, the club …" ({name} = the player). */
     consequence: string
     /** The same consequence as a translation key (shown in the active language); `name` is filled in. */
     consequenceRef?: TextRef
-    /** The player's own decision (pro career): "If you don't answer by Week N, you …". */
+    /** The player's own decision (pro career): "If you don't answer by week N, you …". */
     you?: boolean
     /** Bids and job offers are per club; they never merge. */
     dedupe?: boolean
@@ -83,7 +83,7 @@ const PREFIX_RULES: Array<[prefix: string, rule: DecisionRule]> = [
     ["workload_", rule({ family: "workload", label: "Workload warning", window: 0, cooldown: 3, defaultChoiceId: "play", consequence: "plays {name} at the stated injury risk" })],
     ["knock_", rule({ family: "knock", label: "Minor knock", window: 0, cooldown: 0, defaultChoiceId: "rest", consequence: "rests {name} for the stated weeks" })],
     ["streak_win_", rule({ family: "win_streak", label: "Win streak", window: 1, cooldown: 0, defaultChoiceId: "focus", consequence: "tells the squad to stay focused", deferrable: true })],
-    ["streak_loss_", rule({ family: "losing_run", label: "Losing run", window: 1, cooldown: 0, defaultChoiceId: "shakeup", consequence: "issues the standard roster shakeup warning", deferrable: true })],
+    ["streak_loss_", rule({ family: "losing_run", label: "Losing run", window: 1, cooldown: 0, defaultChoiceId: "shakeup", consequence: "issues the standard squad shake-up warning", deferrable: true })],
     ["legend_coach_opportunity_", rule({ family: "legend_coach", label: "Legend coach offer", window: 2, cooldown: 0, defaultChoiceId: "decline", consequence: "declines the coaching offer" })],
     // Phase 5.2: a player's transfer request (engine/processors/dressing-room.ts
     // spaces them out and caps them per season itself).
@@ -202,12 +202,13 @@ function playerName(e: EventLike, save: NameSource): string | null {
 }
 
 /**
- * "If you don't answer by Week 9, the club skips the meetup …". The note shows
+ * "If you don't answer by week 9, the club skips the meetup …". The note shows
  * only while the decision is open (a week or two), so it names the season's
  * week, never the career's absolute week (HOME-22).
  */
 export function unansweredNote(r: DecisionRule, deadline: number, name: string | null): string {
-    return `If you don't answer by Week ${weekOfSeason(deadline)}, ${r.you ? "you" : "the club"} ${r.consequence.replace("{name}", name ?? "the player")}.`
+    // HOME-11: lower case mid-sentence, like the row badge ("By week 16").
+    return `If you don't answer by week ${weekOfSeason(deadline)}, ${r.you ? "you" : "the club"} ${r.consequence.replace("{name}", name ?? "the player")}.`
 }
 
 /** The same note as a translation key, so it shows in the active language. */

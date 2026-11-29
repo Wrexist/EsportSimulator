@@ -18,13 +18,17 @@ interface CoachCallBarProps {
     /** Last round second (the round's end). */
     roundEnd: number
     onCall: (kind: CoachCallKind) => string | null
+    /** Whether a T is within reach of a site at a round second ("Hold for retake" waits for one, MATCHENGINE-05); null: not known. */
+    siteUnderAttack?: ((t: number) => boolean) | null
+    /** Round second the round is decided (bomb defused or exploded, a side all dead): calls are over from then (SMOKEA-02). */
+    decidedAt?: number
 }
 
 /**
  * R2: mid-round coach calls for the managed team, in the radar's overlay slot
  * while a round plays. Two calls per round, ten round seconds apart.
  */
-export function CoachCallBar({ ct, calls, clock, planted, roundEnd, onCall }: CoachCallBarProps) {
+export function CoachCallBar({ ct, calls, clock, planted, roundEnd, onCall, siteUnderAttack, decidedAt }: CoachCallBarProps) {
     const [, setTick] = useState(0)
     const [note, setNote] = useState<string | null>(null)
     useEffect(() => {
@@ -38,7 +42,7 @@ export function CoachCallBar({ ct, calls, clock, planted, roundEnd, onCall }: Co
     }, [note])
     const now = clock.now()
     const left = COACH_CALLS_PER_ROUND - calls.length
-    const state = { t: now, ct, calls, planted, over: now >= roundEnd - 0.5 }
+    const state = { t: now, ct, calls, planted, over: now >= roundEnd - 0.5 || (decidedAt !== undefined && now >= decidedAt), noSite: ct && !!siteUnderAttack && !siteUnderAttack(now) }
     const wait = calls.length && left > 0 ? coachCallWait(state) : null
     return (
         <div className="flex justify-center pb-2" data-testid="coach-call-bar">

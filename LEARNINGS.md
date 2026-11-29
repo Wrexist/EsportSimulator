@@ -361,3 +361,10 @@
 
 - Portrait identity must be keyed by permanent player ID: legacy team/name transforms changed after image baking. Restore exact authored faces via verified raw-to-stock identity mappings, preserving explicit custom art. Use Map lookups to avoid inherited constructor/prototype keys from imported IDs. Error state must track the resolved image URL, not its pre-migration source.
 - `Intl.NumberFormat(..., { notation: "compact" })` does not shorten thousands in German ("92.310", only "1,2 Mio."). `lib/social-text.ts compactCount` falls back to the `soc.count.k` key ("92,3 Tsd.") when the output has no letters. Compact output also uses a no-break space before the unit, so tests match with `\s`.
+
+## 2026-11-28 fifth full audit
+- A store default of `new Date()` reaches prerendered HTML: the build-time value and the first browser render differ, so any text derived from it (event years) throws a hydration error once the real date passes the build date. Defaults that feed rendered text must be fixed values; set real values after a save loads.
+- A test that reads a field that does not exist (`played.winnerId` instead of `played.result.winnerId`, `team.playerIds` instead of `team.rosterIds`) passes or fails for the wrong reason. Assert the precondition (who won) before asserting the payout.
+- Layout fixes must be measured in the longest language (Russian) at 1024x640, not only in English.
+- A repeating decision event needs a key tied to what caused it (the newest official match), not to the week.
+- Locale JSON conflicts on every parallel branch: merge by key (ours plus their changed keys), then refresh the L08 content inventory once at the end.

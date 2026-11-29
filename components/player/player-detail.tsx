@@ -1,7 +1,7 @@
 "use client"
 import { Trans } from "@/lib/trans"
 import { countryName } from "@/lib/country"
-import { formatDecimal, t, tn } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 import { weekLabel, weekLabelShort } from "@/lib/season-week"
 
 import { useMemo, useState, type ReactNode } from "react"
@@ -165,7 +165,7 @@ function OwnedPlayerDetail({ player }: PlayerDetailProps) {
     const releaseBlock = !isOwnPlayer ? null
         : activeMatchId ? t("player.releaseBlock.match")
             : squadSize <= SENIOR_ROSTER_MIN ? t("player.releaseBlock.min", { min: SENIOR_ROSTER_MIN })
-                : funds < release.amount ? t("player.releaseBlock.funds", { cost: formatCurrency(release.amount, "$", false), funds: formatCurrency(Math.max(0, funds), "$", false) })
+                : funds < release.amount ? t("player.releaseBlock.funds", { cost: formatCurrency(release.amount, "$", false), funds: formatCurrency(funds, "$", false) })
                     : null
     // SQUAD-13: why Renew and Retrain are off, shown under the buttons like Release's reason.
     const renewBlock = isOwnPlayer && contract && !canRenew ? t("player.renewOpens", { weeks: t("common.weeksShort", { count: contract.endWeek - 51 - currentWeek }) }) : null
@@ -196,7 +196,7 @@ function OwnedPlayerDetail({ player }: PlayerDetailProps) {
         <div className="min-w-0 space-y-4">
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-[400px_minmax(0,1fr)]">
                 {/* ── Hero ─────────────────────────────────────────────── */}
-                <section aria-label={`${player.nickname} profile`} className="min-w-0 self-start overflow-hidden rounded-[10px] border border-line bg-panel">
+                <section aria-label={t("player.profileAria", { name: player.nickname })} className="min-w-0 self-start overflow-hidden rounded-[10px] border border-line bg-panel">
                     <div
                         className="relative flex h-[264px] items-end justify-center border-b border-line bg-raised"
                         style={tint ? { backgroundColor: tint, boxShadow: `inset 0 2px 0 ${tintLine}` } : undefined}

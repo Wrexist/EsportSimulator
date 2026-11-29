@@ -569,6 +569,8 @@ export interface TeamSaveData {
     fanbase: number
     chemistry: number
     lastRosterChangeWeek?: number // Week when roster last changed (for chemistry growth)
+    /** Owner decision B6 (SQUAD-67): week a morale drill last ran (one a week). Optional: older saves have none. */
+    moraleDrillWeek?: number
     facilitiesLevel: number
 
     // Phase 55: Training Limits
@@ -918,6 +920,8 @@ export interface PlayerPromise {
     baselineRank?: number
     /** START: official matches in a row he has sat out (fit) since the promise. */
     benchedRun?: number
+    /** START: official matches he has started since the promise (absent on older saves: kept at the deadline as before). */
+    starts?: number
 }
 
 /** Official appearances at his current club (morale v2 playing time). */
@@ -1065,6 +1069,20 @@ export interface TournamentSaveData {
     swissStage1?: TournamentStandingSaveData[]
     /** 24-club Major: round number (in match ids) of the first stage-2 round. */
     swissStage2Round?: number
+    /**
+     * Final places and the prize each club was paid, stored when the rewards
+     * are granted (COMP-02): the places of a Round-of-N block are ordered by
+     * the Elo of that day, so a later recount could swap them. Older saves
+     * have none; the event page recounts them.
+     */
+    finalPlacements?: { teamId: string; position: number; tiedFrom?: number; tiedThrough?: number; prize: number }[]
+    /**
+     * A one-week knockout drawn since COMP-05 (2026-11-29): each round plays
+     * on its own days of the week (bracket-scheduling `knockoutRoundDays`),
+     * so the final is on the Sunday of the event's week. Events drawn before
+     * have none and finish on the old weekend-first days.
+     */
+    knockoutDays?: boolean
 }
 
 export interface TournamentGroupSaveData {
@@ -1158,6 +1176,8 @@ export interface CompletedMatchSaveData extends MatchSaveData {
     eloChange?: { home: number; away: number }
     /** C1: home side's pre-match chance by ranking points (Elo); scales the result's morale and form swing. */
     homeExpected?: number
+    /** NEWPLAYER-06: home side's win chance as the prep screen showed it (same preparation), for the result's wording. */
+    homeWinChance?: number
     rankingChange?: { home: number; away: number }
     _comebackWin?: boolean
     _underdogWin?: boolean
@@ -1388,7 +1408,7 @@ export interface SaveSlotMetadata {
     /** The career has no club right now (job market open); teamName holds a label. */
     betweenClubs?: boolean
     /** G7: a Draft Cup run (its difficulty, and the finish and score once settled). */
-    draftCup?: { difficulty: string; finish?: string; score?: number; round?: "quarter" | "semi" | "final"; /** A Weekly Challenge run. */ weekly?: boolean }
+    draftCup?: { difficulty: string; finish?: string; score?: number; round?: "quarter" | "semi" | "final"; /** A Weekly Challenge run: its ISO week and rule id (WEEKLY-11, audit 28). */ weekly?: { key: string; rule: string } }
     /** C9: the sandbox editor is on for this save (no achievements). */
     sandbox?: boolean
     /** C10: a pro career; the pro's nickname. */

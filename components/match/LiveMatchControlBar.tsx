@@ -31,7 +31,10 @@ interface LiveMatchControlBarProps {
     onSimulateMatch: () => void
     /** Pause and go to the match hub (unset once the match is over). */
     onLeave?: () => void
-    onBeforeLeave?: () => void
+    /** The match hub or skip match dialog opens: the match holds behind it (MATCHDAY-05, NEWPLAYER-09). */
+    onDialogOpen?: () => void
+    /** That dialog closed without confirming ("Stay", "Keep watching"): carry on as before. */
+    onDialogCancel?: () => void
     /** The final board: "Continue to results" takes the skip buttons' place (the dock is always on screen, MATCHDAY-10). */
     onFinish?: () => void
 }
@@ -64,7 +67,8 @@ function LiveMatchControlBarComponent({
     onSimulateRound,
     onSimulateMatch,
     onLeave,
-    onBeforeLeave,
+    onDialogOpen,
+    onDialogCancel,
     onFinish,
 }: LiveMatchControlBarProps) {
     const inProgress = gameState.status === "IN_PROGRESS"
@@ -87,6 +91,7 @@ function LiveMatchControlBarComponent({
                         confirmText={t("dock.leaveConfirm")}
                         cancelText={t("dock.stay")}
                         onConfirm={onLeave}
+                        onCancel={onDialogCancel}
                     >
                         <Button
                             variant="outline"
@@ -94,7 +99,7 @@ function LiveMatchControlBarComponent({
                             title={t("dock.hubTitle")}
                             aria-label={t("dock.hubAria")}
                             // Pause while deciding: the round would otherwise play on (or end) behind the dialog.
-                            onClick={onBeforeLeave}
+                            onClick={onDialogOpen}
                         >
                             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t("dock.hub")}
                         </Button>
@@ -123,7 +128,11 @@ function LiveMatchControlBarComponent({
                     <button
                         type="button"
                         disabled={finished}
-                        onClick={() => setIsAutoTactics(!isAutoTactics)}
+                        onClick={e => {
+                            setIsAutoTactics(!isAutoTactics)
+                            // A mouse click leaves no focus here, so Space still pauses (MATCHDAY-06); keyboard focus stays.
+                            if (e.detail > 0) e.currentTarget.blur()
+                        }}
                         role="switch"
                         aria-checked={isAutoTactics}
                         aria-label={t("dock.autoAria")}
@@ -255,11 +264,14 @@ function LiveMatchControlBarComponent({
                     confirmText={t("dock.skipMatchConfirm")}
                     cancelText={t("dock.keepWatching")}
                     onConfirm={onSimulateMatch}
+                    onCancel={onDialogCancel}
                 >
                     <Button
                         size="sm"
                         variant="ghost"
                         disabled={!inProgress}
+                        // Rounds would keep playing behind the question (NEWPLAYER-09).
+                        onClick={onDialogOpen}
                         className="h-8 min-h-8 gap-1.5 rounded px-2.5 text-xs font-semibold tracking-[0.04em] text-ink-2 hover:text-ink-1"
                         title={t("dock.skipMatchTitle")}
                         aria-label={t("dock.skipMatch")}

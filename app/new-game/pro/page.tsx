@@ -1,5 +1,5 @@
 "use client"
-import { t } from "@/lib/i18n"
+import { t, tn } from "@/lib/i18n"
 
 /**
  * C10: start a pro career. Name your player, pick a role and a region, then
@@ -201,7 +201,7 @@ export default function ProCareerSetupPage() {
                                         <span className="block text-xs text-ink-3">{regionLabel(tm.region)} · {t("pro.amateur")}</span>
                                         {offerStats.has(tm.id) && rankById.has(tm.id) && (
                                             <span className="block text-xs tabular-nums text-ink-2">
-                                                {t("common.worldRank", { rank: rankById.get(tm.id)! })} · {t("pro.offerStats", { ovr: offerStats.get(tm.id)!.ovr, n: offerStats.get(tm.id)!.sameRole })}
+                                                {t("common.worldRank", { rank: rankById.get(tm.id)! })} · {tn("pro.offerStats", offerStats.get(tm.id)!.sameRole, { ovr: offerStats.get(tm.id)!.ovr })}
                                             </span>
                                         )}
                                         {offerStats.has(tm.id) && (

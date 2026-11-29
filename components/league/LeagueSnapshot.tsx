@@ -82,18 +82,19 @@ export function LeagueSnapshot({ league, playerTeamId, teamsById, dayById, gameS
                         ? <>{me.position}<span className="text-lg text-ink-3">/{rows.length}</span></>
                         : <span className="text-xl text-ink-3" title={t("leagueCard.noPosition")}>—</span>}
                 </p>
+                {/* HOME-06: a label that wraps at 1280 ("League record") keeps its value on the others' line. */}
                 <dl className="grid min-w-0 flex-1 grid-cols-3 gap-3">
-                    <div>
+                    <div className="flex flex-col">
                         <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("leagueCard.points")}</dt>
-                        <dd className="font-display text-xl font-bold tabular-nums text-ink-1">{me?.points ?? 0}</dd>
+                        <dd className="mt-auto font-display text-xl font-bold tabular-nums text-ink-1">{me?.points ?? 0}</dd>
                     </div>
-                    <div>
+                    <div className="flex flex-col">
                         <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("leagueCard.record")}</dt>
-                        <dd className="font-display text-xl font-bold tabular-nums text-ink-1">{me ? `${me.wins}–${me.losses}` : "0–0"}</dd>
+                        <dd className="mt-auto font-display text-xl font-bold tabular-nums text-ink-1">{me ? `${me.wins}–${me.losses}` : "0–0"}</dd>
                     </div>
-                    <div>
+                    <div className="flex flex-col">
                         <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{t("leagueCard.roundDiff")}</dt>
-                        <dd className="font-display text-xl font-bold tabular-nums text-ink-1">{signed(me?.roundDiff ?? 0)}</dd>
+                        <dd className="mt-auto font-display text-xl font-bold tabular-nums text-ink-1">{signed(me?.roundDiff ?? 0)}</dd>
                     </div>
                 </dl>
             </div>
