@@ -3,7 +3,7 @@
  *
  * Low-value notices (player and staff level-ups, milestones, booking
  * confirmations, match-day reminders, tournament registrations, a player back
- * from injury…) are folded into one "Club round-up" message per week instead
+ * from injury, another club's title…) are folded into one "Club round-up" message per week instead
  * of each taking an inbox row. Messages the manager needs (offers, contracts,
  * injuries, the board, scouting reports, sponsor deals, results that matter,
  * a manager level-up and what it opened) stay on their own.
@@ -31,8 +31,11 @@ export interface DigestItem {
 
 const data = (e: GameEventSaveData): Record<string, unknown> => (e.data ?? {}) as Record<string, unknown>
 
-/** True for notices that belong in the weekly digest rather than their own inbox row. */
-export function isDigestible(e: GameEventSaveData): boolean {
+/**
+ * True for notices that belong in the weekly digest rather than their own inbox row.
+ * With the managed club's id, another club's title notice folds too (first-hours G10).
+ */
+export function isDigestible(e: GameEventSaveData, playerTeamId?: string | null): boolean {
     const type = String(e.type)
     if (type === DIGEST_TYPE || data(e).digestId) return false
     // Decisions, open or answered, stay visible (answered ones are history).
@@ -57,8 +60,10 @@ export function isDigestible(e: GameEventSaveData): boolean {
         case "CAREER_UPDATE": return id.startsWith("mgr_lvl_")
         // Match-day reminders and "the tournament has started".
         case "TOURNAMENT": return id.startsWith("upcoming_match_") || id.startsWith("tourney_start_")
-        // Knocked out of an event (the weekly report has the results), rivalry chatter.
+        // Knocked out of an event (the weekly report has the results), rivalry chatter,
+        // another club's title (the club's own title keeps its row and its moment).
         case "MEDIA": return id.startsWith("elim_") || id.startsWith("rivalry_")
+            || (!!playerTeamId && id.startsWith("trophy_") && typeof data(e).teamId === "string" && data(e).teamId !== playerTeamId)
         // Back from injury: the injury itself stays a message.
         case "INJURY": return id.startsWith("recovery_")
         default: return false
@@ -67,6 +72,8 @@ export function isDigestible(e: GameEventSaveData): boolean {
 
 interface DigestState {
     currentWeek: number
+    /** The managed club (other clubs' title notices fold only when it is known). */
+    playerTeamId?: string | null
     eventsLog: GameEventSaveData[]
     acknowledgedEventIds: string[]
 }
@@ -74,11 +81,12 @@ interface DigestState {
 /**
  * Fold this week's digestible notices into the round-up. Sweeps events from
  * the week just played and the new week (in-week match level-ups, pre-tick
- * XP, the tick itself); older ones are left as they were. Returns the number
- * folded.
+ * XP, the tick itself); older ones are left as they were. `only` narrows the
+ * sweep (a played match folds its player level-ups at once, but leaves this
+ * week's match-day reminders visible). Returns the number folded.
  */
-export function foldWeeklyDigest(state: DigestState): number {
-    const fresh = state.eventsLog.filter(e => e.week >= state.currentWeek - 1 && isDigestible(e))
+export function foldWeeklyDigest(state: DigestState, only?: (e: GameEventSaveData) => boolean): number {
+    const fresh = state.eventsLog.filter(e => e.week >= state.currentWeek - 1 && isDigestible(e, state.playerTeamId) && (!only || only(e)))
     if (fresh.length === 0) return 0
 
     let digest = state.eventsLog

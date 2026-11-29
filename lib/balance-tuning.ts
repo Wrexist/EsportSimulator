@@ -919,3 +919,26 @@ export const PROGRESSION_TUNING = {
     CLUB_GOAL_XP: 50,
     CLUB_CHAPTER_XP: 150,
 } as const
+
+/**
+ * FIRST_HOURS_NEWS (first-hours content, builder "news"): when an own result
+ * gets a story angle (engine/content/own-result-news.ts) and what the weekly
+ * division round-up names (engine/content/division-roundup.ts). Text only:
+ * none of these numbers changes a match, money or a player.
+ */
+export const FIRST_HOURS_NEWS = {
+    /** Rounds a won map was trailed by at some point to be told as a comeback ("from 4–9 down"). */
+    COMEBACK_DEFICIT: 5,
+    /** Round margin on a single map at or under which a result is told as close. */
+    CLOSE_MARGIN: 3,
+    /** Round margin on a single map from which a result is told as one-sided (as DOMINANT_ROUND_MARGIN). */
+    HEAVY_MARGIN: 7,
+    /** Results in a row (official matches) from which a run is named. */
+    STREAK_MIN: 3,
+    /** Match rating from which the MVP (or, after a loss, the best player) is named in the body. */
+    NAMED_PLAYER_RATING: 1.1,
+    /** Match rating from which a win is told as the MVP's match. */
+    CARRY_RATING: 1.35,
+    /** Season maps from which the round-up names a player by his season rating instead of his OVR. */
+    ROUNDUP_STAR_MIN_MAPS: 3,
+} as const

@@ -55,9 +55,13 @@ describe("post-match headlines (HOME-03 / HOME-10)", () => {
         const save = leagueWorld()
         generateNarrativeNews(save, new SeededRNG(5))
         const head = save.newsFeed.find(n => n.id.startsWith("headline_league_s1_m1"))!
-        // A single map reads in rounds, as on the result screen (HOME-07).
-        // HOME-10 (2026-11-28): one of the body variants, always winner first.
-        expect(head.content).toMatch(/^US (defeat|get past|see off) X4 13–8 in CIS Division 5\./)
+        // A single map reads in rounds, as on the result screen (HOME-07), winner first.
+        // First-hours G9: the managed club's own result is its own story; the
+        // score is in the headline only and the body names the division.
+        expect(head.title).toContain("13–8")
+        expect(head.title).not.toContain("8–13")
+        expect(head.content).toContain("CIS Division 5")
+        expect(head.content).not.toContain("13–8")
         expect(head.content).not.toContain("tournament play")
         expect(head.content).not.toContain("0-1")
     })
