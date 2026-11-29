@@ -20,7 +20,7 @@ import type { GameEventSaveData, GameSave, TeamSaveData } from "../save-types"
 import { EventType } from "@/types"
 import { eventText } from "@/lib/news-ref"
 import type { TextRef } from "@/lib/i18n"
-import { FIRST_HOURS_EARLIER as T, STORY_TUNING } from "@/lib/balance-tuning"
+import { FIRST_HOURS_EARLIER as T, FIRST_HOURS_SCHEDULE, STORY_TUNING } from "@/lib/balance-tuning"
 import { hash01, getArchetype } from "../personality"
 import { evaluatePlayer } from "../player-evaluation"
 
@@ -199,6 +199,30 @@ export function legendPityWeek(save: Save): number {
 export function hadLegendMentorship(save: Pick<GameSave, "acknowledgedEventIds" | "eventsLog">): boolean {
     return (save.acknowledgedEventIds ?? []).includes(LEGEND_MENTOR_ONCE)
         || (save.eventsLog ?? []).some(e => e.id.startsWith("legend_mentorship_"))
+}
+
+/** The week of the latest mentorship (`once:legend:mentor-week:<week>`, kept by the compactor), else from the events log; null when none. */
+export const LEGEND_MENTOR_WEEK_PREFIX = "once:legend:mentor-week:"
+
+export function lastLegendMentorshipWeek(save: Pick<GameSave, "acknowledgedEventIds" | "eventsLog">): number | null {
+    let last: number | null = null
+    const seen = (w: number) => { if (Number.isFinite(w) && (last === null || w > last)) last = w }
+    for (const id of save.acknowledgedEventIds ?? []) if (id.startsWith(LEGEND_MENTOR_WEEK_PREFIX)) seen(Number(id.slice(LEGEND_MENTOR_WEEK_PREFIX.length)))
+    for (const e of save.eventsLog ?? []) {
+        const m = /^legend_mentorship_(\d+)_/.exec(e.id)
+        if (m) seen(Number(m[1]))
+    }
+    return last
+}
+
+/**
+ * Does a natural mentorship roll pay out this week? Not within
+ * LEGEND_MENTOR_COOLDOWN_WEEKS of the last mentorship (the pity visit or a
+ * natural one), so two legends do not come six weeks apart.
+ */
+export function legendMentorshipCooling(save: Pick<GameSave, "acknowledgedEventIds" | "eventsLog" | "currentWeek">): boolean {
+    const last = lastLegendMentorshipWeek(save)
+    return last !== null && save.currentWeek - last < FIRST_HOURS_SCHEDULE.LEGEND_MENTOR_COOLDOWN_WEEKS
 }
 
 /** Force a mentorship this week? Weeks pity..LAST_WEEK of the first season, none so far, a manager career. */

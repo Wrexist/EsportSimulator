@@ -15,7 +15,7 @@ import { runMigrationLadder } from "@/engine/save-migrations"
 import { CURRENT_SAVE_VERSION } from "@/engine/save-types"
 import { describeChoice } from "@/components/inbox/inbox-model"
 import { EN } from "@/locales/en"
-import { FIRST_HOURS_PERSONAL as T } from "@/lib/balance-tuning"
+import { FIRST_HOURS_PERSONAL as T, FIRST_HOURS_SCHEDULE } from "@/lib/balance-tuning"
 import { tRefEn, isTextRef, type TextRef } from "@/lib/i18n"
 
 const ARCHS: PersonalityArchetype[] = ["PROFESSIONAL", "AMBITIOUS", "LOYAL", "MERCENARY", "HOTHEAD", "LEADER", "SHOWMAN", "QUIET"]
@@ -121,17 +121,20 @@ describe("selection", () => {
 
     test("no template repeats for a player in a season, and the squad shares them out", () => {
         const save = fixture(2)
-        for (let w = 2; w <= 40; w++) {
+        // The first season asks at most once in LIFE_MIN_GAP_WEEKS: every such week of the season gets one.
+        let weeks = 0
+        for (let w = 2; w <= 52; w++) {
             save.currentWeek = w
-            processPlayerLife(save)
+            if (processPlayerLife(save).created) weeks++
             settleAll(save)
             save.currentWeek = w
         }
         const recs = lifeRecords(save, 1)
+        expect(recs.length).toBe(weeks)
         // Every template each player qualifies for, once: the pool runs out only after that.
         const capacity = roster(save).reduce((n, id) => n + templatesFor(save.players.find(p => p.id === id)!).length, 0)
         expect(capacity).toBeGreaterThanOrEqual(20)
-        expect(recs.length).toBe(capacity)
+        expect(recs.length).toBe(Math.min(capacity, Math.floor((52 - 2) / FIRST_HOURS_SCHEDULE.LIFE_MIN_GAP_WEEKS) + 1))
         const pairs = recs.map(r => `${r.template}|${r.playerId}`)
         expect(new Set(pairs).size).toBe(pairs.length)
         const per = roster(save).map(id => recs.filter(r => r.playerId === id).length)
@@ -156,6 +159,24 @@ describe("the week agenda", () => {
     test("fills an empty week of the first season from week 2", () => {
         expect(agendaWantsDecision(fixture(1))).toBe(false)
         for (const w of [2, 8, 11, 12, 13, 30]) expect(agendaWantsDecision(fixture(w))).toBe(true)
+    })
+
+    test("first season: at most once in LIFE_MIN_GAP_WEEKS, next to a decision outside the light budget", () => {
+        const save = fixture(5)
+        const created = processPlayerLife(save).created
+        expect(created).not.toBeNull()
+        settleAll(save)
+        for (let w = 6; w < 5 + FIRST_HOURS_SCHEDULE.LIFE_MIN_GAP_WEEKS; w++) {
+            save.currentWeek = w
+            expect(processPlayerLife(save).created).toBeNull()
+        }
+        save.currentWeek = 5 + FIRST_HOURS_SCHEDULE.LIFE_MIN_GAP_WEEKS
+        // A losing run (a reactive decision) does not hold it; a light prompt in the week does.
+        save.eventsLog.push({ id: `streak_loss_${save.currentWeek}`, type: "loss_streak", week: save.currentWeek, acknowledged: false, data: {}, choices: [{ id: "shakeup", text: "S", effects: { morale: -2 } }] })
+        expect(weekHasDecision(save)).toBe(true)
+        expect(agendaWantsDecision(save)).toBe(true)
+        save.eventsLog.push({ id: `bye_week_${save.currentWeek}`, type: "BYE_WEEK", week: save.currentWeek, acknowledged: false, data: {}, choices: [{ id: "normal", text: "N", effects: {} }] })
+        expect(processPlayerLife(save).created).toBeNull()
     })
 
     test("never adds to a week that already asked something, or while a request is open", () => {
@@ -335,8 +356,9 @@ describe("save and load", () => {
     test("records, open request and follow-up survive the snapshot, migration and the compactor", () => {
         const save = fixture(2)
         for (let w = 2; w <= 6; w++) { save.currentWeek = w; processPlayerLife(save); settleAll(save); save.currentWeek = w }
-        save.currentWeek = 7
-        processPlayerLife(save)
+        // The last one came in week 6 or earlier: LIFE_MIN_GAP_WEEKS after week 6 the next one is due.
+        save.currentWeek = 6 + FIRST_HOURS_SCHEDULE.LIFE_MIN_GAP_WEEKS
+        expect(processPlayerLife(save).created).not.toBeNull()
         const before = { ids: [...save.acknowledgedEventIds], log: save.eventsLog.map(e => e.id) }
         compactPersistentState(save)
         const snap = JSON.parse(JSON.stringify(buildSaveSnapshot(save as unknown as SaveSnapshotState)))

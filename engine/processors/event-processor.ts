@@ -7,6 +7,7 @@ import { retirementChance } from "../retirement-chance"
 import { WORKLOAD_TUNING, injuryRiskPerWeek, needsWorkloadWarning, riskPct } from "../workload"
 import { benchSubstitute } from "../event-choice"
 import { fanMeetText } from "../content/player-life"
+import { fanClubNear, fanClubOf } from "../content/first-month"
 import { newsText } from "@/lib/news-ref"
 import { LIST_REF, STORED_REF, tRefEn, type TextRef } from "@/lib/i18n"
 
@@ -193,15 +194,16 @@ export class EventProcessor {
         }
 
         // 5. Fan Interactions (Phase 21). Rolled in a Draft Cup too, so the RNG stream is unchanged.
-        if (playerTeam && rng.bool(0.15) && !save.draftCup) {
+        // First hours: none near the first-month fan-club beat (rolled all the same).
+        if (playerTeam && rng.bool(0.15) && !save.draftCup && !fanClubNear(save)) {
             const eventId = `fan_meet_${save.currentWeek}`
             if (!transaction.generatedEventIds.includes(eventId)) {
                 save.eventsLog.push({
                     id: eventId,
                     type: EventType.FAN,
                     week: save.currentWeek,
-                    // First hours: one of FAN_MEET_VARIANTS texts, so a repeat reads differently (no RNG draw).
-                    data: { hype: playerTeam.merchHype || 10, ...fanMeetText(save, playerTeam.name) },
+                    // First hours: one of FAN_MEET_VARIANTS texts, so a repeat reads differently, or the fan club by name (no RNG draw).
+                    data: { hype: playerTeam.merchHype || 10, ...fanMeetText(save, playerTeam.name, fanClubOf(save)) },
                     acknowledged: false,
                     choices: [
                         { id: "fan_meet", text: "Host Fan Meetup (Money -2k, Rep +5)", ref: { key: "rnd.c.fanMeet" }, effects: { money: -2000, reputation: 5 } },

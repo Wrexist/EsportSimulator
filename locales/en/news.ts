@@ -204,6 +204,10 @@ export const NEWS = {
     // A week with no match (engine/content/bye-week.ts)
     "bye.t": "A week without a match",
     "bye.m": "{{team}} has no fixture this week. {{name}} asks what the plan is. {{next}}",
+    "bye.t1": "No fixture this week",
+    "bye.m1": "There is no match for {{team}} this week. {{name}} wants to know how the squad should use it. {{next}}",
+    "bye.t2": "A free week",
+    "bye.m2": "The calendar is empty for {{team}} this week. {{name}} asks what the squad should do with the days. {{next}}",
     "bye.mNoName": "{{team}} has no fixture this week. The squad asks what the plan is. {{next}}",
     "bye.next": "Next up: {{opp}} in week {{week}}.",
     "bye.c.bootcamp": "Short bootcamp: three days in the team house",
@@ -261,13 +265,15 @@ export const NEWS = {
 
     // First hours: fan meetup texts (engine/content/player-life.ts fanMeetText)
     "rnd.fan.t0": "Fans want a meetup",
-    "rnd.fan.m0": "The {{club}} fan club has found a gaming bar that will host the team for an evening. They are asking for signatures, photos and a show match against the regulars.",
-    "rnd.fan.t1": "The fan club asks for an evening",
+    "rnd.fan.m0": "A gaming bar near the {{club}} training base wants to host the team for an evening. Its regulars are asking for signatures, photos and a show match.",
+    "rnd.fan.t1": "Local fans ask for an evening",
     "rnd.fan.m1": "A group of local {{club}} fans wrote to the club. They have been following every match on stream and would like to meet the players in person, even for an hour.",
     "rnd.fan.t2": "A viewing party for the next match",
     "rnd.fan.m2": "Fans want to watch the next {{club}} match together and asked if a player or two could drop in afterwards. The bar has already printed the posters.",
     "rnd.fan.t3": "Young fans want to meet the team",
     "rnd.fan.m3": "A school esports club wrote to {{club}}. Their students play your maps every week and would like a visit, a quick Q&A and maybe one game against the squad.",
+    "rnd.fan.tClub": "{{fanName}} ask for an evening",
+    "rnd.fan.mClub": "{{fanName}}, the {{club}} fan club, have found a gaming bar that will host the team for an evening. They are asking for signatures, photos and a show match against the regulars.",
 
     // First hours: player life events (engine/content/player-life.ts). ".t" title, ".m" message, ".c.*" answers, ".fu.<answer>" the follow-up.
     "life.remembers": "He will remember this answer",
@@ -629,7 +635,7 @@ export const NEWS = {
 
     // Legend visits and coaching offers (engine/legend-events-manager.ts)
     "leg.mentor.t": "{{legend}} mentors {{club}}",
-    "leg.mentor.m": "{{legend}} visited {{club}} for a mentorship session! {{name}} gained valuable experience.",
+    "leg.mentor.m": "{{legend}} visited {{club}} for a mentorship session. {{name}} gained valuable experience.",
     "leg.coach.t": "Coaching offer: {{legend}}",
     "leg.coach.m": "{{legend}} is considering coming out of retirement as a coach and is interested in joining your organisation. {{cost}}",
     "leg.coach.profit": "The wage is {{wage}} a week; the club would still make {{net}} a week.",

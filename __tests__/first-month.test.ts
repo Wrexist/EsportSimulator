@@ -9,7 +9,9 @@
 import type { GameEventSaveData, GameSave, PlayerSaveData, SponsorSaveData, TeamSaveData } from "@/engine/save-types"
 import { CURRENT_SAVE_VERSION } from "@/engine/save-types"
 import { FIRST_HOURS_TUNING } from "@/lib/balance-tuning"
-import { beatEventId, beatSchedule, firstMonthApplies, firstMonthBeatDueThisWeek, firstMonthLog, processFirstMonth, type FirstMonthBeat } from "@/engine/content/first-month"
+import { beatEventId, beatSchedule, fanClubNear, fanClubOf, firstMonthApplies, firstMonthBeatDueThisWeek, firstMonthCause, firstMonthLog, processFirstMonth, type FirstMonthBeat } from "@/engine/content/first-month"
+import { fanMeetText } from "@/engine/content/player-life"
+import { FIRST_HOURS_SCHEDULE } from "@/lib/balance-tuning"
 import { signSponsorOffer, sponsorSignBlock } from "@/engine/content/sponsor-meeting"
 import { applyChoiceEffects, type ChoiceEffects } from "@/engine/event-choice"
 import { decisionRuleFor, expireDecisions, normalizeDecisions } from "@/engine/decision-deadlines"
@@ -18,6 +20,7 @@ import { describeChoice, getEventSender, getEventSubject, getEventBody, type Inb
 import { buildSaveSnapshot, type SaveSnapshotState } from "@/store/utils/build-save-snapshot"
 import { runMigrationLadder } from "@/engine/save-migrations"
 import { tRefEn, type TextRef } from "@/lib/i18n"
+import { LIFE_TEMPLATES } from "@/engine/content/player-life"
 
 const T = FIRST_HOURS_TUNING.FIRST_MONTH
 
@@ -81,7 +84,9 @@ function world(week = 1, opts: { bench?: boolean; saveId?: string } = {}): GameS
         teams, players,
         contracts: ids.map(pid => ({ playerId: pid, teamId: "us", salaryPerWeek: pid === "star" ? 1890 : 300, startWeek: 1, endWeek: 120, buyout: 0 })),
         tournaments: [], staff: [], scheduledMatches: [], completedMatches: [], scheduledActivities: [], marketStaff: [],
-        financeLedger: [], hallOfFame: [], eventsLog: [], newsFeed: [], acknowledgedEventIds: [], lastRngSeed: 1,
+        // Every life event already used this season: the light slot is the story's alone here
+        // (the shared budget has its own tests, __tests__/light-budget.test.ts).
+        financeLedger: [], hallOfFame: [], eventsLog: [], newsFeed: [], acknowledgedEventIds: LIFE_TEMPLATES.flatMap(t => ids.map(pid => `once:life:s1:w0:${t.id}:${pid}`)), lastRngSeed: 1,
         legendaryPlayers: [], weekTickState: null, scoutedPlayers: [], circuitPoints: [], tournamentQualifications: [],
         transferHistory: [], academyPlayers: [], academyMatchHistory: [], academyRoster: {}, academyTrainingSchedule: {},
         academyWeeklyReports: [], academyScoutingMissions: [], academyPendingProspects: [],
@@ -232,21 +237,26 @@ describe("selection and timing", () => {
         expect(fmDecisions(save)).toHaveLength(1)
     })
 
-    test("a week that already brought another decision waits; on its last chance the beat shares the week", () => {
+    test("a week whose light slot is taken holds a light beat; a board check-in keeps its week; on its last chance the beat shares the week", () => {
         const save = world(2)
         save.acknowledgedEventIds.push("once:fm:agent|dropped")
         const other = (week: number): GameEventSaveData => ({ id: `fan_meet_${week}`, type: "FAN", week, acknowledged: false, data: {}, choices: [{ id: "ignore_fans", text: "x", effects: { morale: 2 } }] } as never)
-        // Week 2: the sponsors wait.
+        // Week 2: a fan meetup took the light slot, the sponsors wait.
         save.eventsLog.push(other(2))
         expect(processFirstMonth(save).raised).toBeUndefined()
         expect(firstMonthBeatDueThisWeek(save)).toBe(false)
-        // Weeks 3-4: still busy (the board check-in is pinned to week 4 but a fresh decision holds it too).
-        for (const w of [3, 4]) {
-            save.eventsLog.forEach(e => { e.selectedChoiceId = "ignore_fans" })
+        // Week 3: still taken. Week 4: the board check-in is outside the budget and keeps its week.
+        for (const [w, raised] of [[3, undefined], [4, "board1"]] as const) {
+            save.eventsLog.forEach(e => { e.selectedChoiceId = e.choices![0].id })
             save.currentWeek = w
             save.eventsLog.push(other(w))
-            expect(processFirstMonth(save).raised).toBeUndefined()
+            expect(processFirstMonth(save).raised).toBe(raised)
         }
+        // A reactive decision (a losing run) never holds a light beat.
+        const reactive = world(2)
+        reactive.acknowledgedEventIds.push("once:fm:agent|dropped")
+        reactive.eventsLog.push({ id: "streak_loss_2", type: "loss_streak", week: 2, acknowledged: false, data: {}, choices: [{ id: "shakeup", text: "x", effects: { morale: -2 } }] } as never)
+        expect(processFirstMonth(reactive).raised).toBe("sponsors")
         // Week 5: the sponsors' last chance (nominal 2 + MAX_DRIFT_WEEKS 3): raised next to the other decision.
         save.eventsLog.forEach(e => { e.selectedChoiceId = "ignore_fans" })
         save.currentWeek = 2 + T.MAX_DRIFT_WEEKS
@@ -254,18 +264,21 @@ describe("selection and timing", () => {
         expect(processFirstMonth(save).raised).toBe("sponsors")
     })
 
-    test("a full desk holds the beat; past MAX_DRIFT_WEEKS it is dropped for good", () => {
+    test("a full desk holds the beat until its last chance, which goes anyway; past MAX_DRIFT_WEEKS it is dropped for good", () => {
         const save = world(2)
+        save.acknowledgedEventIds.push("once:fm:agent|dropped", "once:fm:board1|dropped", "once:fm:chance|dropped")
         const open = (id: string): GameEventSaveData => ({ id, type: "MORALE", week: 0, acknowledged: false, data: {}, choices: [{ id: "a", text: "x", effects: { morale: 1 } }] } as never)
         save.eventsLog.push(open("old_a"), open("old_b"))
-        for (let w = 2; w <= 2 + T.MAX_DRIFT_WEEKS; w++) {
+        for (let w = 2; w < 2 + T.MAX_DRIFT_WEEKS; w++) {
             save.currentWeek = w
             expect(processFirstMonth(save).raised).toBeUndefined()
         }
-        save.eventsLog = []
-        save.currentWeek = 3 + T.MAX_DRIFT_WEEKS
-        const r = processFirstMonth(save)
-        expect(firstMonthLog(save).find(x => x.beat === "sponsors")).toMatchObject({ dropped: true })
+        save.currentWeek = 2 + T.MAX_DRIFT_WEEKS
+        expect(processFirstMonth(save).raised).toBe("sponsors")
+        // A save loaded late: the sponsors' week is long past.
+        const late = world(3 + T.MAX_DRIFT_WEEKS)
+        const r = processFirstMonth(late)
+        expect(firstMonthLog(late).find(x => x.beat === "sponsors")).toMatchObject({ dropped: true })
         expect(r.raised).not.toBe("sponsors")
     })
 
@@ -290,6 +303,31 @@ describe("selection and timing", () => {
         save.eventsLog.forEach(e => { e.selectedChoiceId = e.choices![0].id })
         save.currentWeek = 9
         expect(processFirstMonth(save).raised).toBe("board2")
+    })
+
+    test("the second board check-in keeps its week next to other decisions (a press conference, a losing run), like the first (SMOKE-07)", () => {
+        const save = world(8)
+        for (const b of ["sponsors", "agent", "chance", "streamer", "fanClub", "scrimPartner"]) save.acknowledgedEventIds.push(`once:fm:${b}|dropped`)
+        save.acknowledgedEventIds.push("once:fm:board1|w=4|d=patience", "once:fm:board1=budget", "once:fm:board1:done")
+        save.eventsLog.push(
+            { id: "streak_loss_8", type: "loss_streak", week: 8, acknowledged: false, data: {}, choices: [{ id: "shakeup", text: "x", effects: { morale: -2 } }] } as never,
+            { id: "press_league_r7_8", type: "PRESS", week: 8, acknowledged: false, data: {}, choices: [{ id: "no_one", text: "x", effects: {} }] } as never,
+        )
+        expect(processFirstMonth(save).raised).toBe("board2")
+        expect(String(eventOf(save, "board2")!.data.message)).toContain("Last time the board found you $10,000")
+    })
+
+    test("two beats on their last chance in one week both arrive: none is dropped", () => {
+        // Week 8: the chance talk (nominal 5) and the streamer (nominal 5 here, by hand) are both on their last chance.
+        const save = world(8)
+        for (const b of ["sponsors", "agent", "fanClub", "scrimPartner", "board2"]) save.acknowledgedEventIds.push(`once:fm:${b}|dropped`)
+        save.acknowledgedEventIds.push("once:fm:board1|w=4|d=patience", "once:fm:board1=patience", "once:fm:board1:done")
+        const at = beatSchedule(save).streamer
+        save.currentWeek = Math.max(at, 5) + T.MAX_DRIFT_WEEKS
+        if (at !== 5) save.acknowledgedEventIds.push("once:fm:chance|dropped")
+        processFirstMonth(save)
+        expect(firstMonthLog(save).filter(x => x.dropped).map(x => x.beat)).not.toContain("streamer")
+        expect(eventOf(save, "streamer")).toBeDefined()
     })
 
     test("a beat that does not fit the club is dropped and the next one takes the week", () => {
@@ -392,6 +430,31 @@ describe("the beats", () => {
         expect(e.choices!.map(c => c.id)).toEqual(["back", "earn", "replace"])
         answer(save, e, "replace")
         expect(P_(save, "weak")).toMatchObject({ morale: 52, loyalty: 52 })
+    })
+
+    test("the chance talk leaves out a player in an open story (SMOKE-02) and says nothing about the transfer list (SMOKE-04)", () => {
+        const slump = (playerId: string) => ({ id: `SLUMP_us_${playerId}_4`, kind: "SLUMP", teamId: "us", managed: true, playerIds: [playerId], clubIds: [], beat: 1, startedWeek: 4, updatedWeek: 4, nextWeek: 6, state: "ACTIVE", facts: {}, log: [] })
+        const save = world(5)
+        save.acknowledgedEventIds.push("once:fm:agent|dropped", "once:fm:sponsors|dropped", "once:fm:board1|dropped")
+        save.storylines = [slump("weak")] as never
+        processFirstMonth(save)
+        const e = eventOf(save, "chance")!
+        // The next weakest starter asks instead.
+        expect((e.data as { playerId: string }).playerId).toBe("p3")
+        expect(String(e.data.message)).toContain("one of the lowest in your starting five")
+        expect(String(e.data.message)).not.toMatch(/transfer list/i)
+
+        // Both of the bottom two in a story: the talk waits a week (not dropped).
+        const busy = world(5)
+        busy.acknowledgedEventIds.push("once:fm:agent|dropped", "once:fm:sponsors|dropped", "once:fm:board1|dropped")
+        busy.storylines = [slump("weak"), slump("p3")] as never
+        expect(processFirstMonth(busy).raised).toBeUndefined()
+        expect(firstMonthLog(busy).find(x => x.beat === "chance")).toBeUndefined()
+        // A resolved story no longer counts.
+        busy.storylines!.forEach(a => { a.state = "RESOLVED" })
+        busy.currentWeek = 6
+        expect(processFirstMonth(busy).raised).toBe("chance")
+        expect((eventOf(busy, "chance")!.data as { playerId: string }).playerId).toBe("weak")
     })
 
     test("a bench player asks to start: the answer swaps him in for the weakest starter", () => {
@@ -572,8 +635,26 @@ describe("follow-ups remember the answer", () => {
         match(save, at + 1, false, false, "r2")
         tick(save)
         const fu = fmFollowUps(save)[0]
-        expect(String(fu.data.message)).toContain("UlyBet won 1-0")
+        expect(String(fu.data.message)).toContain("UlyBet won 1–0")
         expect(P_(save, "p1").morale).toBe(60 + T.STREAMER.LEAK_MORALE)
+    })
+
+    test("a single map is told by its rounds, with an en dash (MODES-05); the weekly report cause carries its key (MODES-02)", () => {
+        const at = beatSchedule(world()).streamer
+        const save = world(at)
+        for (const b of ["agent", "sponsors", "chance", "board1", "fanClub", "scrimPartner", "board2"]) save.acknowledgedEventIds.push(`once:fm:${b}|dropped`)
+        play(save, at, beat => (beat === "streamer" ? "stream" : null))
+        save.completedMatches.push({
+            id: "bo1", week: at + 1, day: 1, tournamentId: "league_s1_p1", homeTeamId: "us", awayTeamId: "r2",
+            result: { winnerId: "r2", homeScore: 0, awayScore: 1, maps: [{ map: "Mirage", finalScore: { team1: 2, team2: 13 } }] },
+        } as never)
+        save.currentWeek++
+        const r = processFirstMonth(save)
+        const fu = fmFollowUps(save)[0]
+        expect(String(fu.data.message)).toContain("UlyBet won 13–2")
+        const cause = firstMonthCause(r)
+        expect(cause).toEqual({ type: "event", label: "The stream was watched", ref: { key: "fm.st.fu.leak.t" } })
+        expect(firstMonthCause({ followUps: [], applied: [], appliedRefs: [] })).toEqual({ type: "event", label: "Storylines" })
     })
 
     test("a fan club you ignored goes quiet after a home loss; one you met is loud after a home win", () => {
@@ -613,6 +694,45 @@ describe("follow-ups remember the answer", () => {
         play(save, 12, (_b, e) => e.choices![0].id)
         const weeks = fmFollowUps(save).map(e => e.week)
         expect(new Set(weeks).size).toBe(weeks.length)
+    })
+})
+
+describe("the fan club and the fan meetup (SMOKE-03)", () => {
+    test("no fan meetup near the fan-club beat; once it formed, the meetup comes from it by name", () => {
+        const save = world(1)
+        const at = beatSchedule(save).fanClub
+        const gap = FIRST_HOURS_SCHEDULE.FAN_CLUB_GAP_WEEKS
+        for (const [w, near] of [[at - gap - 1, false], [at - gap, true], [at, true], [at + gap, true], [at + gap + 1, false]] as const) {
+            save.currentWeek = w
+            expect(fanClubNear(save)).toBe(near)
+        }
+        expect(fanClubOf(save)).toBeNull()
+        expect(fanMeetText(save, "WETERMELON", fanClubOf(save)).message).not.toMatch(/fan club/i)
+        // It slipped to a later week: the window moves with it.
+        save.acknowledgedEventIds.push(`once:fm:fanClub|w=${at + 2}|d=ignore|n=2`)
+        save.currentWeek = at + 2 + gap
+        expect(fanClubNear(save)).toBe(true)
+        save.currentWeek = at + 3 + gap
+        expect(fanClubNear(save)).toBe(false)
+        const text = fanMeetText(save, "WETERMELON", fanClubOf(save))
+        expect(text.title).toBe("Eco Round Crew ask for an evening")
+        expect(text.message).toContain("Eco Round Crew, the WETERMELON fan club")
+        // Dropped, or another mode: no window.
+        const dropped = world(at)
+        dropped.acknowledgedEventIds.push("once:fm:fanClub|dropped")
+        expect(fanClubNear(dropped)).toBe(false)
+        const cup = world(at)
+        cup.draftCup = {} as never
+        expect(fanClubNear(cup)).toBe(false)
+    })
+
+    test("none of the fan meetup texts claims a fan club before it exists", () => {
+        const save = world(1)
+        for (let i = 0; i < 4; i++) {
+            const text = fanMeetText(save, "WETERMELON")
+            expect(`${text.title} ${text.message}`).not.toMatch(/fan club/i)
+            save.eventsLog.push({ id: `fan_meet_${i}`, type: "FAN", week: i, acknowledged: true, data: {} } as never)
+        }
     })
 })
 

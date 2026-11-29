@@ -184,7 +184,8 @@ describe("MODES-04: a Draft Cup runs no club world", () => {
     const manager = { recordEventGenerated: jest.fn().mockResolvedValue(undefined) } as never
     function save(draftCup: boolean) {
         return {
-            saveId: "s", currentWeek: 5, playerTeamId: "me",
+            // Week 20: past the first-month fan-club beat, whose window holds the fan meetup back (fixer "schedule").
+            saveId: "s", currentWeek: 20, playerTeamId: "me",
             teams: [makeTeam("me", { rosterIds: [], sponsors: [{ id: "sp", remainingWeeks: 10 }] as never })],
             players: [], contracts: [], completedMatches: [], eventsLog: [], storylines: [],
             ...(draftCup ? { draftCup: { tournamentId: "cup", teamId: "me" } } : {}),
@@ -196,7 +197,7 @@ describe("MODES-04: a Draft Cup runs no club world", () => {
         await EventProcessor.generateEvents(cup, { generatedEventIds: [] } as never, fakeRng, "me", manager)
         await EventProcessor.generateEvents(club, { generatedEventIds: [] } as never, fakeRng, "me", manager)
         expect(cup.eventsLog.map(e => e.id)).toEqual([])
-        expect(club.eventsLog.map(e => e.id)).toEqual(expect.arrayContaining(["fan_meet_5", "sponsor_review_5"]))
+        expect(club.eventsLog.map(e => e.id)).toEqual(expect.arrayContaining(["fan_meet_20", "sponsor_review_20"]))
     })
 
     test("no storyline is even looked for in a cup", () => {

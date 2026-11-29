@@ -19,12 +19,15 @@
  *  - Only a new career at its first club: not in a Draft Cup or Weekly
  *    Challenge run, not in a pro career, not after a job change or dismissal.
  *    Sandbox saves get the story too (it pays no manager XP).
- *  - One beat a week at most, never while MAX_OPEN_DECISIONS answers wait,
- *    and not in a week that already brought another decision unless it is
- *    the beat's last chance: it moves to the next quiet week, and is dropped
- *    MAX_DRIFT_WEEKS after its nominal week. A beat on its last chance goes
- *    first; then a board check-in and the agent's return for a promised
- *    raise, which keep their week when it is quiet.
+ *  - One beat a week at most, never while MAX_OPEN_DECISIONS answers wait.
+ *    The board check-ins and the agent's return for a promised raise keep
+ *    their week next to any other decision. The other beats are light
+ *    prompts: they share one slot a week with the life events, the bye-week
+ *    offer, the fan meetup and the small-club interviews
+ *    (engine/content/light-budget.ts), and a beat that waits moves to the
+ *    next week. A beat on its last chance (MAX_DRIFT_WEEKS after its nominal
+ *    week) goes first, past a full desk and the slot, and may share the week
+ *    with another beat, so a normal season drops none.
  *  - Deterministic: reads the save only, no RNG draws. Variety (the order of
  *    the streamer, fan club and scrim partner, names) comes from a hash of
  *    the save id.
@@ -47,7 +50,10 @@ import { divisionOfTeam, nextLeagueFixture, tablePosition } from "../season/regi
 import { forecastFinances } from "../finance-forecast"
 import { EconomyEngine } from "../economy-engine"
 import { sponsorSignBlock } from "./sponsor-meeting"
-import { FIRST_HOURS_TUNING } from "@/lib/balance-tuning"
+import { LIGHT_FIRST_MONTH_BEATS, lightSlotFor, type LightClaim } from "./light-budget"
+import { lifeWantsWeek } from "./player-life"
+import { sideScore, type ChangeCause } from "@/lib/week-changes"
+import { FIRST_HOURS_SCHEDULE, FIRST_HOURS_TUNING } from "@/lib/balance-tuning"
 import { LIST_REF, ORDINAL_REF, type TextRef } from "@/lib/i18n"
 
 const T = FIRST_HOURS_TUNING.FIRST_MONTH
@@ -148,19 +154,27 @@ export function firstMonthBeatDueThisWeek(save: Pick<GameSave, "eventsLog" | "cu
     return save.eventsLog.some(e => e.id.startsWith(FIRST_MONTH_PREFIX) && e.week === save.currentWeek && Array.isArray(e.choices) && e.choices.length > 0)
 }
 
+/** The desk is full while MAX_OPEN_DECISIONS answers wait (press conferences not counted). */
+function deskFull(save: GameSave): boolean {
+    return save.eventsLog.filter(e => isOpenDecision(e) && !e.id.startsWith("press_")).length >= MAX_OPEN_DECISIONS
+}
+
+/** The fan club the first-month beat formed (its name), or null before it ran or when it was dropped. */
+export function fanClubOf(save: Pick<GameSave, "acknowledgedEventIds">): TextRef | null {
+    const fired = firedRecord(save, "fanClub")
+    return fired && fired !== "dropped" ? { key: `fm.fan.name${Number(fired.facts.n) || 0}` } : null
+}
+
 /**
- * Room on the desk: "full" while MAX_OPEN_DECISIONS answers wait, "fresh"
- * when another decision arrived this week (the beat waits for a quiet week,
- * unless this is its last chance), else "quiet".
+ * Is the fan-club beat within FAN_CLUB_GAP_WEEKS of this week (the week it
+ * ran, or its nominal week while it waits)? The fan meetup stays away from it.
  */
-function deskState(save: GameSave): "full" | "fresh" | "quiet" {
-    let open = 0, fresh = false
-    for (const e of save.eventsLog) {
-        if (!isOpenDecision(e) || e.id.startsWith("press_")) continue
-        open++
-        if (e.week >= save.currentWeek && !e.id.startsWith(FIRST_MONTH_PREFIX)) fresh = true
-    }
-    return open >= MAX_OPEN_DECISIONS ? "full" : fresh ? "fresh" : "quiet"
+export function fanClubNear(save: GameSave): boolean {
+    if (!firstMonthApplies(save)) return false
+    const fired = firedRecord(save, "fanClub")
+    if (fired === "dropped") return false
+    const week = fired ? fired.week : beatSchedule(save).fanClub
+    return Math.abs(save.currentWeek - week) <= FIRST_HOURS_SCHEDULE.FAN_CLUB_GAP_WEEKS
 }
 
 // ---------------------------------------------------------------- shared reads
@@ -195,8 +209,8 @@ function outcome(ctx: Ctx, m: CompletedMatchSaveData): { won: boolean; opp: stri
     const ours = home ? m.result.homeScore : m.result.awayScore
     const theirs = home ? m.result.awayScore : m.result.homeScore
     const won = m.result.winnerId ? m.result.winnerId === ctx.managed.id : ours > theirs
-    // Winner's score first ("2-0" for a win, "0-2" for a loss, as the result screen reads).
-    return { won, opp: ctx.team(home ? m.awayTeamId : m.homeTeamId)?.name ?? "", score: `${Math.max(ours, theirs)}-${Math.min(ours, theirs)}` }
+    // Winner's score first, as the news tells it: rounds for a single map, maps for a series ("13–2", "2–1").
+    return { won, opp: ctx.team(home ? m.awayTeamId : m.homeTeamId)?.name ?? "", score: sideScore(m.result, won === home) }
 }
 
 /** Weekly net at today's costs and income (the Finances page forecast). */
@@ -290,8 +304,8 @@ function pushDecision(ctx: Ctx, beat: FirstMonthBeat, spec: BeatSpec): GameEvent
 
 interface FollowUp { title: Said; message: Said; from: TextRef; effects?: ChoiceEffects; playerId?: string; who?: string; link?: { href: string; label: TextRef } }
 
-/** Post a follow-up message and apply its stated effect. Returns the weekly-report label. */
-function pushFollowUp(ctx: Ctx, beat: FirstMonthBeat, f: FollowUp): string {
+/** Post a follow-up message and apply its stated effect. Returns the weekly-report cause (English and its key). */
+function pushFollowUp(ctx: Ctx, beat: FirstMonthBeat, f: FollowUp): Said {
     const fx = f.effects ?? {}
     const line = effectLine(fx, f.who)
     const message = line ? joined(" ", f.message, line) : f.message
@@ -309,7 +323,7 @@ function pushFollowUp(ctx: Ctx, beat: FirstMonthBeat, f: FollowUp): string {
     } as unknown as GameEventSaveData
     if (line) applyChoiceEffects(ctx.save, event, fx, { id: () => `fin_${event.id}`, description: f.title.text })
     ctx.save.eventsLog.push(event)
-    return f.title.text
+    return f.title
 }
 
 // ---------------------------------------------------------------- beats
@@ -411,9 +425,25 @@ function opponentRef(ctx: Ctx): { opp: string } | null {
     return name ? { opp: name } : null
 }
 
-function chanceBeat(ctx: Ctx): BeatSpec | null {
+/** Players in an open story of the managed club (a slump, a standoff, a rift...): the chance talk leaves them out. */
+function inOpenStory(ctx: Ctx): Set<string> {
+    const ids = new Set<string>()
+    for (const arc of ctx.save.storylines ?? []) {
+        if (arc.state === "ACTIVE" && arc.managed && arc.teamId === ctx.managed.id) for (const id of arc.playerIds) ids.add(id)
+    }
+    return ids
+}
+
+/**
+ * A bench player asks to start (in place of the weakest starter), or with no
+ * bench the weakest starter asks if his place is safe. Players in an open
+ * story are left out (the slump already asks about his place): the next one
+ * asks instead, and when nobody is left the talk waits a week.
+ */
+function chanceBeat(ctx: Ctx): BeatSpec | "wait" | null {
+    const busy = inOpenStory(ctx)
     const five = ctx.managed.rosterIds.slice(0, 5).map(id => ctx.player(id)).filter((p): p is PlayerSaveData => !!p && !p.isRetired)
-    const bench = ctx.managed.rosterIds.slice(5).map(id => ctx.player(id)).filter((p): p is PlayerSaveData => !!p && !p.isRetired && !p.injury)
+    const bench = ctx.managed.rosterIds.slice(5).map(id => ctx.player(id)).filter((p): p is PlayerSaveData => !!p && !p.isRetired && !p.injury && !busy.has(p.id))
     const weakest = [...five].sort(byOvrDesc(ctx)).pop()
     if (!weakest) return null
     const C = T.CHANCE
@@ -438,12 +468,15 @@ function chanceBeat(ctx: Ctx): BeatSpec | null {
             facts: { p: asker.id, o: weakest.id, x: "bench" },
         }
     }
-    const name = nameOf(weakest)
+    // The weakest starter outside an open story, among the bottom two (the text says "one of the lowest").
+    const asker = [...five].sort(byOvrDesc(ctx)).slice(-2).reverse().find(p => !busy.has(p.id))
+    if (!asker) return "wait"
+    const name = nameOf(asker)
     return {
         title: said("fm.ch.starter.t", { name }),
-        message: said(next ? "fm.ch.starter.m" : "fm.ch.starter.mNoOpp", { name, club, ovr: ctx.ovr(weakest), ...(next ?? {}) }),
+        message: said(next ? "fm.ch.starter.m" : "fm.ch.starter.mNoOpp", { name, club, ovr: ctx.ovr(asker), ...(next ?? {}) }),
         from: { key: "fm.from.name", params: { name } },
-        playerId: weakest.id,
+        playerId: asker.id,
         choices: [
             { id: "back", text: said("fm.ch.c.back"), effects: { ...C.BACK } },
             { id: "earn", text: said("fm.ch.c.earn"), effects: { ...C.EARN } },
@@ -452,7 +485,7 @@ function chanceBeat(ctx: Ctx): BeatSpec | null {
         defaultChoiceId: "earn",
         consequence: said("fm.ch.dflt.starter", { name }),
         label: said("fm.ch.label", { name }),
-        facts: { p: weakest.id, x: "starter" },
+        facts: { p: asker.id, x: "starter" },
     }
 }
 
@@ -574,7 +607,8 @@ function scrimPartnerBeat(ctx: Ctx): BeatSpec | null {
     }
 }
 
-function buildBeat(ctx: Ctx, beat: FirstMonthBeat): BeatSpec | null {
+/** The beat's decision for this club; null when it does not fit (dropped), "wait" when it should come a later week. */
+function buildBeat(ctx: Ctx, beat: FirstMonthBeat): BeatSpec | "wait" | null {
     switch (beat) {
         case "agent": return agentBeat(ctx)
         case "agentRaise": {
@@ -720,6 +754,71 @@ export interface FirstMonthWeekResult {
     followUps: FirstMonthBeat[]
     /** Labels of effects applied this week (weekly report causes). */
     applied: string[]
+    /** The same causes as translation keys, in the same order. */
+    appliedRefs: TextRef[]
+}
+
+/** The weekly report's cause for what the step changed: the follow-up's title in the active language. */
+export function firstMonthCause(result: FirstMonthWeekResult): ChangeCause {
+    const ref = result.appliedRefs[0]
+    // Nothing applied: nothing moved, and "Storylines" is a stored label every language has.
+    return { type: "event", label: result.applied[0] ?? "Storylines", ...(ref ? { ref } : {}) }
+}
+
+interface DueBeat { beat: FirstMonthBeat; week: number; drift: number; lastChance: boolean }
+
+/** Beats due this week and not past MAX_DRIFT_WEEKS, in the order they get it, plus the ones past it. */
+function dueBeats(save: GameSave): { due: DueBeat[]; expired: FirstMonthBeat[] } {
+    // A beat on its last week goes first (else it is lost); then the board
+    // check-ins and the agent's return for a promised raise, which keep their
+    // week; then the rest in order of their nominal week.
+    const pinned = (beat: FirstMonthBeat) => !LIGHT_FIRST_MONTH_BEATS.has(beat)
+    const rank = (x: DueBeat) => (x.lastChance ? 0 : pinned(x.beat) && x.week === save.currentWeek ? 1 : 2)
+    const all = ORDER
+        .map(beat => ({ beat, week: firedRecord(save, beat) === null ? nominalWeek(save, beat) : null }))
+        .filter((x): x is { beat: FirstMonthBeat; week: number } => x.week !== null && x.week <= save.currentWeek)
+        .map(x => ({ ...x, drift: save.currentWeek - x.week, lastChance: save.currentWeek - x.week === T.MAX_DRIFT_WEEKS }))
+    return {
+        due: all.filter(x => x.drift <= T.MAX_DRIFT_WEEKS).sort((a, b) => rank(a) - rank(b) || a.week - b.week || ORDER.indexOf(a.beat) - ORDER.indexOf(b.beat)),
+        expired: all.filter(x => x.drift > T.MAX_DRIFT_WEEKS).map(x => x.beat),
+    }
+}
+
+const claimOf = (d: DueBeat): LightClaim => ({ pool: "firstMonth", slipped: d.drift, ...(d.lastChance ? { lastChance: true } : {}) })
+
+/**
+ * The beats to raise this week (pure). One a week; a second only when it is
+ * on its last chance. A full desk holds every beat but one on its last
+ * chance; a light beat also needs the week's light slot (`slot`).
+ */
+function planBeats(ctx: Ctx, due: readonly DueBeat[], slot: (d: DueBeat) => boolean): { raise: Array<{ due: DueBeat; spec: BeatSpec }>; unfit: FirstMonthBeat[] } {
+    const raise: Array<{ due: DueBeat; spec: BeatSpec }> = []
+    const unfit: FirstMonthBeat[] = []
+    const full = deskFull(ctx.save)
+    for (const d of due) {
+        if (!d.lastChance && (raise.length > 0 || full)) continue
+        if (!d.lastChance && LIGHT_FIRST_MONTH_BEATS.has(d.beat) && !slot(d)) continue
+        const spec = buildBeat(ctx, d.beat)
+        if (spec === "wait") continue
+        if (!spec) { unfit.push(d.beat); continue }
+        raise.push({ due: d, spec })
+    }
+    return { raise, unfit }
+}
+
+const raisedThisWeek = (save: GameSave) => save.eventsLog.some(e => e.id.startsWith(FIRST_MONTH_PREFIX) && e.week === save.currentWeek && !e.id.includes("_fu_"))
+
+/**
+ * Does a light first-month beat want this week's slot? For the week tick's
+ * light-prompt step before the beats run (engine/content/light-week.ts), so a
+ * bye-week offer or a fan meetup holds back for it. Reads the save only.
+ */
+export function firstMonthLightClaim(save: GameSave): LightClaim | null {
+    if (!firstMonthApplies(save) || save.currentWeek > T.LAST_WEEK || raisedThisWeek(save)) return null
+    const base = buildContext(save)
+    if (!base.managed) return null
+    const first = planBeats(base as Ctx, dueBeats(save).due, () => true).raise[0]
+    return first && LIGHT_FIRST_MONTH_BEATS.has(first.due.beat) ? claimOf(first.due) : null
 }
 
 /**
@@ -728,7 +827,7 @@ export interface FirstMonthWeekResult {
  * conference (before decisions get their deadlines). Idempotent within a week.
  */
 export function processFirstMonth(save: GameSave): FirstMonthWeekResult {
-    const out: FirstMonthWeekResult = { followUps: [], applied: [] }
+    const out: FirstMonthWeekResult = { followUps: [], applied: [], appliedRefs: [] }
     if (!firstMonthApplies(save) || save.currentWeek > T.LAST_WEEK) return out
     const base = buildContext(save)
     if (!base.managed) return out
@@ -759,42 +858,27 @@ export function processFirstMonth(save: GameSave): FirstMonthWeekResult {
             if (result === "wait") continue
             mark(save, doneId(beat))
             if (result === "none") continue
-            out.applied.push(pushFollowUp(ctx, beat, result))
+            const cause = pushFollowUp(ctx, beat, result)
+            out.applied.push(cause.text)
+            out.appliedRefs.push(cause.ref)
             out.followUps.push(beat)
             break
         }
     }
 
-    // 3. At most one beat this week, in a quiet week.
-    if (save.eventsLog.some(e => e.id.startsWith(FIRST_MONTH_PREFIX) && e.week === save.currentWeek && !e.id.includes("_fu_"))) return out
-    // A beat on its last week goes first (else it is lost); then the board
-    // check-ins and the agent's return for a promised raise, which keep their
-    // week; then the rest in order of their nominal week.
-    const lastChance = (x: { week: number }) => save.currentWeek - x.week === T.MAX_DRIFT_WEEKS
-    const pinnedNow = (x: { beat: FirstMonthBeat; week: number }) => (x.beat === "board1" || x.beat === "board2" || x.beat === "agentRaise") && x.week === save.currentWeek
-    const rank = (x: { beat: FirstMonthBeat; week: number }) => (lastChance(x) ? 0 : pinnedNow(x) ? 1 : 2)
-    const due = ORDER
-        .map(beat => ({ beat, week: firedRecord(save, beat) === null ? nominalWeek(save, beat) : null }))
-        .filter((x): x is { beat: FirstMonthBeat; week: number } => x.week !== null && x.week <= save.currentWeek)
-        .sort((a, b) => rank(a) - rank(b) || a.week - b.week || ORDER.indexOf(a.beat) - ORDER.indexOf(b.beat))
+    // 3. At most one beat this week (a second only on its last chance).
+    if (raisedThisWeek(save)) return out
+    const { due, expired } = dueBeats(save)
     // Past MAX_DRIFT_WEEKS: dropped for good.
-    for (const { beat, week } of due) if (save.currentWeek - week > T.MAX_DRIFT_WEEKS) mark(save, `${firedPrefix(beat)}dropped`)
-    const desk = deskState(save)
-    for (const { beat, week } of due) {
-        const drift = save.currentWeek - week
-        if (drift > T.MAX_DRIFT_WEEKS) continue
-        // Never more than MAX_OPEN_DECISIONS waiting; never next to another new decision unless it is the beat's last week.
-        if (desk === "full") break
-        if (desk === "fresh" && drift < T.MAX_DRIFT_WEEKS) continue
-        const spec = buildBeat(ctx, beat)
-        if (!spec) {
-            mark(save, `${firedPrefix(beat)}dropped`)
-            continue
-        }
-        pushDecision(ctx, beat, spec)
-        mark(save, `${firedPrefix(beat)}${encodeFacts({ w: save.currentWeek, d: spec.defaultChoiceId, ...spec.facts })}`)
-        out.raised = beat
-        break
+    for (const beat of expired) mark(save, `${firedPrefix(beat)}dropped`)
+    // A light beat takes the week's light slot unless a life event that has been absent longer wants it.
+    const life: LightClaim[] = lifeWantsWeek(save) ? [{ pool: "life" }] : []
+    const { raise, unfit } = planBeats(ctx, due, d => lightSlotFor(save, claimOf(d), life))
+    for (const beat of unfit) mark(save, `${firedPrefix(beat)}dropped`)
+    for (const { due: d, spec } of raise) {
+        pushDecision(ctx, d.beat, spec)
+        mark(save, `${firedPrefix(d.beat)}${encodeFacts({ w: save.currentWeek, d: spec.defaultChoiceId, ...spec.facts })}`)
+        out.raised ??= d.beat
     }
     return out
 }
