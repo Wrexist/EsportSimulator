@@ -116,7 +116,7 @@ export function WelcomeMomentView({ moment, onDismiss }: { moment: WelcomeMoment
                     </motion.section>
                 </div>
                 {rivalLine && (
-                    <motion.p {...reveal(0.85)} className="mt-4 w-full truncate text-left text-sm text-ink-2 [@media(max-height:800px)]:mt-3" title={rivalLine} data-testid="welcome-rival">
+                    <motion.p {...reveal(0.85)} className="mt-4 line-clamp-2 w-full text-left text-sm text-ink-2 [@media(max-height:800px)]:mt-3" title={rivalLine} data-testid="welcome-rival">
                         {rivalLine}
                     </motion.p>
                 )}

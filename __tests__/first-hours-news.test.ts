@@ -11,8 +11,10 @@ import { generateNarrativeNews } from "@/engine/processors/narrative-news"
 import { SeededRNG } from "@/engine/rng"
 import { drawDueLeagueSplit, processLeagueWeek } from "@/engine/season/regional-league"
 import { DIGEST_TYPE, foldWeeklyDigest, isDigestible } from "@/lib/inbox-digest"
-import { getEventBody, buildInboxItems, type InboxContext } from "@/components/inbox/inbox-model"
-import { tRefEn, type TextRef } from "@/lib/i18n"
+import { readFileSync } from "fs"
+import { join } from "path"
+import { describeChoice, getEventBody, buildInboxItems, type InboxContext } from "@/components/inbox/inbox-model"
+import { registerLocale, setLocale, tRef, tRefEn, type TextRef } from "@/lib/i18n"
 import { FIRST_HOURS_NEWS } from "@/lib/balance-tuning"
 import type { CompletedMatchSaveData, GameEventSaveData, GameSave } from "@/engine/save-types"
 import { makeWorld, playLeagueWeek } from "./league-fixtures"
@@ -74,6 +76,44 @@ describe("own result: one story per match", () => {
         expect(tell(played([{ h: 11, a: 13 }])).angle).toBe("closeLoss")
         expect(tell(played([{ h: 14, a: 16 }])).angle).toBe("otLoss")
         expect(tell(played([{ h: 8, a: 13 }])).angle).toBe("loss")
+    })
+
+    test("a headline that names the club first reads the score from its side (SMOKE-08)", () => {
+        // Every loss headline variant, whichever the match id picks.
+        const titles = (maps: MapSpec[]) => {
+            const out = new Map<string, string>()
+            for (let i = 0; i < 12; i++) {
+                const s = tell(played(maps, { id: `loss_${maps.length}_${i}`, ownHome: i % 2 === 0 }))
+                out.set(s.title.key, en(s.title))
+            }
+            return out
+        }
+        const loss = titles([{ map: "Mirage", h: 8, a: 13 }])
+        expect(loss.get("nw.own.loss.t0")).toBe("WETERMELON lose to QWINTRY, 8–13")
+        expect(loss.get("nw.own.loss.t1")).toBe("QWINTRY beat WETERMELON 13–8")
+        const close = titles([{ map: "Mirage", h: 11, a: 13 }])
+        expect(close.get("nw.own.closeLoss.t0")).toBe("WETERMELON fall just short against QWINTRY, 11–13")
+        expect(close.get("nw.own.closeLoss.t1")).toBe("QWINTRY edge WETERMELON 13–11")
+        expect(en(tell(played([{ map: "Nuke", h: 12, a: 16 }])).title)).toBe("WETERMELON lose to QWINTRY in overtime, 12–16")
+        // The away side's view is the same.
+        expect(en(tell(played([{ map: "Nuke", h: 16, a: 12 }], { ownHome: false })).title)).toBe("WETERMELON lose to QWINTRY in overtime, 12–16")
+        // A win reads the same either way.
+        expect(en(tell(played([{ map: "Nuke", h: 16, a: 14 }])).title)).toBe("WETERMELON edge QWINTRY in overtime, 16–14")
+    })
+
+    test("overtime in a series names the map, never as if the series went to overtime (MODES-09)", () => {
+        const lost = tell(played([{ map: "Mirage", h: 13, a: 9 }, { map: "Vertigo", h: 14, a: 16 }, { map: "Inferno", h: 8, a: 13 }]))
+        expect(lost.angle).toBe("otLoss")
+        expect(en(lost.title)).toBe("WETERMELON lose to QWINTRY 1–2 after overtime on Vertigo")
+        // The body lists the maps instead of repeating the overtime.
+        expect(en(lost.content)).toBe("Played on Mirage, Vertigo and Inferno in Kato Open.")
+        const wonOt = tell(played([{ map: "Mirage", h: 13, a: 9 }, { map: "Ancient", h: 17, a: 15 }]))
+        expect(wonOt.angle).toBe("overtime")
+        expect(en(wonOt.title)).toBe("WETERMELON edge QWINTRY 2–0 after overtime on Ancient")
+        // A series map without a name is not told as overtime.
+        const nameless = played([{ h: 13, a: 9 }, { h: 14, a: 16 }, { h: 8, a: 13 }])
+        nameless.result.maps!.forEach(m => { (m as { map?: string }).map = "" })
+        expect(tell(nameless).angle).not.toBe("otLoss")
     })
 
     test("a match against the career rival is told as a derby, won or lost; other opponents are not", () => {
@@ -343,4 +383,34 @@ describe("inbox noise: other clubs' titles and match level-ups fold into the rou
 
 test("tuning: the numbers the stories use", () => {
     expect(FIRST_HOURS_NEWS).toEqual({ COMEBACK_DEFICIT: 5, CLOSE_MARGIN: 3, HEAVY_MARGIN: 7, STREAK_MIN: 3, NAMED_PLAYER_RATING: 1.1, CARRY_RATING: 1.35, ROUNDUP_STAR_MIN_MAPS: 3 })
+})
+
+describe("locale nits in the news and the chips (MODES-04, 07, 10)", () => {
+    const load = (code: string) => registerLocale(code, JSON.parse(readFileSync(join(__dirname, `../public/locales/${code}.json`), "utf8")))
+    afterEach(() => setLocale("en"))
+    const chips = (effects: Record<string, unknown>) => describeChoice({ id: "e", type: "SPONSOR", week: 2, acknowledged: false, data: {} } as unknown as GameEventSaveData, { id: "c", text: "x", effects }, 0).chips.map(c => c.label)
+
+    test("a fractional effect is written with the language's decimal mark", () => {
+        expect(chips({ reputation: 0.2 })).toEqual(["+0.2 reputation"])
+        load("de")
+        setLocale("de")
+        expect(chips({ reputation: 0.2 })[0]).toMatch(/^\+0,2 /)
+        load("ru")
+        setLocale("ru")
+        expect(chips({ reputation: -0.3 })[0]).toMatch(/^-0,3 /)
+    })
+
+    test("Russian and Polish effect lines and the round-up title carry one colon", () => {
+        for (const code of ["ru", "pl"]) {
+            load(code)
+            setLocale(code)
+            const line = tRef({ key: "fm.fx", params: { list: { key: "ib.fx.fans", params: { n: "+600" } } } })
+            expect(line.match(/:/g)).toHaveLength(1)
+        }
+        setLocale("ru")
+        // The division's own name has a colon in Russian ("СНГ: дивизион 4"); the title adds none.
+        const division: TextRef = { key: "league.divisionName", params: { region: { key: "region.CIS" }, level: 4 } }
+        const title = tRef({ key: "nw.roundup.t", params: { division, leader: "NUVAQ" } })
+        expect(title.replace(tRef(division), "")).not.toContain(":")
+    })
 })

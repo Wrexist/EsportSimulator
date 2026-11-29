@@ -7,16 +7,34 @@ import { ordinalLabel, t, tn } from "@/lib/i18n"
 import { divisionName } from "@/lib/display-names"
 import { MomentFacts, MomentFrame, MomentOverline, MomentRule, useReveal, type MomentFact } from "./MomentFrame"
 
-/** The gap to the zone line as a fact: points clear of the first club outside it, or behind its last place. */
+/** A place as the hints name it: the ordinal, plus the bare number for languages that decline it ("до 2-го места"). */
+const placeParams = (n: number) => ({ place: ordinalLabel(n), n })
+
+/**
+ * The gap that matters as a fact. To the zone line: points clear of the first
+ * club outside it, or behind its last place. In the relegation places, or
+ * with survival as the board's target: the gap to safety (MODES-08). The
+ * hint says "behind", so the number carries no minus sign.
+ */
 function gapFact(m: HalfwayTableMoment): MomentFact {
+    if (m.safety) {
+        const danger = m.position > m.safety.line
+        // Below the line: the last safe place; above it: the first relegation place.
+        const place = placeParams(danger ? m.safety.line : m.safety.line + 1)
+        const label = t("mo.halfway.safety")
+        if (m.safety.gap === 0) return { label, value: t("mo.halfway.level"), hint: t("mo.halfway.levelWith", place) }
+        return danger
+            ? { label, value: String(m.safety.gap), hint: t("mo.halfway.toSafety", place) }
+            : { label, value: `+${m.safety.gap}`, hint: t("mo.halfway.clearOfDrop", place) }
+    }
     const inZone = m.position <= m.zoneSize
     // The place the gap is measured to: the first club outside the zone, or the zone's last place.
-    const place = ordinalLabel(inZone ? m.zoneSize + 1 : m.zoneSize)
+    const place = placeParams(inZone ? m.zoneSize + 1 : m.zoneSize)
     const label = m.zone === "title" ? t("mo.halfway.titleRace") : t("mo.halfway.promotion")
-    if (m.gap === 0 || (inZone && m.rows.length <= m.zoneSize)) return { label, value: t("mo.halfway.level"), hint: t("mo.halfway.levelWith", { place }) }
+    if (m.gap === 0 || (inZone && m.rows.length <= m.zoneSize)) return { label, value: t("mo.halfway.level"), hint: t("mo.halfway.levelWith", place) }
     return inZone
-        ? { label, value: `+${m.gap}`, hint: t("mo.halfway.clearOf", { place }) }
-        : { label, value: `−${m.gap}`, hint: t("mo.halfway.behind", { place }) }
+        ? { label, value: `+${m.gap}`, hint: t("mo.halfway.clearOf", place) }
+        : { label, value: String(m.gap), hint: t("mo.halfway.behind", place) }
 }
 
 /** The chair's one line on the table against the board's league target. */
@@ -33,7 +51,8 @@ function boardLine(board: NonNullable<HalfwayTableMoment["board"]>, position: nu
 /**
  * The league split's halfway round, full-screen: the division table with
  * the zone lines, the club's place, the gap to the promotion places (the
- * title in Division 1), its best player of the half and the board's line.
+ * title in Division 1; to safety near the bottom), its best player of the
+ * half and the board's line.
  * Every number is the table's own (engine/content/halfway-table.ts).
  */
 export function HalfwayTableMomentView({ moment, onDismiss }: { moment: HalfwayTableMoment; onDismiss: () => void }) {
@@ -64,7 +83,7 @@ export function HalfwayTableMomentView({ moment, onDismiss }: { moment: HalfwayT
                     <table className="w-full border-collapse text-sm" aria-label={divisionName(moment.divisionName)}>
                         <thead>
                             <tr className="border-b border-line text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">
-                                <th scope="col" className="w-10 py-2 pl-4 text-left">#</th>
+                                <th scope="col" className="w-14 py-2 pl-4 text-left">#</th>
                                 <th scope="col" className="py-2 text-left">{t("lgp.col.team")}</th>
                                 <th scope="col" className="w-10 py-2 text-center"><abbr title={t("lgp.col.playedLong")} className="no-underline">{t("lgp.col.played")}</abbr></th>
                                 <th scope="col" className="w-10 py-2 text-center"><abbr title={t("lgp.col.wonLong")} className="no-underline">{t("lgp.col.won")}</abbr></th>
@@ -88,7 +107,7 @@ export function HalfwayTableMomentView({ moment, onDismiss }: { moment: HalfwayT
                                                 <span className={cn("tabular-nums", mine ? "font-bold text-ink-1" : "text-ink-2")}>{pos}</span>
                                             </span>
                                         </td>
-                                        <td className="max-w-0 pr-3">
+                                        <td className="max-w-0 pl-1 pr-3">
                                             <span className={cn("block truncate", mine ? "font-bold text-ink-1" : "text-ink-1")} title={r.name}>{r.name}</span>
                                         </td>
                                         <td className="text-center tabular-nums text-ink-2">{r.played}</td>

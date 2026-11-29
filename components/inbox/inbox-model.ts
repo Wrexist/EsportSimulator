@@ -487,8 +487,9 @@ export interface ChoiceLike {
     effects?: Record<string, any>
 }
 
-// Same sign glyphs as formatSignedCurrency so money and stat chips read alike.
-const signed = (n: number) => `${n > 0 ? "+" : "-"}${Math.abs(n)}`
+// Same sign glyphs as formatSignedCurrency so money and stat chips read alike; the number in the
+// active language ("+0,2" in German and Russian, MODES-04).
+const signed = (n: number) => `${n > 0 ? "+" : "-"}${Math.abs(n).toLocaleString(intlLocale())}`
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 /**

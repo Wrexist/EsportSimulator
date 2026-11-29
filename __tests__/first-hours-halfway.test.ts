@@ -147,6 +147,34 @@ describe("halfway-table moment in the week tick", () => {
         expect(buildHalfwayMoment({ ...withBoard(4), proCareer: { retiredWeek: null } } as unknown as GameSave, split, div, "t_EU_3")!.board).toBeUndefined()
     })
 
+    test("in the relegation places, or with survival as the board's target, the gap to safety (MODES-08)", () => {
+        const save = makeWorld({ EU: 40 }, "t_EU_3")
+        drawDueLeagueSplit(save)
+        const split = save.league!.current!
+        const div = split.divisions.find(d => d.teamIds.includes("t_EU_3"))!
+        const n = div.standings.length
+        const safeLine = n - 2
+        const withBoard = (target?: number) => ({ ...save, boardState: target ? { teamId: "t_EU_3", objectives: [{ id: "league", target, divisionId: div.id }] } : undefined }) as unknown as GameSave
+        const at = (pos: number, target?: number) => {
+            const standings = div.standings.map((s, i) => ({ ...s, points: (n - i) * 3 }))
+            const i = standings.findIndex(s => s.teamId === "t_EU_3")
+            const [me] = standings.splice(i, 1)
+            standings.splice(pos - 1, 0, me)
+            standings.forEach((s, k) => { s.points = (n - k) * 3 })
+            return buildHalfwayMoment(withBoard(target), split, { ...div, standings }, "t_EU_3")!
+        }
+        // Last place, no board: 2 places below the line, 6 points behind the last safe place.
+        expect(at(n).safety).toEqual({ line: safeLine, gap: 6 })
+        // Safe, with survival as the target: points clear of the first relegation place.
+        expect(at(safeLine - 1, safeLine).safety).toEqual({ line: safeLine, gap: 6 })
+        // Safe with another target: the promotion or title gap only.
+        expect(at(safeLine - 1, 4).safety).toBeUndefined()
+        expect(at(2).safety).toBeUndefined()
+        // The region's lowest division has no relegation: never.
+        const { save: low, div: bottom } = freshLeague()
+        expect(buildHalfwayMoment(low, low.league!.current!, bottom, ME)!.safety).toBeUndefined()
+    })
+
     test("not in a Draft Cup, and not for a club that arrives long after the halfway round", () => {
         const { save } = freshLeague()
         for (let w = 2; w <= 24; w++) { save.currentWeek = w; playWeek(save, w) }

@@ -189,6 +189,11 @@ export interface HalfwayTableMoment extends MomentBase {
     best?: { playerId: string; name: string; rating: number; matches: number; kills: number; deaths: number }
     /** The board's read of the table against its league objective (absent: no objective, or a pro career). */
     board?: { mood: "ahead" | "onTrack" | "behind" | "worried"; target: number }
+    /**
+     * Shown instead of the promotion gap when the club is in the relegation places or the board's target is
+     * survival: `line` is the last safe place; `gap` the points behind it (below it) or clear of the place under it.
+     */
+    safety?: { line: number; gap: number }
 }
 
 export type Moment = TitleMoment | LeagueTitleMoment | TierMoveMoment | SigningMoment | WelcomeMoment | SeasonReviewMoment | HalfwayTableMoment

@@ -4,8 +4,9 @@
  * Split 1 runs to week 24, so a new career meets no season beat inside its
  * first two hours. When the managed club's division has played its first
  * half of rounds (round 9 of 18), a full-screen moment shows the table, the
- * club's place, the gap to the promotion places (the title in Division 1),
- * its best player of the half and one line from the board.
+ * club's place, the gap to the promotion places (the title in Division 1;
+ * the gap to safety for a club in the relegation places or with survival as
+ * its target), its best player of the half and one line from the board.
  *
  * Once per split and division: the moment key `halfway:<divisionId>` and a
  * `once:` id the save compactor keeps. Not in a Draft Cup. A club that joins
@@ -111,6 +112,11 @@ export function buildHalfwayMoment(save: HalfwaySave, split: Pick<LeagueSplit, "
     const relegationSize = div.level < bottom ? Math.min(LEAGUE_TUNING.RELEGATED, Math.max(0, rows.length - zoneSize)) : 0
     const best = bestOfHalf(save, div, teamId)
     const board = boardRead(save, div, position)
+    // MODES-08: in the relegation places, or with survival as the board's target, the gap that matters is to safety.
+    const safeLine = rows.length - relegationSize
+    const safety = relegationSize > 0 && safeLine > 0 && (position > safeLine || board?.target === safeLine)
+        ? { line: safeLine, gap: position > safeLine ? rows[safeLine - 1].points - mine : mine - (rows[safeLine]?.points ?? mine) }
+        : undefined
     return {
         key: halfwayMomentKey(div.id),
         kind: "halfway-table",
@@ -130,6 +136,7 @@ export function buildHalfwayMoment(save: HalfwaySave, split: Pick<LeagueSplit, "
         gap,
         ...(best ? { best } : {}),
         ...(board ? { board } : {}),
+        ...(safety ? { safety } : {}),
     }
 }
 

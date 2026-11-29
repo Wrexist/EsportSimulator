@@ -169,6 +169,8 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
     const score = sideScore(result, winnerHome)
     const event: TextParam = input.event ?? { key: "nw.head.tournamentPlay" }
     const names = { own: own.name, opp: opp.name, score }
+    // A headline that names the club first reads the score from its side: "X lose to Y, 9–13" (SMOKE-08).
+    const ownFirst = { ...names, score: sideScore(result, ownHome) }
 
     // Odds of the side that won (stored before the Elo exchange), and the prep screen's win chance (NEWPLAYER-06).
     const winnerExpected = typeof match.homeExpected === "number" ? (winnerHome ? match.homeExpected : 1 - match.homeExpected) : undefined
@@ -182,7 +184,8 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
     const overtimeMap = maps.find(m => {
         const [h, a] = mapScore(m)
         const ownWonMap = ownHome ? h > a : a > h
-        return h + a > MATCH_STRUCTURE.REGULATION_ROUNDS && ownWonMap === won
+        // A series headline names the map, so a series map without a name is not told as overtime.
+        return h + a > MATCH_STRUCTURE.REGULATION_ROUNDS && ownWonMap === won && (single || !!m.map?.trim())
     })
     const sweep = !single && winnerMaps >= 2 && loserMaps === 0
     const lastMap = !single && loserMaps > 0 && winnerMaps - loserMaps === 1
@@ -214,6 +217,11 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
     // Angles in order of what is most worth telling; each with its headline variants and its own lead line.
     type Angle = { id: OwnResultAngle; titles: TextRef[]; lead: TextRef; covers?: Array<"named" | "table" | "run"> }
     const angles: Angle[] = []
+    // Overtime: a single map's headline has its round score; a series names the map that went to overtime
+    // ("lose to Y 1–2 after overtime on Vertigo", MODES-09), and its body lists the maps instead.
+    const overtimeAngle = (id: OwnResultAngle, key: string, map: string | undefined): Angle => single
+        ? { id, titles: [ref(`${key}.t`, ownFirst)], lead: mapLead(`${key}.c`, map, { event }) }
+        : { id, titles: [ref(`${key}.tSeries`, { ...ownFirst, map: map?.trim() ?? "" })], lead: mapsLead("nw.own.played.c") }
     if (won) {
         if (underdogWon) angles.push({
             id: "upset",
@@ -225,7 +233,7 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
         })
         if (derby) angles.push({ id: "derby", titles: [ref("nw.own.derby.t0", names), ref("nw.own.derby.t1", names)], lead: ref("nw.own.derby.c", { opp: opp.name, event }) })
         if (comeback) angles.push({ id: "comeback", titles: [ref("nw.own.comeback.t", names)], lead: mapLead("nw.own.comeback.c", comeback.map, { down: comeback.down, final: comeback.final }) })
-        if (overtimeMap) angles.push({ id: "overtime", titles: [ref("nw.own.ot.t", names)], lead: mapLead("nw.own.ot.c", overtimeMap.map, { event }) })
+        if (overtimeMap) angles.push(overtimeAngle("overtime", "nw.own.ot", overtimeMap.map))
         if (table && table.wins === 1) angles.push({ id: "firstWin", titles: [ref("nw.own.firstWin.t", names)], lead: ref("nw.own.firstWin.c", { division }), covers: ["table"] })
         if (table && table.after === 1 && table.before !== 1) angles.push({ id: "top", titles: [ref("nw.own.top.t", { ...names, division })], lead: ref("nw.own.top.c", { opp: opp.name, score, event: division }), covers: ["table"] })
         if (run >= FIRST_HOURS_NEWS.STREAK_MIN) angles.push({ id: "streak", titles: [ref("nw.own.streak.t", { own: own.name }, run)], lead: ref("nw.own.streak.c", { opp: opp.name, score, event }), covers: ["run"] })
@@ -244,11 +252,11 @@ export function ownResultStory(src: OwnResultSource, input: OwnResultInput): Own
             lead: ref("nw.own.shock.c", { opp: opp.name, event }),
         })
         if (derby) angles.push({ id: "derbyLoss", titles: [ref("nw.own.derbyLoss.t0", names), ref("nw.own.derbyLoss.t1", names)], lead: ref("nw.own.derbyLoss.c", { opp: opp.name, event }) })
-        if (overtimeMap) angles.push({ id: "otLoss", titles: [ref("nw.own.otLoss.t", names)], lead: mapLead("nw.own.otLoss.c", overtimeMap.map, { event }) })
+        if (overtimeMap) angles.push(overtimeAngle("otLoss", "nw.own.otLoss", overtimeMap.map))
         if (run >= FIRST_HOURS_NEWS.STREAK_MIN) angles.push({ id: "lossRun", titles: [ref("nw.own.lossRun.t", { own: own.name }, run)], lead: ref("nw.own.lossRun.c", { opp: opp.name, score, event }), covers: ["run"] })
         if (heavy) angles.push({ id: "heavy", titles: [ref("nw.own.heavy.t0", names), ref("nw.own.heavy.t1", names)], lead: ref("nw.own.heavy.c", { event }) })
-        if (close && !overtimeMap) angles.push({ id: "closeLoss", titles: [ref("nw.own.closeLoss.t0", names), ref("nw.own.closeLoss.t1", names)], lead: ref(single ? "nw.own.close.c" : "nw.own.close.cSeries", { event }) })
-        angles.push({ id: "loss", titles: [ref("nw.own.loss.t0", names), ref("nw.own.loss.t1", names)], lead: mapsLead("nw.own.played.c") })
+        if (close && !overtimeMap) angles.push({ id: "closeLoss", titles: [ref("nw.own.closeLoss.t0", ownFirst), ref("nw.own.closeLoss.t1", names)], lead: ref(single ? "nw.own.close.c" : "nw.own.close.cSeries", { event }) })
+        angles.push({ id: "loss", titles: [ref("nw.own.loss.t0", ownFirst), ref("nw.own.loss.t1", names)], lead: mapsLead("nw.own.played.c") })
     }
 
     // The first angle with a headline that is not the club's last one; variants rotate by the match id.
