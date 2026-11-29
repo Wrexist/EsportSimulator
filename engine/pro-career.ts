@@ -24,6 +24,7 @@ import { bestAILineup } from "./ai/lineup"
 import { ensureBoardState } from "./board-expectations"
 import { queueMoment } from "./moments"
 import { SENIOR_ROSTER_MAX } from "./roster-rules"
+import { restoreOpeningContract } from "./content/early-content"
 
 export interface ProCareerState {
     playerId: string
@@ -259,6 +260,8 @@ export function proRival(roster: PlayerSaveData[], role: PlayerRole, week?: numb
 export function startProCareer(save: GameSave, input: ProStartInput): PlayerSaveData | null {
     const team = save.teams.find(t => t.id === save.playerTeamId)
     if (!team || save.proCareer) return null
+    // First hours: the new career's short opening deal is a manager's story, not a pro's.
+    restoreOpeningContract(save)
     const rng = new SeededRNG(deriveSeed(save.saveId, "pro-start", input.nickname))
     const identity = generateProspect("LOCAL", input.nationality, rng)
     const base = prospectToPlayerData(identity, save.currentWeek, rng) as unknown as PlayerSaveData
