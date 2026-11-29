@@ -55,8 +55,8 @@ export function isDigestible(e: GameEventSaveData): boolean {
         // level opened. Old tick level-ups saved as CAREER_UPDATE still fold, and
         // events already folded in an older save stay in their round-up.
         case "CAREER_UPDATE": return id.startsWith("mgr_lvl_")
-        // Match-day reminders and "the tournament has started".
-        case "TOURNAMENT": return id.startsWith("upcoming_match_") || id.startsWith("tourney_start_")
+        // Match-day reminders and "the tournament has started"; the career's first draw keeps its own row (FIXES-06).
+        case "TOURNAMENT": return !data(e).firstDraw && (id.startsWith("upcoming_match_") || id.startsWith("tourney_start_"))
         // Knocked out of an event (the weekly report has the results), rivalry chatter.
         case "MEDIA": return id.startsWith("elim_") || id.startsWith("rivalry_")
         // Back from injury: the injury itself stays a message.

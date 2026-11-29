@@ -264,6 +264,8 @@ export const NEWS = {
     "evn.when.week": "this week",
     "evn.when.on": "on {{date}}",
     "evn.matchDay.mNoRank": "Your team faces {{opp}} {{when}} in {{event}}, {{stage}}. Good luck!",
+    "evn.firstDraw.t": "First tournament draw: {{opp}} (world #{{rank}}) {{when}}",
+    "evn.firstDraw.tNoRank": "First tournament draw: {{opp}} {{when}}",
     "evn.mgrLevel.t": "Manager level up!",
     "evn.mgrLevel.m": "You have reached manager level {{level}}.",
     "evn.mgrLevel.slots": "You have reached manager level {{level}}. You can now book up to {{slots}} training slots a week.",
