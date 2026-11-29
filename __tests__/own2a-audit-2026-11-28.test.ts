@@ -11,6 +11,13 @@ import { pastWeeklyBests, type WeeklyRunRecord } from "@/lib/weekly-runs"
 import { talkLine } from "@/components/squad/DressingRoomPanel"
 import { TALK_TUNING } from "@/engine/player-talks"
 import type { PlayerSaveData } from "@/engine/save-types"
+import { resumesOnDecidedEnd } from "@/hooks/useLiveMatch"
+import { contextFor } from "@/scripts/launch/l21-paired-scenarios"
+import { createLaunchFixture } from "@/scripts/launch/fixtures"
+import { createDefaultTactics } from "@/engine/default-tactics"
+import { createLegacySeriesState, playLegacyRound } from "@/engine/match/legacy-series"
+import { restoreLivePlayback } from "@/engine/match/live-checkpoint"
+import { restoreLiveSeriesState } from "@/lib/live-match-builders"
 
 const src = (p: string) => fs.readFileSync(p, "utf8")
 
@@ -90,5 +97,46 @@ describe("SQUAD-74: the dressing room says who is ready for a talk", () => {
         const talk = fs.readFileSync("components/player/TalkPanel.tsx", "utf8")
         expect(talk).toContain('id="talk"')
         expect(talk).toContain('window.location.hash === "#talk"')
+    })
+})
+
+describe("MATCHDAY-12 (end beat): a reload after the deciding round was shown lands on the end", () => {
+    test("only a deciding round, still in flight, whose end this tab already showed", () => {
+        expect(resumesOnDecidedEnd(true, "SERIES_END", true)).toBe(true)
+        expect(resumesOnDecidedEnd(true, "SERIES_END", false)).toBe(false) // reloaded mid-round: resume paused as before
+        expect(resumesOnDecidedEnd(true, "MAP_END", true)).toBe(false)
+        expect(resumesOnDecidedEnd(false, "SERIES_END", true)).toBe(false)
+        expect(resumesOnDecidedEnd(true, undefined, true)).toBe(false)
+    })
+
+    test("the last durable checkpoint of a finished BO1 restores the deciding round in flight, flagged SERIES_END", () => {
+        const save = createLaunchFixture("first-week", 3921)
+        const tactics = createDefaultTactics()
+        const ctx = contextFor(save, 4040, tactics)
+        let s = createLegacySeriesState(ctx)
+        let events: { time: number }[] = []
+        for (let i = 0; i < 60 && s.sim.lastRound?.transition !== "SERIES_END"; i++) {
+            const step = playLegacyRound(ctx, s, { customTactics: tactics })
+            s = step.state
+            events = step.round.events as never[]
+        }
+        const last = s.sim.lastRound!
+        expect(last.transition).toBe("SERIES_END")
+        const midRound = Math.min(...events.map(e => e.time)) + 0.1
+        const checkpoint = JSON.parse(JSON.stringify({
+            matchId: "match_1",
+            playback: { version: 1, engine: ctx.engineVersion, saveId: "save_1", events, processedTime: midRound, exactTime: true, maps: ctx.maps, seed: ctx.seed, homeRoster: ctx.home.players.map(p => p.id), awayRoster: ctx.away.players.map(p => p.id) },
+            gameState: { round: last.roundNumber, homeScore: 0, awayScore: 0, homeSeriesScore: 0, awaySeriesScore: 0, status: "IN_PROGRESS", time: midRound, isPaused: false, currentMapIndex: 0 },
+            simState: s.sim, homeRoster: [], awayRoster: [], logs: [], isWaitingForStrategy: false, timeoutsRemaining: 2, timeoutBoostRounds: 0, matchResult: { maps: s.maps },
+        }))
+        const restored = restoreLiveSeriesState({ ctx, checkpoint, playback: restoreLivePlayback(checkpoint), homePlayers: ctx.home.players, awayPlayers: ctx.away.players })
+        expect(restored.inFlight).toBe(true)
+        expect(resumesOnDecidedEnd(restored.inFlight, restored.sim.lastRound?.transition, true)).toBe(true)
+    })
+
+    test("the hook plays such a round out at once, quietly", () => {
+        const hook = src("hooks/useLiveMatch.ts")
+        expect(hook).toContain("resumeDecidedRef.current = resumesOnDecidedEnd(inFlight, sanitizedSimState.lastRound?.transition, outcomeCuePlayed(String(foundMatch.id)))")
+        expect(hook).toMatch(/silentPlaybackRef\.current = true\s+try \{\s+liveClock\.seek\(end\)\s+advanceTo\(end\)/)
     })
 })

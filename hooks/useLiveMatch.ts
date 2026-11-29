@@ -24,7 +24,7 @@ import { coachCallLabel, coachCallBlocked, holdSiteCheck, roundDecidedAt, roundT
 import { forgetLastRoundCalls } from "@/engine/match/round-sim"
 import { prepareLegacySeries, buildManagementRecord } from "@/engine/match/legacy-prepare"
 import { soundManager } from "@/lib/sound-manager"
-import { playMatchOutcomeCue } from "@/lib/match-outcome-sound"
+import { outcomeCuePlayed, playMatchOutcomeCue } from "@/lib/match-outcome-sound"
 import { annotateRoundEvents, buildLiveRoundScript, warmRoundMap, type LiveRoundScript } from "@/lib/live-round-script"
 import { AUTO_CONFIRM_MS, BREAK_CARD_MS, PISTOL_START_MS, ROUND_BEAT_MS, computeRoundPacing, defaultLiveSpeed, liveSpeedSetting, type PacingMode, type RoundPacing } from "@/lib/live-match-pacing"
 import { keyRoundReason } from "@/lib/live-key-rounds"
@@ -175,6 +175,18 @@ export function finalFeedLine(
 export function durableCheckpointKey(s: Pick<ActiveMatchState, "gameState" | "isWaitingForStrategy">): string {
     const g = s.gameState
     return `${g.currentMapIndex}:${g.round}:${s.isWaitingForStrategy ? 1 : 0}:${(g.homeScore ?? 0) + (g.awayScore ?? 0)}`
+}
+
+/**
+ * MATCHDAY-12 (the end beat): a restored round that ends the series, in a tab
+ * that already showed that end (its outcome cue is marked once per match,
+ * lib/match-outcome-sound), was decided on screen: the reload came while the
+ * career save after the match was still being written. It is played out at
+ * once and quietly, so the screen lands on the end of the match, not on the
+ * deciding round, paused.
+ */
+export function resumesOnDecidedEnd(inFlight: boolean, transition: string | undefined, endShown: boolean): boolean {
+    return inFlight && transition === "SERIES_END" && endShown
 }
 
 /** Pacing windows and the HP / death / grenade timeline of one round. */
@@ -388,6 +400,8 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
     const [liveClock] = useState(() => new LiveClock())
     const uiTimeRef = useRef(-1)
     const pendingCheckpoint = useRef<ActiveMatchState | null>(null)
+    // MATCHDAY-12: set on a restore whose deciding round was already seen to its end.
+    const resumeDecidedRef = useRef(false)
     const pendingTimers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set())
     const latestSimStateRef = useRef<SimState | null>(null)
     const latestGameStateRef = useRef<LiveGameState>(gameState)
@@ -580,6 +594,7 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
             uiTimeRef.current = resumeAt
             liveClock.startRound(restoredView?.pacing ?? null, resumeAt)
             roundInFlightRef.current = inFlight
+            resumeDecidedRef.current = resumesOnDecidedEnd(inFlight, sanitizedSimState.lastRound?.transition, outcomeCuePlayed(String(foundMatch.id)))
             setLogs(Array.isArray(activeMatchState!.logs) ? activeMatchState!.logs : [])
             setRoundTime(typeof activeMatchState!.roundTime === "number" ? activeMatchState!.roundTime : ROUND_SECONDS)
             setIsBombPlanted(Boolean(activeMatchState!.isBombPlanted))
@@ -1199,6 +1214,23 @@ export function useLiveMatch(id: string, options: LiveMatchOptions = {}) {
         }
         isSimulatingRef.current = false
     }, [isWaitingForStrategy, startNextRound, advanceTo, liveClock])
+
+    // MATCHDAY-12: a restored deciding round the manager already saw end is revealed at once,
+    // without its sounds or round banner, so the end of the match shows again (and is committed).
+    useEffect(() => {
+        if (!resumeDecidedRef.current || !roundView || !roundInFlightRef.current) return
+        resumeDecidedRef.current = false
+        const events = currentRoundEvents.current
+        if (events.length === 0) return
+        const end = Math.max(...events.map(e => Math.ceil(e.time))) + 1
+        silentPlaybackRef.current = true
+        try {
+            liveClock.seek(end)
+            advanceTo(end)
+        } finally {
+            silentPlaybackRef.current = false
+        }
+    }, [roundView, advanceTo, liveClock])
 
     // "Key rounds only": a quiet round finishes as soon as it has started.
     // The round-end banner and the decision card still follow as usual.
