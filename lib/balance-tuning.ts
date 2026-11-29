@@ -1085,3 +1085,122 @@ export const FIRST_HOURS_PERSONAL = {
     /** Fan meetup title and message variants (rnd.fan.t0.. / rnd.fan.m0..). */
     FAN_MEET_VARIANTS: 4,
 } as const
+
+/**
+ * First two hours of a new career (2026-11-29, "more content in the first two
+ * hours"). Every rate, week window, cooldown and effect the first-hours
+ * builders add lives in this block or in a `FIRST_HOURS_<NAME>` sub-object
+ * appended after it, so the owner can review them in one place.
+ *
+ * FIRST_MONTH: the hand-written first-month story of the managed club
+ * (engine/content/first-month.ts). Weeks are career weeks (week 1 = the
+ * career's first week). Effects are what the answer applies, and the inbox
+ * shows them under each answer.
+ */
+export const FIRST_HOURS_TUNING = {
+    FIRST_MONTH: {
+        /**
+         * Nominal career week of each beat. Week 1 has none: the welcome mail
+         * and the guide own it, and the first week tick opens week 2. The
+         * streamer, fan club and scrim partner take weeks 6, 7 and 9 in a
+         * per-career order (a hash of the save id, no RNG draw).
+         */
+        WEEK: { sponsors: 2, agent: 3, board1: 4, chance: 5, streamer: 6, fanClub: 7, board2: 8, scrimPartner: 9 },
+        /** A beat waits for a quiet week (none in its last week of waiting, then it shares the week); later than this many weeks after its nominal week it is dropped. */
+        MAX_DRIFT_WEEKS: 3,
+        /** Weeks to answer after the week a beat arrives (deadline = arrival week + this). */
+        DECISION_WINDOW: 1,
+        /** Nothing new (beat or follow-up) starts after this career week. */
+        LAST_WEEK: 16,
+        /** A follow-up waiting on a match or on form lapses this many weeks after its beat. */
+        FOLLOW_UP_MAX_WEEKS: 6,
+        /** Form bands for the "asks for a chance" follow-up (average map rating over FORM_MAPS maps). */
+        FORM_MAPS: 3,
+        GOOD_FORM: 1.05,
+        POOR_FORM: 0.9,
+        AGENT: {
+            REASSURE: { morale: 4, loyalty: 4 },
+            RAISE_LATER: { morale: 4, loyalty: 6 },
+            LISTEN: { morale: 6, loyalty: -6 },
+            /** Reassured: weeks until he reads the table, and what it does. */
+            REASSURE_FOLLOW_UP_WEEKS: 4,
+            SETTLED_LOYALTY: 3,
+            UNSETTLED_MORALE: -4,
+            /** Let him listen: weeks until the bigger club decides; he stays, a little hurt. */
+            LISTEN_FOLLOW_UP_WEEKS: 3,
+            LISTEN_BACK: { morale: -6, loyalty: 4 },
+            /** Promised a raise: weeks until the agent asks for it (week 9 from the week-3 call, clear of the week-8 board check-in), its size and the weeks added. */
+            RAISE_FOLLOW_UP_WEEKS: 6,
+            RAISE_SHARE: 0.2,
+            RAISE_WEEKS: 26,
+            /** Refusing the promised raise. */
+            BROKEN: { morale: -8, loyalty: -10 },
+        },
+        SPONSORS: {
+            /** Weeks after signing until the brand's first report, and the fans it brings. */
+            FOLLOW_UP_WEEKS: 3,
+            REPORT_FANS: 600,
+        },
+        CHANCE: {
+            START_MORALE: 8,
+            /** The starter who makes way. */
+            DROPPED_MORALE: -4,
+            EXPLAIN: { morale: -3, loyalty: 2 },
+            BACK: { morale: 6, loyalty: 3 },
+            EARN: { morale: -2, fatigue: 4 },
+            REPLACE: { morale: -8, loyalty: -8 },
+            FOLLOW_UP_WEEKS: 3,
+            /** Follow-up effects: backed (started, promised, backed) and pushed (explained, told to earn it). */
+            BACKED_GOOD: { morale: 3, loyalty: 4 },
+            BACKED_POOR: { morale: -3 },
+            PUSHED_GOOD: { morale: 5 },
+            PUSHED_POOR: { morale: -4 },
+            DOUBTED_GOOD: { morale: 2 },
+            DOUBTED_POOR: { loyalty: -2 },
+        },
+        BOARD: {
+            PROMISE_BOARD: 3,
+            PATIENCE_BOARD: -2,
+            /** Money the chair can find, and what asking costs (more the second time). */
+            BUDGET_AMOUNT: 10_000,
+            BUDGET_BOARD: -5,
+            BUDGET_AGAIN_BOARD: -7,
+            /** A promise of results is checked this many weeks later against the league objective. */
+            PROMISE_CHECK_WEEKS: 4,
+            PROMISE_KEPT_BOARD: 4,
+            PROMISE_BROKEN_BOARD: -6,
+        },
+        STREAMER: {
+            STREAM: { money: 3_000, fans: 1_500, chemistry: -2 },
+            WARMUPS: { money: 1_000, fans: 400 },
+            DECLINE: { morale: 2 },
+            /** After the next official match: a loss with the stream on, a win with it on. */
+            LEAK_MORALE: -3,
+            CLIP_FANS: 800,
+            WARMUP_CLIP_FANS: 300,
+        },
+        FAN_CLUB: {
+            MEET: { money: -1_000, fans: 800, morale: 3 },
+            MERCH: { money: -500, fans: 400 },
+            IGNORE: { morale: 1 },
+            /** After the next home league match. */
+            MET_WIN: { fans: 1_000, morale: 2 },
+            MERCH_WIN: { fans: 500 },
+            IGNORED_WIN: { fans: 200 },
+            MET_LOSS: { morale: 2 },
+            IGNORED_LOSS: { fans: -300 },
+        },
+        SCRIM_PARTNER: {
+            ACCEPT: { chemistry: 3, fatigue: 3 },
+            TERMS: { chemistry: 1 },
+            FOLLOW_UP_WEEKS: 3,
+            /** Accepted, then lost the last official match: they read your setups. */
+            READ_SETUPS: { morale: -3, chemistry: -2 },
+            PAID_OFF_CHEMISTRY: 2,
+            TERMS_PAID_OFF_CHEMISTRY: 1,
+            /** The partner: a club of the region ranked near (own rank / this), at least this many places better. */
+            RANK_DIVISOR: 3,
+            MIN_RANK_GAP: 10,
+        },
+    },
+} as const

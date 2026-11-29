@@ -202,6 +202,8 @@ function playerLabel(data: AnyData, ctx: InboxContext): string {
 /** Who the message is from — a person or department, not an event type. */
 export function getEventSender(event: GameEventSaveData, ctx: InboxContext): string {
     const data = dataOf(event)
+    // First-month story items (engine/content/first-month.ts) name their sender as a key.
+    if (isTextRef(data.fromRef)) return tRef(data.fromRef)
     switch (event.type as string) {
         case "CONTRACT": return t("ib.from.contracts")
         // HOME-24: a birthday is the club office's note, not a message from the player.
@@ -576,6 +578,18 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
         if (num(through.form)) chips.push({ label: t("ib.fx.form", { n: signed(through.form as number) }), tone: "negative" })
         chips.push({ label: t("ib.fx.worsens", { pct: Math.round((through.escalateChance as number) * 100) }), tone: "negative" })
     }
+    // First month (engine/event-choice.ts): sign a sponsor offer, start a bench player.
+    const sponsor = fx.sponsor as { name?: unknown; weeklyPayout?: unknown; remainingWeeks?: unknown; brandEffect?: { reputationPerWeek?: unknown; moralePerWeek?: unknown; followerGrowthPerWeek?: unknown } } | undefined
+    if (sponsor && typeof sponsor.name === "string" && num(sponsor.weeklyPayout) != null && num(sponsor.remainingWeeks) != null) {
+        chips.push({ label: t("ib.fx.sponsorPay", { amount: formatSignedCurrency(num(fx.sponsorWeekly) ?? (sponsor.weeklyPayout as number), "$", false), weeks: sponsor.remainingWeeks as number }), tone: "positive" })
+        const brand = sponsor.brandEffect ?? {}
+        const growth = num(brand.followerGrowthPerWeek), rep = num(brand.reputationPerWeek), mor = num(brand.moralePerWeek)
+        if (growth) chips.push({ label: t("ib.fx.fansPerWeek", { n: `${growth > 0 ? "+" : "-"}${Math.abs(growth).toLocaleString(intlLocale())}` }), tone: growth > 0 ? "positive" : "negative" })
+        if (rep) chips.push({ label: t("ib.fx.reputationPerWeek", { n: signed(rep) }), tone: rep > 0 ? "positive" : "negative" })
+        if (mor) chips.push({ label: t("ib.fx.moralePerWeek", { n: signed(mor) }), tone: mor > 0 ? "positive" : "negative" })
+    }
+    const start = fx.start as { name?: unknown } | undefined
+    if (start) chips.push({ label: t("ib.fx.startsFor", { name: typeof start.name === "string" ? start.name : t("ib.aTeammate") }), tone: "positive" })
     if (isTextRef(fx.follows)) chips.push({ label: tRef(fx.follows), tone: "neutral" })
     else if (typeof fx.follows === "string" && fx.follows) chips.push({ label: fx.follows, tone: "neutral" })
     if (chips.length === 0) chips.push({ label: t("ib.fx.none"), tone: "neutral" })

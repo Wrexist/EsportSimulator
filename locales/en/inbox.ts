@@ -139,6 +139,12 @@ export const INBOX = {
     "ib.fx.backNext": "Back for the next match",
     "ib.fx.worsens": "{{pct}}% chance it worsens (2–4 wks out)",
     "ib.fx.none": "No effect",
+    "ib.fx.sponsorPay": "{{amount}}/wk for {{weeks}} wks",
+    "ib.fx.fansPerWeek": "{{n}} fans/wk",
+    "ib.fx.reputationPerWeek": "{{n}} reputation/wk",
+    "ib.fx.moralePerWeek": "{{n}} morale/wk (squad)",
+    "ib.fx.sponsorGone": "This deal can no longer be signed",
+    "ib.fx.startsFor": "Starts in place of {{name}}",
     // Drawer, list and reading pane
     "ib.tab.all": "All",
     "ib.tab.decisions": "Decisions",

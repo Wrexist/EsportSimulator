@@ -24,6 +24,7 @@ import { SENIOR_ROSTER_MIN } from "@/engine/roster-rules"
 import { useInboxDrawer } from "./inbox-drawer-store"
 import { formatGameCalendarDate, gameCalendarDate } from "@/lib/game-calendar"
 import { t, tn } from "@/lib/i18n"
+import { sponsorSignBlock } from "@/engine/content/sponsor-meeting"
 import { clubRegionName } from "@/lib/display-names"
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- event data shape varies by type
@@ -94,6 +95,11 @@ function SectionLabel({ children }: { children: ReactNode }) {
 /** Event choices resolved through `resolveEventChoice`. */
 export function ChoiceDecision({ event, budget }: { event: GameEventSaveData; budget: number }) {
     const resolveEventChoice = useGameStore(s => s.resolveEventChoice)
+    // First month: a sponsor answer the Sponsors page rules no longer allow (a deal signed there meanwhile).
+    const sponsorBlock = useGameStore(useShallow(s => {
+        const team = s.teams.find(tm => tm.id === s.playerTeamId)
+        return ((event as { choices?: ChoiceLike[] }).choices ?? []).map(c => !!c.effects?.sponsor && (!team || !!sponsorSignBlock(team, c.effects.sponsor, s.currentWeek)))
+    }))
     const choices = ((event as { choices?: ChoiceLike[] }).choices ?? [])
     const data = (event.data ?? {}) as AnyData
     const isContract = event.type === "CONTRACT" && data.playerId
@@ -107,14 +113,14 @@ export function ChoiceDecision({ event, budget }: { event: GameEventSaveData; bu
     return (
         <section className="space-y-2.5">
             <SectionLabel>{t("ib.yourAnswer")}</SectionLabel>
-            {choices.map(choice => {
+            {choices.map((choice, i) => {
                 const outcome = describeChoice(event, choice, budget)
                 return (
                     <OptionButton
                         key={choice.id}
                         label={choiceLabel(choice)}
                         chips={outcome.chips}
-                        blockedReason={outcome.blockedReason}
+                        blockedReason={sponsorBlock[i] ? t("ib.fx.sponsorGone") : outcome.blockedReason}
                         onClick={() => answer(choice)}
                     />
                 )
