@@ -37,6 +37,7 @@ export const HOME = {
     "home.matchInWeeks.one": "Match in {{count}} week",
     "home.matchInWeeks.other": "Match in {{count}} weeks",
     "home.practiceMatch": "Practice match",
+    "home.derby": "Derby",
     "home.whenWeek": "· Week {{week}}",
     "home.whenWeekDate": "· Week {{week}}, {{date}}",
     "home.findPlayer": "Find a player",

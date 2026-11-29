@@ -1,7 +1,8 @@
 "use client"
 import { stageName } from "@/lib/display-names"
 import { Trans } from "@/lib/trans"
-import { formatPercent, intlLocale, ordinalLabel, t, tn } from "@/lib/i18n"
+import { formatPercent, intlLocale, ordinalLabel, t, tn, tRef } from "@/lib/i18n"
+import { careerRivalInfoBetween, rivalryHeadToHeadRef } from "@/engine/content/career-rival"
 import { winTypeText } from "@/lib/live-match-roster"
 import { buyShortLabel } from "@/lib/live-match-decision"
 
@@ -414,6 +415,10 @@ export default function MatchResultPage() {
     const managerXp = resultManagerXp(progressSource, match)
     const leagueLine = resultLeagueLine(progressSource, match)
 
+    // First hours: a match against the career rival is a derby, with the rivalry's head-to-head.
+    const derbyH2h = isPlayerMatch && (isTournament || !!leagueStage) && otherTeam && careerRivalInfoBetween(ownTeam, otherTeam) ? rivalryHeadToHeadRef(ownTeam, otherTeam.id) : null
+    const derbyLine = derbyH2h && ownTeam ? t(playerWon ? "result.derbyWon" : "result.derbyLost", { club: ownTeam.name, h2h: tRef(derbyH2h) }) : null
+
     const headline = isPlayerMatch ? (playerWon ? t("endBeat.victory") : t("endBeat.defeat")) : t("live.teamWins", { team: winnerTeam?.name ?? t("live.winner") })
     const headlineTone = isPlayerMatch ? (playerWon ? "text-positive" : "text-negative") : "text-ink-1"
     const best = (stats: PlayerMatchStats[]) => stats.length ? stats.reduce((a, b) => (b.rating > a.rating ? b : a)) : undefined
@@ -520,6 +525,7 @@ export default function MatchResultPage() {
                             ))}
                         </div>
                         {tournamentLine && <p className={cn("mt-3 text-sm font-semibold", tournamentTone)}>{tournamentLine}</p>}
+                        {derbyLine && <p className="mt-1 text-sm text-ink-2" data-testid="result-derby">{derbyLine}</p>}
                         {firstWin && <p className="mt-2 text-sm font-semibold text-gold" data-testid="result-first-win">{t("evn.ms.firstWin")}</p>}
                     </div>
                     {crest(rightTeam, "right", !leftWon)}

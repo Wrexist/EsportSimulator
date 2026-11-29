@@ -50,6 +50,7 @@ import { boardStartTargets } from "@/lib/club-expectations"
 import { LoadChip } from "@/components/squad/LoadChip"
 import { fixtureBlockReason } from "@/lib/playable-match"
 import { sideScore } from "@/lib/week-changes"
+import { careerRivalInfoBetween } from "@/engine/content/career-rival"
 import { ordinalLabel, t, tn } from "@/lib/i18n"
 
 // I18N-02: qualifiers too (12 calendar events), never the raw "QUALIFIER".
@@ -291,6 +292,7 @@ export default function Page() {
           {!nextMatch.isScrim && tournament && <span className="text-ink-3">{tierLabel(tournament.tier)}</span>}
           {nextMatch.stage && !nextMatch.isScrim && tournament && <span className="truncate text-ink-3">· {stageName(nextMatch.stage)}</span>}
           {nextMatch.isScrim && <span className="text-ink-3">{t("home.practiceMatch")}</span>}
+          {!nextMatch.isScrim && careerRivalInfoBetween(playerTeam, opponent) && <span className="shrink-0 font-semibold text-ink-2" data-testid="home-derby">· {t("home.derby")}</span>}
         </span>
       )
       const when = (

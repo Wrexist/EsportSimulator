@@ -31,6 +31,7 @@ export const MOMENTS = {
     "mo.noObjectives": "No objectives set yet.",
     "mo.firstFixture": "First fixture",
     "mo.noFixture": "No fixture scheduled yet.",
+    "mo.rival": "Your rival: {{rival}}. {{why}}",
 
     "mo.champions": "Champions",
     "mo.majorChampions": "Major champions",
