@@ -1001,6 +1001,8 @@ export const FIRST_HOURS_RIVAL = {
     /** ...or ask for time (board down, squad relaxed). */
     TARGET_PATIENCE_BOARD: -1,
     TARGET_PATIENCE_MORALE: 1,
+    /** A press conference skips the questions (other than the match) asked in the club's last this many conferences (SMOKE-05). */
+    PRESS_REPEAT_CONFERENCES: 2,
 } as const
 
 /**

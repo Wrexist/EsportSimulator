@@ -5,7 +5,10 @@
  *
  *   0. Build-up (news): the meeting number, the head-to-head and the heat.
  *      The press conference before the match asks about it.
- *   1. Aftermath (news): the real score and the match MVP with his rating.
+ *   1. Aftermath (news): the real score and the match MVP with his rating,
+ *      unless the club's own-result story already told this match (one
+ *      result, one story: engine/content/own-result-news.ts). The story's
+ *      log line and its resolve stay either way.
  */
 
 import type { ArcDefinition, StoryContext } from "../common"
@@ -90,12 +93,14 @@ export const rivalry: ArcDefinition = {
             else arc.nextWeek = ctx.week + 1
             return
         }
+        // The own-result story (engine/content/own-result-news.ts) already told this match.
+        const told = ctx.save.newsFeed.some(n => n.matchId === done.id && n.category === "MATCH")
         const isHome = done.homeTeamId === arc.teamId
         const won = done.result.winnerId === arc.teamId
         const score = sideScore(done.result, isHome)
         if (!done.result.maps?.length) {
             const text = said("sl.riv.forfeit", { club: won ? club : opp })
-            storyNews(ctx, arc, "b1", text, text)
+            if (!told) storyNews(ctx, arc, "b1", text, text)
             return resolveArc(arc, ctx.week, won ? "WON" : "LOST", text)
         }
         const mvpId = done.result.mvpPlayerId
@@ -108,7 +113,7 @@ export const rivalry: ArcDefinition = {
             said(won ? "sl.riv.won" : "sl.riv.lost", { club, opp, score, competition: competitionRef(ctx, done) }),
             mvp && (rated ? said("sl.riv.mvpRated", { name: nameOf(mvp), rating: fmtRating(mvpRating!) }) : said("sl.riv.mvp", { name: nameOf(mvp) })),
             after && said("sl.riv.h2h", { club, h2h: headToHeadRef(after) }))
-        storyNews(ctx, arc, "b1", title, text)
+        if (!told) storyNews(ctx, arc, "b1", title, text)
         // The story keeps a one-line version.
         const line = mvp
             ? said(won ? "sl.riv.lineWonMvp" : "sl.riv.lineLostMvp", { club, opp, score, name: nameOf(mvp), rating: rated ? ` (${fmtRating(mvpRating!)})` : "" })

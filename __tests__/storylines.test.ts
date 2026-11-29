@@ -14,7 +14,7 @@ import type { StoryArc } from "@/engine/storylines/types"
 import { FIRST_HOURS_RIVAL as FH, PERSONALITY_TUNING as P, STORY_TUNING as S } from "@/lib/balance-tuning"
 import { ARC_DEFINITIONS, eligible, processStorylines } from "@/engine/storylines"
 import { buildContext } from "@/engine/storylines/common"
-import { answerPressConference, bigMatchReason, closePressConference, settlePressStakes, createPressConference, pressDataOf, type PressTarget } from "@/engine/storylines/press"
+import { answerPressConference, bigMatchReason, closePressConference, settlePressStakes, createPressConference, pressDataOf, type PressQuestion, type PressTarget } from "@/engine/storylines/press"
 import { finalPreview } from "@/engine/storylines/narrative"
 import { arcsForPlayer, leadingBeat } from "@/engine/storylines/view"
 import { applyChoiceEffects, type ChoiceEffects } from "@/engine/event-choice"
@@ -399,6 +399,25 @@ describe("rivalry", () => {
         expect(save.newsFeed[0]).toMatchObject({ title: "US take the derby 13–9" })
         expect(save.newsFeed[0].content).toContain("MVP: p0 (1.34 rating).")
     })
+
+    test("one result, one story: no aftermath news when the own-result story already told the match (SMOKE-01)", () => {
+        const save = world()
+        T_(save, "us").rivalries = [{ opponentTeamId: "them", matchesPlayed: 4, wins: 3, losses: 1, lastPlayed: 8, intensity: "NEUTRAL" }]
+        save.scheduledMatches = [{ id: "m_derby", homeTeamId: "us", awayTeamId: "them", tournamentId: "cup", stage: "Group", week: 11, format: "BO1", seed: 1 }]
+        processStorylines(save)
+        const arc = arcOf(save, "RIVALRY")!
+        save.scheduledMatches = []
+        save.completedMatches.push(result("us", "them", "them", 11, "m_derby"))
+        // The match path's own-result story (engine/content/own-result-news.ts).
+        save.newsFeed.unshift({ id: "news_match_1", title: "THEM win the derby against US 13–9", content: "", category: "MATCH", teamId: "them", matchId: "m_derby", week: 11 } as GameSave["newsFeed"][number])
+        const feed = save.newsFeed.length
+        nextWeek(save)
+        expect(arc).toMatchObject({ state: "RESOLVED", outcome: "LOST" })
+        expect(save.newsFeed).toHaveLength(feed)
+        expect(save.newsFeed.some(n => n.id === `story_${arc.id}_b1`)).toBe(false)
+        // The story keeps its own line.
+        expect(arc.log.at(-1)!.text).toMatch(/9–13/)
+    })
 })
 
 describe("giant-killer run", () => {
@@ -670,6 +689,70 @@ describe("press conferences", () => {
         closePressConference(other, "m_final")
         expect(e2.data.isWithdrawn).toBe(true)
         expect(answerPressConference(other as unknown as PressTarget, e2.id, { match: "bold" }).ok).toBe(false)
+    })
+
+    test("no question the last two conferences asked; the captain or a story question fills in (SMOKE-05)", () => {
+        const save = finalWeek()
+        const pastPress = (week: number, matchId: string, questions: PressQuestion[]) =>
+            save.eventsLog.push({ id: `press_${matchId}`, type: "PRESS", week, acknowledged: true, selectedChoiceId: "answered", data: { teamId: "us", press: { reason: "DERBY", matchId, opponentId: "them", questions } } } as unknown as GameEventSaveData)
+        // A fresh conference asks the form question ("2 wins from your last 3").
+        const fresh = pressDataOf(createPressConference(structuredClone(save))!)!
+        const formQ = fresh.questions.find(q => q.topic === "FORM")!
+        expect(formQ.ref?.key).toBe("press.q.formGood")
+        // The same question two conferences ago: skipped, the captain answers instead.
+        pastPress(6, "old1", [formQ])
+        pastPress(8, "old2", [])
+        const e = createPressConference(save)!
+        const qs = pressDataOf(e)!.questions
+        expect(qs.map(q => q.ref?.key)).toEqual(["press.q.final", "press.q.captain"])
+        // Three conferences ago no longer counts.
+        const later = finalWeek()
+        later.eventsLog.push(
+            { id: "press_a", type: "PRESS", week: 4, acknowledged: true, data: { teamId: "us", press: { reason: "DERBY", matchId: "a", opponentId: "them", questions: [formQ] } } } as unknown as GameEventSaveData,
+            { id: "press_b", type: "PRESS", week: 6, acknowledged: true, data: { teamId: "us", press: { reason: "DERBY", matchId: "b", opponentId: "them", questions: [] } } } as unknown as GameEventSaveData,
+            { id: "press_c", type: "PRESS", week: 8, acknowledged: true, data: { teamId: "us", press: { reason: "DERBY", matchId: "c", opponentId: "them", questions: [] } } } as unknown as GameEventSaveData,
+        )
+        expect(pressDataOf(createPressConference(later)!)!.questions.map(q => q.ref?.key)).toContain("press.q.formGood")
+    })
+
+    test("the same storyline question is not asked twice running; nor the in-form star question (SMOKE-05)", () => {
+        const save = finalWeek()
+        form(save, "p1", [0.8, 0.8, 0.8, 0.8, 0.8])
+        form(save, "p2", [1.3, 1.3, 1.3, 1.3, 1.3])
+        form(save, "p3", [1.25, 1.25, 1.25, 1.25, 1.25])
+        processStorylines(save)
+        const first = pressDataOf(createPressConference(structuredClone(save))!)!
+        const story = first.questions.find(q => q.topic === "STORY")!
+        expect(story.arcId).toBe(arcOf(save, "SLUMP")!.id)
+        save.eventsLog.push({ id: "press_prev", type: "PRESS", week: 8, acknowledged: true, data: { teamId: "us", press: { reason: "DERBY", matchId: "prev", opponentId: "them", questions: [story] } } } as unknown as GameEventSaveData)
+        const second = pressDataOf(createPressConference(structuredClone(save))!)!
+        // The slump question gives way to the best player in form.
+        const player = second.questions.find(q => q.topic === "PLAYER")!
+        expect(player.text).toContain("p2")
+        expect(second.questions.some(q => q.arcId === story.arcId)).toBe(false)
+        // That one asked too: the next best in form.
+        save.eventsLog.push({ id: "press_prev2", type: "PRESS", week: 9, acknowledged: true, data: { teamId: "us", press: { reason: "DERBY", matchId: "prev2", opponentId: "them", questions: [player] } } } as unknown as GameEventSaveData)
+        const third = pressDataOf(createPressConference(save)!)!
+        expect(third.questions.find(q => q.topic === "PLAYER")!.text).toContain("p3")
+    })
+
+    test("no question about a player whose storyline decision is open (SMOKE-02)", () => {
+        const save = finalWeek()
+        form(save, "p1", [0.8, 0.8, 0.8, 0.8, 0.8])
+        processStorylines(save)
+        nextWeek(save)
+        save.currentWeek = 10
+        const arc = arcOf(save, "SLUMP")!
+        const decision = eventOf(save, arc)!
+        expect(decision.selectedChoiceId).toBeUndefined()
+        // Read but unanswered still counts.
+        decision.acknowledged = true
+        const open = pressDataOf(createPressConference(structuredClone(save))!)!
+        expect(open.questions.some(q => q.arcId === arc.id || q.text.includes("p1"))).toBe(false)
+        // Answered: the press may ask again.
+        answer(save, decision, "back")
+        const after = pressDataOf(createPressConference(save)!)!
+        expect(after.questions.some(q => q.arcId === arc.id)).toBe(true)
     })
 
     test("Continue stops once for the press conference, before the match", () => {

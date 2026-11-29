@@ -194,115 +194,125 @@ const playerFx = (id: string, name: string, morale?: number, loyalty?: number): 
 const PRESS_LINE = "You told the press, "
 const askedBefore = (arc: StoryArc) => arc.log.some(l => l.text.startsWith(PRESS_LINE))
 
-/** A question from an active managed storyline (one the press has not asked about yet first). */
-function storyQuestion(save: GameSave, team: TeamSaveData, arcs: readonly StoryArc[]): PressQuestion | null {
-    const player = (id: string | undefined) => (id ? save.players.find(p => p.id === id && team.rosterIds.includes(id)) : undefined)
+/** A question from an active managed storyline (one the press has not asked about yet first), skipping the ones `skip` rules out. */
+function storyQuestion(save: GameSave, team: TeamSaveData, arcs: readonly StoryArc[], skip: (q: PressQuestion) => boolean = () => false): PressQuestion | null {
     const ordered = [...arcs.filter(a => !askedBefore(a)), ...arcs.filter(askedBefore)]
     for (const arc of ordered) {
         if (arc.state !== "ACTIVE" || !arc.managed || arc.teamId !== team.id) continue
-        const p = player(arc.playerIds[0])
-        const n = nameOf(p)
-        switch (arc.kind) {
-            case "SLUMP": {
-                if (!p) continue
-                const r = formOver(p, team.id, S.SLUMP_MAPS)
-                return {
-                    id: "story", topic: "STORY", arcId: arc.id,
-                    ...said(r !== null ? "press.q.slump" : "press.q.slumpBelow", { name: n, rating: r !== null ? fmtRating(r) : "0.90", maps: S.SLUMP_MAPS }),
-                    answers: [
-                        answer("trust", "slump.trust", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE) }),
-                        answer("earn", "slump.earn", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
-                        noComment(),
-                    ],
-                }
-            }
-            case "CONTRACT_STANDOFF": {
-                if (!p) continue
-                return {
-                    id: "story", topic: "STORY", arcId: arc.id,
-                    ...said("press.q.contract", { name: n, week: weekRef(Number(arc.facts.endWeek)) }),
-                    answers: [
-                        answer("want", "contract.want", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE, S.PRESS_PLAYER_STAY_LOYALTY) }),
-                        answer("bigger", "contract.bigger", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
-                        noComment(),
-                    ],
-                }
-            }
-            case "RISING_STAR": {
-                if (!p) continue
-                return {
-                    id: "story", topic: "STORY", arcId: arc.id,
-                    ...said("press.q.rising", { name: n, rating: fmtRating(Number(arc.facts.rating)), maps: String(arc.facts.maps) }),
-                    answers: [
-                        answer("not", "rising.not", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE, S.PRESS_PLAYER_STAY_LOYALTY) }),
-                        answer("price", "rising.price", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
-                        noComment(),
-                    ],
-                }
-            }
-            case "LAST_DANCE": {
-                if (!p) continue
-                return {
-                    id: "story", topic: "STORY", arcId: arc.id,
-                    ...said("press.q.lastDance", { name: n, age: p.age }),
-                    answers: [
-                        answer("more", "lastDance.more", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE) }),
-                        noComment(),
-                    ],
-                }
-            }
-            case "RIFT": {
-                const b = player(arc.playerIds[1])
-                if (!p || !b) continue
-                return {
-                    id: "story", topic: "STORY", arcId: arc.id,
-                    ...said("press.q.rift", { a: n, b: nameOf(b) }),
-                    answers: [
-                        answer("united", "rift.united", { morale: S.PRESS_TEAM_MORALE }),
-                        answer("healthy", "rift.healthy", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
-                        noComment(),
-                    ],
-                }
-            }
-            case "BOARD_PRESSURE": {
-                const c = Math.round(save.boardState?.confidence ?? 0)
-                return {
-                    id: "story", topic: "STORY", arcId: arc.id,
-                    ...said("press.q.board", { confidence: c }),
-                    answers: [
-                        answer("judge", "board.judge", { fans: S.PRESS_FORM_FANS, board: S.PRESS_BOLD_BOARD }),
-                        answer("accept", "board.accept", { board: S.PRESS_MEASURED_BOARD, morale: -S.PRESS_TEAM_MORALE }),
-                    ],
-                }
-            }
-            case "GIANT_KILLER": return {
-                id: "story", topic: "STORY", arcId: arc.id,
-                ...said("press.q.giant", { team: team.name, clubs: { key: LIST_REF, params: Object.fromEntries(arc.clubIds.map((id, i) => [i, save.teams.find(x => x.id === id)?.name ?? { key: "press.aTopSide" }])) } }),
-                answers: [answer("bold", "giant.bold", bold()), answer("measured", "giant.measured", measured())],
-            }
-            default: continue
-        }
+        const q = arcQuestion(save, team, arc)
+        if (q && !skip(q)) return q
     }
     return null
 }
 
-/** The starter in the best form over his last SLUMP_MAPS maps, if PRESS_STAR_RATING or better. */
-function playerQuestion(save: GameSave, team: TeamSaveData): PressQuestion | null {
-    let best: { id: string; name: string; r: number } | null = null
+/** The press question about one storyline, or null when it has none (or its player left). */
+function arcQuestion(save: GameSave, team: TeamSaveData, arc: StoryArc): PressQuestion | null {
+    const player = (id: string | undefined) => (id ? save.players.find(p => p.id === id && team.rosterIds.includes(id)) : undefined)
+    const p = player(arc.playerIds[0])
+    const n = nameOf(p)
+    switch (arc.kind) {
+        case "SLUMP": {
+            if (!p) return null
+            const r = formOver(p, team.id, S.SLUMP_MAPS)
+            return {
+                id: "story", topic: "STORY", arcId: arc.id,
+                ...said(r !== null ? "press.q.slump" : "press.q.slumpBelow", { name: n, rating: r !== null ? fmtRating(r) : "0.90", maps: S.SLUMP_MAPS }),
+                answers: [
+                    answer("trust", "slump.trust", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE) }),
+                    answer("earn", "slump.earn", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
+                    noComment(),
+                ],
+            }
+        }
+        case "CONTRACT_STANDOFF": {
+            if (!p) return null
+            return {
+                id: "story", topic: "STORY", arcId: arc.id,
+                ...said("press.q.contract", { name: n, week: weekRef(Number(arc.facts.endWeek)) }),
+                answers: [
+                    answer("want", "contract.want", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE, S.PRESS_PLAYER_STAY_LOYALTY) }),
+                    answer("bigger", "contract.bigger", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
+                    noComment(),
+                ],
+            }
+        }
+        case "RISING_STAR": {
+            if (!p) return null
+            return {
+                id: "story", topic: "STORY", arcId: arc.id,
+                ...said("press.q.rising", { name: n, rating: fmtRating(Number(arc.facts.rating)), maps: String(arc.facts.maps) }),
+                answers: [
+                    answer("not", "rising.not", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE, S.PRESS_PLAYER_STAY_LOYALTY) }),
+                    answer("price", "rising.price", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
+                    noComment(),
+                ],
+            }
+        }
+        case "LAST_DANCE": {
+            if (!p) return null
+            return {
+                id: "story", topic: "STORY", arcId: arc.id,
+                ...said("press.q.lastDance", { name: n, age: p.age }),
+                answers: [
+                    answer("more", "lastDance.more", { players: playerFx(p.id, n, S.PRESS_PLAYER_BACK_MORALE) }),
+                    noComment(),
+                ],
+            }
+        }
+        case "RIFT": {
+            const b = player(arc.playerIds[1])
+            if (!p || !b) return null
+            return {
+                id: "story", topic: "STORY", arcId: arc.id,
+                ...said("press.q.rift", { a: n, b: nameOf(b) }),
+                answers: [
+                    answer("united", "rift.united", { morale: S.PRESS_TEAM_MORALE }),
+                    answer("healthy", "rift.healthy", { players: playerFx(p.id, n, S.PRESS_PLAYER_CRITICISE_MORALE), board: S.PRESS_PLAYER_CRITICISE_BOARD }),
+                    noComment(),
+                ],
+            }
+        }
+        case "BOARD_PRESSURE": {
+            const c = Math.round(save.boardState?.confidence ?? 0)
+            return {
+                id: "story", topic: "STORY", arcId: arc.id,
+                ...said("press.q.board", { confidence: c }),
+                answers: [
+                    answer("judge", "board.judge", { fans: S.PRESS_FORM_FANS, board: S.PRESS_BOLD_BOARD }),
+                    answer("accept", "board.accept", { board: S.PRESS_MEASURED_BOARD, morale: -S.PRESS_TEAM_MORALE }),
+                ],
+            }
+        }
+        case "GIANT_KILLER": return {
+            id: "story", topic: "STORY", arcId: arc.id,
+            ...said("press.q.giant", { team: team.name, clubs: { key: LIST_REF, params: Object.fromEntries(arc.clubIds.map((id, i) => [i, save.teams.find(x => x.id === id)?.name ?? { key: "press.aTopSide" }])) } }),
+            answers: [answer("bold", "giant.bold", bold()), answer("measured", "giant.measured", measured())],
+        }
+        default: return null
+    }
+}
+
+/** The starter in the best form over his last SLUMP_MAPS maps, if PRESS_STAR_RATING or better (the best one `skip` allows). */
+function playerQuestion(save: GameSave, team: TeamSaveData, skip: (q: PressQuestion) => boolean = () => false): PressQuestion | null {
+    const stars: Array<{ id: string; name: string; r: number }> = []
     for (const id of team.rosterIds.slice(0, 5)) {
         const p = save.players.find(x => x.id === id)
         const r = formOver(p, team.id, S.SLUMP_MAPS)
-        if (p && r !== null && r >= S.PRESS_STAR_RATING && (!best || r > best.r)) best = { id, name: nameOf(p), r }
+        if (p && r !== null && r >= S.PRESS_STAR_RATING) stars.push({ id, name: nameOf(p), r })
     }
-    if (!best) return null
-    return {
-        id: "player", topic: "PLAYER",
-        ...said("press.q.player", { name: best.name, rating: fmtRating(best.r), maps: S.SLUMP_MAPS }),
-        answers: [
-            answer("key", "player.key", { players: playerFx(best.id, best.name, S.PRESS_PLAYER_BACK_MORALE) }),
-            answer("team", "player.team", { morale: S.PRESS_TEAM_MORALE }),
-        ],
+    // Best form first; the roster order breaks a tie, as before.
+    for (const best of stars.sort((a, b) => b.r - a.r)) {
+        const q: PressQuestion = {
+            id: "player", topic: "PLAYER",
+            ...said("press.q.player", { name: best.name, rating: fmtRating(best.r), maps: S.SLUMP_MAPS }),
+            answers: [
+                answer("key", "player.key", { players: playerFx(best.id, best.name, S.PRESS_PLAYER_BACK_MORALE) }),
+                answer("team", "player.team", { morale: S.PRESS_TEAM_MORALE }),
+            ],
+        }
+        if (!skip(q)) return q
     }
+    return null
 }
 
 /** Always available: the captain (the manager's pick, else the highest leader stat). */
@@ -319,6 +329,45 @@ function captainQuestion(save: GameSave, team: TeamSaveData): PressQuestion | nu
             answer("everyone", "captain.everyone", { morale: S.PRESS_TEAM_MORALE }),
         ],
     }
+}
+
+/**
+ * What a question is about, to tell a repeat: the storyline it comes from, or
+ * its line plus the players it names ("N wins from your last N", "Does he keep
+ * his place?"). Older saves without a translation key compare the English.
+ */
+export function pressQuestionSubject(q: Pick<PressQuestion, "arcId" | "ref" | "text" | "answers">): string {
+    if (q.arcId) return `story:${q.arcId}`
+    const players = [...new Set(q.answers.flatMap(a => a.effects.players?.map(p => p.id) ?? []))].sort()
+    return `${q.ref?.key ?? q.text}|${players.join(",")}`
+}
+
+/** The players a question is about: its storyline's players and the ones its answers name. */
+function questionPlayers(q: PressQuestion, arcs: readonly StoryArc[]): string[] {
+    const arc = q.arcId ? arcs.find(a => a.id === q.arcId) : undefined
+    return [...(arc?.playerIds ?? []), ...q.answers.flatMap(a => a.effects.players?.map(p => p.id) ?? [])]
+}
+
+/** Subjects of the questions asked in the club's last `n` press conferences before this week. */
+function recentPressSubjects(save: GameSave, teamId: string, n: number): Set<string> {
+    const past = save.eventsLog
+        .filter(e => e.id.startsWith(PRESS_PREFIX) && e.week < save.currentWeek && ((e.data as { teamId?: string } | undefined)?.teamId ?? teamId) === teamId)
+        .sort((a, b) => b.week - a.week)
+        .slice(0, n)
+    return new Set(past.flatMap(e => pressDataOf(e)?.questions ?? []).filter(q => q.topic !== "MATCH").map(pressQuestionSubject))
+}
+
+/** Players with a storyline decision still open in the inbox (the press does not ask about them meanwhile). */
+function playersWithOpenDecision(save: GameSave): Set<string> {
+    const ids = new Set<string>()
+    for (const e of save.eventsLog) {
+        // Read but unanswered still counts ("mark all read" sets acknowledged on open decisions).
+        const d = (e.data ?? {}) as { storyArcId?: string; playerId?: string; isWithdrawn?: boolean; deadlineWeek?: number }
+        if (e.type !== "STORYLINE" || e.selectedChoiceId !== undefined || d.isWithdrawn || (typeof d.deadlineWeek === "number" && d.deadlineWeek < save.currentWeek)) continue
+        if (d.playerId) ids.add(d.playerId)
+        for (const id of save.storylines?.find(a => a.id === d.storyArcId)?.playerIds ?? []) ids.add(id)
+    }
+    return ids
 }
 
 function formQuestion(save: GameSave, team: TeamSaveData): PressQuestion | null {
@@ -369,15 +418,27 @@ export function createPressConference(save: GameSave): GameEventSaveData | null 
         // A final, the debut and the career rival's derby never wait.
         const never = big.reason === "FINAL" || big.reason === "DEBUT" || (big.reason === "DERBY" && isCareerRivalMatch(team, opp))
         if (!never && week - lastPress < gap) continue
-        const questions: PressQuestion[] = [matchQuestion(save, team, opp, match, big)]
-        const second = (big.reason === "DEBUT" ? targetQuestion(save, team) : null) ?? storyQuestion(save, team, save.storylines ?? []) ?? playerQuestion(save, team)
-        if (second) questions.push(second)
-        const form = formQuestion(save, team)
-        if (form) questions.push(form)
-        // Early in a career there may be no story, form or results yet: ask about the captain
-        // (the debut asks about him too, as its third question).
-        const captain = questions.length < 2 || (big.reason === "DEBUT" && questions.length < 3) ? captainQuestion(save, team) : null
-        if (captain) questions.push(captain)
+        // SMOKE-05 / SMOKE-02: no question the last PRESS_REPEAT_CONFERENCES conferences asked, and no
+        // question about a player whose storyline decision is open in the inbox. When that leaves too
+        // few questions, only the last conference counts, then nothing (a conference is never lost to it).
+        const arcs = save.storylines ?? []
+        const busy = playersWithOpenDecision(save)
+        let questions: PressQuestion[] = []
+        for (const n of [FH.PRESS_REPEAT_CONFERENCES, 1, 0]) {
+            const recent = n > 0 ? recentPressSubjects(save, team.id, n) : new Set<string>()
+            const skip = (q: PressQuestion) => n > 0 && (recent.has(pressQuestionSubject(q)) || questionPlayers(q, arcs).some(id => busy.has(id)))
+            const keep = (q: PressQuestion | null) => (q && !skip(q) ? q : null)
+            questions = [matchQuestion(save, team, opp, match, big)]
+            const second = (big.reason === "DEBUT" ? keep(targetQuestion(save, team)) : null) ?? storyQuestion(save, team, arcs, skip) ?? playerQuestion(save, team, skip)
+            if (second) questions.push(second)
+            const form = keep(formQuestion(save, team))
+            if (form) questions.push(form)
+            // Early in a career there may be no story, form or results yet: ask about the captain
+            // (the debut asks about him too, as its third question).
+            const captain = questions.length < 2 || (big.reason === "DEBUT" && questions.length < 3) ? keep(captainQuestion(save, team)) : null
+            if (captain) questions.push(captain)
+            if (questions.length >= 2) break
+        }
         if (questions.length < 2) return null
         const press: PressData = { reason: big.reason, matchId: match.id, opponentId: opp.id, questions: questions.slice(0, 3) }
         const titleRef: TextRef = { key: "press.title", params: { topic: { key: `press.topic.${big.reason}`, params: { opp: opp.name } } } }

@@ -22,7 +22,8 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn(), repla
 
 const initial = { ...useGameStore.getState() }
 
-function career(): { save: GameSave; playerId: string } {
+/** `answered`: the slump decision has been answered before the press conference (the press does not ask about a player with an open one). */
+function career(answered = false): { save: GameSave; playerId: string } {
     const save = createLaunchFixture("first-week", 53003)
     const team = save.teams[0]
     const playerId = team.rosterIds[1]
@@ -33,6 +34,10 @@ function career(): { save: GameSave; playerId: string } {
     processStorylines(save)
     save.currentWeek = 7
     processStorylines(save)
+    if (answered) {
+        const decision = save.eventsLog.find(e => e.type === "STORYLINE" && e.selectedChoiceId === undefined)!
+        decision.selectedChoiceId = decision.choices![0].id
+    }
     save.scheduledMatches = [{ id: "ui_final", homeTeamId: team.id, awayTeamId: save.teams[1].id, tournamentId: "ui_cup", stage: "Grand Final", week: 7, format: "BO3", seed: 1 }]
     createPressConference(save)
     return { save, playerId }
@@ -59,7 +64,14 @@ test("Home storylines panel: the beat, the player and the open decision", () => 
 })
 
 test("Press panel: questions, quoted answers and the effect each applies", () => {
-    const { save, playerId } = career()
+    // SMOKE-02: while his slump decision is open, the press asks about the captain instead.
+    const open = career()
+    load(open.save)
+    const asked = renderToStaticMarkup(<PressPanel matchId="ui_final" />)
+    expect(asked).not.toContain("Does he keep his place?")
+    expect(asked).toContain("captains the side")
+
+    const { save, playerId } = career(true)
     load(save)
     const name = save.players.find(p => p.id === playerId)!.nickname
     const html = renderToStaticMarkup(<PressPanel matchId="ui_final" />)
