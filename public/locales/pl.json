@@ -8083,7 +8083,7 @@
  "upNext.split.toPlay.other": "{{count}} kolejki do rozegrania",
  "upNext.split.board": "Zarząd: {{objective}} · teraz {{now}}",
  "upNext.career.toUnlock": "Poziom {{target}}: {{unlock}}",
- "upNext.career.slots": "Poziom {{target}}: {{slots}} slotów/tydz.",
+ "upNext.career.slots": "Poziom {{target}} odblokowuje {{slots}} slotów/tydz.",
  "upNext.career.toLevel": "{{xp}} XP do poziomu {{target}}",
  "upNext.career.opens": "Teraz poziom {{level}} · poziom {{target}} odblokowuje {{list}} · jeszcze {{xp}} XP",
  "upNext.career.legacy": "Dziedzictwo: {{ask}} · {{value}} z {{target}}",

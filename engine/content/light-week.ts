@@ -15,7 +15,17 @@
 import type { GameSave } from "../save-types"
 import { firstMonthLightClaim } from "./first-month"
 import { lifeWantsWeek } from "./player-life"
-import { lightPoolOf, rankLightClaims, type LightClaim } from "./light-budget"
+import { lightPoolOf, lightPromptsThisWeek, rankLightClaims, type LightClaim } from "./light-budget"
+import type { GameEventSaveData } from "../save-types"
+
+/**
+ * PLAY-03 (smoke 2026-11-30): prompts taken back for a first-month beat or a
+ * life event that only claimed the week. Those are raised later in the tick
+ * and can still stay away (a job offer or a storyline fills the desk first);
+ * the week then had nothing light at all, and a bye week lost its card.
+ * Kept per tick (never saved) so restoreLightPrompts can give one back.
+ */
+const takenBack = new WeakMap<GameSave, GameEventSaveData[]>()
 
 /** Keep at most one of this week's light prompts. Returns the ids taken back. */
 export function settleLightPrompts(save: GameSave): string[] {
@@ -30,6 +40,27 @@ export function settleLightPrompts(save: GameSave): string[] {
     if (claims.length <= 1) return []
     const winner = rankLightClaims(save, claims)[0] as LightClaim & { id?: string }
     const drop = new Set(raised.filter(e => e.id !== winner.id).map(e => e.id))
-    if (drop.size > 0) save.eventsLog = save.eventsLog.filter(e => !drop.has(e.id))
+    if (drop.size > 0) {
+        takenBack.set(save, raised.filter(e => drop.has(e.id)))
+        save.eventsLog = save.eventsLog.filter(e => !drop.has(e.id))
+    }
     return [...drop]
+}
+
+/**
+ * After the first-month beat and the life event had their turn: when neither
+ * came and no light prompt is left this week, the best prompt taken back
+ * returns (the order of settleLightPrompts). Returns its id, or null.
+ */
+export function restoreLightPrompts(save: GameSave): string | null {
+    const dropped = takenBack.get(save)
+    takenBack.delete(save)
+    if (!dropped?.length || dropped[0].week !== save.currentWeek) return null
+    if (lightPromptsThisWeek(save).length > 0) return null
+    const claims = dropped.map(e => ({ pool: lightPoolOf(e)!, id: e.id }))
+    const best = rankLightClaims(save, claims)[0] as LightClaim & { id: string }
+    const event = dropped.find(e => e.id === best.id)!
+    if (save.eventsLog.some(e => e.id === event.id)) return null
+    save.eventsLog.push(event)
+    return event.id
 }

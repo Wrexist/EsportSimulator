@@ -83,7 +83,7 @@ import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } f
 import { processWeeklyBoard } from "./board-expectations"
 import { drawDueLeagueSplit, processLeagueWeek } from "./season/regional-league"
 import { generateByeWeekOffer } from "./content/bye-week"
-import { settleLightPrompts } from "./content/light-week"
+import { restoreLightPrompts, settleLightPrompts } from "./content/light-week"
 import { processAIAdministration } from "./season/club-finances"
 import { ensureAIRosterViability } from "./ai/club-budget"
 import { buildSaveIndexes, type SaveIndexes } from "@/store/indexes"
@@ -741,6 +741,8 @@ export class AtomicWeekProcessor {
             normalizeDecisions(save)
             // First hours: life-event follow-ups, and one life event in a week with no decision (engine/content/player-life.ts).
             processPlayerLife(save, (label, ref) => mark({ type: "event", label, ref }))
+            // PLAY-03: a week whose beat or life event stayed away keeps the light prompt it gave up for them.
+            if (restoreLightPrompts(save)) normalizeDecisions(save)
             if (handClubDecisionsToStaff(save) > 0) {
                 expireDecisions(save, d => mark(expiredDecisionCause(d, "staff")))
                 normalizeDecisions(save)

@@ -7827,7 +7827,7 @@
  "upNext.split.toPlay.other": "{{count}} jornadas por jugar",
  "upNext.split.board": "Directiva: {{objective}} · ahora {{now}}",
  "upNext.career.toUnlock": "Nivel {{target}}: {{unlock}}",
- "upNext.career.slots": "Nivel {{target}}: {{slots}} sesiones/semana",
+ "upNext.career.slots": "El nivel {{target}} abre {{slots}} sesiones/semana",
  "upNext.career.toLevel": "{{xp}} XP para el nivel {{target}}",
  "upNext.career.opens": "Nivel {{level}} ahora · nivel {{target}}: {{list}} · faltan {{xp}} XP",
  "upNext.career.legacy": "Legado: {{ask}} · {{value}} de {{target}}",

@@ -8083,7 +8083,7 @@
  "upNext.split.toPlay.other": "Впереди {{count}} тура",
  "upNext.split.board": "Руководство: {{objective}} · сейчас {{now}}",
  "upNext.career.toUnlock": "Уровень {{target}}: {{unlock}}",
- "upNext.career.slots": "Уровень {{target}}: {{slots}} слотов/нед.",
+ "upNext.career.slots": "Уровень {{target}} откроет {{slots}} слотов/нед.",
  "upNext.career.toLevel": "{{xp}} опыта до уровня {{target}}",
  "upNext.career.opens": "Сейчас уровень {{level}} · уровень {{target}} откроет {{list}} · ещё {{xp}} опыта",
  "upNext.career.legacy": "Наследие: {{ask}} · {{value}} из {{target}}",

@@ -89,15 +89,19 @@ function closeDefeat(result: { homeScore: number; awayScore: number; maps?: Arra
 type Draft = Omit<SocialPost, "week" | "content" | "likes" | "retweets" | "replies" | "views"> & {
     contentRef: TextRef
     heat: PostHeat
+    /** The week the post is about (a match's own week); default the sync week. */
+    week?: number
 }
 
 /** Fills the English copy and the engagement from the author's following. */
 function finish(draft: Draft, week: number): SocialPost {
-    const { heat, ...post } = draft
+    const { heat, week: own, ...post } = draft
     const e = engagement(post.author?.followers ?? 5000, heat, socialSeed(post.id))
     return {
         ...post,
-        week,
+        // PLAY-06 (smoke 2026-11-30): a match's reactions keep that match's
+        // week, so they age on the timeline instead of reading "1h" a week on.
+        week: own ?? week,
         content: tRefEn(post.contentRef),
         likes: e.likes,
         retweets: e.reposts,
@@ -158,6 +162,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
 
         posts.push({
             id: `sp_official_${lastMatch.id}`,
+            week: lastMatch.week,
             teamId: playerTeam.id,
             author: { kind: "team", id: playerTeam.id, followers: clubFollowers },
             user: { name: playerTeam.name, handle: teamHandle(playerTeam.name), avatar: initials(playerTeam.name), isVerified: true },
@@ -175,6 +180,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         if (voicePlayer) {
             posts.push({
                 id: `sp_player_${lastMatch.id}_${voicePlayer.id}`,
+                week: lastMatch.week,
                 author: { kind: "player", id: voicePlayer.id, followers: playerFollowers(voicePlayer, playerTeam) },
                 user: { name: voicePlayer.nickname, handle: playerHandle(voicePlayer.nickname), avatar: initials(voicePlayer.nickname), isVerified: true },
                 contentRef: drawLine(rng, playerWon ? "playerWin" : "playerLoss", used, { opp, hashtag }),
@@ -188,6 +194,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         if (coach) {
             posts.push({
                 id: `sp_coach_${lastMatch.id}`,
+                week: lastMatch.week,
                 author: { kind: "coach", id: coach.id, followers: coachFollowers(coach.id, playerTeam) },
                 user: { name: `${coach.name} (Coach)`, handle: coachHandle(coach.name), avatar: initials(coach.name), isVerified: true },
                 contentRef: drawLine(rng, playerWon ? "coachWin" : "coachLoss", used),
@@ -214,6 +221,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
             const fan = fanPool.splice(Math.floor(rng.next() * fanPool.length), 1)[0]
             posts.push({
                 id: `sp_match_${lastMatch.id}_${i}`,
+                week: lastMatch.week,
                 author: { kind: "fan", followers: fan.followers },
                 user: personaUser(fan),
                 contentRef: drawLine(rng, playerWon ? "fanWin" : "fanLoss", used, { team: playerTeam.name, mvp: carry, hashtag }, close ? [] : ["soc.fanLoss.1"]),
@@ -234,6 +242,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const loser = teamById.get(homeWon ? rivalMatch.awayTeamId : rivalMatch.homeTeamId)!
         posts.push({
             id: `sp_rival_${rivalMatch.id}`,
+            week: rivalMatch.week,
             teamId: winner.id,
             author: { kind: "team", id: winner.id, followers: teamFollowers(winner) || 5000 },
             user: { name: winner.name, handle: teamHandle(winner.name), avatar: initials(winner.name), isVerified: true },
@@ -245,8 +254,9 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
 
     // ---- 3. Caster previews the user's next fixture ----
     const nextMatch = scheduledMatches
-        .filter(m => (m.homeTeamId === playerTeam.id || m.awayTeamId === playerTeam.id) && m.week >= currentWeek)
-        .sort((a, b) => a.week - b.week)[0]
+        // PLAY-02: casters preview official fixtures, never practice scrims.
+        .filter(m => !m.isScrim && (m.homeTeamId === playerTeam.id || m.awayTeamId === playerTeam.id) && m.week >= currentWeek)
+        .sort((a, b) => a.week - b.week || (a.day ?? 6) - (b.day ?? 6))[0]
     if (nextMatch) {
         const home = teamById.get(nextMatch.homeTeamId)
         const away = teamById.get(nextMatch.awayTeamId)

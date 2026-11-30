@@ -92,3 +92,53 @@ describe("LANG-14: the colon in 'Other clubs' results' follows the language", ()
         expect(tRef({ key: "svd.p.colon" })).toBe(": ")
     })
 })
+
+describe("PLAY-03: a light prompt given up for a beat that never came returns", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { settleLightPrompts, restoreLightPrompts } = require("@/engine/content/light-week") as typeof import("@/engine/content/light-week")
+    const decision = (id: string, week: number) => ({ id, type: "X", week, acknowledged: false, data: {}, choices: [{ id: "a", text: "A", effects: { morale: 1 } }] })
+    const bare = (week: number) => ({ currentWeek: week, eventsLog: [] as unknown[], acknowledgedEventIds: [], teams: [], players: [] }) as unknown as import("@/engine/save-types").GameSave
+
+    test("the week keeps one light prompt even when the winner is gone", () => {
+        const save = bare(12)
+        save.eventsLog.push(decision("bye_week_12", 12) as never, decision("fan_meet_12", 12) as never)
+        const dropped = settleLightPrompts(save)
+        expect(dropped).toHaveLength(1)
+        // The prompt that kept the slot is taken away later in the tick.
+        save.eventsLog = save.eventsLog.filter(e => !e.id.endsWith("_12") || dropped.includes(e.id))
+        expect(restoreLightPrompts(save)).toBe(dropped[0])
+        expect(save.eventsLog.map(e => e.id)).toEqual([dropped[0]])
+    })
+    test("nothing returns while a light prompt is there", () => {
+        const save = bare(12)
+        save.eventsLog.push(decision("bye_week_12", 12) as never, decision("fan_meet_12", 12) as never)
+        settleLightPrompts(save)
+        expect(restoreLightPrompts(save)).toBeNull()
+        expect(save.eventsLog).toHaveLength(1)
+    })
+})
+
+describe("PLAY-02 / PLAY-06: social previews and match reactions", () => {
+    const own = ["a", "b", "c", "d", "e"].map(id => ({ id, nickname: id, role: "RIFLER", form: 70 }) as unknown as PlayerSaveData)
+    const me = { id: "me", name: "WETERMELON", rosterIds: own.map(p => p.id), followers: 20_000, fanbase: 20_000, reputation: 40, worldRanking: 60 } as unknown as TeamSaveData
+    const opp = { id: "nuv", name: "NUVAQ", rosterIds: [], followers: 20_000, fanbase: 20_000, reputation: 40, worldRanking: 70 } as unknown as TeamSaveData
+    const scrimTeam = { id: "ff", name: "Falcone Force", rosterIds: [], followers: 90_000, fanbase: 90_000, reputation: 90, worldRanking: 2 } as unknown as TeamSaveData
+    test("casters preview the official fixture, not a scrim", () => {
+        const posts = generateSocialPosts({
+            playerTeam: me, teams: [me, opp, scrimTeam], players: own, staff: [], completedMatches: [],
+            scheduledMatches: [
+                { id: "scrim1", homeTeamId: "me", awayTeamId: "ff", week: 1, day: 1, isScrim: true },
+                { id: "lg1", homeTeamId: "me", awayTeamId: "nuv", week: 2, day: 2 },
+            ] as never, currentWeek: 1, saveId: "s",
+        })
+        const preview = posts.find(p => p.id.startsWith("sp_preview_"))
+        expect(preview?.id).toBe("sp_preview_lg1")
+    })
+    test("reactions keep their match's week", () => {
+        const done = { id: "m5", homeTeamId: "me", awayTeamId: "nuv", week: 5, result: { homeScore: 0, awayScore: 1, maps: [{ homeScore: 9, awayScore: 13 }] } } as unknown as CompletedMatchSaveData
+        const posts = generateSocialPosts({ playerTeam: me, teams: [me, opp], players: own, staff: [], completedMatches: [done], scheduledMatches: [], currentWeek: 6, saveId: "s" })
+        const reactions = posts.filter(p => p.id.includes("m5"))
+        expect(reactions.length).toBeGreaterThan(0)
+        for (const p of reactions) expect(p.week).toBe(5)
+    })
+})
