@@ -18,7 +18,7 @@ import { clubRef, divisionRef, joined, logBeat, nextBeat, resolveArc, said, stor
 
 const ord = (n: number): TextRef => ({ key: ORDINAL_REF, count: n })
 
-function standing(o: BoardObjective): TextRef {
+export function standing(o: BoardObjective): TextRef {
     if (o.current === undefined) return { key: "sl.bp.standing.none" }
     return o.id === "finance" ? { key: "sl.bp.standing.finance", params: { current: usd(o.current), target: usd(o.target) } }
         : o.id === "ranking" ? { key: "sl.bp.standing.ranking", params: { current: o.current, target: o.target } }
@@ -27,7 +27,7 @@ function standing(o: BoardObjective): TextRef {
 }
 
 /** An objective as a demand ("finish 7th or better in X"), read from its stored label and target. */
-function demand(o: BoardObjective): TextRef {
+export function demand(o: BoardObjective): TextRef {
     const l = o.label ?? ""
     let m: RegExpMatchArray | null
     if (o.id === "league") {

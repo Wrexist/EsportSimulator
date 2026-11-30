@@ -23,7 +23,7 @@ import type { InboxTab } from "@/lib/navigation"
 import { getEventTitle, isPendingDecisionEvent, isTransferRumor } from "@/lib/event-format"
 import { DIGEST_TYPE, digestItems, type DigestItem } from "@/lib/inbox-digest"
 import { formatCurrency, formatSignedCurrency } from "@/lib/utils-extended"
-import { PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
+import { FIRST_HOURS_BEATS, PERSONALITY_TUNING, STORY_TUNING } from "@/lib/balance-tuning"
 import { intlLocale, isTextRef, t, tn, tRef, type TextRef } from "@/lib/i18n"
 import { newsContent, newsTitle } from "@/lib/news-text"
 import { postText } from "@/lib/social-text"
@@ -125,6 +125,18 @@ export function getDecisionKind(event: GameEventSaveData, ctx: InboxContext): De
     return "choice"
 }
 
+/**
+ * FIXES-04: the answers of a job offer, top to bottom. In a job, staying is the
+ * safe answer and comes first (joining changes the career; a misclick on the
+ * first button took a worse club in the first hours playthrough). Between clubs
+ * (after a dismissal or at an unemployed start) there is nothing to stay at, so
+ * joining stays first.
+ */
+export type JobOfferAnswer = "stay" | "negotiate" | "join"
+export function jobOfferAnswerOrder(event: Pick<GameEventSaveData, "data">): JobOfferAnswer[] {
+    return dataOf(event as GameEventSaveData).afterDismissal ? ["join", "negotiate", "stay"] : ["stay", "negotiate", "join"]
+}
+
 export function getInboxKind(event: GameEventSaveData, ctx: InboxContext): InboxKind {
     if (getDecisionKind(event, ctx)) return "decision"
     return NEWS_EVENT_TYPES.has(event.type as string) || isWireStory(event, ctx) ? "news" : "message"
@@ -194,6 +206,8 @@ function playerLabel(data: AnyData, ctx: InboxContext): string {
 /** Who the message is from — a person or department, not an event type. */
 export function getEventSender(event: GameEventSaveData, ctx: InboxContext): string {
     const data = dataOf(event)
+    // First-month story items (engine/content/first-month.ts) name their sender as a key.
+    if (isTextRef(data.fromRef)) return tRef(data.fromRef)
     switch (event.type as string) {
         case "CONTRACT": return t("ib.from.contracts")
         // HOME-24: a birthday is the club office's note, not a message from the player.
@@ -477,8 +491,9 @@ export interface ChoiceLike {
     effects?: Record<string, any>
 }
 
-// Same sign glyphs as formatSignedCurrency so money and stat chips read alike.
-const signed = (n: number) => `${n > 0 ? "+" : "-"}${Math.abs(n)}`
+// Same sign glyphs as formatSignedCurrency so money and stat chips read alike; the number in the
+// active language ("+0,2" in German and Russian, MODES-04).
+const signed = (n: number) => `${n > 0 ? "+" : "-"}${Math.abs(n).toLocaleString(intlLocale())}`
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
 /**
@@ -519,6 +534,9 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
     if (loyalty) chips.push({ label: scoped("ib.fx.loyalty", signed(loyalty)), tone: loyalty > 0 ? "positive" : "negative" })
     const fatigue = num(fx.fatigue) != null ? clamp(fx.fatigue, -10, 10) : 0
     if (fatigue) chips.push({ label: scoped("ib.fx.fatigue", signed(fatigue)), tone: fatigue < 0 ? "positive" : "negative" })
+    // First hours (life events, bye-week beats): form, clamped like the engine applies it (engine/event-choice.ts).
+    const form = num(fx.form) != null ? clamp(fx.form, -FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP, FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP) : 0
+    if (form) chips.push({ label: scoped("ib.fx.form", signed(form)), tone: form > 0 ? "positive" : "negative" })
     const chemistry = num(fx.chemistry) != null ? clamp(fx.chemistry, -5, 5) : 0
     if (chemistry) chips.push({ label: t("ib.fx.chemistry", { n: signed(chemistry) }), tone: chemistry > 0 ? "positive" : "negative" })
     const reputation = num(fx.reputation)
@@ -565,6 +583,18 @@ export function describeChoice(event: GameEventSaveData, choice: ChoiceLike, bud
         if (num(through.form)) chips.push({ label: t("ib.fx.form", { n: signed(through.form as number) }), tone: "negative" })
         chips.push({ label: t("ib.fx.worsens", { pct: Math.round((through.escalateChance as number) * 100) }), tone: "negative" })
     }
+    // First month (engine/event-choice.ts): sign a sponsor offer, start a bench player.
+    const sponsor = fx.sponsor as { name?: unknown; weeklyPayout?: unknown; remainingWeeks?: unknown; brandEffect?: { reputationPerWeek?: unknown; moralePerWeek?: unknown; followerGrowthPerWeek?: unknown } } | undefined
+    if (sponsor && typeof sponsor.name === "string" && num(sponsor.weeklyPayout) != null && num(sponsor.remainingWeeks) != null) {
+        chips.push({ label: t("ib.fx.sponsorPay", { amount: formatSignedCurrency(num(fx.sponsorWeekly) ?? (sponsor.weeklyPayout as number), "$", false), weeks: sponsor.remainingWeeks as number }), tone: "positive" })
+        const brand = sponsor.brandEffect ?? {}
+        const growth = num(brand.followerGrowthPerWeek), rep = num(brand.reputationPerWeek), mor = num(brand.moralePerWeek)
+        if (growth) chips.push({ label: t("ib.fx.fansPerWeek", { n: `${growth > 0 ? "+" : "-"}${Math.abs(growth).toLocaleString(intlLocale())}` }), tone: growth > 0 ? "positive" : "negative" })
+        if (rep) chips.push({ label: t("ib.fx.reputationPerWeek", { n: signed(rep) }), tone: rep > 0 ? "positive" : "negative" })
+        if (mor) chips.push({ label: t("ib.fx.moralePerWeek", { n: signed(mor) }), tone: mor > 0 ? "positive" : "negative" })
+    }
+    const start = fx.start as { name?: unknown } | undefined
+    if (start) chips.push({ label: t("ib.fx.startsFor", { name: typeof start.name === "string" ? start.name : t("ib.aTeammate") }), tone: "positive" })
     if (isTextRef(fx.follows)) chips.push({ label: tRef(fx.follows), tone: "neutral" })
     else if (typeof fx.follows === "string" && fx.follows) chips.push({ label: fx.follows, tone: "neutral" })
     if (chips.length === 0) chips.push({ label: t("ib.fx.none"), tone: "neutral" })

@@ -24,6 +24,8 @@ import { bestAILineup } from "./ai/lineup"
 import { ensureBoardState } from "./board-expectations"
 import { queueMoment } from "./moments"
 import { SENIOR_ROSTER_MAX } from "./roster-rules"
+import { restoreOpeningContract } from "./content/early-content"
+import { clearCareerRival } from "./content/career-rival"
 
 export interface ProCareerState {
     playerId: string
@@ -259,6 +261,8 @@ export function proRival(roster: PlayerSaveData[], role: PlayerRole, week?: numb
 export function startProCareer(save: GameSave, input: ProStartInput): PlayerSaveData | null {
     const team = save.teams.find(t => t.id === save.playerTeamId)
     if (!team || save.proCareer) return null
+    // First hours: the new career's short opening deal is a manager's story, not a pro's.
+    restoreOpeningContract(save)
     const rng = new SeededRNG(deriveSeed(save.saveId, "pro-start", input.nickname))
     const identity = generateProspect("LOCAL", input.nationality, rng)
     const base = prospectToPlayerData(identity, save.currentWeek, rng) as unknown as PlayerSaveData
@@ -293,6 +297,8 @@ export function startProCareer(save: GameSave, input: ProStartInput): PlayerSave
     // those are the pro's to play (the switch sits on /staff, which he can't open).
     save.delegation = Object.fromEntries(DELEGATION_AREAS.filter(a => a !== "matches").map(a => [a, true]))
     save.proCareer = { playerId: player.id, startWeek: save.currentWeek, clubs: [{ teamId: team.id, fromWeek: save.currentWeek }] }
+    // The manager's career rival is not the pro's story (first hours: none in a pro career).
+    clearCareerRival(save)
     coachLineup(save, team)
     save.eventsLog.unshift({
         id: `pro_start_${save.saveId}`, type: "CAREER_UPDATE", week: save.currentWeek, acknowledged: false,

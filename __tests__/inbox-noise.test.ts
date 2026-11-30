@@ -22,6 +22,7 @@ import {
 import { collectStopSignals, type StopSource } from "@/lib/advance-stops"
 import { buildWeekReport, sanitizeWeekReports, type WeekReport } from "@/lib/week-report"
 import { unansweredRows } from "@/components/report/report-model"
+import { FIRST_HOURS_PERSONAL } from "@/lib/balance-tuning"
 
 jest.mock("@/engine/worker/week-processor-bridge", () => {
     const { WeekProcessorBridge } = require("@/engine/worker/week-processor-client")
@@ -187,10 +188,11 @@ describe("no stacking", () => {
         save.eventsLog.push(fan(8))
         expect(normalizeDecisions(save).cooledDown).toBe(1)
         expect(save.eventsLog.map(e => e.id)).toEqual(["fan_meet_6"])
-        save.currentWeek = 11
-        save.eventsLog.push(fan(11))
+        // First hours: the meetup's cooldown is FIRST_HOURS_PERSONAL.FAN_MEET_COOLDOWN_WEEKS (was 4).
+        save.currentWeek = 7 + FIRST_HOURS_PERSONAL.FAN_MEET_COOLDOWN_WEEKS
+        save.eventsLog.push(fan(save.currentWeek))
         expect(normalizeDecisions(save).cooledDown).toBe(0)
-        expect(find(save, "fan_meet_11")).toBeDefined()
+        expect(find(save, `fan_meet_${save.currentWeek}`)).toBeDefined()
     })
 
     test("situational requests wait while two decisions are open; offers never wait", () => {

@@ -723,6 +723,22 @@ export interface RivalryData {
     lastPlayed: number // week number
     highStakesCount?: number // Accumulated count of playoff/final meetings
     intensity: "FRIENDLY" | "NEUTRAL" | "HEATED" | "FIERCE" // Based on frequency and stakes
+    /**
+     * The career rival picked at career start (engine/content/career-rival.ts):
+     * a derby from the first meeting (intensity never below HEATED). Set on
+     * both clubs' records. Absent on every other rivalry and in older saves.
+     */
+    career?: CareerRivalInfo
+}
+
+/** Why the two clubs are rivals (one line from a small pool), set once at career start. */
+export interface CareerRivalInfo {
+    /** Reason id: city, player, final, spat, sponsor, promotion. */
+    reason: string
+    /** The player named by the "player" reason (his name as it was then). */
+    playerName?: string
+    /** Week it was set. */
+    since: number
 }
 
 export interface FacilitySaveData {

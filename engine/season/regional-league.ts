@@ -44,6 +44,7 @@ import { divisionRef, eventText, newsText } from "@/lib/news-ref"
 import { JOIN_REF, NUMBER_REF, ORDINAL_REF, type TextRef } from "@/lib/i18n"
 import { awardManagerXp } from "../manager-progression"
 import { formatCurrency } from "@/lib/utils-extended"
+import { queueHalfwayTableMoment } from "../content/halfway-table"
 
 export const LEAGUE_ID_PREFIX = "league_"
 const BYE = "__bye__"
@@ -445,6 +446,8 @@ export function processLeagueWeek(save: GameSave, playerTeamId: string, ledgerId
         }
     }
     for (const div of touched) div.standings = computeStandings(div)
+    // First-hours beats: the halfway-table moment, once per split (engine/content/halfway-table.ts).
+    if (out.harvested > 0) queueHalfwayTableMoment(save, playerTeamId)
     const overdue = save.currentWeek > split.lastWeek + 1
     for (const div of split.divisions) {
         if (div.completed) continue

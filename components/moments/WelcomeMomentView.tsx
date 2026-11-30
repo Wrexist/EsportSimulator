@@ -8,7 +8,8 @@ import { useGameStore } from "@/store/game-store"
 import { formatGameCalendarDate, gameCalendarDate } from "@/lib/game-calendar"
 import { competitionOf } from "@/lib/match-framing"
 import { formatCurrency } from "@/lib/utils-extended"
-import { t } from "@/lib/i18n"
+import { t, tRef } from "@/lib/i18n"
+import { careerRivalOf, rivalReasonRef } from "@/engine/content/career-rival"
 import { divisionName, stageName } from "@/lib/display-names"
 import { objectiveView } from "@/components/career/board-view"
 import { TeamLogoDisplay } from "@/components/ui/TeamLogoDisplay"
@@ -44,6 +45,11 @@ export function WelcomeMomentView({ moment, onDismiss }: { moment: WelcomeMoment
     const opponent = first ? s.teams.find(t => t.id === (first.homeTeamId === moment.teamId ? first.awayTeamId : first.homeTeamId)) : undefined
     const comp = first ? competitionOf(first, s.tournaments, s.gameStartDate) : null
     const firstDate = first && s.gameStartDate ? formatGameCalendarDate(gameCalendarDate(s.gameStartDate, first.week, first.day ?? 0), { weekday: "short", month: "short", day: "numeric" }) : null
+
+    // First hours: the career rival, in one line under the cards.
+    const rivalry = careerRivalOf(team)
+    const rival = rivalry?.career ? s.teams.find(x => x.id === rivalry.opponentTeamId) : undefined
+    const rivalLine = team && rival && rivalry?.career ? t("mo.rival", { rival: rival.name, why: tRef(rivalReasonRef(rivalry.career, team.name, rival.name)) }) : null
 
     const facts: MomentFact[] = []
     if (team?.worldRanking) facts.push({ label: t("mo.worldRanking"), value: `#${team.worldRanking}`, hint: tierLabel })
@@ -109,6 +115,11 @@ export function WelcomeMomentView({ moment, onDismiss }: { moment: WelcomeMoment
                         )}
                     </motion.section>
                 </div>
+                {rivalLine && (
+                    <motion.p {...reveal(0.85)} className="mt-4 line-clamp-2 w-full text-left text-sm text-ink-2 [@media(max-height:800px)]:mt-3" title={rivalLine} data-testid="welcome-rival">
+                        {rivalLine}
+                    </motion.p>
+                )}
             </div>
         </MomentFrame>
     )

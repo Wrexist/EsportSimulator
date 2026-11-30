@@ -131,6 +131,8 @@ function updateTeamRivalry(
         rivalry.highStakesCount = (rivalry.highStakesCount ?? 0) + 1
     }
     rivalry.intensity = calculateRivalryIntensity(rivalry.matchesPlayed, rivalry.highStakesCount ?? 0)
+    // The career rival is a derby from the first meeting (engine/content/career-rival.ts).
+    if (rivalry.career && !isDerby(rivalry.intensity)) rivalry.intensity = "HEATED"
 }
 
 /**

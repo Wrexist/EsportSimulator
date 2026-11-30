@@ -23,7 +23,7 @@ export function ClubGoalsCard() {
     const s = useGameStore(useShallow(st => ({
         initialized: st.isInitialized, loading: st.isLoading, active: st.activeMatchId, advancing: st.weekProgress,
         guide: st.firstSession,
-        playerTeamId: st.playerTeamId, teams: st.teams, players: st.players, staff: st.staff,
+        playerTeamId: st.playerTeamId, teams: st.teams, players: st.players, staff: st.staff, marketStaff: st.marketStaff,
         completedMatches: st.completedMatches, scheduledMatches: st.scheduledMatches, tournaments: st.tournaments,
         transferHistory: st.transferHistory, scoutedPlayers: st.scoutedPlayers, activeScoutingMission: st.activeScoutingMission,
         league: st.league, recordBook: st.recordBook, managerDetails: st.managerDetails, currentWeek: st.currentWeek,

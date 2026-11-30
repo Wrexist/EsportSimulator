@@ -19,7 +19,7 @@ import { ChoiceDecision, DrawerLink, JobOfferDecision, TransferOfferDecision } f
 import { PressConferenceDecision, PressConferenceRecord } from "@/components/storylines/PressConference"
 import { StoryContext } from "@/components/storylines/StoryContext"
 import { pressDataOf } from "@/engine/storylines/press-view"
-import { intlLocale, t } from "@/lib/i18n"
+import { intlLocale, isTextRef, t, tRef } from "@/lib/i18n"
 import { newsContent } from "@/lib/news-text"
 import { postText } from "@/lib/social-text"
 import { weekNumberText } from "@/lib/season-week"
@@ -103,6 +103,8 @@ function EventLinks({ event }: { event: GameEventSaveData }) {
     if (event.type === "STAFF_REPORT") links.push(["/staff#delegation", t("ib.link.delegation")])
     if (event.type === "MARKET_ALERT") links.push([data.searchId ? `/transfers?search=${encodeURIComponent(String(data.searchId))}` : "/transfers", t("ib.link.market")])
     if (["AI_SIGNING", "AI_TRANSFER", "ROSTER_UPDATE", "TRANSFER_WINDOW"].includes(event.type as string)) links.push(["/transfers", t("ib.link.transfers")])
+    // First-month story items name their screen (the Sponsors page for the sponsor meeting).
+    if (typeof data.link?.href === "string" && data.link.href.startsWith("/") && isTextRef(data.link.labelRef)) links.push([data.link.href, tRef(data.link.labelRef)])
     // START-81 (audit 28): the welcome mail opens the two first stops.
     if (event.id.startsWith("evt_welcome_")) links.push(["/squad", t("nav.roster")], ["/schedule", t("nav.calendar")])
     if (links.length === 0) return null

@@ -22,7 +22,7 @@
 import { t } from "@/lib/i18n"
 import { divisionName } from "@/lib/display-names"
 
-export type MomentKind = "title" | "league-title" | "promotion" | "relegation" | "signing" | "welcome" | "season-review"
+export type MomentKind = "title" | "league-title" | "promotion" | "relegation" | "signing" | "welcome" | "season-review" | "halfway-table"
 
 interface MomentBase {
     /** Stable dedupe key, e.g. `title:<tournamentId>`. */
@@ -150,9 +150,55 @@ export interface SeasonReviewMoment extends MomentBase {
     teamId: string
 }
 
-export type Moment = TitleMoment | LeagueTitleMoment | TierMoveMoment | SigningMoment | WelcomeMoment | SeasonReviewMoment
+/** One row of the halfway table, as it stood when the moment was decided. */
+export interface HalfwayTableRow {
+    teamId: string
+    name: string
+    played: number
+    wins: number
+    losses: number
+    points: number
+}
 
-const MOMENT_KINDS: readonly MomentKind[] = ["title", "league-title", "promotion", "relegation", "signing", "welcome", "season-review"]
+/**
+ * The league split's halfway round (first-hours beats, 2026-11-29): the
+ * division table, the club's place, the gap to the promotion places (the
+ * title in Division 1), its best player of the half and one line from the
+ * board. Once per split and division (engine/content/halfway-table.ts).
+ */
+export interface HalfwayTableMoment extends MomentBase {
+    kind: "halfway-table"
+    divisionId: string
+    divisionName: string
+    level: number
+    season: number
+    split: number
+    /** The halfway round just completed and the division's round count. */
+    round: number
+    rounds: number
+    rows: HalfwayTableRow[]
+    /** The managed club's 1-based place. */
+    position: number
+    /** "promotion": the top `zoneSize` go up; "title": Division 1, first place wins it. */
+    zone: "promotion" | "title"
+    zoneSize: number
+    /** Bottom places that go down (0 in the region's lowest division). */
+    relegationSize: number
+    /** In the zone: points clear of the first club outside it; outside: points behind the last place in it. */
+    gap: number
+    best?: { playerId: string; name: string; rating: number; matches: number; kills: number; deaths: number }
+    /** The board's read of the table against its league objective (absent: no objective, or a pro career). */
+    board?: { mood: "ahead" | "onTrack" | "behind" | "worried"; target: number }
+    /**
+     * Shown instead of the promotion gap when the club is in the relegation places or the board's target is
+     * survival: `line` is the last safe place; `gap` the points behind it (below it) or clear of the place under it.
+     */
+    safety?: { line: number; gap: number }
+}
+
+export type Moment = TitleMoment | LeagueTitleMoment | TierMoveMoment | SigningMoment | WelcomeMoment | SeasonReviewMoment | HalfwayTableMoment
+
+const MOMENT_KINDS: readonly MomentKind[] = ["title", "league-title", "promotion", "relegation", "signing", "welcome", "season-review", "halfway-table"]
 
 /** Dedupe key of a season's review: one per season. */
 export const seasonReviewKey = (season: number) => `season-review:${season}`
@@ -245,6 +291,7 @@ export function momentHeadline(m: Moment): string {
         case "signing": return t("mo.sign.new")
         case "welcome": return t("mo.boardBrief")
         case "season-review": return t("mo.hl.seasonReview", { season: m.season })
+        case "halfway-table": return t("mo.hl.halfway", { division: divisionName(m.divisionName) })
     }
 }
 

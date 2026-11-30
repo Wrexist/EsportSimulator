@@ -12,6 +12,7 @@ import { TierMoveMomentView } from "./TierMoveMomentView"
 import { SigningRevealView } from "./SigningRevealView"
 import { WelcomeMomentView } from "./WelcomeMomentView"
 import { SeasonReviewMomentView } from "./SeasonReviewMomentView"
+import { HalfwayTableMomentView } from "./HalfwayTableMomentView"
 import { momentBlockedRoute } from "./moment-state"
 
 /** A short beat before a moment opens, so the screen underneath lands first. */
@@ -61,5 +62,6 @@ function renderMoment(m: Moment, onDismiss: () => void) {
         case "signing": return <SigningRevealView key={m.key} moment={m} onDismiss={onDismiss} />
         case "welcome": return <WelcomeMomentView key={m.key} moment={m} onDismiss={onDismiss} />
         case "season-review": return <SeasonReviewMomentView key={m.key} moment={m} onDismiss={onDismiss} />
+        case "halfway-table": return <HalfwayTableMomentView key={m.key} moment={m} onDismiss={onDismiss} />
     }
 }

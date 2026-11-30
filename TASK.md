@@ -1,3 +1,8 @@
+## 2026-11-29 first-hours content (branch claude/project-thread-7grph0, on PR #118)
+- Goal: fewer refunds. A fresh career now gets a rival from day one, a first-month story (8 beats with follow-ups), player life events (26, by personality) and a week agenda so weeks 2-16 always have a decision, press for small clubs (debut, derby, top clash, giant), interviews/equipment for small clubs, a short opening contract (standoff story), a legend visit by week 12, one-story own-result news, a weekly division round-up, a halfway-table moment, bye-week activities and a between-maps card. Plus six playthrough fixes.
+- Code: engine/content/*.ts; numbers in FIRST_HOURS_* blocks at the end of lib/balance-tuning.ts. Study and build reports: project folder first-hours-2026-11-29/.
+- Combined headless run (3 seeds, 16 weeks): 22-23 decisions per career (was 7-9), only week 1 without one.
+
 ## 2026-11-28 progression update ("make the game feel progressive")
 
 Branch claude/project-thread-hht3ze, built on the fifth audit (PR #117). Design: PROPOSAL.md items A1 to A5 and B1 to B6.

@@ -7,7 +7,7 @@ import type { GameEventSaveData } from "../save-types"
 import type { ChoiceEffects } from "../event-choice"
 import { t, tRef, type TextRef } from "@/lib/i18n"
 
-export type PressReason = "FINAL" | "DERBY" | "TOP10" | "DECIDER"
+export type PressReason = "FINAL" | "DERBY" | "TOP10" | "DECIDER" | "DEBUT" | "TOP_CLASH" | "CUP_GIANT"
 export type PressTopic = "MATCH" | "STORY" | "PLAYER" | "FORM"
 
 export interface PressAnswer {

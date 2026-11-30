@@ -446,6 +446,7 @@ function DevToolsPanel() {
                                                     ["Relegation", () => store.debugTriggerMoment("relegation")],
                                                     ["Signing", () => store.debugTriggerMoment("signing")],
                                                     ["Welcome", () => store.debugTriggerMoment("welcome")],
+                                                    ["Halfway table", () => store.debugTriggerMoment("halfway-table")],
                                                 ] as const).map(([label, run]) => (
                                                     <Tool key={label} onClick={run}>
                                                         <Trophy size={13} aria-hidden="true" /> {label}
