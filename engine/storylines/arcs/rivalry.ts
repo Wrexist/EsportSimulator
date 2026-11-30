@@ -5,7 +5,10 @@
  *
  *   0. Build-up (news): the meeting number, the head-to-head and the heat.
  *      The press conference before the match asks about it.
- *   1. Aftermath (news): the real score and the match MVP with his rating.
+ *   1. Aftermath (news): the real score and the match MVP with his rating,
+ *      unless the club's own-result story already told this match (one
+ *      result, one story: engine/content/own-result-news.ts). The story's
+ *      log line and its resolve stay either way.
  */
 
 import type { ArcDefinition, StoryContext } from "../common"
@@ -14,11 +17,18 @@ import { STORY_TUNING as S } from "@/lib/balance-tuning"
 import { getBiggestRival, getRivalryBetween } from "../../history-tracker"
 import { sideScore } from "@/lib/week-changes"
 import { ORDINAL_REF, type TextRef } from "@/lib/i18n"
-import { clubRef, competitionRef, fmtRating, joined, logBeat, nameOf, nextBeat, resolveArc, said, storyNews } from "../common"
+import { clubOf, clubRef, competitionRef, fmtRating, joined, logBeat, nameOf, nextBeat, resolveArc, said, storyNews } from "../common"
+import { careerRivalOf, rivalReasonRef } from "../../content/career-rival"
 
-/** The club's biggest rival, once they have met RIVAL_MIN_MEETINGS times. */
+/**
+ * The club's biggest rival, once they have met RIVAL_MIN_MEETINGS times. The
+ * career rival (engine/content/career-rival.ts) counts from the first
+ * meeting, unless another club has since met them more often.
+ */
 export function biggestRival(team: TeamSaveData | undefined): RivalryData | null {
     const r = team ? getBiggestRival(team) : null
+    const career = team?.rivalries?.find(x => x.career)
+    if (career && !(r && r !== career && r.matchesPlayed >= S.RIVAL_MIN_MEETINGS && r.matchesPlayed > career.matchesPlayed)) return career
     return r && r.matchesPlayed >= S.RIVAL_MIN_MEETINGS ? r : null
 }
 
@@ -63,7 +73,12 @@ export const rivalry: ArcDefinition = {
         const where = m ? competitionRef(ctx, m) : { key: "sl.riv.nextRound" }
         const h2h = headToHeadRef({ wins: Number(arc.facts.wins), losses: Number(arc.facts.losses) })
         const meeting = Number(arc.facts.meetings) + 1
-        storyNews(ctx, arc, "b0", said("sl.riv.newsTitle", { club, opp }),
+        // The career rival's first meeting: the reason, not a 0–0 head-to-head.
+        const career = careerRivalOf(ctx.team(arc.teamId))
+        if (meeting === 1 && career?.career && career.opponentTeamId === arc.clubIds[0]) {
+            storyNews(ctx, arc, "b0", said("sl.riv.newsTitleFirst", { club, opp }),
+                said("sl.riv.newsBodyFirst", { club, opp, week: String(arc.facts.matchWeek), where, why: rivalReasonRef(career.career, clubOf(ctx, arc.teamId), clubOf(ctx, arc.clubIds[0])) }))
+        } else storyNews(ctx, arc, "b0", said("sl.riv.newsTitle", { club, opp }),
             said("sl.riv.newsBody", { club, opp, nth: { key: ORDINAL_REF, count: meeting }, week: String(arc.facts.matchWeek), where, h2h, intensity: { key: `rivalry.intensity.${String(arc.facts.intensity)}` } }))
         logBeat(arc, ctx.week, said("sl.riv.log", { club, h2h, opp, n: meeting, week: String(arc.facts.matchWeek) }))
         nextBeat(arc, ctx.week)
@@ -78,12 +93,14 @@ export const rivalry: ArcDefinition = {
             else arc.nextWeek = ctx.week + 1
             return
         }
+        // The own-result story (engine/content/own-result-news.ts) already told this match.
+        const told = ctx.save.newsFeed.some(n => n.matchId === done.id && n.category === "MATCH")
         const isHome = done.homeTeamId === arc.teamId
         const won = done.result.winnerId === arc.teamId
         const score = sideScore(done.result, isHome)
         if (!done.result.maps?.length) {
             const text = said("sl.riv.forfeit", { club: won ? club : opp })
-            storyNews(ctx, arc, "b1", text, text)
+            if (!told) storyNews(ctx, arc, "b1", text, text)
             return resolveArc(arc, ctx.week, won ? "WON" : "LOST", text)
         }
         const mvpId = done.result.mvpPlayerId
@@ -96,7 +113,7 @@ export const rivalry: ArcDefinition = {
             said(won ? "sl.riv.won" : "sl.riv.lost", { club, opp, score, competition: competitionRef(ctx, done) }),
             mvp && (rated ? said("sl.riv.mvpRated", { name: nameOf(mvp), rating: fmtRating(mvpRating!) }) : said("sl.riv.mvp", { name: nameOf(mvp) })),
             after && said("sl.riv.h2h", { club, h2h: headToHeadRef(after) }))
-        storyNews(ctx, arc, "b1", title, text)
+        if (!told) storyNews(ctx, arc, "b1", title, text)
         // The story keeps a one-line version.
         const line = mvp
             ? said(won ? "sl.riv.lineWonMvp" : "sl.riv.lineLostMvp", { club, opp, score, name: nameOf(mvp), rating: rated ? ` (${fmtRating(mvpRating!)})` : "" })

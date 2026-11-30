@@ -5,6 +5,7 @@ import { FOUNDING_LEGENDS } from "./hall-of-fame-data"
 import { SeededRNG } from "./rng"
 import { runwaySummary } from "./season/club-finances"
 import { formatCurrency } from "@/lib/utils-extended"
+import { LEGEND_MENTOR_ONCE, LEGEND_MENTOR_WEEK_PREFIX, legendMentorshipCooling, legendPityDue, legendPityPicks } from "./content/early-content"
 
 /**
  * Legend Events Manager
@@ -45,6 +46,10 @@ export class LegendEventsManager {
         // Roll for Mentorship Event
         if (rng.next() < this.MENTORSHIP_CHANCE * repMultiplier) {
             this.triggerMentorshipEvent(save, playerTeamId, rng)
+        } else if (legendPityDue(save)) {
+            // First hours: no mentorship by the seeded pity week (6-12) of the
+            // first season, so one comes now. Hashed picks: no draw from `rng`.
+            this.forceMentorshipEvent(save, playerTeamId)
         }
 
         // Roll for Coach Opportunity (even rarer)
@@ -66,6 +71,21 @@ export class LegendEventsManager {
 
         // Pick a random player from roster
         const playerId = team.rosterIds[Math.floor(rng.next() * team.rosterIds.length)]
+        // First hours: no second visit within the cooldown of the last one. Both
+        // picks above are still drawn, so the RNG stream does not move.
+        if (legendMentorshipCooling(save)) return
+        this.grantMentorship(save, team, legend, playerId)
+    }
+
+    /** The first-season pity mentorship: same visit and benefit, legend and player picked by a hash of the save. */
+    private static forceMentorshipEvent(save: GameSave, playerTeamId: string) {
+        const team = save.teams.find(t => t.id === playerTeamId)
+        if (!team || team.rosterIds.length === 0 || FOUNDING_LEGENDS.length === 0) return
+        const [legendIndex, playerIndex] = legendPityPicks(save, FOUNDING_LEGENDS.length, team.rosterIds.length)
+        this.grantMentorship(save, team, FOUNDING_LEGENDS[legendIndex], team.rosterIds[playerIndex])
+    }
+
+    private static grantMentorship(save: GameSave, team: GameSave["teams"][number], legend: (typeof FOUNDING_LEGENDS)[number], playerId: string) {
         const player = save.players.find(p => p.id === playerId)
         if (!player) return
 
@@ -96,6 +116,11 @@ export class LegendEventsManager {
             // decide (a lone "Incredible!" button read as a pending decision).
             acknowledged: false,
         })
+        // The pity timer reads this (the events log is trimmed; "once:" ids are kept).
+        if (!save.acknowledgedEventIds) save.acknowledgedEventIds = []
+        if (!save.acknowledgedEventIds.includes(LEGEND_MENTOR_ONCE)) save.acknowledgedEventIds.push(LEGEND_MENTOR_ONCE)
+        // The week of the latest visit, for the cooldown of the natural roll (one record, replaced).
+        save.acknowledgedEventIds = [...save.acknowledgedEventIds.filter(id => !id.startsWith(LEGEND_MENTOR_WEEK_PREFIX)), `${LEGEND_MENTOR_WEEK_PREFIX}${save.currentWeek}`]
     }
 
     /**

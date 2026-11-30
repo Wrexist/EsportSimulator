@@ -919,3 +919,308 @@ export const PROGRESSION_TUNING = {
     CLUB_GOAL_XP: 50,
     CLUB_CHAPTER_XP: 150,
 } as const
+
+/**
+ * FIRST_HOURS_NEWS (first-hours content, builder "news"): when an own result
+ * gets a story angle (engine/content/own-result-news.ts) and what the weekly
+ * division round-up names (engine/content/division-roundup.ts). Text only:
+ * none of these numbers changes a match, money or a player.
+ */
+export const FIRST_HOURS_NEWS = {
+    /** Rounds a won map was trailed by at some point to be told as a comeback ("from 4–9 down"). */
+    COMEBACK_DEFICIT: 5,
+    /** Round margin on a single map at or under which a result is told as close. */
+    CLOSE_MARGIN: 3,
+    /** Round margin on a single map from which a result is told as one-sided (as DOMINANT_ROUND_MARGIN). */
+    HEAVY_MARGIN: 7,
+    /** Results in a row (official matches) from which a run is named. */
+    STREAK_MIN: 3,
+    /** Match rating from which the MVP (or, after a loss, the best player) is named in the body. */
+    NAMED_PLAYER_RATING: 1.1,
+    /** Match rating from which a win is told as the MVP's match. */
+    CARRY_RATING: 1.35,
+    /** Season maps from which the round-up names a player by his season rating instead of his OVR. */
+    ROUNDUP_STAR_MIN_MAPS: 3,
+} as const
+
+/**
+ * First hours (2026-11-29), builder "earlier": existing content reaches a new,
+ * small club inside the first 14 weeks (engine/content/early-content.ts).
+ * Every roll here is a hash of the save id and the week, never a draw from
+ * the week tick's RNG.
+ */
+export const FIRST_HOURS_EARLIER = {
+    /** Media interviews and equipment deals open above this club reputation (were hard gates at 50 and 40). */
+    SMALL_CLUB_MIN_REP: 25,
+    /**
+     * Interview: the weekly chance rises in a straight line from 0 at
+     * SMALL_CLUB_MIN_REP to INTERVIEW_CHANCE at INTERVIEW_FULL_REP; above it
+     * the old seeded roll runs at INTERVIEW_CHANCE, unchanged. Rep 39: 4.5%.
+     */
+    INTERVIEW_FULL_REP: 50,
+    INTERVIEW_CHANCE: 0.08,
+    /** Equipment deal: the same from 0 up to EQUIPMENT_CHANCE at EQUIPMENT_FULL_REP (rep 39: 2.8%). */
+    EQUIPMENT_FULL_REP: 40,
+    EQUIPMENT_CHANCE: 0.03,
+    /** A small show's interview: reputation and followers for the club, an evening of prep (fatigue) for the squad. */
+    SMALL_INTERVIEW_REPUTATION: 2,
+    SMALL_INTERVIEW_FANS: 300,
+    SMALL_INTERVIEW_FATIGUE: 3,
+    /** A small brand's deal: cost and squad morale; the counter-offer pays less for less. */
+    SMALL_GEAR_COST: 1_500,
+    SMALL_GEAR_MORALE: 5,
+    SMALL_GEAR_COUNTER_COST: 750,
+    SMALL_GEAR_COUNTER_MORALE: 2,
+    SMALL_GEAR_DISCOUNT_MIN: 15,
+    SMALL_GEAR_DISCOUNT_MAX: 34,
+    /** New career: the best Ambitious/Mercenary top-5 player's opening deal ends this many weeks from the start. */
+    OPENING_SHORT_DEAL_MIN_WEEKS: 20,
+    OPENING_SHORT_DEAL_MAX_WEEKS: 30,
+    /** No legend mentorship yet: one comes in a seeded week between these (first season). */
+    LEGEND_PITY_FIRST_WEEK: 6,
+    LEGEND_PITY_LAST_WEEK: 12,
+} as const
+
+/**
+ * First hours: the career rival and press conferences for small clubs
+ * (engine/content/career-rival.ts, engine/storylines/press.ts). Part of the
+ * first-hours content (FIRST_HOURS_TUNING); its own block so merges stay simple.
+ */
+export const FIRST_HOURS_RIVAL = {
+    /** Weeks into a manager's spell (tenure) during which press conferences may come closer together. */
+    PRESS_EARLY_WEEKS: 16,
+    /** Weeks between press conferences in that stretch (STORY_TUNING.PRESS_MIN_WEEKS_BETWEEN after it). The career rival's derby and the debut never wait. */
+    PRESS_EARLY_MIN_WEEKS_BETWEEN: 2,
+    /** Division top clash: both clubs in this top of the division table... */
+    TOP_CLASH_TABLE_TOP: 3,
+    /** ...and the managed club has played at least this many league matches this split. */
+    TOP_CLASH_MIN_PLAYED: 4,
+    /** Debut press, "the board's target" answer: promise it (board up, squad feels the pressure)... */
+    TARGET_PROMISE_BOARD: 2,
+    TARGET_PROMISE_MORALE: -1,
+    /** ...or ask for time (board down, squad relaxed). */
+    TARGET_PATIENCE_BOARD: -1,
+    TARGET_PATIENCE_MORALE: 1,
+    /** A press conference skips the questions (other than the match) asked in the club's last this many conferences (SMOKE-05). */
+    PRESS_REPEAT_CONFERENCES: 2,
+} as const
+
+/**
+ * First hours (2026-11-29), builder "beats": moments in the long stretch of
+ * split 1 (PROPOSAL item 6). Every number the three beats use lives here.
+ */
+export const FIRST_HOURS_BEATS = {
+    HALFWAY: {
+        /**
+         * The halfway moment opens once the division's first half of rounds
+         * (ceil(rounds / 2): round 9 of 18) is played, at most this many weeks
+         * after the last of those rounds' scheduled week. A club that joins
+         * a division later in the split (new job) gets none for it.
+         */
+        MAX_WEEKS_LATE: 2,
+        /** Best player of the half: at least this share of the club's league matches played. */
+        BEST_PLAYER_MIN_SHARE: 0.5,
+        /** Board line: "ahead" when at least this many places better than the target. */
+        BOARD_AHEAD_PLACES: 2,
+        /** Board line: "behind" up to this many places worse than the target, "worried" beyond. */
+        BOARD_BEHIND_PLACES: 2,
+    },
+    BYE_WEEK: {
+        /** Weeks between two offers, so a run of empty weeks (off-season) asks once. */
+        COOLDOWN_WEEKS: 3,
+        /** Short bootcamp: cost, form and chemistry up, some fatigue. */
+        BOOTCAMP_COST: 3_000,
+        BOOTCAMP_FORM: 4,
+        BOOTCAMP_CHEMISTRY: 3,
+        BOOTCAMP_FATIGUE: 4,
+        /** Exhibition show match for fans: money and followers, tired legs and a looser squad. */
+        EXHIBITION_MONEY: 1_500,
+        EXHIBITION_FANS_SHARE: 0.02,
+        EXHIBITION_FATIGUE: 5,
+        EXHIBITION_CHEMISTRY: -1,
+        /** Media day: followers and reputation (what sponsors look at), a morale cost. */
+        MEDIA_FANS_SHARE: 0.04,
+        MEDIA_REPUTATION: 2,
+        MEDIA_MORALE: -2,
+        /** Follower gains are a share of the club's followers, within these bounds. */
+        FANS_MIN: 300,
+        FANS_MAX: 5_000,
+        /** Answer-level cap on form for every choice (life events and bye-week beats), like fatigue (±10) in engine/event-choice.ts. */
+        FORM_CAP: 10,
+    },
+    MAP_BREAK: {
+        /** The between-maps card of a live series stays this long (half time keeps BREAK_CARD_MS, 3.2 s). */
+        CARD_MS: 5_000,
+        /** Coach line: a map won after trailing by at least this many rounds is a comeback. */
+        COMEBACK_DEFICIT: 5,
+        /** Won or lost by at least this many rounds: one-sided. */
+        ONE_SIDED_MARGIN: 8,
+        /** Won or lost by at most this many rounds (in regulation): close. */
+        CLOSE_MARGIN: 3,
+        /** Rounds in regulation (MR12); a map past it went to overtime. */
+        REGULATION_ROUNDS: 24,
+    },
+} as const
+
+/**
+ * First two hours (2026-11-29), builder "personal": player life events, the
+ * week agenda and the cooldowns of repeated prompts (engine/content/player-life.ts,
+ * engine/decision-deadlines.ts). Merged into FIRST_HOURS_TUNING by the lead.
+ */
+export const FIRST_HOURS_PERSONAL = {
+    /** Weeks to answer a life event (the request's week plus this). */
+    LIFE_WINDOW_WEEKS: 1,
+    /** First season week the agenda may fill (week 1 is the career's opening week). */
+    AGENDA_FROM_WEEK: 2,
+    /** Seasons after the first: chance (hashed, no tick RNG) that a week with no decision gets a life event. */
+    LATER_SEASON_CHANCE: 0.25,
+    /** A player who had a life event this many weeks ago or less is passed over while another player qualifies. */
+    PLAYER_GAP_WEEKS: 4,
+    /** A template the squad had this many weeks ago or less goes last while another fits (no "wants to watch a LAN" three weeks running). */
+    TEMPLATE_GAP_WEEKS: 8,
+    /** Exams template: players this age or younger. */
+    EXAMS_MAX_AGE: 20,
+    /** Win-streak prompt: weeks the club stays quiet after one was settled (was 0). */
+    WIN_STREAK_COOLDOWN_WEEKS: 8,
+    /** Fan meetup: weeks quiet after one was settled (was 4). */
+    FAN_MEET_COOLDOWN_WEEKS: 8,
+    /** Fan meetup title and message variants (rnd.fan.t0.. / rnd.fan.m0..). */
+    FAN_MEET_VARIANTS: 4,
+} as const
+
+/**
+ * First two hours of a new career (2026-11-29, "more content in the first two
+ * hours"). Every rate, week window, cooldown and effect the first-hours
+ * builders add lives in this block or in a `FIRST_HOURS_<NAME>` sub-object
+ * appended after it, so the owner can review them in one place.
+ *
+ * FIRST_MONTH: the hand-written first-month story of the managed club
+ * (engine/content/first-month.ts). Weeks are career weeks (week 1 = the
+ * career's first week). Effects are what the answer applies, and the inbox
+ * shows them under each answer.
+ */
+export const FIRST_HOURS_TUNING = {
+    FIRST_MONTH: {
+        /**
+         * Nominal career week of each beat. Week 1 has none: the welcome mail
+         * and the guide own it, and the first week tick opens week 2. The
+         * streamer, fan club and scrim partner take weeks 6, 7 and 9 in a
+         * per-career order (a hash of the save id, no RNG draw).
+         */
+        WEEK: { sponsors: 2, agent: 3, board1: 4, chance: 5, streamer: 6, fanClub: 7, board2: 8, scrimPartner: 9 },
+        /** A beat waits for a quiet week (none in its last week of waiting, then it shares the week); later than this many weeks after its nominal week it is dropped. */
+        MAX_DRIFT_WEEKS: 3,
+        /** Weeks to answer after the week a beat arrives (deadline = arrival week + this). */
+        DECISION_WINDOW: 1,
+        /** Nothing new (beat or follow-up) starts after this career week. */
+        LAST_WEEK: 16,
+        /** A follow-up waiting on a match or on form lapses this many weeks after its beat. */
+        FOLLOW_UP_MAX_WEEKS: 6,
+        /** Form bands for the "asks for a chance" follow-up (average map rating over FORM_MAPS maps). */
+        FORM_MAPS: 3,
+        GOOD_FORM: 1.05,
+        POOR_FORM: 0.9,
+        AGENT: {
+            REASSURE: { morale: 4, loyalty: 4 },
+            RAISE_LATER: { morale: 4, loyalty: 6 },
+            LISTEN: { morale: 6, loyalty: -6 },
+            /** Reassured: weeks until he reads the table, and what it does. */
+            REASSURE_FOLLOW_UP_WEEKS: 4,
+            SETTLED_LOYALTY: 3,
+            UNSETTLED_MORALE: -4,
+            /** Let him listen: weeks until the bigger club decides; he stays, a little hurt. */
+            LISTEN_FOLLOW_UP_WEEKS: 3,
+            LISTEN_BACK: { morale: -6, loyalty: 4 },
+            /** Promised a raise: weeks until the agent asks for it (week 9 from the week-3 call, clear of the week-8 board check-in), its size and the weeks added. */
+            RAISE_FOLLOW_UP_WEEKS: 6,
+            RAISE_SHARE: 0.2,
+            RAISE_WEEKS: 26,
+            /** Refusing the promised raise. */
+            BROKEN: { morale: -8, loyalty: -10 },
+        },
+        SPONSORS: {
+            /** Weeks after signing until the brand's first report, and the fans it brings. */
+            FOLLOW_UP_WEEKS: 3,
+            REPORT_FANS: 600,
+        },
+        CHANCE: {
+            START_MORALE: 8,
+            /** The starter who makes way. */
+            DROPPED_MORALE: -4,
+            EXPLAIN: { morale: -3, loyalty: 2 },
+            BACK: { morale: 6, loyalty: 3 },
+            EARN: { morale: -2, fatigue: 4 },
+            REPLACE: { morale: -8, loyalty: -8 },
+            FOLLOW_UP_WEEKS: 3,
+            /** Follow-up effects: backed (started, promised, backed) and pushed (explained, told to earn it). */
+            BACKED_GOOD: { morale: 3, loyalty: 4 },
+            BACKED_POOR: { morale: -3 },
+            PUSHED_GOOD: { morale: 5 },
+            PUSHED_POOR: { morale: -4 },
+            DOUBTED_GOOD: { morale: 2 },
+            DOUBTED_POOR: { loyalty: -2 },
+        },
+        BOARD: {
+            PROMISE_BOARD: 3,
+            PATIENCE_BOARD: -2,
+            /** Money the chair can find, and what asking costs (more the second time). */
+            BUDGET_AMOUNT: 10_000,
+            BUDGET_BOARD: -5,
+            BUDGET_AGAIN_BOARD: -7,
+            /** A promise of results is checked this many weeks later against the league objective. */
+            PROMISE_CHECK_WEEKS: 4,
+            PROMISE_KEPT_BOARD: 4,
+            PROMISE_BROKEN_BOARD: -6,
+        },
+        STREAMER: {
+            STREAM: { money: 3_000, fans: 1_500, chemistry: -2 },
+            WARMUPS: { money: 1_000, fans: 400 },
+            DECLINE: { morale: 2 },
+            /** After the next official match: a loss with the stream on, a win with it on. */
+            LEAK_MORALE: -3,
+            CLIP_FANS: 800,
+            WARMUP_CLIP_FANS: 300,
+        },
+        FAN_CLUB: {
+            MEET: { money: -1_000, fans: 800, morale: 3 },
+            MERCH: { money: -500, fans: 400 },
+            IGNORE: { morale: 1 },
+            /** After the next home league match. */
+            MET_WIN: { fans: 1_000, morale: 2 },
+            MERCH_WIN: { fans: 500 },
+            IGNORED_WIN: { fans: 200 },
+            MET_LOSS: { morale: 2 },
+            IGNORED_LOSS: { fans: -300 },
+        },
+        SCRIM_PARTNER: {
+            ACCEPT: { chemistry: 3, fatigue: 3 },
+            TERMS: { chemistry: 1 },
+            FOLLOW_UP_WEEKS: 3,
+            /** Accepted, then lost the last official match: they read your setups. */
+            READ_SETUPS: { morale: -3, chemistry: -2 },
+            PAID_OFF_CHEMISTRY: 2,
+            TERMS_PAID_OFF_CHEMISTRY: 1,
+            /** The partner: a club of the region ranked near (own rank / this), at least this many places better. */
+            RANK_DIVISOR: 3,
+            MIN_RANK_GAP: 10,
+        },
+    },
+} as const
+
+/**
+ * First hours (2026-11-29), fixer "schedule": the weekly budget of light
+ * prompts (engine/content/light-budget.ts) and the spacing of the repeated
+ * ones, after the merge filled every week and the life events never showed.
+ */
+export const FIRST_HOURS_SCHEDULE = {
+    /** First season: a life event asks for the light slot at most once in this many weeks (the first-month beats of weeks 2-9 go first; weeks 2-16 get about 4-6). */
+    LIFE_MIN_GAP_WEEKS: 2,
+    /** Bye-week offer: weeks between two offers in the first season (later seasons keep FIRST_HOURS_BEATS.BYE_WEEK.COOLDOWN_WEEKS). */
+    BYE_SEASON1_COOLDOWN_WEEKS: 6,
+    /** Bye-week offer: title and message variants (bye.t / bye.m, bye.t1 / bye.m1, ...), turned through in order. */
+    BYE_VARIANTS: 3,
+    /** No fan meetup this many weeks before or after the first-month fan-club beat (its week, or its nominal week while it waits). */
+    FAN_CLUB_GAP_WEEKS: 4,
+    /** No natural legend mentorship roll pays out this many weeks after any mentorship (the roll is still drawn). */
+    LEGEND_MENTOR_COOLDOWN_WEEKS: 12,
+} as const

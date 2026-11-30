@@ -84,9 +84,9 @@ import { claimMilestoneToast } from "@/lib/celebration-toasts"
 import { syncClubGoals } from "@/store/utils/club-goals-sync"
 import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
 import { playerWinChance } from "@/lib/match-win-chance"
+import { ownResultStory, UPSET_NEWS_EXPECTED } from "@/engine/content/own-result-news"
+import { foldWeeklyDigest } from "@/lib/inbox-digest"
 const NEWS_FEED_CAP = 50
-/** Pre-match odds under which the own result gets the upset headline (NEWPLAYER-15). */
-const UPSET_NEWS_EXPECTED = 0.25
 
 export interface MatchSimulationActions {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- MatchResult shape lives in @/types but is loosely typed
@@ -610,6 +610,9 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
             }
 
             result.xpGains = xpGains
+            // First-hours G10: this match's player level-ups go straight into the round-up
+            // (they are never toasted), not one unread inbox row each until the week ends.
+            foldWeeklyDigest(state, e => e.type === "PLAYER_LEVEL_UP")
             state.activeMatchId = null
             state.activeMatchState = null
 
@@ -635,9 +638,17 @@ export const createMatchSimulationSlice: SliceCreator<MatchSimulationActions> = 
                 const eventTournament = state.tournaments.find(tm => tm.id === match.tournamentId)
                 // SMOKEB-01: a cup run's own cup is named in the reader's language.
                 const event: TextParam | undefined = division ? divisionRef(division) : cupRunRef(eventTournament) ?? (eventTournament?.name ? eventDisplayName(eventTournament.name) : undefined)
+                // First-hours G9: one story per own result (what only this match had), the
+                // body never repeating the headline. A Draft Cup run keeps the plain line.
+                const ownTeam = homeTeam.id === state.playerTeamId ? homeTeam : awayTeam
+                const oppTeam = ownTeam === homeTeam ? awayTeam : homeTeam
+                const story = state.draftCup ? null : ownResultStory(state as unknown as GameSave, {
+                    match: completedMatch, own: ownTeam, opp: oppTeam, event,
+                    ranks: { own: ownTeam === homeTeam ? oldHomeRank : oldAwayRank, opp: ownTeam === homeTeam ? oldAwayRank : oldHomeRank },
+                })
                 state.newsFeed.unshift({
                     id: nextDeterministicId(state, "news_match"),
-                    ...newsText(title, event ? { key: "nw.match.cIn", params: { ...names, event } } : { key: "nw.match.c", params: names }),
+                    ...(story ? newsText(story.title, story.content) : newsText(title, event ? { key: "nw.match.cIn", params: { ...names, event } } : { key: "nw.match.c", params: names })),
                     category: "MATCH",
                     teamId: winner.id,
                     matchId: match.id,

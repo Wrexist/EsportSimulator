@@ -249,6 +249,16 @@ describe('audit 2026-11-17: guide follows management decisions, retires itself a
         h.settings.syncFirstSession(); expect(h.reviewed()).toEqual(['decision'])
     })
 
+    test('FIXES-03: signing a sponsor counts; a deal the club already had does not', () => {
+        const h = harness()
+        const sponsor = (id: string, signedWeek: number) => ({ id, name: id, tier: 'STANDARD', weeklyPayout: 1000, remainingWeeks: 10, requirements: '', signedWeek })
+        h.set(s => { s.teams.find(t => t.id === s.playerTeamId)!.sponsors = [sponsor('sp_old', s.currentWeek - 1) as never] })
+        h.settings.syncFirstSession()
+        h.settings.syncFirstSession(); expect(h.reviewed()).toEqual([])
+        h.set(s => { s.teams.find(t => t.id === s.playerTeamId)!.sponsors!.push(sponsor('sp_new', s.currentWeek) as never) })
+        h.settings.syncFirstSession(); expect(h.reviewed()).toEqual(['decision'])
+    })
+
     test('an academy enrolment counts; the yearly youth intake does not', () => {
         const h = harness()
         h.settings.syncFirstSession()

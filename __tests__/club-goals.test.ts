@@ -1,6 +1,6 @@
 import {
     applyClubGoals, checkClubGoals, CLUB_GOALS, CLUB_GOAL_CHAPTERS, CLUB_GOALS_DONE_SHOW_WEEKS, clubGoalsDoneInWeek,
-    clubGoalTitleRef, clubGoalsView, startClubGoals, type ClubGoalsState,
+    clubGoalTitleRef, clubGoalsView, SCOUT_MISSION_COST, startClubGoals, type ClubGoalsState,
 } from "@/engine/club-goals"
 import { clubGoalToastRefs, syncClubGoals } from "@/store/utils/club-goals-sync"
 import { levelUpEventIds, toastNewLevelUps } from "@/store/utils/level-up-toasts"
@@ -148,6 +148,31 @@ describe("club goals: every predicate, true and false", () => {
         expect(met("scout", save({ activeScoutingMission: { playerId: "p", startWeek: 9, completionWeek: 11, scoutId: "s" } }))).toBe(true)
         expect(met("scout", save({ scoutedPlayers: [{ playerId: "p", scoutedWeek: 8, scoutLevel: "BASIC" }] }))).toBe(true)
         expect(met("scout", save())).toBe(false)
+    })
+    test("FIXES-05: while the scout goal is open, Home names the cheapest way to do it", () => {
+        const scoutRow = (sv: GameSave) => clubGoalsView(sv)!.goals.find(g => g.id === "scout")!
+        // Chapter 1 done so chapter 2 is on show.
+        const ch1 = { clubGoals: { done: { five: 1, sponsor: 1, coach: 1, scrimWin: 1, officialWin: 1 } } }
+        const market = [
+            { id: "m1", name: "Dear Scout", role: "scout", salaryPerWeek: 2400 },
+            { id: "m2", name: "Bruno Ferreira", role: "scout", salaryPerWeek: 1600 },
+            { id: "m3", name: "Cheap Coach", role: "coach", salaryPerWeek: 500 },
+        ]
+        // No scout hired: the cheapest scout on the market, his wage, then one mission at its fee.
+        expect(scoutRow(save({ ...ch1, marketStaff: market })).reasonRef).toEqual({ key: "goal.scout.hintHire", params: { name: "Bruno Ferreira", wage: "$1.6k", cost: "$3.0k" } })
+        // A scout hired: the mission alone.
+        const hired = save({ ...ch1, marketStaff: market, staff: [{ id: "s1", name: "Ana", role: "scout", teamId: ME }] }, { staffIds: ["s1"] })
+        expect(scoutRow(hired).reasonRef).toEqual({ key: "goal.scout.hintMission", params: { name: "Ana", cost: "$3.0k" } })
+        // No scout anywhere: the why line stays; a done goal keeps its why line too.
+        expect(scoutRow(save({ ...ch1, marketStaff: [] })).reasonRef).toEqual({ key: "goal.scout.why" })
+        const done = save({ clubGoals: { done: { ...ch1.clubGoals.done, scout: 8 } }, marketStaff: market })
+        expect(scoutRow(done).reasonRef).toEqual({ key: "goal.scout.why" })
+        // English for both hints; the engine's fee is the store's.
+        const en = HOME as Record<string, string>
+        expect(en["goal.scout.hintHire"]).toContain("{{wage}}")
+        expect(en["goal.scout.hintMission"]).toContain("{{cost}}")
+        const slice = readFileSync(join(process.cwd(), "store/slices/scouting-slice.ts"), "utf8")
+        expect(slice).toMatch(new RegExp(`SCOUTING_COST_BASIC = ${SCOUT_MISSION_COST}\\b`))
     })
     test("signing: a player who joined the club", () => {
         expect(met("signing", save({ transferHistory: [{ id: "t", playerId: "p", toTeamId: ME, fromTeamId: null, type: "TRANSFER", week: 3, fee: 0 }] }))).toBe(true)

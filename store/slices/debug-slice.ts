@@ -20,6 +20,7 @@ import { isDevToolsEnabled } from "@/lib/runtime-flags"
 import { queueMoment, seasonReviewMoment, type Moment, type MomentHolder, type MomentKind } from "@/engine/moments"
 import { getSeasonReview, reviewedSeasons } from "@/engine/season-review"
 import { seasonOfWeek } from "@/engine/official-stats"
+import { buildHalfwayMoment } from "@/engine/content/halfway-table"
 import { leagueCentralPayment, LEAGUE_TUNING } from "@/lib/balance-tuning"
 import { nextDeterministicId, nextRandom } from "@/store/utils/helpers"
 
@@ -161,6 +162,12 @@ export const createDebugSlice: SliceCreator<DebugActions> = (set, get) => ({
                 }
             } else if (kind === "welcome" && team) {
                 moment = { key: `debug:welcome:${stamp}`, kind, week, teamId: team.id }
+            } else if (kind === "halfway-table" && team) {
+                // The managed club's division as its table reads now (any round).
+                const split = state.league?.current
+                const div = split?.divisions.find(d => d.teamIds.includes(team.id))
+                const built = split && div ? buildHalfwayMoment(state as unknown as GameSave, split, div, team.id) : null
+                if (built) moment = { ...built, key: `debug:halfway:${stamp}` }
             }
             if (moment) queueMoment(state as unknown as MomentHolder, moment)
         })

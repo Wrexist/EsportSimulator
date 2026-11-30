@@ -5,7 +5,9 @@ import { applyMapRotation, rotateSeasonMapPool } from "./season/map-rotation"
 import { isProActive, processProWeek, handClubDecisionsToStaff } from "./pro-career"
 import { expireDecisions, expiredDecisionCause, normalizeDecisions } from "./decision-deadlines"
 import { processStorylines } from "./storylines"
+import { processPlayerLife } from "./content/player-life"
 import { createPressConference } from "./storylines/press"
+import { firstMonthCause, processFirstMonth } from "./content/first-month"
 /**
  * Atomic Week Processor
  * Phase 5: Transactional week tick with rollback/resume
@@ -64,6 +66,7 @@ import { competitionLabel, rankMovementEntries } from "./ranking-report"
 import { FULL_TOURNAMENT_CALENDAR } from "@/data/tournament-calendar"
 import { TournamentManager } from "./tournament-manager"
 import { JobOfferGenerator } from "./job-offer-generator"
+import { markFirstTournamentDraw } from "./first-tournament-draw"
 import { QualificationEngine, CircuitPointsManager } from "./tournament-qualification"
 import { buildAnnualAwards, shouldTriggerAwards, addProAwardsEvent } from "./pro-awards-engine"
 import { updateReputationAtSeasonEnd } from "./player-evaluation"
@@ -79,6 +82,8 @@ import { settleManagerLevel } from "./manager-progression"
 import { isSeasonEnd, getSeasonNumber, updateCareerStats, migrateCareerStats } from "./career-stats"
 import { processWeeklyBoard } from "./board-expectations"
 import { drawDueLeagueSplit, processLeagueWeek } from "./season/regional-league"
+import { generateByeWeekOffer } from "./content/bye-week"
+import { settleLightPrompts } from "./content/light-week"
 import { processAIAdministration } from "./season/club-finances"
 import { ensureAIRosterViability } from "./ai/club-budget"
 import { buildSaveIndexes, type SaveIndexes } from "@/store/indexes"
@@ -410,7 +415,7 @@ export class AtomicWeekProcessor {
 
                     if (opponent && tournament) {
                         const when = matchDayWhen(save, match)
-                        save.eventsLog.push({
+                        const reminder: GameEventSaveData = {
                             id: `upcoming_match_${match.id}_${save.currentWeek}`,
                             type: "TOURNAMENT",
                             week: save.currentWeek,
@@ -425,7 +430,9 @@ export class AtomicWeekProcessor {
                                 matchId: match.id,
                                 logoPath: tournament.logoPath
                             }
-                        })
+                        }
+                        save.eventsLog.push(reminder)
+                        markFirstTournamentDraw(save, reminder, { opponent: opponent.name, rank: opponent.worldRanking, when })
                     }
                 }
 
@@ -505,6 +512,10 @@ export class AtomicWeekProcessor {
 
                 // Modern events: media interviews, fan milestones, transfer rumors, birthdays, rivalries, equipment deals
                 EventsManager.generateModernEvents(save, rng)
+                // First-hours beats: a week with no match asks what to do with it (no RNG).
+                generateByeWeekOffer(save, config.playerTeamId)
+                // First hours: at most one light prompt a week (engine/content/light-week.ts).
+                settleLightPrompts(save)
 
                 // Phase 9: Check scouting mission completion
                 this.processScoutingMissions(save, idx)
@@ -719,6 +730,8 @@ export class AtomicWeekProcessor {
             const stories = processStorylines(save)
             createPressConference(save)
             mark({ type: "event", label: stories.applied[0] ?? "Storylines" })
+            // First-hours content: the first-month story of a new career (one beat a week, follow-ups).
+            mark(firstMonthCause(processFirstMonth(save)))
             perfTrace.step("step.12b_storylines", __sStories)
             // Every open request gets its deadline and default; a repeat of an
             // open request refreshes it instead of stacking (Phase 4.9).
@@ -726,6 +739,8 @@ export class AtomicWeekProcessor {
             // the staff answer the club's decisions with their defaults.
             if (isProActive(save)) processProWeek(save)
             normalizeDecisions(save)
+            // First hours: life-event follow-ups, and one life event in a week with no decision (engine/content/player-life.ts).
+            processPlayerLife(save, (label, ref) => mark({ type: "event", label, ref }))
             if (handClubDecisionsToStaff(save) > 0) {
                 expireDecisions(save, d => mark(expiredDecisionCause(d, "staff")))
                 normalizeDecisions(save)

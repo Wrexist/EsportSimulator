@@ -164,6 +164,7 @@ export function previewDecision(ctx: LegacySeriesContext, sim: SimState, customT
     const teamCash = Object.values(startEcon).reduce((s, p) => s + p.cash, 0)
     const avgCash = teamCash / Math.max(1, ownIds.length)
     const autoCall = auto(startEcon, style)
+    keepRecommendedVisible(options, autoCall)
 
     const script = ctx.engineVersion === SCRIPT_ENGINE_VERSION
     const lossLevel = script ? (managedHome ? sim.homeLossLevel : sim.awayLossLevel) : undefined
@@ -175,6 +176,26 @@ export function previewDecision(ctx: LegacySeriesContext, sim: SimState, customT
         auto: autoCall, style, reason, options,
         ...(lossBonus !== undefined ? { lossBonus, lossLevel } : {}),
         ...(script ? { winReward: ECON_WIN_REWARD } : {}),
+    }
+}
+
+/**
+ * FIXES-01: the card folds a call that buys the same as a cheaper one into a
+ * note, so a recommended Full buy that buys what Half buy buys had no button
+ * ("Recommended: Full buy" over Save / Force / Half buy). The recommended call
+ * keeps its column instead and its cheaper twin becomes the note, so the
+ * recommendation always names a button on screen and clicking it is exactly
+ * the engine's own call. Mutates `options` (fresh from `previewDecision`).
+ */
+export function keepRecommendedVisible(options: BuyPreviewOption[], recommended: BuyStrategy): void {
+    const rec = options.find(o => o.id === recommended)
+    const twin = rec?.sameAs
+    if (!rec || !twin) return
+    delete rec.sameAs
+    for (const o of options) {
+        if (o === rec) continue
+        if (o.id === twin || o.sameAs === twin) o.sameAs = rec.id
+        if (o.buysLessThan === twin) o.buysLessThan = rec.id
     }
 }
 

@@ -42,7 +42,8 @@ import { TUNING } from "@/engine/match/round-sim/tuning"
 import { PlayerLink, TeamLink } from "@/components/ui/EntityLink"
 import { PlaybookEditor } from "@/components/tactics/PlaybookEditor"
 import { COUNTER_EFFECT, counterSite, sanitizeHabitState, teamHabits } from "@/engine/match/habits"
-import { formatDecimal, formatPercent, intlLocale, t, tn } from "@/lib/i18n"
+import { formatDecimal, formatPercent, intlLocale, t, tn, tRef } from "@/lib/i18n"
+import { careerRivalInfoBetween, rivalShortRef } from "@/engine/content/career-rival"
 import { Trans } from "@/lib/trans"
 import { bracketRoundOf, stageName } from "@/lib/display-names"
 import { instanceName, instanceSeason, matchEventName } from "@/lib/tournament-instances"
@@ -512,6 +513,9 @@ export default function TacticalHQPage() {
     const competitionDetail = leagueStage
         ? (tableContext ? t("prep.tableContext", { context: tableContext }) : t("common.regionalLeague"))
         : (match.stage ? stageName(match.stage) : (isTournament ? t("prep.tournamentMatch") : t("common.week", { n: match.week })))
+    // First hours: a fixture against the career rival is a derby, with its reason.
+    const rivalInfo = match.tournamentId && match.tournamentId !== "SCRIM" && !match.isScrim ? careerRivalInfoBetween(myTeam, opponent) : undefined
+    const derbyLine = rivalInfo ? t("prep.derby", { why: tRef(rivalShortRef(rivalInfo)) }) : null
     const nextStage = liveTournament?.playoffBracket?.find(m => m.sourceMatchIds?.includes(match.id))?.stage
     const stakes = leagueStage ? getStakes(match.stage || leagueStage, false)
         : isTournament ? getStakes(match.stage || "", (tournamentDef?.format ?? liveTournament?.format) === "bracket", nextStage || undefined) : null
@@ -661,6 +665,7 @@ export default function TacticalHQPage() {
                             <p className="truncate text-sm font-semibold text-ink-1">{competitionName}</p>
                         </div>
                         <p className="mt-1 text-xs text-ink-3">{competitionDetail}</p>
+                        {derbyLine && <p className="mt-1 max-w-full truncate text-xs font-semibold uppercase tracking-[0.06em] text-ink-2" title={derbyLine} data-testid="prep-derby">{derbyLine}</p>}
                         <p className="mt-2 font-display text-[56px] font-bold leading-none tabular-nums text-ink-1">{(match.format || "BO3").toUpperCase()}</p>
                         {played && (
                             <Link href={`/match/${match.id}/result`} className="mt-2 text-center hover:opacity-80" data-testid="prep-played-score">

@@ -8,6 +8,7 @@
  *   4. Transfer rumors (15% per week, week > 4, expiring contracts)
  *   5. Rivalry storylines for Top-10 vs Top-10 matchups (50% chance)
  *   6. Player milestone celebrations (10% chance per week, 500/1000/2500 official kill marks, once each)
+ *   7. The weekly division round-up of the managed club's league (engine/content/division-roundup.ts)
  *
  * The season recap is the season review moment, queued when the week tick
  * closes the season (atomic-week-processor, Phase 5.4b).
@@ -31,6 +32,8 @@ import { cupRunRef, divisionRef, newsText } from "@/lib/news-ref"
 import { sideScore } from "@/lib/week-changes"
 import { weekOfSeason } from "@/lib/season-week"
 import { isOfficialMatch } from "../personality"
+import { ownResultStory } from "../content/own-result-news"
+import { pushDivisionRoundup } from "../content/division-roundup"
 
 /** Round margin on a single map that a headline may call domination (HOME-10). */
 export const DOMINANT_ROUND_MARGIN = 7
@@ -164,9 +167,14 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
             const title = headlines[Math.floor(roll * headlines.length)]
             const bodies = isUpset ? UPSET_BODIES : WIN_BODIES
             const body = bodies[Math.floor(roll * headlines.length * bodies.length) % bodies.length]
+            // The managed club's own match the tick auto-played: told as its own
+            // story (first-hours G9). Same RNG draws as before, so nothing later shifts.
+            const own = !save.draftCup && (match.homeTeamId === save.playerTeamId || match.awayTeamId === save.playerTeamId) && playerTeam
+                ? ownResultStory(save, { match, own: playerTeam, opp: playerTeam.id === winner.id ? loser : winner, event: competition })
+                : null
             save.newsFeed.unshift({
                 id,
-                ...newsText(title, { key: body, params: { ...names, score: scoreLine, event: competition } }),
+                ...(own ? newsText(own.title, own.content) : newsText(title, { key: body, params: { ...names, score: scoreLine, event: competition } })),
                 category: "MATCH",
                 teamId: winner.id,
                 matchId: match.id,
@@ -322,4 +330,7 @@ export function generateNarrativeNews(save: GameSave, rng: SeededRNG, idx?: Save
             }
         }
     }
+
+    // 7. Weekly division round-up (first-hours content): no RNG.
+    pushDivisionRoundup(save)
 }

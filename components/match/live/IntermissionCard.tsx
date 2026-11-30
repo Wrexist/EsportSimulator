@@ -11,12 +11,19 @@ import type { LiveIntermission } from "@/hooks/useLiveMatch"
 
 export interface HalfStat { label: string; home: number; away: number }
 
+/** Map-end only (first-hours beats): the series score after the map (card order), the map's MVP and the coach's line. */
+export interface MapBreakInfo {
+    series: { home: number; away: number }
+    mvp?: { name: string; kills: number; deaths: number }
+    line?: string
+}
+
 /**
  * Break card over the radar at half time (and between maps): the score,
  * the side switch, how the half went, and a button to start the pistol
  * round now (it starts on its own after `durationMs`).
  */
-export function IntermissionCard({ intermission, homeName, awayName, homeIsCT, mapName, nextMapName, stats, onContinue }: {
+export function IntermissionCard({ intermission, homeName, awayName, homeIsCT, mapName, nextMapName, stats, mapBreak, onContinue }: {
     intermission: LiveIntermission
     homeName: string
     awayName: string
@@ -25,6 +32,7 @@ export function IntermissionCard({ intermission, homeName, awayName, homeIsCT, m
     mapName: string
     nextMapName?: string
     stats: HalfStat[]
+    mapBreak?: MapBreakInfo
     onContinue: () => void
 }) {
     const reduceMotion = useAppReducedMotion()
@@ -61,7 +69,16 @@ export function IntermissionCard({ intermission, homeName, awayName, homeIsCT, m
                             {t("live.switching")} <span className="inline-flex items-center gap-2 whitespace-nowrap">{homeName} {side(homeIsCT)}</span> <ArrowLeftRight className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" /> <span className="inline-flex items-center gap-2 whitespace-nowrap">{awayName} {side(!homeIsCT)}</span>
                         </p>
                     )}
+                    {intermission.kind === "map-end" && mapBreak && (
+                        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.1em] tabular-nums text-ink-3">{t("live.beat.series", { home: mapBreak.series.home, away: mapBreak.series.away })}</p>
+                    )}
                     {intermission.kind === "map-end" && nextMapName && <p className="mt-3 text-sm text-ink-2"><Trans k="live.nextMap" params={{ map: nextMapName }} tags={{ b: v => <span className="font-semibold text-ink-1">{v}</span> }} /></p>}
+                    {intermission.kind === "map-end" && mapBreak?.mvp && (
+                        <p className="mt-2 truncate text-sm text-ink-2" title={mapBreak.mvp.name}>
+                            <Trans k="live.beat.mvp" params={{ name: mapBreak.mvp.name, kills: mapBreak.mvp.kills, deaths: mapBreak.mvp.deaths }} tags={{ b: v => <span className="font-semibold text-ink-1">{v}</span>, n: v => <span className="tabular-nums">{v}</span> }} />
+                        </p>
+                    )}
+                    {intermission.kind === "map-end" && mapBreak?.line && <p className="mx-auto mt-2 max-w-[440px] text-sm text-ink-1">{mapBreak.line}</p>}
                     {stats.length > 0 && (
                         <dl className="mx-auto mt-4 grid max-w-[420px] grid-cols-[1fr_auto_1fr] gap-x-4 gap-y-1 text-sm">
                             {stats.map(s => (

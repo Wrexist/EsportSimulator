@@ -24,6 +24,7 @@ import { isPendingDecisionEvent, isTransferRumor } from "@/lib/event-format"
 import { isTextRef, STORED_REF, type TextRef } from "@/lib/i18n"
 import { weekOfSeason } from "@/lib/season-week"
 import type { ChangeCause } from "@/lib/week-changes"
+import { FIRST_HOURS_PERSONAL } from "@/lib/balance-tuning"
 
 export interface DecisionRule {
     /** Dedup and cooldown key, together with the subject. */
@@ -70,7 +71,7 @@ const LAPSE: TextRef = { key: "dl.c.lapse" }
  * carries a consequence (an ignored complaint), the default says so.
  */
 const PREFIX_RULES: Array<[prefix: string, rule: DecisionRule]> = [
-    ["fan_meet_", rule({ family: "fan_meet", label: "Fan meetup request", window: 1, cooldown: 4, defaultChoiceId: "ignore_fans", consequence: "skips the meetup and keeps the squad on practice", deferrable: true })],
+    ["fan_meet_", rule({ family: "fan_meet", label: "Fan meetup request", window: 1, cooldown: FIRST_HOURS_PERSONAL.FAN_MEET_COOLDOWN_WEEKS, defaultChoiceId: "ignore_fans", consequence: "skips the meetup and keeps the squad on practice", deferrable: true })],
     ["sponsor_review_", rule({ family: "sponsor_review", label: "Sponsor progress review", window: 1, cooldown: 4, defaultChoiceId: "status_quo", consequence: "sends the standard progress report", deferrable: true })],
     ["equipment_deal_", rule({ family: "equipment_deal", label: "Equipment deal", window: 1, cooldown: 4, defaultChoiceId: "decline_deal", consequence: "declines the deal", deferrable: true })],
     ["media_interview_", rule({ family: "media_interview", label: "Interview request", window: 1, cooldown: 4, defaultChoiceId: "decline", consequence: "declines the interview", deferrable: true })],
@@ -82,7 +83,8 @@ const PREFIX_RULES: Array<[prefix: string, rule: DecisionRule]> = [
     ["pro_retire_", rule({ family: "pro_retire", label: "Retirement", window: 2, cooldown: 0, defaultChoiceId: "play_on", consequence: "play another season", you: true })],
     ["workload_", rule({ family: "workload", label: "Workload warning", window: 0, cooldown: 3, defaultChoiceId: "play", consequence: "plays {name} at the stated injury risk" })],
     ["knock_", rule({ family: "knock", label: "Minor knock", window: 0, cooldown: 0, defaultChoiceId: "rest", consequence: "rests {name} for the stated weeks" })],
-    ["streak_win_", rule({ family: "win_streak", label: "Win streak", window: 1, cooldown: 0, defaultChoiceId: "focus", consequence: "tells the squad to stay focused", deferrable: true })],
+    // First hours: a run that stays at three wins over a week without a match asked again every week.
+    ["streak_win_", rule({ family: "win_streak", label: "Win streak", window: 1, cooldown: FIRST_HOURS_PERSONAL.WIN_STREAK_COOLDOWN_WEEKS, defaultChoiceId: "focus", consequence: "tells the squad to stay focused", deferrable: true })],
     ["streak_loss_", rule({ family: "losing_run", label: "Losing run", window: 1, cooldown: 0, defaultChoiceId: "shakeup", consequence: "issues the standard squad shake-up warning", deferrable: true })],
     ["legend_coach_opportunity_", rule({ family: "legend_coach", label: "Legend coach offer", window: 2, cooldown: 0, defaultChoiceId: "decline", consequence: "declines the coaching offer" })],
     // Phase 5.2: a player's transfer request (engine/processors/dressing-room.ts
@@ -93,6 +95,8 @@ const PREFIX_RULES: Array<[prefix: string, rule: DecisionRule]> = [
     // Owner decision 3: an invite that clashes with another event of the club.
     // Each invite is its own question; unanswered, the club plays both.
     ["invite_notif_", rule({ family: "invite_clash", label: "Tournament invitation", window: 2, cooldown: 0, defaultChoiceId: "both", consequence: "plays both events", dedupe: false })],
+    // First-hours beats (engine/content/bye-week.ts): a week with no match; the answer is this week's.
+    ["bye_week_", rule({ family: "bye_week", label: "Week without a match", window: 0, cooldown: 0, defaultChoiceId: "normal", consequence: "keeps the normal training week", deferrable: true })],
 ]
 
 /**
@@ -126,13 +130,13 @@ const BID_RULE: DecisionRule = { family: "transfer_bid", label: "Transfer bid", 
 /** Pre-4.9 contract talks ("Discuss renewal"): no longer created; old ones lapse. */
 const LEGACY_CONTRACT_RULE: DecisionRule = { family: "contract_talk", label: "Contract talk", window: 1, cooldown: 0, defaultChoiceId: null, consequence: "drops the request", consequenceRef: { key: "dl.c.dropRequest" } }
 
-function fallbackRule(e: EventLike): DecisionRule {
+function fallbackRule(e: EventLike, chosen?: NonNullable<EventLike["choices"]>[number]): DecisionRule {
     // Unknown decision: two weeks, and the first answer that costs nothing
     // and harms no one (else the first free one, else it lapses).
     const choices = e.choices ?? []
     const harmless = choices.find(c => !Object.values(c.effects ?? {}).some(v => typeof v === "number" && v < 0))
     const free = choices.find(c => !(typeof c.effects?.money === "number" && c.effects.money < 0))
-    const pick = harmless ?? free ?? null
+    const pick = chosen ?? harmless ?? free ?? null
     const title = typeof dataOf(e).title === "string" ? String(dataOf(e).title) : "Decision"
     const text = pick ? pick.text.replace(/\s*\([^()]*\)\s*$/, "") : ""
     const pickRef = (pick as { ref?: unknown } | null)?.ref
@@ -147,6 +151,18 @@ function fallbackRule(e: EventLike): DecisionRule {
     }
 }
 
+/**
+ * First hours: a player's life event (engine/content/player-life.ts). The
+ * fallback rule with the answer the template names as its default
+ * (`data.lifeDefault`), one family per player, and deferrable so it never
+ * stacks on a full desk.
+ */
+function lifeRule(e: EventLike): DecisionRule {
+    const id = dataOf(e).lifeDefault
+    const chosen = typeof id === "string" ? e.choices?.find(c => c.id === id) : undefined
+    return { ...fallbackRule(e, chosen), family: "life", window: FIRST_HOURS_PERSONAL.LIFE_WINDOW_WEEKS, deferrable: true }
+}
+
 /** The rule for an event that asks for an answer, or null for anything else. */
 export function decisionRuleFor(e: EventLike): DecisionRule | null {
     const type = String(e.type)
@@ -159,7 +175,9 @@ export function decisionRuleFor(e: EventLike): DecisionRule | null {
         return CAREER_RULES[key] ?? fallbackRule(e)
     }
     if (type === "CONTRACT" && dataOf(e).action === "EXPIRING") return LEGACY_CONTRACT_RULE
-    if (e.id.startsWith("story_")) return storyRule(e)
+    // First-month story beats (engine/content/first-month.ts) state their default the same way.
+    if (e.id.startsWith("story_") || e.id.startsWith("fm_")) return storyRule(e)
+    if (e.id.startsWith("life_")) return lifeRule(e)
     for (const [prefix, r] of PREFIX_RULES) if (e.id.startsWith(prefix)) return r
     return isPendingDecisionEvent(e) ? fallbackRule(e) : null
 }
