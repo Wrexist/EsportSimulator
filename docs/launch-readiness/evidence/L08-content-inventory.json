@@ -97131,8 +97131,8 @@
     },
     {
       "path": "store/slices/events-slice.ts",
-      "sha256": "db4eb0d20753a794a73763e2688b1ee13b10f0d208aebc50134a414117c4e658",
-      "bytes": 17014,
+      "sha256": "d2cbe3c324818c89896270bbad284d5ab6eccf4b058ec0dbab1ce4a080e61d41",
+      "bytes": 17466,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -97174,6 +97174,11 @@
           "date": "2026-11-29",
           "previousSha256": "1c045095ee247c6a72458e43f764a0ed2971583587327c02df215299bd79c6cc",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "db4eb0d20753a794a73763e2688b1ee13b10f0d208aebc50134a414117c4e658",
+          "change": "Smoke test 2026-11-30 review fixes: storyline report labels follow the language; saved reactions take their match's week. Code only."
         }
       ]
     },

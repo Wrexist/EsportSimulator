@@ -253,6 +253,13 @@ export const createEventsSlice: SliceCreator<EventsActions> = (set, get) => {
         // Deterministic ids → merging by id is idempotent within a week and
         // never clobbers player-authored posts (distinct id prefix).
         const existing = new Set(state.socialFeed.map(p => p.id))
+        // PLAY-06: a reaction saved before posts kept their match's week took
+        // the week the inbox was opened; the regenerated copy has the right one.
+        const weekOf = new Map(generated.map(p => [p.id, p.week]))
+        for (const p of state.socialFeed) {
+            const w = weekOf.get(p.id)
+            if (w !== undefined && w < p.week) p.week = w
+        }
         const fresh = generated.filter(p => !existing.has(p.id))
         if (fresh.length === 0) return
 

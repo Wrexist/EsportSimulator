@@ -258,6 +258,9 @@ function reportLabelRef(r: DecisionRule, e: EventLike, save: NameSource): TextRe
     // LANG-03 (smoke 2026-11-30): a decision whose title is saved as a
     // translation key (life events, first-month beats, press, bye week)
     // keeps it, so "Unanswered: …" follows the active language.
+    // A storyline or first-month decision names its own label (storyDefault.label) and saves its key.
+    const story = dataOf(e).storyDefault as { label?: unknown; labelRef?: unknown } | undefined
+    if (story && r.label === story.label && isTextRef(story.labelRef)) return story.labelRef
     const titleRef = dataOf(e).titleRef
     if (r.label === dataOf(e).title && isTextRef(titleRef)) return titleRef
     return undefined

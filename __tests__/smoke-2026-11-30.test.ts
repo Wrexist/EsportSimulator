@@ -142,3 +142,22 @@ describe("PLAY-02 / PLAY-06: social previews and match reactions", () => {
         for (const p of reactions) expect(p.week).toBe(5)
     })
 })
+
+describe("LANG-03 (review): an expired storyline decision keeps its label key", () => {
+    test("storyDefault.labelRef is the report label's key", () => {
+        const save = {
+            currentWeek: 12, playerTeamId: "me",
+            teams: [{ id: "me", rosterIds: ["p1"], budget: 50_000 }],
+            players: [{ id: "p1", nickname: "k4ko", morale: 70, loyalty: 50, form: 70, fatigue: 0 }],
+            acknowledgedEventIds: [], financeLedger: [],
+            eventsLog: [{
+                id: "story_slump_me_p1_9", type: "STORYLINE", week: 9, acknowledged: false,
+                data: { teamId: "me", playerId: "p1", title: "k4ko is in a slump", deadlineWeek: 11, storyArcId: "arc1", storyDefault: { choiceId: "back", consequence: "backs him", label: "Slump (k4ko)", labelRef: { key: "sl.slump.label", params: { name: "k4ko" } } } },
+                choices: [{ id: "back", text: "Back him", effects: { morale: 2 } }, { id: "bench", text: "Bench him", effects: { morale: -4 } }],
+            }],
+        }
+        const [expired] = expireDecisions(save as never)
+        expect(expired.label).toBe("Slump (k4ko)")
+        expect(expired.labelRef).toEqual({ key: "sl.slump.label", params: { name: "k4ko" } })
+    })
+})
