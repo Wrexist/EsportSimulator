@@ -5570,6 +5570,7 @@
  "svd.p.forfeitLoss": "Derrota por W.O. contra {{opp}}",
  "svd.p.beat": "Vitória sobre {{opp}} {{score}}",
  "svd.p.lostTo": "Derrota para {{opp}} {{score}}",
+ "svd.p.colon": ": ",
  "svd.p.restDays.one": "{{count}} dia de folga",
  "svd.p.restDays.many": "{{count}} dias de folga",
  "svd.p.restDays.other": "{{count}} dias de folga",

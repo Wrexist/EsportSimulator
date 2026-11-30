@@ -54,7 +54,7 @@ import { LIGHT_FIRST_MONTH_BEATS, lightSlotFor, type LightClaim } from "./light-
 import { lifeWantsWeek } from "./player-life"
 import { sideScore, type ChangeCause } from "@/lib/week-changes"
 import { FIRST_HOURS_SCHEDULE, FIRST_HOURS_TUNING } from "@/lib/balance-tuning"
-import { LIST_REF, ORDINAL_REF, type TextRef } from "@/lib/i18n"
+import { JOIN_REF, LIST_REF, NUMBER_REF, ORDINAL_REF, type TextRef } from "@/lib/i18n"
 
 const T = FIRST_HOURS_TUNING.FIRST_MONTH
 
@@ -185,7 +185,8 @@ interface Ctx extends StoryContext {
 
 const ord = (n: number): TextRef => ({ key: ORDINAL_REF, count: n })
 const signedUsd = (n: number) => `${n < 0 ? "-" : "+"}${usd(Math.abs(n))}`
-const signedNum = (n: number) => `${n > 0 ? "+" : "-"}${Math.abs(Math.round(n)).toLocaleString("en-US")}`
+/** LANG-12: numbers in saved text follow the active language ("+1.900" in German), not en-US. */
+const signedNum = (n: number): TextRef => ({ key: JOIN_REF, params: { sep: "", sign: n > 0 ? "+" : "-", n: { key: NUMBER_REF, count: Math.abs(Math.round(n)) } } })
 
 function roster(ctx: Ctx): PlayerSaveData[] {
     return ctx.managed.rosterIds.map(id => ctx.player(id)).filter((p): p is PlayerSaveData => !!p && !p.isRetired)
@@ -541,7 +542,7 @@ function streamerBeat(ctx: Ctx): BeatSpec | null {
     const S = T.STREAMER
     return {
         title: said("fm.st.t", { handle }),
-        message: said("fm.st.m", { handle, viewers: viewers.toLocaleString("en-US"), money: usd(S.STREAM.money), club: ctx.managed.name }),
+        message: said("fm.st.m", { handle, viewers: { key: NUMBER_REF, count: viewers }, money: usd(S.STREAM.money), club: ctx.managed.name }),
         from: { key: "fm.from.name", params: { name: handle } },
         choices: [
             { id: "stream", text: said("fm.st.c.stream"), effects: { ...S.STREAM, follows: said("fm.st.f.stream").ref } },

@@ -412,7 +412,11 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
         const beat = lineText(report.story).replace(/[.。]$/, "")
         const story = storyBeatUnlabelled(report.story) ? beat
             : t("wr.h.story", { label: storyKindName(report.story.kind as StoryArcKind), text: en && PLAIN_FIRST_WORD.test(beat) ? lowerFirst(beat) : beat })
-        const first = clauses[0] && matches.length > 0 && en ? lowerFirst(clauses[0]) : clauses[0]
+        // LANG-01 (smoke 2026-11-30): a rivalry beat that already tells this
+        // week's only match ("Rivalry: X beat Y 13–2, …") is not followed by
+        // the same result again.
+        const rest = matches.length === 1 && storyTellsMatch(report.story, matches[0].opponentName) ? clauses.slice(1) : clauses
+        const first = rest[0] && matches.length > 0 && en ? lowerFirst(rest[0]) : rest[0]
         return first ? t("wr.h.storyAnd", { story, clause: first }) : t("wr.h.storyOnly", { story })
     }
     // SMOKEC-03: "nothing changed" only when nothing did (no entry, no match or scrim);
@@ -423,6 +427,14 @@ export function weekHeadline(report: Omit<WeekReport, "headline">): string {
     if (matches.length === 0) return t("wr.h.trainingWeek", { clauses: join(clauses) })
     const sentence = join(clauses)
     return t("wr.h.sentence", { sentence: `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}` })
+}
+
+/** Rivalry result lines (engine/storylines/arcs/rivalry.ts) that already name the match. */
+const RIVALRY_RESULT_BEATS = /^sl\.riv\.(line(Won|Lost)(Mvp)?|forfeit)$/
+function storyTellsMatch(story: NonNullable<WeekReport["story"]>, opponent: string): boolean {
+    if (story.kind !== "RIVALRY") return false
+    // Older reports stored the English line only.
+    return story.ref ? RIVALRY_RESULT_BEATS.test(story.ref.key) : !!opponent && story.text.includes(opponent)
 }
 
 /** Delta text: one decimal under 10, whole numbers above, with the language's decimal mark ("0,2" in German). */

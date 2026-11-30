@@ -255,6 +255,11 @@ function reportLabelRef(r: DecisionRule, e: EventLike, save: NameSource): TextRe
         const name = playerName(e, save)
         return name ? { key: "svd.p.bidFor", params: { name } } : { key: "svd.dec.bidOther" }
     }
+    // LANG-03 (smoke 2026-11-30): a decision whose title is saved as a
+    // translation key (life events, first-month beats, press, bye week)
+    // keeps it, so "Unanswered: …" follows the active language.
+    const titleRef = dataOf(e).titleRef
+    if (r.label === dataOf(e).title && isTextRef(titleRef)) return titleRef
     return undefined
 }
 

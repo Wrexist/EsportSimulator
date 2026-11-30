@@ -156,6 +156,8 @@ export const STORED = {
     "svd.p.forfeitLoss": "Forfeit loss vs {{opp}}",
     "svd.p.beat": "Beat {{opp}} {{score}}",
     "svd.p.lostTo": "Lost to {{opp}} {{score}}",
+    /** The colon between a label and its list, as the language writes it (French puts a space before it). */
+    "svd.p.colon": ": ",
     "svd.p.restDays.one": "{{count}} rest day",
     "svd.p.restDays.other": "{{count}} rest days",
     "svd.p.coach": "coach ×{{x}}",

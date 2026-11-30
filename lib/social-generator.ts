@@ -65,14 +65,25 @@ const roleRef = (role?: string): TextRef => {
 }
 
 /** Draw without replacement so one feed never shows the same line twice. */
-function drawLine(rng: SeededRNG, pool: PoolName, used: Set<string>, params?: Record<string, TextParam>): TextRef {
-    const keys = Array.from({ length: POOL[pool] }, (_, i) => `soc.${pool}.${i}`)
+function drawLine(rng: SeededRNG, pool: PoolName, used: Set<string>, params?: Record<string, TextParam>, unfit: readonly string[] = []): TextRef {
+    // A line that does not fit the facts (unfit) is never drawn.
+    const keys = Array.from({ length: POOL[pool] }, (_, i) => `soc.${pool}.${i}`).filter(k => !unfit.includes(k))
     const fresh = keys.filter(k => !used.has(k))
     const pick = fresh.length > 0
         ? fresh[Math.floor(rng.next() * fresh.length)]
         : keys[Math.floor(rng.next() * keys.length)]
     used.add(pick)
     return params ? { key: pick, params } : { key: pick }
+}
+
+/** A defeat by one map in a series, or by three rounds or fewer on a single map. */
+function closeDefeat(result: { homeScore: number; awayScore: number; maps?: Array<{ homeScore?: number; awayScore?: number }> }, isHome: boolean): boolean {
+    const maps = result.maps ?? []
+    if (maps.length > 1) return Math.abs(result.homeScore - result.awayScore) <= 1
+    const m = maps[0]
+    const [h, a] = m && typeof m.homeScore === "number" && typeof m.awayScore === "number" ? [m.homeScore, m.awayScore] : [result.homeScore, result.awayScore]
+    void isHome
+    return Math.abs(h - a) <= 3
 }
 
 type Draft = Omit<SocialPost, "week" | "content" | "likes" | "retweets" | "replies" | "views"> & {
@@ -187,14 +198,25 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
 
         // Two distinct fan takes on the result (no duplicate lines).
         const fanPool = [...FANS]
-        const carry: TextParam = mvp?.nickname || roster[0]?.nickname || { key: "soc.theirCarry" }
+        // LANG-02 (smoke 2026-11-30): fans name one of their own. On a loss
+        // the match MVP is usually the winner's player, so the carry is the
+        // club's best rated player of the match instead.
+        const ownIds = new Set(roster.map(r => r.id))
+        const stats = lastMatch.result.playerStats ?? {}
+        const bestOwn = roster
+            .filter(r => typeof stats[r.id]?.rating === "number")
+            .sort((a, b) => (stats[b.id]!.rating as number) - (stats[a.id]!.rating as number))[0]
+        const carryPlayer = mvp && ownIds.has(mvp.id) ? mvp : bestOwn ?? roster[0]
+        const carry: TextParam = carryPlayer?.nickname || { key: "soc.theirCarry" }
+        // "had the lead and threw it" only after a close defeat.
+        const close = closeDefeat(lastMatch.result, isHome)
         for (let i = 0; i < 2 && fanPool.length > 0; i++) {
             const fan = fanPool.splice(Math.floor(rng.next() * fanPool.length), 1)[0]
             posts.push({
                 id: `sp_match_${lastMatch.id}_${i}`,
                 author: { kind: "fan", followers: fan.followers },
                 user: personaUser(fan),
-                contentRef: drawLine(rng, playerWon ? "fanWin" : "fanLoss", used, { team: playerTeam.name, mvp: carry, hashtag }),
+                contentRef: drawLine(rng, playerWon ? "fanWin" : "fanLoss", used, { team: playerTeam.name, mvp: carry, hashtag }, close ? [] : ["soc.fanLoss.1"]),
                 timestamp: i === 0 ? "1h" : hoursAgo(3, 5),
                 heat, tone,
             })
@@ -266,7 +288,8 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
             id: `sp_gen_${currentWeek}_${subject.id}`,
             author: { kind: "fan", followers: fan.followers },
             user: personaUser(fan),
-            contentRef: drawLine(rng, "fanGeneral", used, { player: subject.nickname, role: roleRef(subject.role as string | undefined), team: playerTeam.name }),
+            // "If X keeps this form up …" never about a player out of form.
+            contentRef: drawLine(rng, "fanGeneral", used, { player: subject.nickname, role: roleRef(subject.role as string | undefined), team: playerTeam.name }, (subject.form ?? 70) < 70 ? ["soc.fanGeneral.3"] : []),
             timestamp: "1d",
             heat: "neutral", tone: "neutral",
         })

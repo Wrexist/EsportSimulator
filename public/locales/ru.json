@@ -5720,6 +5720,7 @@
  "svd.p.forfeitLoss": "Техническое поражение от {{opp}}",
  "svd.p.beat": "Победа над {{opp}} {{score}}",
  "svd.p.lostTo": "Поражение от {{opp}} {{score}}",
+ "svd.p.colon": ": ",
  "svd.p.restDays.one": "{{count}} день отдыха",
  "svd.p.restDays.few": "{{count}} дня отдыха",
  "svd.p.restDays.many": "{{count}} дней отдыха",

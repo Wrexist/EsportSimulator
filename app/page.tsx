@@ -533,7 +533,7 @@ export default function Page() {
               <dl className="divide-y divide-line text-sm">
                 {objectives.length > 0 ? objectives.map(o => (
                   <div key={o.id} className="flex items-center justify-between gap-3 py-2">
-                    <dt className="min-w-0 truncate text-ink-3" title={objectiveLabel(o)}>{OBJECTIVE_SHORT.has(o.id) ? t(`home.objective.${o.id}`) : objectiveLabel(o)}</dt>
+                    <dt className="min-w-0 text-ink-3 leading-snug [overflow-wrap:anywhere]" title={objectiveLabel(o)}>{OBJECTIVE_SHORT.has(o.id) ? t(`home.objective.${o.id}`) : objectiveLabel(o)}</dt>
                     <dd className="shrink-0 text-xs tabular-nums">
                       <span className="text-ink-3">{t("home.target", { value: objectiveTarget(o) })}</span>
                       {o.id === "finance" && o.status === "ON_TRACK" && homeNet < 0 && cashAtSeasonEnd < o.target

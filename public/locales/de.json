@@ -5420,6 +5420,7 @@
  "svd.p.forfeitLoss": "Kampflose Niederlage gegen {{opp}}",
  "svd.p.beat": "Sieg gegen {{opp}} {{score}}",
  "svd.p.lostTo": "Niederlage gegen {{opp}} {{score}}",
+ "svd.p.colon": ": ",
  "svd.p.restDays.one": "{{count}} Ruhetag",
  "svd.p.restDays.other": "{{count}} Ruhetage",
  "svd.p.coach": "Coach ×{{x}}",

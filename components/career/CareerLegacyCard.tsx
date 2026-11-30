@@ -63,7 +63,7 @@ export function CareerLegacyCard() {
             <dl className="mt-4 grid grid-cols-3 divide-x divide-line rounded border border-line sm:grid-cols-6">
                 {stats.map(s => (
                     <div key={s.label} className="px-3 py-2.5">
-                        <dt className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3">{s.label}</dt>
+                        <dt className="line-clamp-2 min-h-[2.5em] text-[11px] font-semibold uppercase leading-tight tracking-[0.06em] text-ink-3 [overflow-wrap:anywhere]" title={s.label}>{s.label}</dt>
                         <dd className="mt-1 font-display text-2xl font-bold leading-none tabular-nums text-ink-1">{s.value}</dd>
                     </div>
                 ))}
