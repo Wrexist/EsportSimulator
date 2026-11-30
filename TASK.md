@@ -1,3 +1,9 @@
+## 2026-11-30 smoke test of merged main (after #117 #118 #119 #120)
+- Headless: low club two seasons, mid club 30 weeks, top club 60 weeks, old live-build save loaded and played on. No errors, no stuck weeks.
+- UI: fresh career to week 18 in English; six languages at 1280x720 and 1024x640; old and new saves imported. 0 console errors, no raw keys.
+- Fixed: rival result told twice in the weekly headline, fan posts naming the opponent's player, unanswered life events in English in translated reports, previews of scrims, match reactions stamped with the wrong week, bye-week card lost to a beat that never came, Up next career line, cut labels (board objective, legacy tiles), French spacing, a code-built colon, Polish result wording, first-month numbers in en-US format.
+- Reports and January list: project folder smoke-2026-11-30/.
+
 ## 2026-11-29 first-hours content (branch claude/project-thread-7grph0, on PR #118)
 - Goal: fewer refunds. A fresh career now gets a rival from day one, a first-month story (8 beats with follow-ups), player life events (26, by personality) and a week agenda so weeks 2-16 always have a decision, press for small clubs (debut, derby, top clash, giant), interviews/equipment for small clubs, a short opening contract (standoff story), a legend visit by week 12, one-story own-result news, a weekly division round-up, a halfway-table moment, bye-week activities and a between-maps card. Plus six playthrough fixes.
 - Code: engine/content/*.ts; numbers in FIRST_HOURS_* blocks at the end of lib/balance-tuning.ts. Study and build reports: project folder first-hours-2026-11-29/.
