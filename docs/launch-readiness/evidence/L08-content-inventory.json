@@ -92900,8 +92900,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "6a6455280d23176a457f90c26e51601c9fba7a7b38c5fc3d3b1e4cb48f48b4f9",
-      "bytes": 508004,
+      "sha256": "2b7497cc4729835d81730f9aa4651e08f79417551bf4f34ebf92e6b4aa38e49a",
+      "bytes": 513336,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93131,13 +93131,18 @@
           "date": "2026-11-29",
           "previousSha256": "75d4ede6dc5b0cda66ed642b9ec40f04a447a77a341c010f7a1e00b5b3219504",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "6a6455280d23176a457f90c26e51601c9fba7a7b38c5fc3d3b1e4cb48f48b4f9",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "b1d8335b144b85f01e10035405f40d12d91a64ab7622a8b228c0f2ac11e11f69",
-      "bytes": 531760,
+      "sha256": "c1822ed987fcbc68688efcc257dfd657b32b8a782b30e69f6eed1424f69a5830",
+      "bytes": 537011,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93362,13 +93367,18 @@
           "date": "2026-11-29",
           "previousSha256": "2ccb8132b017a1f1094f1a7dc8b3ee67dee8b2b4d592675c22e9f1b255227b1f",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "b1d8335b144b85f01e10035405f40d12d91a64ab7622a8b228c0f2ac11e11f69",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "8e3e36ba53a88285b7639a081f3b5c55a306fab8358c63bfc19e192355581ea7",
-      "bytes": 543315,
+      "sha256": "de329541a56b5307b10d25513e6166d25e3ba0eec97144e730d3b10764bf9f15",
+      "bytes": 548728,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93593,13 +93603,18 @@
           "date": "2026-11-29",
           "previousSha256": "1a3e8ad355630a8ff9fea0e47f8f82bf177019c674545b4f876ceca29cc35825",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "8e3e36ba53a88285b7639a081f3b5c55a306fab8358c63bfc19e192355581ea7",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "eae19b0db6998d53b5c711eedc5e260040e30fd9677d8276765d64c6569c5035",
-      "bytes": 540204,
+      "sha256": "c5d0fc0a4452fa11a383c07880410d8381a342dd20896ce6fa207b37ec9ef5c6",
+      "bytes": 545452,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93819,13 +93834,18 @@
           "date": "2026-11-29",
           "previousSha256": "d02b48ab7130c6b468d0e367b7baded2c0338944f54875f05a80826676cbc4d2",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "eae19b0db6998d53b5c711eedc5e260040e30fd9677d8276765d64c6569c5035",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "54d631887df31087c54b891032e9da22bcc684d32b0aaae4874d498ad5a1861f",
-      "bytes": 525005,
+      "sha256": "b6f01c9cfbec451d9e59edaa4edaab1b84607960acd9d89ed6095707d4a0e5a5",
+      "bytes": 530164,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -94045,13 +94065,18 @@
           "date": "2026-11-29",
           "previousSha256": "8c633a56fe3564f4c752454001a02c7ddc241610cfcf05e77e9405ce4b234500",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "54d631887df31087c54b891032e9da22bcc684d32b0aaae4874d498ad5a1861f",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "1ad27edec4276412999d74557106be0d9507489e524fda211da21beb7e342fbe",
-      "bytes": 739813,
+      "sha256": "df6c760dd93ceb1335e6de6e9c51968735e36b940a80c800721d3a5824920318",
+      "bytes": 747029,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -94271,6 +94296,11 @@
           "date": "2026-11-29",
           "previousSha256": "08afc76eb6b062880511b52f27e12275afce24b6de619d45fab96b1e594881da",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "1ad27edec4276412999d74557106be0d9507489e524fda211da21beb7e342fbe",
+          "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },

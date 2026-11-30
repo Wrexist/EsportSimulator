@@ -221,11 +221,25 @@ export interface SocialPost {
         isVerified?: boolean
     }
     content: string
+    /** The post as a translation key (shown in the active language); `content` keeps the English. */
+    contentRef?: import("@/lib/i18n").TextRef
     timestamp: string
     likes: number
     retweets: number
     replies: number
+    /** Impressions; older posts derive them from likes (lib/social-reach.ts viewsOf). */
+    views?: number
     image?: string
+    /** Who posted, for the avatar and profile line. Older posts fall back to `teamId` / initials. */
+    author?: {
+        kind: "team" | "player" | "coach" | "caster" | "fan"
+        /** Team id for `team`, player id for `player`. */
+        id?: string
+        /** The account's following when it posted. */
+        followers?: number
+    }
+    /** How the post reads, for its reply thread. */
+    tone?: "win" | "loss" | "neutral"
 }
 
 /** A board's standing expectation tier, derived from club stature. */

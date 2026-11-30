@@ -21,6 +21,7 @@ import { StoryContext } from "@/components/storylines/StoryContext"
 import { pressDataOf } from "@/engine/storylines/press-view"
 import { intlLocale, isTextRef, t, tRef } from "@/lib/i18n"
 import { newsContent } from "@/lib/news-text"
+import { postText } from "@/lib/social-text"
 import { weekNumberText } from "@/lib/season-week"
 import { formatCurrency } from "@/lib/utils-extended"
 
@@ -166,7 +167,7 @@ export function InboxReadingPane({ item, ctx, onBack, onOpenAwards }: {
             <article className="flex h-full min-h-0 flex-col">
                 <PaneHeader sender={post.user?.handle ?? t("ib.social")} subject={post.user?.name ?? t("ib.socialPost")} meta={weekLabel(item.week, ctx.currentWeek)} onBack={onBack} />
                 <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
-                    <p className="text-sm leading-relaxed text-ink-1">{post.content}</p>
+                    <p className="text-sm leading-relaxed text-ink-1">{postText(post)}</p>
                     <p className="flex gap-4 text-xs tabular-nums text-ink-3">
                         <span className="flex items-center gap-1"><Heart size={13} /> {post.likes.toLocaleString(intlLocale())}</span>
                         <span className="flex items-center gap-1"><Repeat2 size={13} /> {post.retweets.toLocaleString(intlLocale())}</span>

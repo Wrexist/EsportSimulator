@@ -27,6 +27,7 @@ import { answerPressConference, type PressTarget } from "@/engine/storylines/pre
 import { getArchetype } from "@/engine/personality"
 import { PERSONALITY_TUNING } from "@/lib/balance-tuning"
 import { generateSocialPosts } from "@/lib/social-generator"
+import { engagement, initials, socialSeed, teamFollowers, teamHandle } from "@/lib/social-reach"
 import { nextDeterministicId } from "@/store/utils/helpers"
 import { moveProPlayer, retirePro } from "@/engine/pro-career"
 import { withdrawFromEvent } from "@/engine/tournament/qualification-path"
@@ -272,27 +273,30 @@ export const createEventsSlice: SliceCreator<EventsActions> = (set, get) => {
 
         if (!state.socialFeed) state.socialFeed = []
 
-        // NPC engagement on the player's own post scales with their following.
-        const followers = playerTeam.followers || playerTeam.fanbase || 5000
-        const reach = Math.max(1, Math.log10(Math.max(10, followers)) / 2)
-        const likes = Math.floor(followers * 0.04 * reach)
+        // Engagement on the club's own post follows its following, like any other post.
+        const followers = teamFollowers(playerTeam) || 5000
+        const id = nextDeterministicId(state, "social_post")
+        const e = engagement(followers, "neutral", socialSeed(id, trimmed))
 
         state.socialFeed.unshift({
-            id: nextDeterministicId(state, "social_post"),
+            id,
             week: state.currentWeek,
             teamId: playerTeam.id,
             authoredByPlayer: true,
+            author: { kind: "team", id: playerTeam.id, followers },
             user: {
                 name: playerTeam.name,
-                handle: `@${playerTeam.name.replace(/[^a-zA-Z0-9]/g, "").toLowerCase().slice(0, 15) || "myteam"}`,
-                avatar: playerTeam.name.substring(0, 2).toUpperCase(),
+                handle: teamHandle(playerTeam.name),
+                avatar: initials(playerTeam.name),
                 isVerified: true,
             },
             content: trimmed,
             timestamp: "now",
-            likes,
-            retweets: Math.floor(likes * 0.2),
-            replies: Math.floor(likes * 0.1),
+            likes: e.likes,
+            retweets: e.reposts,
+            replies: e.replies,
+            views: e.views,
+            tone: "neutral",
         })
         if (state.socialFeed.length > SOCIAL_FEED_CAP) {
             state.socialFeed = [...state.socialFeed]

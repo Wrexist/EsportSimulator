@@ -365,6 +365,7 @@
 - Browser viewport capability can report success without changing the observed tab size. Measure innerWidth/innerHeight before claiming target-resolution acceptance, then reset temporary overrides.
 
 - Portrait identity must be keyed by permanent player ID: legacy team/name transforms changed after image baking. Restore exact authored faces via verified raw-to-stock identity mappings, preserving explicit custom art. Use Map lookups to avoid inherited constructor/prototype keys from imported IDs. Error state must track the resolved image URL, not its pre-migration source.
+- `Intl.NumberFormat(..., { notation: "compact" })` does not shorten thousands in German ("92.310", only "1,2 Mio."). `lib/social-text.ts compactCount` falls back to the `soc.count.k` key ("92,3 Tsd.") when the output has no letters. Compact output also uses a no-break space before the unit, so tests match with `\s`.
 
 ## 2026-11-28 fifth full audit
 - A store default of `new Date()` reaches prerendered HTML: the build-time value and the first browser render differ, so any text derived from it (event years) throws a hydration error once the real date passes the build date. Defaults that feed rendered text must be fixed values; set real values after a save loads.
