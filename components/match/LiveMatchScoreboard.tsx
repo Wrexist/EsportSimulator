@@ -320,7 +320,7 @@ function LiveMatchScoreboardImpl({
             {/* HOME */}
             <div className="flex min-w-0 items-center gap-4 py-2.5 pl-0 pr-6 max-[1279px]:gap-2.5 max-[1279px]:pr-3">
                 <span className={cn("h-full w-1 self-stretch rounded-l-lg", homeIsCT ? "bg-side-ct" : "bg-side-t")} aria-hidden="true" />
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line bg-raised max-[1279px]:h-10 max-[1279px]:w-10">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md max-[1279px]:h-10 max-[1279px]:w-10">
                     <TeamLogoDisplay team={homeTeam} size={36} />
                 </div>
                 <div className="min-w-0 space-y-1.5">
@@ -363,7 +363,7 @@ function LiveMatchScoreboardImpl({
             {/* AWAY */}
             <div className="flex min-w-0 flex-row-reverse items-center gap-4 py-2.5 pl-6 pr-0 text-right max-[1279px]:gap-2.5 max-[1279px]:pl-3">
                 <span className={cn("h-full w-1 self-stretch rounded-r-lg", homeIsCT ? "bg-side-t" : "bg-side-ct")} aria-hidden="true" />
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line bg-raised max-[1279px]:h-10 max-[1279px]:w-10">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md max-[1279px]:h-10 max-[1279px]:w-10">
                     <TeamLogoDisplay team={awayTeam} size={36} />
                 </div>
                 <div className="min-w-0 space-y-1.5">

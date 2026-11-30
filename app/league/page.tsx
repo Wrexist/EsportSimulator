@@ -129,7 +129,7 @@ export default function LeaguePage() {
                     ? [splitWeeksLabel(split), own.format === "DOUBLE" ? t("lgp.double") : t("lgp.single"), ...zoneRules(own.level, ownBottom)].join(" · ")
                     : t("lgp.notInDraw")}
                 leading={playerTeam && (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-lg">
                         <TeamLogoDisplay team={playerTeam} size={52} />
                     </div>
                 )}

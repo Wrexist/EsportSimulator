@@ -198,8 +198,9 @@ function OwnedPlayerDetail({ player }: PlayerDetailProps) {
                 {/* ── Hero ─────────────────────────────────────────────── */}
                 <section aria-label={t("player.profileAria", { name: player.nickname })} className="min-w-0 self-start overflow-hidden rounded-[10px] border border-line bg-panel">
                     <div
-                        className="relative flex h-[264px] items-end justify-center border-b border-line bg-raised"
-                        style={tint ? { backgroundColor: tint, boxShadow: `inset 0 2px 0 ${tintLine}` } : undefined}
+                        className="relative flex h-[264px] items-end justify-center border-b border-line"
+                        // A soft wash of the club colour from the top instead of a solid block.
+                        style={tint ? { backgroundImage: `linear-gradient(180deg, ${tint}, transparent 85%)`, boxShadow: `inset 0 2px 0 ${tintLine}` } : undefined}
                     >
                         <div className="absolute left-4 top-4 flex min-w-0 items-center gap-2">
                             {viewedTeam && <TeamLogoDisplay team={viewedTeam} size={24} />}

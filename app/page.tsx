@@ -416,7 +416,7 @@ export default function Page() {
         title={playerTeam?.name ?? "Draft Cup"}
         subtitle={t("home.cupSubtitle")}
         leading={playerTeam && (
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg">
             <TeamLogoDisplay team={playerTeam} size={52} />
           </div>
         )}
@@ -436,7 +436,7 @@ export default function Page() {
         title={t("home.title")}
         subtitle={playerTeam ? [playerTeam.name, playerTeam.region ? eventRegionName(playerTeam.region) : ""].filter(Boolean).join(" · ") : undefined}
         leading={playerTeam && (
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg">
             <TeamLogoDisplay team={playerTeam} size={52} />
           </div>
         )}

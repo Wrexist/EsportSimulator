@@ -117,7 +117,7 @@ const RankingsRow = React.memo(function RankingsRow({
 
             {/* Team */}
             <div className="flex min-w-0 items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded bg-raised">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded">
                     <TeamLogoImage src={team.logoPath} alt="" size={30} team={team} />
                 </div>
                 <div className="min-w-0">
@@ -648,7 +648,7 @@ function RankingsPageInner() {
                             {/* Modal Header */}
                             <div className="flex shrink-0 items-center justify-between border-b border-line p-5">
                                 <div className="flex items-center gap-4">
-                                    <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-line bg-raised">
+                                    <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg">
                                         <TeamLogoImage src={selectedTeam.logoPath} alt="" size={44} team={selectedTeam} />
                                     </div>
                                     <div>

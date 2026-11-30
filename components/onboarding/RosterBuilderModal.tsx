@@ -256,7 +256,7 @@ export function RosterBuilderModal({ isOpen, onComplete }: RosterBuilderModalPro
                 {/* Header */}
                 <header className="flex shrink-0 items-start justify-between gap-6 border-b border-line px-6 py-4">
                     <div className="flex items-center gap-4">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-lg border border-line bg-raised">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-lg">
                             <TeamLogoDisplay team={playerTeam} size={44} />
                         </span>
                         <div>

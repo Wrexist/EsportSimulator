@@ -429,7 +429,7 @@ export default function MatchResultPage() {
     // being cut to "TROCK…" (MATCHDAY-09, as on the prep header).
     const crest = (team: typeof homeTeam, align: "left" | "right", won: boolean) => (
         <div className={cn("flex min-w-0 flex-1 items-center gap-3 xl:gap-5", align === "right" && "flex-row-reverse text-right")}>
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-raised xl:h-20 xl:w-20">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg xl:h-20 xl:w-20">
                 <TeamLogoImage src={team?.logoPath} alt={team?.name || ""} size={60} team={team} />
             </div>
             <div className="min-w-0">

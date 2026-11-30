@@ -104,7 +104,7 @@ export function ClubPage({ headingId }: { headingId: string }) {
 
     return (
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-10">
-            <motion.div {...reveal(0)} className="mb-5 flex h-24 w-24 items-center justify-center rounded-xl border border-line bg-raised/90">
+            <motion.div {...reveal(0)} className="mb-5 flex h-24 w-24 items-center justify-center rounded-xl">
                 <TeamLogoDisplay team={team} size={76} />
             </motion.div>
             <PageHead id={headingId} overline={t(view.final ? "sr.overline.club" : "sr.overline.clubSoFar", { n: view.season })} title={club.teamName} />

@@ -357,7 +357,7 @@ function SquadPageInner() {
         title={teamData.name}
         subtitle={t(proActive ? "squad.subtitlePro" : "squad.subtitle")}
         leading={
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg">
             <TeamLogoDisplay team={teamData} size={52} />
           </div>
         }

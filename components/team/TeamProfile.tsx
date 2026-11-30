@@ -65,7 +65,7 @@ export function TeamProfile({ team }: { team: TeamSaveData }) {
     return (
         <div className="space-y-4">
             <header className="flex flex-wrap items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-raised">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg">
                     <TeamLogoImage src={team.logoPath} alt="" size={52} team={team} />
                 </div>
                 <div className="min-w-0">
