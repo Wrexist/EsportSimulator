@@ -48,7 +48,7 @@ export function NegotiationModal({ playerId, isOpen, onClose, className }: Negot
                 className="flex max-h-[calc(100dvh-3rem)] w-full max-w-3xl overflow-hidden rounded-[10px] border border-line-strong bg-panel"
             >
                 <aside className="hidden w-64 shrink-0 flex-col gap-4 border-r border-line bg-shell p-5 sm:flex">
-                    <div className="h-20 w-20 overflow-hidden rounded bg-raised">
+                    <div className="h-20 w-20 overflow-hidden rounded">
                         <PlayerPortrait key={player.id} src={player.portraitPath} seed={player.id} alt={player.nickname} size={80} />
                     </div>
                     <div className="min-w-0">

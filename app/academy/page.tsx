@@ -327,7 +327,7 @@ export default function AcademyPage() {
                                 <ul className="divide-y divide-line">
                                     {pending.map(p => (
                                         <li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
-                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised"><PlayerPortrait src={p.portraitPath} seed={p.id} alt={p.nickname} size={36} /></span>
+                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded"><PlayerPortrait src={p.portraitPath} seed={p.id} alt={p.nickname} size={36} /></span>
                                             <div className="min-w-0 flex-1">
                                                 <p className="truncate text-sm font-semibold text-ink-1">{p.nickname}</p>
                                                 <p className="text-xs text-ink-3">{t("ac.pendingLine", { age: p.age, role: formatRole(p.role) })}</p>

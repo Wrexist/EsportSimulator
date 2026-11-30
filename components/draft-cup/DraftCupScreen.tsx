@@ -367,7 +367,7 @@ export function DraftCupScreen({ weekly = false }: { weekly?: boolean }) {
                                                     selected ? "border-gold bg-raised" : "border-line hover:border-ink-3",
                                                     !affordable && !selected && "cursor-not-allowed opacity-45 hover:border-line")}>
                                                 <span className="flex items-center gap-2">
-                                                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                         <PlayerPortrait src={p?.portraitPath} seed={o.playerId} alt={o.nickname} size={36} />
                                                     </span>
                                                     <span className="min-w-0">

@@ -163,7 +163,7 @@ const MarketRow = memo(function MarketRow({ row, selected, watchlisted, scouting
         >
             <td className="py-1.5 pl-4 pr-3">
                 <div className="flex min-w-0 items-center gap-3">
-                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded">
                         <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={36} />
                     </div>
                     <div className="min-w-0">

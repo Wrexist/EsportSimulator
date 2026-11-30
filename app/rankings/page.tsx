@@ -689,7 +689,7 @@ function RankingsPageInner() {
                                                 <tr key={id} data-slot="table-row" className="h-12 border-b border-line last:border-b-0">
                                                     <td className="py-1.5 pl-5">
                                                         <span className="flex items-center gap-3">
-                                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                                 <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={36} variant="card" />
                                                             </span>
                                                             <CountryFlag country={player.nationality} size={14} />

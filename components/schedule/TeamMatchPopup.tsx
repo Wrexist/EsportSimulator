@@ -175,7 +175,7 @@ export function TeamMatchPopup({
                     <ul className="divide-y divide-line rounded-md border border-line">
                         {lineup.map(player => (
                             <li key={player.id} className="flex items-center gap-3 px-3 py-2">
-                                <span className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised">
+                                <span className="h-8 w-8 shrink-0 overflow-hidden rounded">
                                     <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={32} variant="card" />
                                 </span>
                                 <span className="flex min-w-0 flex-1 items-center gap-2">

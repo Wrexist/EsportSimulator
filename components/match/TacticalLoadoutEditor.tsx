@@ -314,12 +314,7 @@ export const TacticalLoadoutEditor: React.FC<TacticalLoadoutEditorProps> = ({
                                     className="w-full h-full flex items-center gap-4 text-left"
                                 >
                                     {/* Player Image or Fallback */}
-                                    <div className={cn(
-                                        "w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden ",
-                                        loadout.roleHint === "AWPER" ? "bg-hover" :
-                                            loadout.roleHint === "IGL" ? "bg-hover" :
-                                                "bg-hover"
-                                    )}>
+                                    <div className="w-12 h-12 rounded-lg flex items-center justify-center overflow-hidden">
                                         <PlayerPortrait
                                             src={playerImages[idx]} seed={playerIds[idx]}
                                             alt={playerNames[idx]}

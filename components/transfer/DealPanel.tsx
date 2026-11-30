@@ -134,7 +134,7 @@ export function DealPanel({ playerId, mode, standing }: { playerId: string; mode
     return (
         <Panel padded={false} className="overflow-hidden">
             <div className="flex items-start gap-3 px-4 pt-4 pb-3">
-                <div className="h-14 w-14 shrink-0 overflow-hidden rounded bg-raised">
+                <div className="h-14 w-14 shrink-0 overflow-hidden rounded">
                     <PlayerPortrait key={player.id} src={player.portraitPath} seed={player.id} alt={player.nickname} size={56} />
                 </div>
                 <div className="min-w-0 flex-1">

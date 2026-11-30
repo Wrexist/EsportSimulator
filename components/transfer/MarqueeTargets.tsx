@@ -57,7 +57,7 @@ export function MarqueeTargets({ targets, selectedId, onSelect }: { targets: Mar
                                     selected && "ring-1 ring-gold",
                                 )}
                             >
-                                <div className="relative h-[116px] w-[92px] shrink-0 overflow-hidden bg-shell">
+                                <div className="relative h-[116px] w-[92px] shrink-0 overflow-hidden">
                                     <PlayerPortrait src={tg.player.portraitPath} seed={tg.player.id} alt={tg.player.nickname} fill className="object-cover object-top transition-transform duration-500 group-hover:scale-105" />
                                     <div aria-hidden="true" className="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                                 </div>

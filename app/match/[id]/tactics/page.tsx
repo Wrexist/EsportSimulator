@@ -112,7 +112,7 @@ function LineupTable({ title, team, players }: { title: string; team: { name: st
                         <tr key={p.id} data-slot="table-row" className="h-11 border-b border-line last:border-b-0">
                             <td className="py-1.5 pl-4 pr-2">
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised">
+                                    <div className="h-8 w-8 shrink-0 overflow-hidden rounded">
                                         <PlayerPortrait src={p.portraitPath} seed={p.id} alt={p.nickname} size={32} />
                                     </div>
                                     <CountryFlag country={p.nationality || ""} size={14} />
@@ -1001,7 +1001,7 @@ export default function TacticalHQPage() {
                                 <div className="px-4 py-3">
                                     <dt className={cn(overline, "mb-2")}>{t("prep.threat")}</dt>
                                     <dd className="flex items-center gap-3">
-                                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded bg-raised">
+                                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded">
                                             <PlayerPortrait src={threat.portraitPath} seed={threat.id} alt={threat.nickname} size={44} />
                                         </div>
                                         <div className="min-w-0 flex-1">

@@ -659,7 +659,7 @@ export default function TeamSelectionPage() {
                                                 <tr key={player.id} className="h-12 border-t border-line">
                                                     <td className="py-1.5 pl-5 pr-3">
                                                         <div className="flex min-w-0 items-center gap-3">
-                                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                                 <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={36} />
                                                             </span>
                                                             <div className="min-w-0">

@@ -142,7 +142,7 @@ export function MatchEndBeat({ result, format, homeTeam, awayTeam, playerTeamId,
 
                 {mvpStats && (
                     <motion.div {...fade(0.7, 18)} className="mt-9 flex items-center gap-6 rounded-lg border border-gold/40 bg-panel px-7 py-5 text-left">
-                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md border border-line bg-raised">
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-md">
                             <PlayerPortrait src={mvp?.portraitPath} alt={mvp?.nickname ?? "MVP"} seed={mvpId} fill className="object-cover object-top" />
                         </div>
                         <div className="min-w-0">

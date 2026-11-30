@@ -96,7 +96,7 @@ export function ProspectsTable({ rows, team, academyLevel, currentWeek, academyR
                             <tr key={prospect.id} data-slot="table-row" className="h-16 border-b border-line last:border-0">
                                 <td className="py-2 pl-4 pr-3">
                                     <Link href={`/player/${player.id}`} className="group flex min-w-0 items-center gap-3">
-                                        <span className="h-10 w-10 shrink-0 overflow-hidden rounded bg-raised">
+                                        <span className="h-10 w-10 shrink-0 overflow-hidden rounded">
                                             <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={40} />
                                         </span>
                                         <span className="min-w-0">
