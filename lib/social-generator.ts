@@ -65,8 +65,9 @@ const roleRef = (role?: string): TextRef => {
 }
 
 /** Draw without replacement so one feed never shows the same line twice. */
-function drawLine(rng: SeededRNG, pool: PoolName, used: Set<string>, params?: Record<string, TextParam>): TextRef {
-    const keys = Array.from({ length: POOL[pool] }, (_, i) => `soc.${pool}.${i}`)
+function drawLine(rng: SeededRNG, pool: PoolName, used: Set<string>, params?: Record<string, TextParam>, unfit: readonly string[] = []): TextRef {
+    // A line that does not fit the facts (unfit) is never drawn.
+    const keys = Array.from({ length: POOL[pool] }, (_, i) => `soc.${pool}.${i}`).filter(k => !unfit.includes(k))
     const fresh = keys.filter(k => !used.has(k))
     const pick = fresh.length > 0
         ? fresh[Math.floor(rng.next() * fresh.length)]
@@ -75,18 +76,32 @@ function drawLine(rng: SeededRNG, pool: PoolName, used: Set<string>, params?: Re
     return params ? { key: pick, params } : { key: pick }
 }
 
+/** A defeat by one map in a series, or by three rounds or fewer on a single map. */
+function closeDefeat(result: { homeScore: number; awayScore: number; maps?: Array<{ homeScore?: number; awayScore?: number }> }, isHome: boolean): boolean {
+    const maps = result.maps ?? []
+    if (maps.length > 1) return Math.abs(result.homeScore - result.awayScore) <= 1
+    const m = maps[0]
+    const [h, a] = m && typeof m.homeScore === "number" && typeof m.awayScore === "number" ? [m.homeScore, m.awayScore] : [result.homeScore, result.awayScore]
+    void isHome
+    return Math.abs(h - a) <= 3
+}
+
 type Draft = Omit<SocialPost, "week" | "content" | "likes" | "retweets" | "replies" | "views"> & {
     contentRef: TextRef
     heat: PostHeat
+    /** The week the post is about (a match's own week); default the sync week. */
+    week?: number
 }
 
 /** Fills the English copy and the engagement from the author's following. */
 function finish(draft: Draft, week: number): SocialPost {
-    const { heat, ...post } = draft
+    const { heat, week: own, ...post } = draft
     const e = engagement(post.author?.followers ?? 5000, heat, socialSeed(post.id))
     return {
         ...post,
-        week,
+        // PLAY-06 (smoke 2026-11-30): a match's reactions keep that match's
+        // week, so they age on the timeline instead of reading "1h" a week on.
+        week: own ?? week,
         content: tRefEn(post.contentRef),
         likes: e.likes,
         retweets: e.reposts,
@@ -147,6 +162,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
 
         posts.push({
             id: `sp_official_${lastMatch.id}`,
+            week: lastMatch.week,
             teamId: playerTeam.id,
             author: { kind: "team", id: playerTeam.id, followers: clubFollowers },
             user: { name: playerTeam.name, handle: teamHandle(playerTeam.name), avatar: initials(playerTeam.name), isVerified: true },
@@ -164,6 +180,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         if (voicePlayer) {
             posts.push({
                 id: `sp_player_${lastMatch.id}_${voicePlayer.id}`,
+                week: lastMatch.week,
                 author: { kind: "player", id: voicePlayer.id, followers: playerFollowers(voicePlayer, playerTeam) },
                 user: { name: voicePlayer.nickname, handle: playerHandle(voicePlayer.nickname), avatar: initials(voicePlayer.nickname), isVerified: true },
                 contentRef: drawLine(rng, playerWon ? "playerWin" : "playerLoss", used, { opp, hashtag }),
@@ -177,6 +194,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         if (coach) {
             posts.push({
                 id: `sp_coach_${lastMatch.id}`,
+                week: lastMatch.week,
                 author: { kind: "coach", id: coach.id, followers: coachFollowers(coach.id, playerTeam) },
                 user: { name: `${coach.name} (Coach)`, handle: coachHandle(coach.name), avatar: initials(coach.name), isVerified: true },
                 contentRef: drawLine(rng, playerWon ? "coachWin" : "coachLoss", used),
@@ -187,14 +205,26 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
 
         // Two distinct fan takes on the result (no duplicate lines).
         const fanPool = [...FANS]
-        const carry: TextParam = mvp?.nickname || roster[0]?.nickname || { key: "soc.theirCarry" }
+        // LANG-02 (smoke 2026-11-30): fans name one of their own. On a loss
+        // the match MVP is usually the winner's player, so the carry is the
+        // club's best rated player of the match instead.
+        const ownIds = new Set(roster.map(r => r.id))
+        const stats = lastMatch.result.playerStats ?? {}
+        const bestOwn = roster
+            .filter(r => typeof stats[r.id]?.rating === "number")
+            .sort((a, b) => (stats[b.id]!.rating as number) - (stats[a.id]!.rating as number))[0]
+        const carryPlayer = mvp && ownIds.has(mvp.id) ? mvp : bestOwn ?? roster[0]
+        const carry: TextParam = carryPlayer?.nickname || { key: "soc.theirCarry" }
+        // "had the lead and threw it" only after a close defeat.
+        const close = closeDefeat(lastMatch.result, isHome)
         for (let i = 0; i < 2 && fanPool.length > 0; i++) {
             const fan = fanPool.splice(Math.floor(rng.next() * fanPool.length), 1)[0]
             posts.push({
                 id: `sp_match_${lastMatch.id}_${i}`,
+                week: lastMatch.week,
                 author: { kind: "fan", followers: fan.followers },
                 user: personaUser(fan),
-                contentRef: drawLine(rng, playerWon ? "fanWin" : "fanLoss", used, { team: playerTeam.name, mvp: carry, hashtag }),
+                contentRef: drawLine(rng, playerWon ? "fanWin" : "fanLoss", used, { team: playerTeam.name, mvp: carry, hashtag }, close ? [] : ["soc.fanLoss.1"]),
                 timestamp: i === 0 ? "1h" : hoursAgo(3, 5),
                 heat, tone,
             })
@@ -212,6 +242,7 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
         const loser = teamById.get(homeWon ? rivalMatch.awayTeamId : rivalMatch.homeTeamId)!
         posts.push({
             id: `sp_rival_${rivalMatch.id}`,
+            week: rivalMatch.week,
             teamId: winner.id,
             author: { kind: "team", id: winner.id, followers: teamFollowers(winner) || 5000 },
             user: { name: winner.name, handle: teamHandle(winner.name), avatar: initials(winner.name), isVerified: true },
@@ -223,8 +254,9 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
 
     // ---- 3. Caster previews the user's next fixture ----
     const nextMatch = scheduledMatches
-        .filter(m => (m.homeTeamId === playerTeam.id || m.awayTeamId === playerTeam.id) && m.week >= currentWeek)
-        .sort((a, b) => a.week - b.week)[0]
+        // PLAY-02: casters preview official fixtures, never practice scrims.
+        .filter(m => !m.isScrim && (m.homeTeamId === playerTeam.id || m.awayTeamId === playerTeam.id) && m.week >= currentWeek)
+        .sort((a, b) => a.week - b.week || (a.day ?? 6) - (b.day ?? 6))[0]
     if (nextMatch) {
         const home = teamById.get(nextMatch.homeTeamId)
         const away = teamById.get(nextMatch.awayTeamId)
@@ -266,7 +298,8 @@ export function generateSocialPosts(input: SocialFeedInput): SocialPost[] {
             id: `sp_gen_${currentWeek}_${subject.id}`,
             author: { kind: "fan", followers: fan.followers },
             user: personaUser(fan),
-            contentRef: drawLine(rng, "fanGeneral", used, { player: subject.nickname, role: roleRef(subject.role as string | undefined), team: playerTeam.name }),
+            // "If X keeps this form up …" never about a player out of form.
+            contentRef: drawLine(rng, "fanGeneral", used, { player: subject.nickname, role: roleRef(subject.role as string | undefined), team: playerTeam.name }, (subject.form ?? 70) < 70 ? ["soc.fanGeneral.3"] : []),
             timestamp: "1d",
             heat: "neutral", tone: "neutral",
         })

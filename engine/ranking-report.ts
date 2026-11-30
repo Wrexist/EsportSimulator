@@ -117,7 +117,7 @@ function othersResultsRef(save: Pick<GameSave, "teams">, move: Pick<RankMovement
     const bits: Record<string, TextParam> = { sep: "; " }
     if (move.passedBy.length) bits.passed = { key: "svd.p.passedBy", params: { names: names(save, move.passedBy) } }
     if (move.droppedBehind.length) bits.behind = { key: "svd.p.droppedBehind", params: { names: names(save, move.droppedBehind) } }
-    return Object.keys(bits).length > 1 ? { key: JOIN_REF, params: { sep: "", head, colon: ": ", bits: { key: JOIN_REF, params: bits } } } : head
+    return Object.keys(bits).length > 1 ? { key: JOIN_REF, params: { sep: "", head, colon: { key: "svd.p.colon" }, bits: { key: JOIN_REF, params: bits } } } : head
 }
 
 /** The two "World rank" entries of a movement (only the non-zero parts). */

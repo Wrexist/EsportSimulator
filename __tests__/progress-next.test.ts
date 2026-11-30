@@ -242,7 +242,7 @@ describe("career", () => {
         expect(cell).toMatchObject({ kind: "level", level: 1, targetLevel: step.level, unlocks: step.unlocks, xpToTarget: xpTo(step.level), pct: 0, href: "/career" })
         // SMOKEC-05: training slots take the short line; the tooltip keeps the full sentence.
         expect(step.unlocks[0]).toEqual({ kind: "trainingSlots", slots: 11 })
-        expect(careerLine(cell).text).toBe(`Level ${step.level}: 11 slots a week`)
+        expect(careerLine(cell).text).toBe(`Level ${step.level} opens 11 slots a week`)
         expect(careerLine(cell).title).toBe(`Level 1 now · level ${step.level} opens ${step.unlocks.map(u => unlockLabel(u)).join(" · ")} · ${xpTo(step.level).toLocaleString("en")} XP to go`)
     })
     test("SMOKEC-05: an unlock other than training slots keeps its name; the short slots line in every language", () => {
@@ -250,8 +250,9 @@ describe("career", () => {
         expect(careerLine(scouting as never).text).toBe(`${unlockLabel(scouting.unlocks[0] as never)} at level 5`)
         const slots = { kind: "level" as const, level: 1, targetLevel: 3, unlocks: [{ kind: "trainingSlots" as const, slots: 11 }], xpToTarget: 500, pct: 0, href: "/career" }
         const want: Record<string, string> = {
-            de: "Stufe 3: 11 Slots/Woche", es: "Nivel 3: 11 sesiones/semana", fr: "Niveau 3 : 11 créneaux/sem.",
-            pl: "Poziom 3: 11 slotów/tydz.", "pt-BR": "Nível 3: 11 horários/sem.", ru: "Уровень 3: 11 слотов/нед.",
+            // PLAY-01 (smoke 2026-11-30): the line says the level opens them (it read like the current level).
+            de: "Stufe 3 öffnet 11 Slots/Woche", es: "El nivel 3 abre 11 sesiones/semana", fr: "Le niveau 3 ouvre 11 créneaux/sem.",
+            pl: "Poziom 3 odblokowuje 11 slotów/tydz.", "pt-BR": "O nível 3 libera 11 horários/sem.", ru: "Уровень 3 откроет 11 слотов/нед.",
         }
         try {
             for (const [lang, text] of Object.entries(want)) {

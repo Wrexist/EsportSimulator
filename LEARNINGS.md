@@ -378,3 +378,10 @@
 - Several builders appending blocks at the end of lib/balance-tuning.ts give conflicts whose auto-resolution drops the closing `} as const` of the block before. Resolve by taking ours and appending only the lines the branch added after the base file.
 - Two builders added the same `form` choice effect with different caps. One cap now: FIRST_HOURS_BEATS.BYE_WEEK.FORM_CAP, used by engine/event-choice.ts and the inbox effect chips.
 - Content gates by reputation or ranking silently hide whole pools from the default club (rep 39, world #158). Check a new pool against the default club with the 16-week headless census before shipping.
+
+## 2026-11-30 smoke test of merged main
+- The social timeline is only generated when the inbox drawer opens (`syncSocialFeed`). A headless run sees no posts unless it calls it. Posts about a match carry that match's week, so they age correctly even when the drawer opens a week later.
+- The light-prompt budget takes prompts back for a first-month beat or a life event that only claims the week; those are raised later in the tick and can stay away. `restoreLightPrompts` (engine/content/light-week.ts) gives one back. Keep that call after `processPlayerLife`.
+- A match MVP on a loss is usually the winner's player. Anything that speaks for the club's fans must pick from the club's own roster.
+- French locale: every space before : ! ? ; is a no-break space. Separators built in code (": ") need a locale key (`svd.p.colon`).
+- Smoke driver idea that worked: a jest file that calls `initializeNewGame`, answers every decision, sims own matches with `simulateInstantMatch`, and advances with `advanceDay`. Two seasons take about ten minutes. Renew contracts in the driver or the squad falls under five and forfeits.

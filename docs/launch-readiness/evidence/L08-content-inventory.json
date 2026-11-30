@@ -556,8 +556,8 @@
     },
     {
       "path": "app/finances/page.tsx",
-      "sha256": "ba98b8f662ce49ccd19a40d5e6501c657fb0b3c0d1bc7dd9421ca217b43a8d75",
-      "bytes": 30774,
+      "sha256": "1f1885584bb9110041c8bafa0b31296b528fe5056f6bcfaa9383c37440180583",
+      "bytes": 30808,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -625,6 +625,11 @@
           "date": "2026-11-29",
           "previousSha256": "2e89cc1e80be8fa2186790cb379def9958dc365cf0cdd3836e79fe86c2c55ad5",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "ba98b8f662ce49ccd19a40d5e6501c657fb0b3c0d1bc7dd9421ca217b43a8d75",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -1560,8 +1565,8 @@
     },
     {
       "path": "app/page.tsx",
-      "sha256": "33ab5234ed03313a50d2c25cb554aedf13816316e7b9a6d55af896377cea7f85",
-      "bytes": 38945,
+      "sha256": "e042567df4c12f929ec1ec0fee7def77e5449bd157a86ae46d9bf5a910855b51",
+      "bytes": 38974,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -1603,6 +1608,11 @@
           "date": "2026-11-29",
           "previousSha256": "5054d220363c1042e6a12d57c19f8b726327ea3129c5f1c34441554cb68c4be6",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "33ab5234ed03313a50d2c25cb554aedf13816316e7b9a6d55af896377cea7f85",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -2624,8 +2634,8 @@
     },
     {
       "path": "components/career/CareerLegacyCard.tsx",
-      "sha256": "4d7788ab62d0668faffe4ef30db1729acd0083dc3aac9a36639949c5b585f9aa",
-      "bytes": 3627,
+      "sha256": "7d7193452dafd4a35a6efab08c11bb4a0b1f583399f0711451389d1ab64b30f5",
+      "bytes": 3700,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -2639,6 +2649,11 @@
           "date": "2026-11-03",
           "previousSha256": "80570b9253baa92e7ac6d189d407592f6dd86fd63b76ed8ef9b69ae431d5d797",
           "change": "Merge main"
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "4d7788ab62d0668faffe4ef30db1729acd0083dc3aac9a36639949c5b585f9aa",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -7944,8 +7959,8 @@
     },
     {
       "path": "engine/atomic-week-processor.ts",
-      "sha256": "a7a1e41a13d21b920a86b40d8cb2859cbce635484dbacc6d0df8a400e80b3b8b",
-      "bytes": 66952,
+      "sha256": "5298684570bd00250f35113adaf82d85301945c2e0dca3d1097d251e7278fd1e",
+      "bytes": 67153,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -7982,6 +7997,11 @@
           "date": "2026-11-29",
           "previousSha256": "3f9840f3b18a523751210ead60bf1d5b4684cc165a72126f6b1ba2edd634d348",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "a7a1e41a13d21b920a86b40d8cb2859cbce635484dbacc6d0df8a400e80b3b8b",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -12879,8 +12899,8 @@
     },
     {
       "path": "lib/social-generator.ts",
-      "sha256": "c2f5848795707da5aac4842b74234c43453df948227ca1fdd00b1b8c2c0528ae",
-      "bytes": 16809,
+      "sha256": "27780da6b48a87525294cc2d6a9ee46c3f57d8a25b255f25c401ab684120600e",
+      "bytes": 17037,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -12899,6 +12919,16 @@
           "date": "2026-11-29",
           "previousSha256": "12fcac316caa7f95eb8b3d0fe1f8fd1196ec08749c13cc537243c608707bbe0e",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "c2f5848795707da5aac4842b74234c43453df948227ca1fdd00b1b8c2c0528ae",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "38519dc030a98587ccc0b93f2274ec76af7fb74788a4b28fc45d7e6f64150de2",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -92900,8 +92930,8 @@
     },
     {
       "path": "public/locales/de.json",
-      "sha256": "2b7497cc4729835d81730f9aa4651e08f79417551bf4f34ebf92e6b4aa38e49a",
-      "bytes": 513336,
+      "sha256": "73f37a48bd5545203d2fcbf45985b2f32770986a7aee5b74bf2881b9b5688821",
+      "bytes": 513365,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93136,13 +93166,23 @@
           "date": "2026-11-30",
           "previousSha256": "6a6455280d23176a457f90c26e51601c9fba7a7b38c5fc3d3b1e4cb48f48b4f9",
           "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "2b7497cc4729835d81730f9aa4651e08f79417551bf4f34ebf92e6b4aa38e49a",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "6f568ca86ce268bfbba6ef10b4aac385e6e682de55ab787df1a631a8f6fd0991",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/es.json",
-      "sha256": "c1822ed987fcbc68688efcc257dfd657b32b8a782b30e69f6eed1424f69a5830",
-      "bytes": 537011,
+      "sha256": "ed05922a96e0c2a5e99b94e761d71ff0fafb863888c236805e01e87d39d7f172",
+      "bytes": 537040,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93372,13 +93412,23 @@
           "date": "2026-11-30",
           "previousSha256": "b1d8335b144b85f01e10035405f40d12d91a64ab7622a8b228c0f2ac11e11f69",
           "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "c1822ed987fcbc68688efcc257dfd657b32b8a782b30e69f6eed1424f69a5830",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "34dae38cdc06c69be65883738a280dab92413c6262fbf495dc7b8baffa4acfa5",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/fr.json",
-      "sha256": "de329541a56b5307b10d25513e6166d25e3ba0eec97144e730d3b10764bf9f15",
-      "bytes": 548728,
+      "sha256": "b3bbc700d5f76393fb00f3ec6ef53d0f231aebc7ad997af98907087fa44391e8",
+      "bytes": 549105,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93608,13 +93658,23 @@
           "date": "2026-11-30",
           "previousSha256": "8e3e36ba53a88285b7639a081f3b5c55a306fab8358c63bfc19e192355581ea7",
           "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "de329541a56b5307b10d25513e6166d25e3ba0eec97144e730d3b10764bf9f15",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "3f7295ceac95b35ae5e4e9830d14d83e607fbb90f28ad1d0c1d7a25b08a28f60",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pl.json",
-      "sha256": "c5d0fc0a4452fa11a383c07880410d8381a342dd20896ce6fa207b37ec9ef5c6",
-      "bytes": 545452,
+      "sha256": "21ebcd795af683cad217c32a1dc345cc0f976c9feace1b4df274dd72e40596d1",
+      "bytes": 545483,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -93839,13 +93899,23 @@
           "date": "2026-11-30",
           "previousSha256": "eae19b0db6998d53b5c711eedc5e260040e30fd9677d8276765d64c6569c5035",
           "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "c5d0fc0a4452fa11a383c07880410d8381a342dd20896ce6fa207b37ec9ef5c6",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "7df8a3b9ff92e457b9bac32d6a01ad494e51d89c4f7406514d9bb95b3a7335df",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/pt-BR.json",
-      "sha256": "b6f01c9cfbec451d9e59edaa4edaab1b84607960acd9d89ed6095707d4a0e5a5",
-      "bytes": 530164,
+      "sha256": "d1e35563308ef34d6dbbc0d105dbf303b3aabddcb66554023e28db84432bee96",
+      "bytes": 530194,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -94070,13 +94140,23 @@
           "date": "2026-11-30",
           "previousSha256": "54d631887df31087c54b891032e9da22bcc684d32b0aaae4874d498ad5a1861f",
           "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "b6f01c9cfbec451d9e59edaa4edaab1b84607960acd9d89ed6095707d4a0e5a5",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "8c92075c266e25f6a7cbaa5fed77212717e74490908a91c729397c44257cd3d7",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
     {
       "path": "public/locales/ru.json",
-      "sha256": "df6c760dd93ceb1335e6de6e9c51968735e36b940a80c800721d3a5824920318",
-      "bytes": 747029,
+      "sha256": "38352da16a469f8f1b7f2695dc2ab29b09e2de41f5a3c63a477e3d244a8b70da",
+      "bytes": 747065,
       "kind": "code-and-player-text",
       "source": "Project-authored translation of the game's own English interface text (locales/en.ts); first draft open to player review, terms per locales/GLOSSARY.md.",
       "evidence": "locales/README.md",
@@ -94301,6 +94381,16 @@
           "date": "2026-11-30",
           "previousSha256": "1ad27edec4276412999d74557106be0d9507489e524fda211da21beb7e342fbe",
           "change": "Social timeline: interface text for posts (match results, fan takes, caster previews, rankings, transfer talk), replies, counts and the timeline screen, merged with the fifth audit, progression and first-hours text. Persona and player names stay as in the game. Text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "df6c760dd93ceb1335e6de6e9c51968735e36b940a80c800721d3a5824920318",
+          "change": "Smoke test 2026-11-30: text fixes (French spacing before : ! ? ;, a colon key for report causes, Polish result wording, own player in fan posts, wrapped labels). Text and code only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "604c4b53dc8fdcb9ebfdcef8db8b9a5785d7ec956efdbe0fc60bafb2475f0fac",
+          "change": "Smoke test 2026-11-30: the Up next career line says the level opens the slots; previews of official fixtures only; reactions keep their match's week. Text and code only: no names of real people added, no media, remote URLs or third-party content."
         }
       ]
     },
@@ -97041,8 +97131,8 @@
     },
     {
       "path": "store/slices/events-slice.ts",
-      "sha256": "db4eb0d20753a794a73763e2688b1ee13b10f0d208aebc50134a414117c4e658",
-      "bytes": 17014,
+      "sha256": "d2cbe3c324818c89896270bbad284d5ab6eccf4b058ec0dbab1ce4a080e61d41",
+      "bytes": 17466,
       "kind": "code-and-player-text",
       "source": "Project implementation; embedded text, remote URLs and generated content require review",
       "evidence": null,
@@ -97084,6 +97174,11 @@
           "date": "2026-11-29",
           "previousSha256": "1c045095ee247c6a72458e43f764a0ed2971583587327c02df215299bd79c6cc",
           "change": "First-hours content 2026-11-29 (rival, first-month story, player life events, early press and interviews, news stories, halfway moment, bye weeks, translations). Project-written text only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-11-30",
+          "previousSha256": "db4eb0d20753a794a73763e2688b1ee13b10f0d208aebc50134a414117c4e658",
+          "change": "Smoke test 2026-11-30 review fixes: storyline report labels follow the language; saved reactions take their match's week. Code only."
         }
       ]
     },

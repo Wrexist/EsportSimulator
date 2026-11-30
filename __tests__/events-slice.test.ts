@@ -495,6 +495,17 @@ describe("social feed actions", () => {
         expect(h.state().socialFeed!.every(p => p.week === 8)).toBe(true)
     })
 
+    test("PLAY-06: a reaction saved with the week the inbox opened takes its match's week on the next sync", () => {
+        const state = socialState()
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(state as any).completedMatches = [{ id: "m7", homeTeamId: "player", awayTeamId: "rivA", week: 7, result: { homeScore: 1, awayScore: 0, maps: [{ homeScore: 13, awayScore: 9 }] } }]
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        ;(state as any).socialFeed = [{ id: "sp_official_m7", week: 8, content: "old", likes: 1, retweets: 0, replies: 0, user: { name: "x", handle: "@x", avatar: "X", isVerified: true }, timestamp: "2h" }]
+        const h = makeHarness(state)
+        createEventsSlice(h.set, h.get).syncSocialFeed()
+        expect(h.state().socialFeed!.find(p => p.id === "sp_official_m7")!.week).toBe(7)
+    })
+
     test("publishSocialPost prepends a verified player-authored post; sync preserves it", () => {
         const h = makeHarness(socialState())
         const slice = createEventsSlice(h.set, h.get)

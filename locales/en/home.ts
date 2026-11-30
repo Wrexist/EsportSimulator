@@ -143,7 +143,7 @@ export const HOME = {
     "upNext.split.board": "Board: {{objective}} · now {{now}}",
     "upNext.career.toUnlock": "{{unlock}} at level {{target}}",
     // The strip line when the next unlock is training slots: short, the tooltip has the full sentence (SMOKEC-05)
-    "upNext.career.slots": "Level {{target}}: {{slots}} slots a week",
+    "upNext.career.slots": "Level {{target}} opens {{slots}} slots a week",
     "upNext.career.toLevel": "{{xp}} XP to level {{target}}",
     "upNext.career.opens": "Level {{level}} now · level {{target}} opens {{list}} · {{xp}} XP to go",
     "upNext.career.legacy": "Legacy: {{ask}} · {{value}} of {{target}}",
