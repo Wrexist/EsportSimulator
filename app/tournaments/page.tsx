@@ -253,7 +253,7 @@ export default function TournamentsPage() {
                     <div className="flex min-w-0 items-center gap-3">
                         {/* Locked events dim only the logo and the name: the status and
                             reason text stay at full contrast (CROSSCUT-07). */}
-                        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded bg-raised", isLocked && "opacity-50")}>
+                        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded", isLocked && "opacity-50")}>
                             {tournament.logoPath
                                 ? <Image src={tournament.logoPath} alt="" width={36} height={36} className="object-contain" />
                                 : <Image src={trophyArtFor(trophyKindForTournament(tournament.tier)).src} alt="" width={32} height={32} className="h-8 w-8 object-contain" />}

@@ -361,7 +361,7 @@ export default function FinancesPage() {
                       <tr key={s.id} data-slot="table-row" className="h-12 border-b border-line">
                         <td className="py-1.5 pl-4">
                           <Link href="/staff" className="flex items-center gap-2.5 hover:text-gold">
-                            <span className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised"><StaffPortrait src={s.portraitPath} alt={s.name} size={32} className="h-full w-full" /></span>
+                            <span className="h-8 w-8 shrink-0 overflow-hidden rounded"><StaffPortrait src={s.portraitPath} alt={s.name} size={32} className="h-full w-full" /></span>
                             <span className="text-sm font-semibold text-ink-1">{s.name}</span>
                           </Link>
                         </td>
