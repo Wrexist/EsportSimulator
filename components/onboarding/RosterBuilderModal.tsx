@@ -256,7 +256,7 @@ export function RosterBuilderModal({ isOpen, onComplete }: RosterBuilderModalPro
                 {/* Header */}
                 <header className="flex shrink-0 items-start justify-between gap-6 border-b border-line px-6 py-4">
                     <div className="flex items-center gap-4">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-lg border border-line bg-raised">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-lg">
                             <TeamLogoDisplay team={playerTeam} size={44} />
                         </span>
                         <div>
@@ -299,7 +299,7 @@ export function RosterBuilderModal({ isOpen, onComplete }: RosterBuilderModalPro
                             const player = signedPlayerDetails[i]
                             return player ? (
                                 <div key={player.id} className="flex items-center gap-2.5 rounded-md border border-line bg-raised px-2.5 py-2">
-                                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-shell">
+                                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                         <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={36} />
                                     </span>
                                     <span className="min-w-0 flex-1">
@@ -377,7 +377,7 @@ export function RosterBuilderModal({ isOpen, onComplete }: RosterBuilderModalPro
                                         <tr key={player.id} data-slot="table-row" className="h-14 border-b border-line">
                                             <td className="py-2 pl-6 pr-3">
                                                 <div className="flex min-w-0 items-center gap-3">
-                                                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                                    <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                         <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={36} />
                                                     </span>
                                                     <div className="min-w-0">

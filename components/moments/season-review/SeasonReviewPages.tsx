@@ -104,7 +104,7 @@ export function ClubPage({ headingId }: { headingId: string }) {
 
     return (
         <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-10">
-            <motion.div {...reveal(0)} className="mb-5 flex h-24 w-24 items-center justify-center rounded-xl border border-line bg-raised/90">
+            <motion.div {...reveal(0)} className="mb-5 flex h-24 w-24 items-center justify-center rounded-xl">
                 <TeamLogoDisplay team={team} size={76} />
             </motion.div>
             <PageHead id={headingId} overline={t(view.final ? "sr.overline.club" : "sr.overline.clubSoFar", { n: view.season })} title={club.teamName} />
@@ -129,7 +129,7 @@ export function ClubPage({ headingId }: { headingId: string }) {
                     <CardLabel>{t("sr.bestPlayer")}</CardLabel>
                     {best ? (
                         <div className="mt-2 flex items-center gap-3">
-                            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md border border-line bg-raised">
+                            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-md">
                                 <PlayerPortrait src={best.portraitPath} seed={best.playerId} alt={best.name} fill className="object-cover object-top" />
                             </div>
                             <div className="min-w-0">
@@ -278,7 +278,7 @@ export function Top20Page({ headingId }: { headingId: string }) {
                     )}
                 >
                     <span className={cn("w-10 shrink-0 font-display text-[26px] font-extrabold leading-none tabular-nums", (r.rank ?? 99) <= 3 ? "text-gold" : "text-ink-2")}>{r.rank}</span>
-                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-sm border border-line bg-raised">
+                    <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-sm">
                         <PlayerPortrait src={r.portraitPath} seed={r.playerId} alt="" fill className="object-cover object-top" />
                     </div>
                     <div className="flex min-w-0 flex-1 items-baseline gap-2">
@@ -327,7 +327,7 @@ export function TeamOfSeasonPage({ headingId }: { headingId: string }) {
                         transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : 0.25 + i * 0.12, ease: EASE }}
                         className={cn("overflow-hidden rounded-lg border bg-panel/90", p.ours ? "border-gold/70" : "border-line")}
                     >
-                        <div className="relative aspect-[4/5] w-full bg-raised">
+                        <div className="relative aspect-[4/5] w-full">
                             <PlayerPortrait src={p.portraitPath} seed={p.playerId} alt={p.name} fill className="object-cover object-top" />
                             <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-ink/95 to-transparent" />
                             <RoleTag role={p.role} className="absolute left-3 top-3 bg-ink/70" />

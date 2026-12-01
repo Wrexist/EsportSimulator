@@ -416,7 +416,7 @@ export default function Page() {
         title={playerTeam?.name ?? "Draft Cup"}
         subtitle={t("home.cupSubtitle")}
         leading={playerTeam && (
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg">
             <TeamLogoDisplay team={playerTeam} size={52} />
           </div>
         )}
@@ -436,7 +436,7 @@ export default function Page() {
         title={t("home.title")}
         subtitle={playerTeam ? [playerTeam.name, playerTeam.region ? eventRegionName(playerTeam.region) : ""].filter(Boolean).join(" · ") : undefined}
         leading={playerTeam && (
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg">
             <TeamLogoDisplay team={playerTeam} size={52} />
           </div>
         )}
@@ -488,7 +488,7 @@ export default function Page() {
                     <tr key={player.id} data-slot="table-row" className="h-12 border-b border-line last:border-b-0">
                       <td className="py-1.5 pl-4 pr-2">
                         <Link href={`/player/${player.id}`} className="flex min-w-0 items-center gap-2.5 rounded-sm hover:text-gold">
-                          <span className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised">
+                          <span className="h-8 w-8 shrink-0 overflow-hidden rounded">
                             <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={32} />
                           </span>
                           <span className="truncate text-sm font-semibold text-ink-1">{player.nickname}</span>

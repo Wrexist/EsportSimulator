@@ -158,7 +158,7 @@ export function LegendPickModal({ data, onSelect }: LegendPickModalProps) {
                                         >
                                             {/* Portrait */}
                                             <div className="relative flex h-36 items-center justify-center border-b border-line bg-shell [@media(min-height:800px)]:h-48">
-                                                <div className="h-28 w-28 overflow-hidden rounded-md bg-raised">
+                                                <div className="h-28 w-28 overflow-hidden rounded-md">
                                                     <PlayerPortrait src={legend.portraitPath} seed={legend.id} alt={legend.nickname} size={112} variant="hero" />
                                                 </div>
                                                 <RatingChip value={legend.skill} size="lg" className="absolute right-4 top-4" title={t("lp.skill", { n: legend.skill })} />

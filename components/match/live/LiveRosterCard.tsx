@@ -51,7 +51,7 @@ const RosterCardRow = memo(function RosterCardRow(p: RosterCardRowProps) {
             data-pro={p.isPro ? "" : undefined}
             data-dead={p.dead ? "" : undefined}
         >
-            <div className={cn("h-10 w-10 overflow-hidden rounded bg-raised", p.dead && "opacity-40 grayscale")}>
+            <div className={cn("h-10 w-10 overflow-hidden rounded", p.dead && "opacity-40 grayscale")}>
                 <PlayerPortrait src={p.portraitPath} seed={p.id} alt={p.name} size={40} variant="card" />
             </div>
             <div className="min-w-0 space-y-1.5">

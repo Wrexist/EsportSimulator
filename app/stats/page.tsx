@@ -222,7 +222,7 @@ export default function StatsPage() {
                                                     className="group h-14 cursor-pointer border-b border-line outline-none focus-visible:bg-hover">
                                                     <td className="py-2 pl-4 pr-3">
                                                         <div className="flex items-center gap-3">
-                                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised"><PlayerPortrait src={l.player.portraitPath} seed={l.player.id} alt={l.player.nickname} size={36} /></span>
+                                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded"><PlayerPortrait src={l.player.portraitPath} seed={l.player.id} alt={l.player.nickname} size={36} /></span>
                                                             <span className="truncate text-[15px] font-semibold text-ink-1 group-hover:text-gold">{l.player.nickname}</span>
                                                         </div>
                                                     </td>

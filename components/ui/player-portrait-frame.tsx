@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { User } from "lucide-react"
 import type { CSSProperties } from "react"
-import { memo, useMemo, useState } from "react"
+import { memo, useState } from "react"
 
 import { cn } from "@/lib/utils"
 import { migrateLegacyPortraitSource } from "@/lib/player-portrait-source"
@@ -15,6 +15,7 @@ interface PlayerPortraitFrameProps {
   alt: string
   size?: number
   variant?: PlayerPortraitVariant
+  /** Kept for existing callers; portraits no longer draw a tinted backdrop. */
   teamColor?: string
   className?: string
   imageClassName?: string
@@ -32,8 +33,8 @@ interface PlayerPortraitFrameProps {
 
 const variantClass: Record<PlayerPortraitVariant, string> = {
   avatar: "rounded-lg",
-  card: "rounded-lg portrait-realist-card",
-  hero: "rounded-xl portrait-realist-hero",
+  card: "rounded-lg",
+  hero: "rounded-xl",
 }
 
 const imageObjectPosition: Record<PlayerPortraitVariant, string> = {
@@ -42,19 +43,11 @@ const imageObjectPosition: Record<PlayerPortraitVariant, string> = {
   hero: "object-[50%_28%]",
 }
 
-function clampAccent(color?: string) {
-  if (!color || !/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) {
-    return "rgba(45, 212, 191, 0.26)"
-  }
-  return color
-}
-
 function PlayerPortraitFrameImpl({
   src,
   alt,
   size = 48,
   variant = "avatar",
-  teamColor,
   className,
   imageClassName,
   priority = false,
@@ -66,7 +59,6 @@ function PlayerPortraitFrameImpl({
   const [imgError, setImgError] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const showImage = Boolean(src) && !imgError
-  const accent = useMemo(() => clampAccent(teamColor), [teamColor])
   // CSS handles reduced-motion via the global `prefers-reduced-motion` rule
   // in globals.css, so we no longer need a JS check here.
   const useMotion = interactive
@@ -74,11 +66,10 @@ function PlayerPortraitFrameImpl({
   const style = {
     width: size,
     height: size,
-    "--portrait-accent": accent,
   } as CSSProperties
 
   const baseClass = cn(
-    "portrait-realist-frame relative isolate overflow-hidden bg-[#101821] text-white",
+    "portrait-realist-frame relative isolate overflow-hidden text-white",
     variantClass[variant],
     !useMotion && interactive && "transition-colors duration-150 ease-out",
     className,
@@ -86,8 +77,6 @@ function PlayerPortraitFrameImpl({
 
   const inner = (
     <>
-      <div className="portrait-realist-backdrop" />
-
       {showImage ? (
         <Image
           src={src!}

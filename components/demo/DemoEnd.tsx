@@ -39,7 +39,7 @@ export function DemoEnd() {
         <div className="mx-auto w-full max-w-[880px] space-y-4">
             <Panel padded={false}>
                 <div className="flex flex-wrap items-center gap-5 p-6">
-                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-raised">
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg">
                         <TeamLogoDisplay team={team} size={48} />
                     </span>
                     <div className="min-w-0 flex-1">

@@ -121,7 +121,7 @@ export function WeekFixtures() {
                                     <p className="text-sm font-semibold text-ink-1">{when(m)}</p>
                                     <p className="text-xs text-ink-3">{m.format}{played ? "" : ` · ${t("fx.fatigue", { value: `+${matchFatigue(m.format)}` })}`}</p>
                                 </div>
-                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-line bg-raised">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md">
                                     <TeamLogoDisplay team={opp} size={32} />
                                 </span>
                                 <div className="min-w-0 flex-1">

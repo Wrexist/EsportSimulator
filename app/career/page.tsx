@@ -247,7 +247,7 @@ export default function CareerPage() {
                                 const l = slot.stats?.losses ?? 0
                                 return (
                                     <li key={id || i} className={cn("flex items-center gap-3 px-4 py-3", active && "bg-raised")}>
-                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded border border-line bg-shell">
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded">
                                             {slot.teamLogo
                                                 ? <TeamLogoImage src={slot.teamLogo} team={slot.teamPreview} alt={slot.teamName || t("car.team")} size={30} />
                                                 : <span className="text-sm font-semibold text-ink-3">{slot.teamName?.[0] ?? "?"}</span>}

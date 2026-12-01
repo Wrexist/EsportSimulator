@@ -49,7 +49,7 @@ function Side({ team, align, reduce }: { team: TeamSaveData; align: "left" | "ri
             transition={{ duration: reduce ? 0 : 0.75, delay: reduce ? 0 : 0.15, ease: EASE }}
             className="flex min-w-0 flex-1 flex-col items-center text-center"
         >
-            <div className="flex h-[min(17vh,160px)] w-[min(17vh,160px)] shrink-0 items-center justify-center rounded-xl border border-line bg-raised">
+            <div className="flex h-[min(17vh,160px)] w-[min(17vh,160px)] shrink-0 items-center justify-center rounded-xl">
                 <TeamLogoDisplay team={team} size={120} />
             </div>
             {/* Two lines are reserved for every name, so both crests, ranks and form rows line up. */}

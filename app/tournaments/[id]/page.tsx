@@ -563,7 +563,7 @@ export default function TournamentDetailPage() {
                 {/* Header */}
                 <section className="rounded-[10px] border border-line bg-panel">
                     <div className="flex flex-wrap items-center gap-6 px-6 py-5">
-                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg border border-line bg-raised">
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg">
                             {definition?.logoPath
                                 ? <Image src={definition.logoPath} alt="" width={64} height={64} className="object-contain" />
                                 : <Image src={trophyArtFor(trophyKindForTournament(displayTournament.tier)).src} alt="" width={64} height={64} className="h-16 w-16 object-contain" />}

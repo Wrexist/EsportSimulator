@@ -69,7 +69,7 @@ function LegendsTable({ legends, playerById, activeIds }: { legends: HallOfFameE
                             <tr key={legend.id} data-slot="table-row" className="h-14 border-b border-line">
                                 <td className="py-2 pl-4 pr-3">
                                     <Link href={`/player/${legend.id}`} className="group flex min-w-0 items-center gap-3">
-                                        <span className="h-10 w-10 shrink-0 overflow-hidden rounded bg-raised">
+                                        <span className="h-10 w-10 shrink-0 overflow-hidden rounded">
                                             <PlayerPortrait src={legend.portraitPath} seed={legend.id} alt={legend.name} size={40} />
                                         </span>
                                         <span className="min-w-0">

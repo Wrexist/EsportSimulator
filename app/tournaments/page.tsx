@@ -253,7 +253,7 @@ export default function TournamentsPage() {
                     <div className="flex min-w-0 items-center gap-3">
                         {/* Locked events dim only the logo and the name: the status and
                             reason text stay at full contrast (CROSSCUT-07). */}
-                        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded bg-raised", isLocked && "opacity-50")}>
+                        <div className={cn("flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded", isLocked && "opacity-50")}>
                             {tournament.logoPath
                                 ? <Image src={tournament.logoPath} alt="" width={36} height={36} className="object-contain" />
                                 : <Image src={trophyArtFor(trophyKindForTournament(tournament.tier)).src} alt="" width={32} height={32} className="h-8 w-8 object-contain" />}
@@ -407,7 +407,7 @@ export default function TournamentsPage() {
                                 return (
                                     <li key={team.id} className={cn("flex h-10 items-center gap-3 px-4", isPlayer && "bg-gold/[0.06] shadow-[inset_2px_0_0_var(--gold)]")}>
                                         <span className="w-6 text-right text-sm font-semibold tabular-nums text-ink-3">{team.worldRanking}</span>
-                                        <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-sm bg-raised">
+                                        <div className="flex h-6 w-6 items-center justify-center overflow-hidden rounded-sm">
                                             <TeamLogoDisplay team={team} size={20} />
                                         </div>
                                         <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-1">{team.name}</span>

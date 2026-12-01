@@ -111,7 +111,7 @@ const RosterRow = memo(function RosterRow({
       <td className="w-10 pl-4 text-xs font-semibold tabular-nums text-ink-3">{isSwapTarget ? <ArrowRightLeft size={14} className="text-gold" /> : slot}</td>
       <td className="py-2 pr-2">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-raised">
+          <div className="h-10 w-10 shrink-0 overflow-hidden rounded">
             <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={40} />
           </div>
           <div className="min-w-0">
@@ -357,7 +357,7 @@ function SquadPageInner() {
         title={teamData.name}
         subtitle={t(proActive ? "squad.subtitlePro" : "squad.subtitle")}
         leading={
-          <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+          <div className="flex h-16 w-16 items-center justify-center rounded-lg">
             <TeamLogoDisplay team={teamData} size={52} />
           </div>
         }
@@ -464,7 +464,7 @@ function SquadPageInner() {
                     const shownPotential = visibleAcademyPotential(ap, prospect) != null ? potentialOvr(prospect, currentWeek) : null
                     return (
                       <li key={ap.id} className="flex items-center gap-3 px-4 py-2.5">
-                        <div className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised">
+                        <div className="h-8 w-8 shrink-0 overflow-hidden rounded">
                           <PlayerPortrait src={prospect.portraitPath} seed={prospect.id} alt={prospect.nickname} size={32} />
                         </div>
                         <div className="min-w-0 flex-1">

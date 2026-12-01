@@ -237,7 +237,7 @@ export default function TrainingPage() {
                                     <tr key={p.id} data-slot="table-row" className="h-14 border-b border-line last:border-0">
                                         <td className="py-2 pl-4 pr-3">
                                             <button type="button" onClick={() => router.push(`/player/${p.id}`)} className="group flex min-w-0 items-center gap-3 text-left">
-                                                <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                                <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                     <PlayerPortrait src={p.portraitPath} seed={p.id} alt={p.nickname} size={36} />
                                                 </span>
                                                 <span className="min-w-0">

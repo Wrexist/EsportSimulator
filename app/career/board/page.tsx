@@ -108,7 +108,7 @@ export default function BoardPage() {
                 title={t("brd.title")}
                 subtitle={`${EXPECTATIONS.has(expectation) ? t(`board.expectation.${expectation}`) : tier.label}. ${t("brd.obj.ranking", { rank: rankTarget })}.`}
                 leading={team && (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-lg">
                         <TeamLogoDisplay team={team} size={52} />
                     </div>
                 )}

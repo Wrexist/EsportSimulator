@@ -103,7 +103,7 @@ export function WeekTrainingPlan({ roster, projections, retrainingTarget, onSetF
                                 <tr key={p.id} data-slot="table-row" className="h-14 border-b border-line last:border-0">
                                     <td className="py-2 pl-4 pr-3">
                                         <Link href={`/player/${p.id}`} className="group flex min-w-0 items-center gap-3">
-                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                            <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                 <PlayerPortrait src={p.portraitPath} seed={p.id} alt={p.nickname} size={36} />
                                             </span>
                                             <span className="min-w-0">

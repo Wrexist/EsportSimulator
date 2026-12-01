@@ -64,7 +64,7 @@ export function WelcomeMomentView({ moment, onDismiss }: { moment: WelcomeMoment
     return (
         <MomentFrame momentKey={moment.key} labelledBy={headlineId} sound="welcome" onDismiss={onDismiss} actionLabel={t("mo.toDashboard")} className="[@media(max-height:800px)]:py-6">
             <div className="flex w-full max-w-5xl flex-col items-center">
-                <motion.div {...reveal(0)} className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-raised [@media(max-height:800px)]:h-16 [@media(max-height:800px)]:w-16">
+                <motion.div {...reveal(0)} className="flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl [@media(max-height:800px)]:h-16 [@media(max-height:800px)]:w-16">
                     <span className="flex shrink-0 [@media(max-height:800px)]:scale-[0.6]"><TeamLogoDisplay team={team} size={88} /></span>
                 </motion.div>
                 <motion.div {...reveal(0.2)} className="mt-6 [@media(max-height:800px)]:mt-3">

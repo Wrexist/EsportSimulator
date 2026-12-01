@@ -130,7 +130,7 @@ export function TeamMatchPopup({
                 {/* Matchup */}
                 <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
                     <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-line bg-raised">
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg">
                             <TeamLogoImage src={playerTeam?.logoPath} team={playerTeam} alt={playerTeam?.name || t("tm.yourTeam")} size={42} />
                         </span>
                         <span className="min-w-0">
@@ -140,7 +140,7 @@ export function TeamMatchPopup({
                     </div>
                     <span className="font-display text-2xl font-bold uppercase text-ink-3">{t("sch.mp.vs")}</span>
                     <div className="flex min-w-0 flex-row-reverse items-center gap-3 text-right">
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border border-line bg-raised">
+                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg">
                             <TeamLogoImage src={opponent.logoPath} team={opponent} alt={opponent.name} size={42} />
                         </span>
                         <span className="min-w-0">
@@ -175,7 +175,7 @@ export function TeamMatchPopup({
                     <ul className="divide-y divide-line rounded-md border border-line">
                         {lineup.map(player => (
                             <li key={player.id} className="flex items-center gap-3 px-3 py-2">
-                                <span className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised">
+                                <span className="h-8 w-8 shrink-0 overflow-hidden rounded">
                                     <PlayerPortrait src={player.portraitPath} seed={player.id} alt={player.nickname} size={32} variant="card" />
                                 </span>
                                 <span className="flex min-w-0 flex-1 items-center gap-2">

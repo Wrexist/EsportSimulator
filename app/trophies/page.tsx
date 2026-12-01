@@ -171,7 +171,7 @@ export default function TrophyRoomPage() {
                 title={tr("tro.title")}
                 subtitle={draftCup ? undefined : tr("tro.subtitle", { club: team?.name ?? tr("tro.yourClub") })}
                 leading={team ? (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-lg border border-line bg-panel">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-lg">
                         <TeamLogoDisplay team={team} size={52} />
                     </div>
                 ) : undefined}

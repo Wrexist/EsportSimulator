@@ -429,7 +429,7 @@ export default function MatchResultPage() {
     // being cut to "TROCK…" (MATCHDAY-09, as on the prep header).
     const crest = (team: typeof homeTeam, align: "left" | "right", won: boolean) => (
         <div className={cn("flex min-w-0 flex-1 items-center gap-3 xl:gap-5", align === "right" && "flex-row-reverse text-right")}>
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border border-line bg-raised xl:h-20 xl:w-20">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg xl:h-20 xl:w-20">
                 <TeamLogoImage src={team?.logoPath} alt={team?.name || ""} size={60} team={team} />
             </div>
             <div className="min-w-0">
@@ -1009,7 +1009,7 @@ export default function MatchResultPage() {
 function MvpCard({ label, stat, player, isMatchMvp, outrated }: { label: string; stat: PlayerMatchStats; player?: PlayerSaveData; isMatchMvp: boolean; outrated?: boolean }) {
     return (
         <div className="flex items-center gap-4 p-4">
-            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md bg-raised">
+            <div className="h-16 w-16 shrink-0 overflow-hidden rounded-md">
                 <PlayerPortrait src={player?.portraitPath} seed={player?.id} alt={player?.nickname || "Player"} size={64} />
             </div>
             <div className="min-w-0 flex-1">
@@ -1078,7 +1078,7 @@ function PlayerStatsTable({ team, won, stats, playersById, result, mvpId }: {
                         <tr key={stat.playerId} data-slot="table-row" className="h-11 border-b border-line">
                             <td className="py-1.5 pl-4 pr-2">
                                 <div className="flex min-w-0 items-center gap-2.5">
-                                    <div className="h-8 w-8 shrink-0 overflow-hidden rounded bg-raised">
+                                    <div className="h-8 w-8 shrink-0 overflow-hidden rounded">
                                         <PlayerPortrait src={player?.portraitPath} seed={player?.id} alt={player?.nickname || "Player"} size={32} />
                                     </div>
                                     <CountryFlag country={player?.nationality || ""} size={14} />

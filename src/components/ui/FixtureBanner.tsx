@@ -60,7 +60,7 @@ function Side({ side, align }: { side: FixtureSide; align: "left" | "right" }) {
     const right = align === "right"
     return (
         <div className={cn("flex min-w-0 items-center gap-5", right && "flex-row-reverse text-right")}>
-            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg border border-line bg-raised">
+            <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-lg">
                 <TeamLogoDisplay team={side.team} size={72} />
             </div>
             <div className="min-w-0">

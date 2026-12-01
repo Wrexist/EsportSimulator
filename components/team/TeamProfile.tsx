@@ -65,7 +65,7 @@ export function TeamProfile({ team }: { team: TeamSaveData }) {
     return (
         <div className="space-y-4">
             <header className="flex flex-wrap items-center gap-4">
-                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-line bg-raised">
+                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg">
                     <TeamLogoImage src={team.logoPath} alt="" size={52} team={team} />
                 </div>
                 <div className="min-w-0">
@@ -109,7 +109,7 @@ export function TeamProfile({ team }: { team: TeamSaveData }) {
                                     <tr key={id} data-slot="table-row" className="h-12 border-b border-line last:border-b-0">
                                         <td className="py-1.5 pl-4">
                                             <PlayerLink id={player.id} className="flex min-w-0 items-center gap-3">
-                                                <span className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+                                                <span className="h-9 w-9 shrink-0 overflow-hidden rounded">
                                                     <PlayerPortrait src={player.portraitPath} seed={player.id} alt="" size={36} variant="card" />
                                                 </span>
                                                 <CountryFlag country={player.nationality} size={14} />

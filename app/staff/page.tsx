@@ -48,7 +48,7 @@ function contractTone(weeksLeft: number): string {
 function StaffIdentity({ s, roleExtra }: { s: StaffSaveData; roleExtra?: React.ReactNode }) {
     return (
         <div className="flex min-w-0 items-center gap-3">
-            <div className="h-9 w-9 shrink-0 overflow-hidden rounded bg-raised">
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded">
                 <StaffPortrait src={s.portraitPath} alt={s.name} size={36} className="h-full w-full" />
             </div>
             <div className="min-w-0">
