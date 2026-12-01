@@ -78,8 +78,12 @@ used_names |= {n.casefold() for r in raw_players for n in (r["name"], handle(r))
 
 def look_alike(real):
     base = PLAYER_NAMES.get(real.lower(), gentle(real))
-    name, n = base, 2
-    while name.casefold() in used_names or name.casefold() == real.casefold():
+    # A taken look-alike bends once more (doubled last letter, then a trailing
+    # letter) before it falls back to a number, so new names read like handles.
+    tries = [base, base + base[-1], base + "e", base + "x", base + "z"]
+    name = next((x for x in tries if x.casefold() not in used_names and x.casefold() != real.casefold()), None)
+    n = 2
+    while name is None or name.casefold() in used_names or name.casefold() == real.casefold():
         name = f"{base}{n}"; n += 1
     used_names.add(name.casefold())
     return name
@@ -90,7 +94,8 @@ COUNTRIES = sorted({p["nationality"] for p in players} | {"Turkey", "Ireland", "
 REGION_DEFAULT = {"NA": "United States", "EU": "United Kingdom"}
 AMBIGUOUS = {"Uni": ("United States", "United Kingdom"), "Bel": ("Belarus", "Belgium"), "Slo": ("Slovakia", "Slovenia"),
              "Ira": ("Iran", "Iraq"), "Mon": ("Mongolia", "Montenegro"), "Sou": ("South Africa",), "Tür": ("Turkey",),
-             "Ire": ("Ireland",), "Mal": ("Malaysia",), "Taj": ("Tajikistan",)}
+             "Ire": ("Ireland",), "Mal": ("Malaysia",), "Taj": ("Tajikistan",),
+             "Nor": ("Norway",)}
 
 
 def country_options(prefix):
@@ -144,6 +149,8 @@ for entry in ranking:
         matched[tid] = entry
 
 # --- assign players ---
+FLAG_COUNTRIES = {p["nationality"] for p in players}
+nat_fixed = {}  # player id -> (old, new nationality)
 claimed = {}  # player id -> team id
 new_players = []  # (team id, real handle, country)
 plan = {}  # team id -> list of player ids or ("new", idx)
@@ -159,10 +166,18 @@ for entry in sorted(matched.values(), key=lambda e: e["rank"]):
         cands.sort(key=lambda c: (current_team.get(c) != tid, current_team.get(c) is None))
         if cands:
             claimed[cands[0]] = tid; slots.append(cands[0])
+            # matched by handle alone: the ranking's flag wins when it names one
+            # country the game already has a flag for
+            opts = country_options(prefix) if prefix else ()
+            if len(opts) == 1 and opts[0] in FLAG_COUNTRIES and pub[cands[0]]["nationality"] != opts[0]:
+                nat_fixed[cands[0]] = (pub[cands[0]]["nationality"], opts[0])
         else:
             new_players.append({"teamId": tid, "real": real, "country": resolve_country(prefix, team_by_id[tid]), "rank": entry["rank"]})
             slots.append(("new", len(new_players) - 1))
     plan[tid] = slots
+
+for pid, (old, new) in nat_fixed.items():
+    pub[pid]["nationality"] = new; raw_of[pid]["nationality"] = new
 
 # --- create new players ---
 STATS = ["skill", "awp", "rifle", "pistol", "grenades", "creativity", "clutch", "tactic", "leader", "teamwork",
@@ -260,48 +275,128 @@ for t in teams:
 on_team = {i for t in teams for i in t["rosterIds"]}
 
 
-def avg_skill(ids_): return sum(pub[i]["skill"] for i in ids_) / max(1, len(ids_))
+# The source lists some people twice (one record per club they appeared for).
+# Keep one record per real person (handle + nationality): the one at a ranked
+# club, else the one at the bigger club, else any. The other copies leave the
+# stock world, and a club that loses one is topped up again.
+real_handle = {n["id"]: n["real"] for n in new_players}
+key_of = lambda i: (norm(real_handle.get(i) or handle(raw_of[i])), pub[i]["nationality"])
+removed = set()
 
 
-# The source lists some people twice (one record per club they appeared for). Once
-# the real person has a club, drop the leftover free-agent copy from the stock world.
-rostered_keys = {(norm(handle(raw_of[i]) if i in raw_of else n_["real"]), pub[i]["nationality"])
-                 for i in on_team for n_ in [next((x for x in new_players if x["id"] == i), {"real": ""})]}
-duplicates = {p for p in pub if p not in on_team and p in raw_of
-              and (norm(handle(raw_of[p])), pub[p]["nationality"]) in rostered_keys}
-for p in duplicates: del pub[p]
-players[:] = [p for p in players if p["id"] not in duplicates]
-raw_players[:] = [r for r in raw_players if r2p[r["id"]] not in duplicates]
+def dedupe():
+    club_of = {i: t for t in teams for i in t["rosterIds"]}
+    groups = defaultdict(list)
+    for i in pub: groups[key_of(i)].append(i)
+    for ids_ in groups.values():
+        if len(ids_) < 2: continue
+        keep = max(ids_, key=lambda i: (club_of.get(i, {}).get("id") in matched,
+                                        i in club_of, club_of.get(i, {}).get("reputation", 0), i in claimed, i))
+        for i in ids_:
+            if i == keep or i in new_ids: continue
+            if i in club_of: club_of[i]["rosterIds"].remove(i)
+            del pub[i]; removed.add(i)
 
-# keep a short ranked club's own leftovers first, then free agents of the region
+
+# Real handles listed in a ranking lineup: such a player belongs to that club, so
+# a top-up never places him elsewhere when someone else is free.
+in_lineups = {norm(real) for e in ranking for real, _ in e["lineup"]}
 region_of_player = {}
 for t in teams:
     for i in old_rosters[t["id"]]: region_of_player[i] = t["region"]
 topped = defaultdict(list)
-for t in sorted(teams, key=lambda t: -t["reputation"]):
-    while len(t["rosterIds"]) < 5:
-        own = [i for i in old_rosters[t["id"]] if i not in on_team and i in pub]
-        if own:
-            pick = max(own, key=lambda i: pub[i]["skill"])
-        else:
-            target = avg_skill(old_rosters[t["id"]])
-            pool_fa = [p for p in pub if p not in on_team and region_of_player.get(p, t["region"]) == t["region"]] or [p for p in pub if p not in on_team]
-            pick = min(pool_fa, key=lambda i: (abs(pub[i]["skill"] - target), i))
-        t["rosterIds"].append(pick); on_team.add(pick); topped[t["id"]].append(pick)
 
-# --- every club fields an in-game leader ---
+
+def top_up():
+    on_team = {i for t in teams for i in t["rosterIds"]}
+    taken = {key_of(i) for i in on_team}
+    for t in sorted(teams, key=lambda t: -t["reputation"]):
+        while len(t["rosterIds"]) < 5:
+            free = [p for p in pub if p not in on_team and key_of(p) not in taken]
+            own = [i for i in old_rosters[t["id"]] if i in free and not (norm(handle(raw_of[i])) in in_lineups and t["id"] in matched)]
+            if own:
+                pick = max(own, key=lambda i: pub[i]["skill"])
+            else:
+                target = avg_skill(old_rosters[t["id"]])
+                region = [p for p in free if region_of_player.get(p, t["region"]) == t["region"]] or free
+                unlisted = [p for p in region if norm(real_handle.get(p) or handle(raw_of[p])) not in in_lineups] or region
+                pick = min(unlisted, key=lambda i: (abs(pub[i]["skill"] - target), i))
+            t["rosterIds"].append(pick); on_team.add(pick); taken.add(key_of(pick)); topped[t["id"]].append(pick)
+
+
+def avg_skill(ids_):
+    ids_ = [i for i in ids_ if i in pub]
+    return sum(pub[i]["skill"] for i in ids_) / max(1, len(ids_))
+
+
+for _ in range(5):
+    before = len(removed)
+    dedupe(); top_up()
+    if len(removed) == before: break
+for t in teams:
+    topped[t["id"]] = [i for i in topped[t["id"]] if i in t["rosterIds"]]
+on_team = {i for t in teams for i in t["rosterIds"]}
+duplicates = removed
+players[:] = [p for p in players if p["id"] not in removed]
+raw_players[:] = [r for r in raw_players if r2p[r["id"]] not in removed]
+
+
+def both(pid):
+    """The public record and its raw twin (stats and roles stay identical)."""
+    return [pub[pid]] + ([raw_of[pid]] if pid in raw_of else [n["raw"] for n in new_players if n["id"] == pid])
+
+
+# --- one in-game leader per club ---
 # Each stock club had a player who clears the IGL bar (leader and tactic > 75).
-# A club whose leader left promotes its best caller to the usual stock IGL level.
-promoted = {}
+# A club whose leader left promotes its best caller to the usual stock IGL level;
+# a club that gained a second leader keeps the stronger caller, and the other one
+# plays as a rifler (leader at the non-IGL cap of 75, SQUAD-10).
+promoted, demoted = {}, {}
 for t in teams:
     roster = [pub[i] for i in t["rosterIds"]]
-    if any(p["leader"] > 75 and p["tactic"] > 75 for p in roster): continue
-    callers = [p for p in roster if p["role"] != "AWPER"] or roster
-    caller = max(callers, key=lambda p: (p["leader"] + p["tactic"], p["id"]))
-    for target in [caller] + ([raw_of[caller["id"]]] if caller["id"] in raw_of else []):
-        target["leader"] = max(target["leader"], 78); target["tactic"] = max(target["tactic"], 78)
-        target["role"] = "IGL"
-    promoted[t["id"]] = caller["id"]
+    igls = [p for p in roster if p["role"] == "IGL" and p["leader"] > 75 and p["tactic"] > 75]
+    if not igls:
+        qualified = [p for p in roster if p["leader"] > 75 and p["tactic"] > 75 and p["role"] != "AWPER"]
+        callers = qualified or [p for p in roster if p["role"] != "AWPER"] or roster
+        caller = max(callers, key=lambda p: (p["leader"] + p["tactic"], p["id"]))
+        for target in both(caller["id"]):
+            target["leader"] = max(target["leader"], 78); target["tactic"] = max(target["tactic"], 78)
+            target["role"] = "IGL"
+        promoted[t["id"]] = caller["id"]
+        igls = [caller]
+    keep = max(igls, key=lambda p: (p["leader"] + p["tactic"], p["id"]))
+    for p in roster:
+        if p is keep: continue
+        if p["role"] == "IGL" or p["leader"] > 75:
+            for target in both(p["id"]):
+                if target["role"] == "IGL": target["role"] = "RIFLER"
+                target["leader"] = min(target["leader"], 75)
+            demoted.setdefault(t["id"], []).append(p["id"])
+
+# --- one AWPer per club ---
+# The engine's AWPer bar: awp > 70 and above the player's rifle firepower. A club
+# with two keeps the better one; a club with none gives the role to its best
+# non-IGL with the rifle, raising his AWP to the bar only when that is a small step.
+awp_fix = {}
+firepower = lambda p: (p["skill"] + p["rifle"]) / 2
+for t in teams:
+    roster = [pub[i] for i in t["rosterIds"]]
+    awpers = [p for p in roster if p["role"] == "AWPER"]
+    if len(awpers) > 1:
+        keep = max(awpers, key=lambda p: (p["awp"], p["id"]))
+        for p in awpers:
+            if p is keep: continue
+            for target in both(p["id"]): target["role"] = "RIFLER"
+            awp_fix.setdefault(t["id"], []).append((p["id"], "to rifler"))
+    elif not awpers:
+        cands = [p for p in roster if p["role"] != "IGL"]
+        if not cands: continue
+        best = max(cands, key=lambda p: (p["awp"] - firepower(p), p["awp"], p["id"]))
+        need = max(71, int(firepower(best)) + 1)
+        if need - best["awp"] <= 8:
+            for target in both(best["id"]):
+                target["awp"] = max(target["awp"], need); target["role"] = "AWPER"
+            awp_fix.setdefault(t["id"], []).append((best["id"], "to AWPer"))
 
 # --- reputation and tier slots follow the ranking ---
 # Ranked clubs first in ranking order, then unranked clubs (inactive or below the
@@ -370,6 +465,15 @@ for tid, picks in topped.items():
     lines.append(f"- {team_by_id[tid]['name']} ({raw_team_of[tid]['name']}): " + ", ".join(f"{real(i)} = {pub[i]['nickname']}" for i in picks))
 lines += ["", "## New in-game leader (old one left)", ""]
 lines += [f"- {team_by_id[t]['name']}: {real(i)} = {pub[i]['nickname']}" for t, i in promoted.items()]
+real_now = lambda pid: real_handle.get(pid) or (handle(raw_of[pid]) if pid in raw_of else pid)
+lines += ["", "## Second leader now plays as a rifler", ""]
+lines += [f"- {team_by_id[t]['name']}: " + ", ".join(f"{real_now(i)} = {pub[i]['nickname']}" for i in ids_) for t, ids_ in demoted.items()]
+lines += ["", "## AWPer fixes", ""]
+lines += [f"- {team_by_id[t]['name']}: " + ", ".join(f"{real_now(i)} = {pub[i]['nickname']} {what}" for i, what in fx) for t, fx in awp_fix.items()]
+lines += ["", "## Nationality from the ranking", ""]
+lines += [f"- {real_now(i)} = {pub[i]['nickname']}: {a} -> {b}" for i, (a, b) in nat_fixed.items()]
+lines += ["", "## Same person listed twice: copy removed", ""]
+lines += [f"- {i}" for i in sorted(removed)]
 lines += ["", "## Ranked clubs with no stock club (not added)", ""]
 lines += [f"- #{e['rank']} {e['name']}: {', '.join(x for x, _ in e['lineup'])}" for e in ranking if "teamId" not in e]
 report = "\n".join(lines) + "\n"

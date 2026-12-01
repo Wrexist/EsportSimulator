@@ -390,5 +390,9 @@
 - raw-data/snapshot and public/data/snapshot must keep the same player rows in the same order; refresh-identities.py zips them. Append new players to both, remove from both.
 - The source data lists some people twice (one record per club). Match a handle together with nationality, and drop the free-agent copy once the person has a club.
 - Every stock club needs a player with leader and tactic above 75 and role IGL; random-world deals whole rosters inside a band and the IGL tests fail otherwise. Non-IGL players must stay at leader 75 or below (SQUAD-10).
+- Same real person = same handle and nationality. Keep one record per person across rosters and free agents, or he plays for two clubs; top-ups must skip anyone already rostered.
+- A moved-in IGL keeps his role: check for exactly one IGL per club, not just at least one.
+- Club strength: average `skill` does not track team OVR. Measure with scripts/club-strength.ts (game code) before balancing.
+- tar 8 drops the stream form of `extract`/`t` that node-gyp and onnxruntime-node use: no blanket tar 8 override (2026-12-01).
 - HLTV and Liquipedia are blocked in the cloud container; Isac's Chrome reads HLTV fine (ranking page DOM: `.ranked-team`, `.rankingNicknames`, flag titles). Tool output truncates near 1,200 characters, so read it in slices.
 

@@ -6658,7 +6658,7 @@
     },
     {
       "path": "data/identity-refresh.json",
-      "sha256": "58685abc9f8636dba936422250a269a6332ff30cef7f55f0630f43a13d908f0b",
+      "sha256": "20938722827b0b4916904dd0eccfc560d1ba989e554acb7c12ab8e5a286082fe",
       "bytes": 196462,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
@@ -91671,8 +91671,8 @@
     },
     {
       "path": "public/data/snapshot/players.json",
-      "sha256": "202da327fdaa4bb2d25fc9ee18b22fb30763651dc744a534eb3fad26d838987f",
-      "bytes": 1127478,
+      "sha256": "45fbe7f75ba1d1f28667cab27659e1729e6eece4b8654d6e693385814811b5ff",
+      "bytes": 1094587,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -91699,8 +91699,8 @@
     },
     {
       "path": "public/data/snapshot/sources.json",
-      "sha256": "80b7f8223bbe70763a0145fa14bc0889ec43c1c755985c5ac93cc98ff11a533b",
-      "bytes": 376929,
+      "sha256": "47540f6181c7a1fb1849bfdd542a7697786672ca85d5cfbf44d55333b6e07b22",
+      "bytes": 366051,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -91721,8 +91721,8 @@
     },
     {
       "path": "public/data/snapshot/teams.json",
-      "sha256": "883e4b74302055dd721b5daf202462bf905c9c076ba4e1f250128ac77a76e4af",
-      "bytes": 129841,
+      "sha256": "e61687c6711f50dcdd294cb5995c714eb656d6dd56c3b6eb1ae87684e6621633",
+      "bytes": 129846,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",

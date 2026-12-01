@@ -331,10 +331,10 @@
     "logoPath": "/assets/teams/passion_ua/logo.png",
     "rosterIds": [
       "player_101_nexus_fnl",
-      "player_103_famalic_o_snowiee",
-      "player_135_aimclub_brk",
       "player_135_aimclub_ersin",
-      "player_14_fut_cmtry"
+      "player_14_fut_cmtry",
+      "player_165_bebop_faydett",
+      "player_189_prison_breakers_mallby"
     ],
     "reputation": 57,
     "fanbase": 8400,
@@ -505,7 +505,7 @@
       "player_25_legacy_dumau",
       "player_25_legacy_latto",
       "player_23_imperial_try",
-      "player_25_legacy_lux"
+      "player_25_legacy_n1ssim"
     ],
     "reputation": 94,
     "fanbase": 8300,
@@ -543,7 +543,7 @@
       "player_27_gentle_mates_mopoz",
       "player_27_gentle_mates_sausol",
       "player_27_gentle_mates_dav1g",
-      "player_129_saw_ag1l"
+      "player_178_brute_realzen"
     ],
     "reputation": 80,
     "fanbase": 7400,
@@ -751,8 +751,8 @@
       "player_38_red_canids_chayjesus",
       "player_38_red_canids_dav1deus",
       "player_38_red_canids_history",
-      "player_38_red_canids_venomzera",
-      "player_155_vpprodigy_triborgg1"
+      "player_234_atrix_lyttlez",
+      "player_155_vpprodigy_f0r3ver"
     ],
     "reputation": 56,
     "fanbase": 3600,
@@ -866,7 +866,7 @@
       "player_16_b8_headtr1ck",
       "player_44_inner_circle_zerrofix",
       "player_44_inner_circle_dawy",
-      "player_44_inner_circle_flierax"
+      "player_44_inner_circle_onic"
     ],
     "reputation": 84,
     "fanbase": 6100,
@@ -978,8 +978,8 @@
       "player_50_ecstatic_acor",
       "player_50_ecstatic_anlelele",
       "player_50_ecstatic_buzz",
-      "player_50_ecstatic_sirah",
-      "player_103_famalic_o_h0t"
+      "player_105_depo_icyvl0ne",
+      "player_149_prestige_folke"
     ],
     "reputation": 56,
     "fanbase": 6300,
@@ -1280,11 +1280,11 @@
     "region": "BR",
     "logoPath": "/assets/teams/fluxo/logo.png",
     "rosterIds": [
-      "player_66_fluxo_art",
       "player_66_fluxo_exit",
       "player_66_fluxo_kye",
       "player_66_fluxo_lucaozy",
-      "player_66_fluxo_zevy"
+      "player_66_fluxo_zevy",
+      "player_141_isurus_hezz"
     ],
     "reputation": 54,
     "fanbase": 6500,
@@ -1358,7 +1358,7 @@
     "rosterIds": [
       "player_70_500_cerq",
       "player_70_500_rainwaker",
-      "player_168_exsad_tuxa",
+      "player_103_famalic_o_h0t",
       "player_178_brute_kad1m",
       "player_201_tnc_kamo"
     ],
@@ -1379,7 +1379,7 @@
       "player_70_ence_myltsi",
       "player_70_ence_podi",
       "player_70_ence_rigon",
-      "player_105_depo_icyvl0ne"
+      "player_15_liquid_ultimate"
     ],
     "reputation": 53,
     "fanbase": 5900,
@@ -1563,11 +1563,11 @@
     "region": "EU",
     "logoPath": "/assets/teams/sashi/logo.png",
     "rosterIds": [
-      "player_78_sashi_acor",
       "player_78_sashi_beccie",
       "player_78_sashi_cabbi",
       "player_78_sashi_zyphon",
-      "player_115_megoshort_titulus"
+      "player_115_megoshort_titulus",
+      "player_149_prestige_hs"
     ],
     "reputation": 52,
     "fanbase": 4400,
@@ -1601,11 +1601,11 @@
     "region": "CIS",
     "logoPath": "/assets/teams/bet-m/logo.png",
     "rosterIds": [
-      "player_80_bet-m_bluewh1te",
-      "player_80_bet-m_executor",
       "player_80_bet-m_kinqie",
       "player_80_bet-m_kiro",
-      "player_80_bet-m_z1nny"
+      "player_121_omega_snk",
+      "player_130_leo_amster",
+      "player_143_novaq_tasman"
     ],
     "reputation": 52,
     "fanbase": 6800,
@@ -1810,11 +1810,11 @@
     "region": "EU",
     "logoPath": "/assets/teams/ruby/logo.png",
     "rosterIds": [
-      "player_91_ruby_fozil",
-      "player_91_ruby_h4san4tor",
-      "player_91_ruby_kaide",
       "player_91_ruby_maquein",
-      "player_91_ruby_sh1nejezzz"
+      "player_101_nexus_btn",
+      "player_103_acend_shaik",
+      "player_103_famalic_o_p3r3iira",
+      "player_105_depo_fr0k"
     ],
     "reputation": 49,
     "fanbase": 900,
@@ -1984,8 +1984,8 @@
       "player_99_cph_wolves_matheos",
       "player_99_cph_wolves_n1xen",
       "player_99_cph_wolves_tapewaare",
-      "player_149_prestige_folke",
-      "player_15_liquid_ultimate"
+      "player_173_vasco_tatazin",
+      "player_216_timewaves_elephant"
     ],
     "reputation": 47,
     "fanbase": 6040,
@@ -2003,8 +2003,8 @@
       "player_99_thunder_downunder_dexter",
       "player_99_thunder_downunder_liazz",
       "player_99_thunder_downunder_tjp",
-      "player_74_fire_flux_banjo",
-      "player_210_wanted_goons_killerpandas"
+      "player_210_wanted_goons_killerpandas",
+      "player_233_oxingame_berar"
     ],
     "reputation": 47,
     "fanbase": -1800,
@@ -2061,7 +2061,7 @@
       "player_102_change_the_game_hack1ng",
       "player_102_change_the_game_laikexu",
       "player_102_change_the_game_vancekk",
-      "player_102_change_the_game_zero"
+      "player_105_depo_shoxs"
     ],
     "reputation": 46,
     "fanbase": 2500,
@@ -2117,8 +2117,8 @@
       "player_119_rebels_snapy",
       "player_112_impulse_gw_rafaxf",
       "player_103_famalic_o_seabraez",
-      "player_103_famalic_o_m1ka",
-      "player_103_famalic_o_p3r3iira"
+      "player_234_atrix_eleven",
+      "player_241_sd_invicta_rennae"
     ],
     "reputation": 63,
     "fanbase": -300,
@@ -2136,8 +2136,8 @@
       "player_104_am_delle",
       "player_104_am_k1to",
       "player_104_am_pxsl",
-      "player_234_atrix_eleven",
-      "player_241_sd_invicta_rennae"
+      "player_248_tdk_sugar",
+      "player_201_tnc_patrikinho"
     ],
     "reputation": 45,
     "fanbase": 4000,
@@ -2213,11 +2213,11 @@
     "region": "EU",
     "logoPath": "/assets/teams/skinrave/logo.png",
     "rosterIds": [
-      "player_108_skinrave_cryptic",
-      "player_108_skinrave_junior",
       "player_108_skinrave_laxiee",
-      "player_108_skinrave_marke",
-      "player_108_skinrave_walco"
+      "player_108_skinrave_walco",
+      "player_15_100_thieves_ag1l",
+      "player_168_exsad_moretz",
+      "player_177_rethink_rack"
     ],
     "reputation": 44,
     "fanbase": 5680,
@@ -2235,7 +2235,6 @@
       "player_109_aab_bekker",
       "player_109_aab_maze",
       "player_109_aab_mol011",
-      "player_109_aab_n1xen",
       "player_109_aab_qx",
       "player_109_aab_ssen"
     ],
@@ -2290,11 +2289,11 @@
     "region": "NA",
     "logoPath": "/assets/teams/rave/logo.png",
     "rosterIds": [
-      "player_111_rave_laxiee",
-      "player_111_rave_walco",
-      "player_105_depo_wetfy",
-      "player_197_chicken_coop_rekmeister",
-      "player_203_fokus_tlx"
+      "player_173_vasco_renanzin",
+      "player_202_mibr_fe_olga",
+      "player_203_fokus_zyme",
+      "player_219_galaxy_f1r3fighter",
+      "player_219_galaxy_juhcan"
     ],
     "reputation": 44,
     "fanbase": -800,
@@ -2313,7 +2312,7 @@
       "player_112_impulse_gw_slaxx",
       "player_112_impulse_gw_sprayy",
       "player_112_impulse_gw_stepa",
-      "player_15_100_thieves_ag1l"
+      "player_26_bcgame_electronic"
     ],
     "reputation": 44,
     "fanbase": -1200,
@@ -2408,7 +2407,7 @@
       "player_116_minlate_polo",
       "player_116_minlate_sbt",
       "player_116_minlate_sk1tt",
-      "player_168_exsad_moretz"
+      "player_74_fire_flux_paz"
     ],
     "reputation": 43,
     "fanbase": 5360,
@@ -2423,11 +2422,11 @@
     "region": "EU",
     "logoPath": "/assets/teams/wopa/logo.png",
     "rosterIds": [
-      "player_117_wopa_kwezz",
       "player_117_wopa_patti",
       "player_117_wopa_sink",
       "player_117_wopa_thamlike",
-      "player_117_wopa_zanto"
+      "player_91_unity_woozzzi",
+      "player_231_ascend_ninjat1"
     ],
     "reputation": 43,
     "fanbase": -1700,
@@ -2483,8 +2482,8 @@
       "player_119_rebels_icarus",
       "player_119_rebels_nopeej",
       "player_119_rebels_stadodo",
-      "player_165_bebop_faydett",
-      "player_189_prison_breakers_mallby"
+      "player_202_mibr_fe_gabi",
+      "player_207_magicos_ghost1"
     ],
     "reputation": 41,
     "fanbase": -4300,
@@ -2538,10 +2537,10 @@
     "logoPath": "/assets/teams/calaoscornos/logo.png",
     "rosterIds": [
       "player_122_calaoscornos_c0mplex",
-      "player_122_calaoscornos_jayy2s",
       "player_122_calaoscornos_kunana",
       "player_122_calaoscornos_mané",
-      "player_122_calaoscornos_mattymyimb"
+      "player_122_calaoscornos_mattymyimb",
+      "player_238_flyquest_red_bibiahn"
     ],
     "reputation": 41,
     "fanbase": -1300,
@@ -2577,9 +2576,9 @@
     "rosterIds": [
       "player_124_gamehunters_abr",
       "player_124_gamehunters_bnc",
-      "player_124_gamehunters_bsd",
       "player_124_gamehunters_nyezin",
-      "player_124_gamehunters_prt"
+      "player_124_gamehunters_prt",
+      "player_239_furia_fe_kaahsensei"
     ],
     "reputation": 40,
     "fanbase": 5040,
@@ -2636,7 +2635,7 @@
       "player_127_hyperspirit_d1maje",
       "player_127_hyperspirit_starplajerz",
       "player_142_falcons_force_grecu",
-      "player_201_tnc_patrikinho"
+      "player_207_magicos_rx"
     ],
     "reputation": 70,
     "fanbase": 4920,
@@ -2783,10 +2782,10 @@
     "logoPath": "/assets/teams/sportsbetexpert/logo.png",
     "rosterIds": [
       "player_134_sportsbetexpert_evan",
-      "player_134_sportsbetexpert_reck",
       "player_134_sportsbetexpert_sml",
       "player_134_sportsbetexpert_steel",
-      "player_134_sportsbetexpert_tr0jn"
+      "player_134_sportsbetexpert_tr0jn",
+      "player_177_rethink_zeak"
     ],
     "reputation": 37,
     "fanbase": -4600,
@@ -2861,7 +2860,7 @@
       "player_137_semperfi_keen",
       "player_137_semperfi_savage",
       "player_137_semperfi_shadiy",
-      "player_177_rethink_rack"
+      "player_148_rooster_terryyy"
     ],
     "reputation": 36,
     "fanbase": -1400,
@@ -2994,7 +2993,7 @@
       "player_142_falcons_force_nucleonz",
       "player_142_falcons_force_olaie",
       "player_142_falcons_force_veno",
-      "player_204_drgn_pavlysha666"
+      "player_223_pigeons_twenty3"
     ],
     "reputation": 34,
     "fanbase": -4200,
@@ -3032,7 +3031,7 @@
       "player_143_novaq_icy",
       "player_143_novaq_pump",
       "player_143_nuveq_stretefly",
-      "player_143_novaq_tasman"
+      "player_161_eternal_fire_calyx"
     ],
     "reputation": 61,
     "fanbase": 1200,
@@ -3066,11 +3065,11 @@
     "region": "EU",
     "logoPath": "/assets/teams/prime/logo.png",
     "rosterIds": [
-      "player_145_prime_mané",
-      "player_145_prime_pr",
-      "player_145_prime_rafaxf",
-      "player_145_prime_slaxx",
-      "player_145_prime_stepa"
+      "player_126_phantom_mynio",
+      "player_12_astralis_hooxi",
+      "player_135_aimclub_ed1m",
+      "player_135_aimclub_roberttmp",
+      "player_135_aimclub_wazz"
     ],
     "reputation": 33,
     "fanbase": 4200,
@@ -3145,7 +3144,7 @@
       "player_179_csdiilit_oopee",
       "player_149_prezdigeel_jilo",
       "player_109_aab_n4xx1s",
-      "player_149_prestige_hs"
+      "player_149_prestige_few"
     ],
     "reputation": 59,
     "fanbase": 4040,
@@ -3610,10 +3609,10 @@
     "logoPath": "/assets/teams/allinners/logo.png",
     "rosterIds": [
       "player_174_allinners_buster",
-      "player_174_allinners_icy",
       "player_174_allinners_kumao",
       "player_174_allinners_noni",
-      "player_202_mibr_fe_gabi"
+      "player_222_overknight_4taylor",
+      "player_227_sakura_empathy"
     ],
     "reputation": 27,
     "fanbase": -5000,
@@ -3632,7 +3631,7 @@
       "player_175_folha_amarela_ckzao",
       "player_175_folha_amarela_f4stzin",
       "player_175_folha_amarela_mello",
-      "player_175_folha_amarela_xureba"
+      "player_239_furia_fe_lulitenz"
     ],
     "reputation": 27,
     "fanbase": 3000,
@@ -3651,7 +3650,7 @@
       "player_176_aurora_young_blud_meetyoxanaji",
       "player_176_aurora_young_blud_r1pa4",
       "player_176_aurora_young_blud_starmie",
-      "player_155_vpprodigy_f0r3ver"
+      "player_205_xdm_shad0w"
     ],
     "reputation": 26,
     "fanbase": 2960,
@@ -3705,8 +3704,8 @@
       "player_179_csdiilit_arvid",
       "player_179_csdiilit_melty",
       "player_179_csdiilit_myggis",
-      "player_212_red_canids_academy_nk",
-      "player_217_crashers_trindade"
+      "player_249_charrados_protado",
+      "player_73_johnny_speeds_heap"
     ],
     "reputation": 26,
     "fanbase": 2840,
@@ -3743,8 +3742,8 @@
       "player_181_kono_b0rup",
       "player_181_kono_birdfromsky",
       "player_181_kono_burmylov",
-      "player_181_kono_cptkurtka023",
-      "player_173_vasco_tatazin"
+      "player_135_wildcard_academy_amsalem",
+      "player_149_prestige_mizi"
     ],
     "reputation": 25,
     "fanbase": -1100,
@@ -3763,7 +3762,7 @@
       "player_182_last_bullet_b1ngo",
       "player_182_last_bullet_roninbaby",
       "player_182_lestbyllet_prukiller",
-      "player_182_lestbyllet_rayn2"
+      "player_182_lestbyllet_raynn"
     ],
     "reputation": 61,
     "fanbase": -4000,
@@ -3947,11 +3946,11 @@
     "region": "BR",
     "logoPath": "/assets/teams/bad_luck/logo.png",
     "rosterIds": [
-      "player_192_bad_luck_alennncar",
-      "player_192_bad_luck_sakamoto",
       "player_192_bad_luck_space",
       "player_192_bad_luck_talkzyn",
-      "player_192_bad_luck_thuister"
+      "player_140_lp_leomonster",
+      "player_141_isurus_fraguty",
+      "player_150_outfit_49_gabe"
     ],
     "reputation": 22,
     "fanbase": 2320,
