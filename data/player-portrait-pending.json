@@ -1,0 +1,8 @@
+{
+  "note": "Players on a top-25 club who joined in a roster update and still show the shared pooled face. Remove an ID once its authored portrait is added to player-portrait-identities.json.",
+  "ids": [
+    "player_21_novainvaders_stevn",
+    "player_21_novainvaders_krymbo",
+    "player_33_phanatic_mezay"
+  ]
+}

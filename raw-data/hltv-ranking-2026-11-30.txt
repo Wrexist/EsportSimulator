@@ -1,0 +1,184 @@
+# HLTV world ranking, 30 Nov 2026 (read 2026-12-01). rank|team|points|lineup|nationality (first 3 letters)
+1|FURIA|1000|FalleN,yuurih,YEKINDAR,KSCERATO,molodoy|Bra,Bra,Lat,Bra,Kaz
+2|MOUZ|829|torzsi,Spinx,xertioN,PR,xelex|Hun,Isr,Isr,Cze,Hun
+3|Spirit|718|sh1ro,magixx,tN1R,zont1x,donk|Rus,Rus,Bel,Ukr,Rus
+4|Vitality|667|apEX,ropz,ZywOo,flameZ,mezii|Fra,Est,Fra,Isr,Uni
+5|Falcons|448|karrigan,NiKo,TeSeS,m0NESY,kyousuke|Den,Bos,Den,Rus,Rus
+6|Aurora|447|XANTARES,woxic,Jimpphat,kyxsan,Wicadia|Tür,Tür,Fin,Nor,Tür
+7|BETBOOM|393|Boombl4,zorte,S1ren,d1Ledez,Magnojez|Rus,Rus,Rus,Rus,Rus
+8|Natus Vincere|340|Aleksib,iM,b1t,w0nderful,makazze|Fin,Rom,Ukr,Ukr,Kos
+9|The MongolZ|287|nin9,bLitz,Techno,910,cobrazera|Mon,Mon,Mon,Mon,Mon
+10|Nemiga|280|KaiR0N-,Xant3r,robo,khaN,syph0|Rus,Rus,Rus,Kaz,Kaz
+11|FUT|252|SunPayus,xfl0ud,dem0n,Krabeni,dziugss|Spa,Tür,Ukr,Kos,Lit
+12|G2|234|huNter-,NertZ,r1nkle,HeavyGod,MATYS|Bos,Isr,Ukr,Isr,Slo
+13|PARIVISION|193|HObbit,FL1T,Jame,xiELO,zweih|Kaz,Rus,Rus,Rus,Rus
+14|Legacy|149|arT,dumau,latto,try|Bra,Bra,Bra,Arg
+15|1win|147|Ax1Le,nafany,BELCHONOKK,fame,ArtFr0st|Rus,Rus,Rus,Rus,Rus
+16|Liquid|136|NAF,EliGE,malbsMd,JT,Jorko|Can,Uni,Gua,Sou,Bul
+17|MIBR|133|LNZ,nqz,insani,venomzera,tomaszin|Swe,Bra,Bra,Bra,Arg
+18|Ninjas in Pyjamas|106|stavn,sjuush,Krimbo,adamb,xKacpersky|Den,Den,Ger,Swe,Pol
+19|Eternal Fire|90|MisteM,regali,soulfly,Kvem,jottAAA|Sou,Rom,Tür,Ukr,Tür
+20|9z|89|max,dgt,luchov,HUASOPEEK|Uru,Uru,Arg,Chi
+21|Astralis|87|phzy,siuhy,Staehr,ryu|Swe,Pol,Den,Lit
+22|FaZe|86|frozen,Twistzz,Neityu,jcobbb,JBOEN|Slo,Can,Fra,Pol,Den
+23|M80|85|slaxz-,Swisher,s1n,JBa,Lake|Ger,Uni,Ger,Uni,Uni
+24|100 Thieves|82|device,rain,Gizmy,sirah,poiii|Den,Nor,Uni,Den,Swe
+25|fnatic|74|fEAR,jambo,jackasmo,cairne,mazay|Ukr,Ukr,Ukr,Ukr,Ukr
+26|HEROIC|73|Brollan,nilo,susp,MartinezSa,Chr1zN|Swe,Swe,Swe,Spa,Den
+27|B8|67|alex666,npl,kensizor,esenthial,s1zzi|Ukr,Ukr,Ukr,Ukr,Ukr
+28|FlyQuest|65|jks,aliStair,INS,Vexite,nettik|Aus,Aus,Aus,Aus,New
+29|HOTU|61|n0rb3r7,kade0,mizu,dwushka,frontales|Rus,Kaz,Rus,Rus,Rus
+30|GamerLegion|60|REZ,shalfey,Tauson,FL4MUS,hypex|Swe,Rus,Den,Rus,Pol
+31|BIG|58|tabseN,JDC,faveN,blameF,gr1ks|Ger,Ger,Ger,Den,Bel
+32|magic|53|MaSvAl,lattykk,sFade8,AW,tenzy|Bel,Rus,Ukr,Rus,Rus
+33|TYLOO|53|JamYoung,Jee,Mercury,L1haNg,Zero|Chi,Chi,Chi,Chi,Chi
+34|Luminosity|52|Rainwaker,afro,lux,yxngstxr,AZUWU|Bul,Fra,Bra,Swe,Uni
+35|Lynn Vision|50|Westmelon,z4KR,Starry,EmiliaQAQ,C4LLM3SU3|Chi,Chi,Chi,Chi,Chi
+36|DENDELE|48|gafolo,koala,maxxkor,rdnzao,doc|Bra,Bra,Arg,Bra,Bra
+37|Imperial|46|chelo,VINI,decenty,noway,saadzin|Bra,Bra,Bra,Bra,Bra
+38|Envy|45|Maka,Lucky,misutaaa,Kursy,Graviti|Fra,Fra,Fra,Fra,Fra
+39|Sangal|45|adamS,bnox,puuha,R4DYX,Joey|Rom,Pol,Fin,Tür,Spa
+40|SINNERS|42|beastik,SHOCK,MoDo,kisserek,stressarN|Cze,Cze,Rom,Pol,Nor
+41|Alliance|42|twist,eraa,bobeksde,upE,avid|Swe,Swe,Swe,Swe,Swe
+42|Wildcard|41|nEMANHA,Cxzi,reck,HexT,fr3nd|Ser,Uni,Uni,Can,Pol
+43|Inner Circle|36|cptkurtka023,headtr1ck,zeRRoFIX,Dawy|Ukr,Ukr,Ukr,Ukr
+44|NRG|36|nitr0,Sonic,hallzerk,Grim,Jeorge|Uni,Sou,Nor,Uni,Uni
+45|JiJieHao|33|m1N1,sinnopsyy,Bibu,CacaNito,0SAMAS|Leb,Kos,Ira,Nor,Pal
+46|PRIVATE|30|1eeR,H4SAN4TOR,sowalio,sh1nejezzz,z1k4|Bel,Rus,Rus,Rus,Rus
+47|5star|29|NEUZ,rate,clouden,ariucle,hoolig4n|Mon,Mon,Mon,Mon,Mon
+48|BC.Game|28|s1mple,Magisk,asap,Senzu,mzinho|Ukr,Den,Aus,Mon,Mon
+49|paiN|27|biguzera,saffee,snow,Tatu,Rkzinho|Bra,Bra,Bra,Bra,Bra
+50|BBL|26|IceBerg,MistR,salazar,leakz,NickyB|Den,Den,Den,Den,Den
+51|Nexus|25|shield,fNk,s0und,Nexius,HOLY|Lat,Rom,Rom,Bel,Rom
+52|K27|22|clax,X5G7V,xeedo,kashl1d,qw1nk1|Rus,Rus,Bel,Rus,Rus
+53|Chinggis Warriors|20|sk0R,ROUX,cool4st,fury5k,tikuak|Mon,Mon,Mon,Mon,Mon
+54|Iberian Soul|18|alex,mopoz,sausol,dav1g|Spa,Spa,Spa,Spa
+55|Black Phoenix|17|4X1s,karnez,topo,MRcreed,Salazar|Lat,Rus,Rus,Rus,Rus
+56|BESTIA|17|drop,kauez,cass1n,buda,timo|Bra,Bra,Bra,Arg,Uru
+57|BASEMENT BOYS|17|kr1vda,OWNER,kAlash,Tr0ublE,maggent|Ukr,Ukr,Kaz,Ukr,Ukr
+58|Betclic|16|Demho,Prism,ex1st,Qlocuu,Brain47|Pol,Pol,Pol,Pol,Pol
+59|Nemesis|16|SELLTER,r3salt,mag1k3Y,tex1y,Sdaim|Rus,Rus,Kaz,Rus,Rus
+60|ShindeN|14|tom1jed,abizz,ivz,naz,guty|Arg,Arg,Arg,Arg,Arg
+61|Nuclear TigeRES|14|senka,Djon8,flouzer,ayuki,tronic|Bel,Rus,Rus,Rus,Rus
+62|Virtus.pro|13|mir,Patsi,b1st,AquaRS,tO0RO|Rus,Rus,Rus,Rus,Rus
+63|Phantom|13|TMB,nicoodoz,KEi,Kylar,Kunai|Den,Den,Pol,Pol,Pol
+64|FOKUS|12|Banjo,podi,jocab,Matheos|Fin,Fin,Swe,Cro
+65|FORZE Reload|12|Lack1,YumsaN,KusMe,HeCkBNk|Kaz,Rus,Rus,Rus
+66|BARCA|11|zmb,pancc,Alisson,happ,divine|Bra,Bra,Bra,Bra,Bra
+67|PURE|11|keen,mwlky,aNdu,Polbandana,tein|Lat,Pol,Est,Ukr,Pol
+68|UNiTY|11|Dytor,KWERTZZ,2high,M1key,Sn0w|Cze,Cze,Nor,Slo,Swe
+69|STATE|11|kwezz,Queenix,Altekz,Zanto,sL1m3|Den,Den,Den,Den,Den
+70|Metizport|11|stanislaw,Plopski,F1KU,forsyy,MaiL09|Can,Swe,Pol,Cze,Swe
+71|NEXVOID|10|erkaSt,xerolte,MiQ,AccuracyTG,Zesta|Mon,Mon,Mon,Mon,Mon
+72|Low Cortisol|10|t9rnay,zede,fokiu,levi,stormzyn|Bra,Bra,Bra,Bra,Bra
+73|BAKS|10|glowiing,Norwi,danistzz,whisper,turbo|Rus,Rus,Rus,Rus,Rus
+74|33|10|Raijin,shg,z1Nny,executor,bluewh1te|Rus,Rus,Rus,Rus,Rus
+75|Galorys|10|PKL,destiny,detr0ittJ,gbb,tomate|Bra,Bra,Bra,Bra,Bra
+76|Hype Tech|9|Kind0,Dragon,VLDN,Cjoffo,brutmonster|Ser,Ser,Ser,Mon,Bos
+77|SAW|9|MUTiRiS,story,ewjerkz,krazy,Jayy2s|Por,Por,Por,Por,Por
+78|NAVI Junior|9|MahaR,FAZERY,skizzyee,yoki,kodak|Cze,Cze,Nor,Ukr,Ukr
+79|LUNTIKI|9|synyx,SquEzxc,pleynnn,tw1sterzaza,DAN9ARMATURA|Ukr,Bel,Rus,Bel,Rus
+80|EYEBALLERS|9|JW,KRIMZ,maxster,Ro1f|Swe,Swe,Swe,Swe
+81|Butterfly|9|Forester,nitzie,Kurama,ayano|Rus,Rus,Rus,Rus
+82|Without a Roof|8|autimatic,Stewie2K,Brehze,oSee,FaNg|Uni,Uni,Uni,Uni,Can
+83|PCIFIC|8|jresy,scolleN,lugseN,rim3,oyesil|Tür,Tür,Tür,Tür,Tür
+84|OG|8|bodyy,spooke,Ex3rcice,nut nut,Chucky|Fra,Swe,Fra,Den,Bel
+85|QUAZAR|8|Porya,gehji,Ne1XXX,newt,kaiori|Rus,Rus,Rus,Rus,Rus
+86|Illyrians|8|cerber,BledarD,ammar,Lewis,rosoneriii|Kos,Kos,Kos,Kos,Kos
+87|WBT Academy|7|fl1peR,marat2k,kL1o,tired73,NxStep|Ukr,Ukr,Ukr,Ukr,Ukr
+88|Alter Ego|7|PokemoN,shadiy,adeX,laxiee,Bloody|Pak,Lat,Rom,Mon,Pak
+89|WBT|7|Psycho,Smash,s4ltovsk1yy,DemQQ,tyr1k|Ukr,Ukr,Ukr,Ukr,Ukr
+90|Lunacy|7|1NVISIBLEE,xm1nd,z3ndeR,k4nfuz,saizius|Rus,Rus,Rus,Rus,Rus
+91|Spirit Academy|7|VILBy,Kiryasoo,Netrix,s1nside|Rus,Rus,Rus,Rus
+92|Leo|7|drac,leen,next1me,Tarkky,aimy|Fra,Ukr,Pol,Fra,Pol
+93|G2 Ares|7|SHiNE,TMKj,hitori,Junyme,yksjupe|Swe,Por,Uzb,Den,Fin
+94|Acend|7|SPELLAN,SHiPZ,REDSTAR,AwaykeN,Skrimo|Bul,Bul,Bul,Bul,Bul
+95|RBLS|7|stadodo,arrozdoce,Icarus,Shr,aragornN|Por,Por,Por,Por,Por
+96|The Golden Horde|7|aRTYSAN,regoshka,lyoli,forzaN,dijarom|Nor,Ukr,Ukr,Ukr,Ser
+97|Voca|7|MarKE,junior,dare,snav|Mex,Uni,Uni,Uni
+98|Balkan Outlaws|7|Ciocardau,d1maje,starplajerz,grecu|Rom,Rom,Rom,Rom
+99|mellren|7|lollipop21k,menddel,mdl,shootic,Maksilvl|Bel,Bel,Bel,Rus,Rus
+100|MAYBE|7|m4d4ra,edixenn,thirtythird,Awi4,shallthing|Ukr,Ukr,Ukr,Ukr,Ukr
+101|Procyon|7|lenci,laser,pavv,MaxOff,next|Arg,Kaz,Arg,Arg,Arg
+102|Omega|6|def1zer,adai,Aldikon,Botpa1,dan4o|Kaz,Kaz,Kaz,Kaz,Kaz
+103|alienn academy|6|Gilzera,Goodlikee,Plain7,Al1eNN,dakoto|Kaz,Kaz,Kaz,Kaz,Kaz
+104|Younglings|6|cheerful,emiiri,Shed0Z,zazzer,MoNaTy|Rus,Rus,Rus,Rus,Rus
+105|Galaxy|6|Berzius,PoKe,Misterio,OniX,Gopster|Lit,Lit,Lit,Lit,Lit
+106|Marsborne|6|freshie,nicx,Grizz,ogwizard,WUMBO|Can,Uni,Uni,Uni,Uni
+107|Enjoy|6|kurosa,sh1geo,reyoz,nbl,flawix|Rus,Rus,Rus,Rus,Rus
+108|LAG|6|djay,Cryptic,Bwills,SLIGHT,Sandman|Can,Uni,Uni,Uni,Uni
+109|XMETA|6|h1te,sm3t,sstiNiX,Something,Temny Prince|Rus,Rus,Rus,Rus,Rus
+110|Noir Verse|6|Naginat,Santuriano,kirxttu,xeNji,wh1temink|Ukr,Lit,Ukr,Ukr,Ukr
+111|Off Chops|6|dexter,Gratisfaction,Liazz,damyo|Aus,New,Aus,Aus
+112|ex-INOX|6|El1an,k0s,m1QUSE,finW|Rus,Rus,Bel,Rus
+113|Abyssal|6|dangeR,Forleks,vinhy,blood|Aus,Aus,Aus,Aus
+114|INFINITE|5|ScrunK,Blytz,kyuubii,volt,sl3nd|Ger,Rom,Ger,Rom,Hun
+115|BRUTE|5|ZEDKO,nbqq,aidKiT,tAk,hfah|Cze,Cze,Nor,Lit,Pol
+116|LFO 10|5|dottie,flaw,dan1,L00m1,BRK|Swe,Swe,Nor,Swe,Rom
+117|Hacha|5|toto,Lucasye,BUSAN,superex|Arg,Arg,Arg,Arg
+118|VP.Future|5|TriBorgg1,rokilan,fudzhy,Swem,dep999|Rus,Rus,Rus,Bel,Rus
+119|Saint Sinners|5|pavlysha666,halfjix,iRV1NG|Bel,Rus,Rus
+120|The Last Resort|5|arTisT,Extinct,Girafffe,bevve,Vacancy|Ire,Ire,Uni,Uni,Uni
+121|Young TigeRES|5|solb,Gashhhi4,z3ndy,motya,c0ldzy|Rus,Rus,Rus,Kaz,Rus
+122|aimclub|5|XELLOW,zewts,ragga,ADRON,mhN1|Rom,Rom,Rom,Rom,Rom
+123|The Huns|5|Bart4k,controlez,Cozen,DarkMeister,bexyz|Mon,Mon,Mon,Mon,Mon
+124|Isurus|5|deco,atarax1a,rzk,dott1,Rivo|Arg,Arg,Arg,Arg,Arg
+125|9INE|5|raalz,b1elany,flayy|Den,Pol,Pol
+126|MOUZ NXT|5|deeN,ay0k,Nikodeon,eSx,mixer|Lat,Lat,Den,Fra,Chi
+127|Johnny Speeds|5|draken,hampus,Svedjehed,bsover,dex|Swe,Swe,Swe,Swe,Swe
+128|ex-ENCE|5|HENU,millert,teme,Schwarz,joeski|Fin,Fin,Fin,Geo,Fin
+129|Fire Flux|5|Cizzx,Quality,zer0UKY,xEternaLxx,zemix|Tür,Tür,Tür,Tür,Tür
+130|Monte|5|mantuu,sdy,br0,CYPHER,St0m4k|Pol,Ukr,Den,Uni,Ukr
+131|DONSTU|4|Due1yant,NeoLife,redzed,gleb86rus,phorate|Rus,Rus,Rus,Rus,Rus
+132|WW|4|enzero,Ryujin,StRoGo,kelieN,m3wsu|Kyr,Uzb,Taj,Rus,Rus
+133|Rare Atom|4|Summer,kaze,ChildKing,3gl|Chi,Mal,Chi,Chi
+134|ex-RUSTEC|4|Brilliance,youka,yiksrezo|Bel,Rus,Rus
+135|AXORFY|4|ALLE,drg,ckzao,lash,ruan pablo|Bra,Bra,Bra,Bra,Bra
+136|Drama|4|andr1x,Frip,DEPRESHN,Chill,choiv7|Ser,Lat,Cro,Bel,Ser
+137|Famalicão|4|snapy,rafaxF,seabraez|Por,Por,Por
+138|HAVU|4|uli,Alxc,p3kko,ottob,8Juho8|Fin,Fin,Fin,Fin,Fin
+139|Rooster|4|chelleos,SkulL,ADK,rekonz|New,Aus,Aus,Aus
+140|Toobisie|4|byali,Sobol,dycha,hades,mASKED|Pol,Pol,Pol,Pol,Pol
+141|Lazer Cats|4|nikitea,Magic,Kiy0o,tripex17|Ukr,Ukr,Ukr,Ukr
+142|Phantom Academy|4|Ayteel,kalyambys,Dr3nquu,La1roN|Pol,Ukr,Pol,Ukr
+143|JUMBO|4|anttzz,Z1W0W,DeDe,str0ngl,yummy|Rus,Rus,Rus,Rus,Rus
+144|6yuBoJlbl|4|neaLaN,ICY,Pump,stratefly|Kaz,Kaz,Kaz,Kaz
+145|Turma do Pagode|4|WOOD7,Tuurtle,naitte,pesadelo,matios|Bra,Bra,Bra,Bra,Bra
+146|SAW Youngsters|4|M1KA,tuxa,snowiee,jERK0z|Por,Por,Por,Por
+147|Inner Circle Academy|4|Flierax,3ippoch,NaYz,L1seYoung,Tamefear|Ukr,Ukr,Ukr,Ukr,Ukr
+148|ZOTIX|4|byr9,EsD,n1neteenn,flee,certa1n|Ukr,Ukr,Ukr,Ukr,Ukr
+149|Vitalem Aerem|4|lan,B1NGO,Roninbaby,ProKiller,rain|Chi,Chi,Chi,Chi,Chi
+150|TrafficPills|4|F1n3tw,MoWeL,Minor,KENHY,GREATEST|Bel,Rus,Rus,Bel,Rus
+151|NT|4|Woro2k,zogeN,fakerealityy,ta9z|Ukr,Ukr,Ukr,Ukr
+152|XI|4|Avou,Jiace,emili0,Egelund,Bakorino|Den,Den,Den,Den,Den
+153|Xcity|4|ATLAS,tuzon,mda,qu1ck,gag|Rus,Rus,Rus,Rus,Rus
+154|DETONATE|4|CrePoW,tatm,Pose1doNN,CoolComs|Bel,Uni,Uni,Uni
+155|Ground Zero|4|apocdud,hazr,sliimey,Omichella,vision|Aus,Aus,Aus,Aus,Aus
+156|Ryvex|3|swaggy,jeyN,N0R1,oskvr,wfn|Uni,Fra,Rom,Uni,Uni
+157|EAC|3|Viggo,stesso,ETYYY,Fallis|Den,Den,Den,Den
+158|The KnockoutX|3|reason,zzi,z1ayr,Yuxz,KLRoxy|Chi,Chi,Chi,Chi,Chi
+159|NuTorious|3|Kermi,neight,bones,cmrn|Uni,Uni,Uni,Uni
+160|CTRL|3|Finui,Xetherato,godkU,Rhyza,AliBond|Uni,Uni,Uni,Uni,Uni
+161|ABT|3|BeiranZz,Ruy2k,ThozoR,hK,blaze|Por,Por,Por,Por,Por
+162|Lavked|3|azukay,takanashi,jakekeS,FREXEMP|Rus,Rus,Rus,Rus
+163|Just Swing|3|gas,Purely,sATOR1,skrr,Daniel|Chi,Chi,Chi,Chi,Chi
+164|Overtake Sector|3|intra,Umar,LEARSI,jason,corim|Uni,Uni,Bra,Uni,Uni
+165|GenOne|3|SIXER,Keoz,Djoko,Brooxsy,bL4SEZ|Fra,Bel,Fra,Fra,Fra
+166|Prestige|3|fejtZ,oopee,Jelo,N4XX1S|Est,Fin,Fin,Den
+167|Lilmix|3|Wonder,p1ke,macke,chucker,Tqezo|Swe,Swe,Swe,Swe,Swe
+168|Privateer|3|Frazehh,Prime,moz,M1n1maL,Amqn|Uni,Uni,Uni,Uni,Uni
+169|IC Prospect|3|Trou,defly,h1mal8ya,fr1s,MITssy|Ukr,Ukr,Ukr,Ukr,Ukr
+170|megoshort|3|robiin,jayzaR,Siz,zen,Twinkey|Swe,Swe,Swe,Swe,Swe
+171|Walczaki|3|reiko,bajmi,olimp,sNx|Pol,Pol,Pol,Pol
+172|RED Canids Academy|3|n1cks,sanc,gtw,Nk,rafa|Bra,Bra,Bra,Bra,Bra
+173|PsychoFace|3|facecrack,PsychoDoctor,swetsi|Rus,Rus,Rus
+174|BORRACHEIROS|3|fl4sh,zock9,trindade,Lacerda,k9izer|Bra,Bra,Bra,Bra,Bra
+175|Chicken Coop|3|Wolffe,Fruitcupx,Drop,jared,Crisp|Uni,Uni,Can,Uni,Uni
+176|regain|3|grape,z0mb1e,Zucar,sasha,fuzenko|Uni,Uni,Uni,Uni,Ukr
+177|KUUSAMO|3|rbm,Matz,osku,epik,Keksimage|Fin,Fin,Fin,Fin,Fin
+178|B8 Academy|3|k1n,segukawa,r0se,sherman,oju|Ukr,Ukr,Ukr,Ukr,Ukr
+179|MEIA NOITE|3|abr,JOTA,fREQ,bsd,Jerr1|Bra,Bra,Bra,Bra,Bra
+180|Kaleido|3|SPine,rage,chuzhongT,expSasiKi,suki|Chi,Chi,Chi,Chi,Chi
+181|Honvéd|3|1NSERT2,esor,noleN,marTineZ,zs0lt1|Hun,Hun,Hun,Hun,Hun
+182|RUSH|3|nolkz,nyezin,max,clon7,cLd|Bra,Bra,Bra,Bra,Bra
+183|Iowa Stormboar|3|mds,H0NeST,nico1ajus,aelor,Valter0k|Uni,Ukr,Can,Uni,Uni

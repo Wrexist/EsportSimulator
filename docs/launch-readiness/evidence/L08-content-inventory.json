@@ -6658,8 +6658,8 @@
     },
     {
       "path": "data/identity-refresh.json",
-      "sha256": "5b86f5d53c972120b26d1a705f785cbba68c7ea4f2b417dd7e67c4cfb360308e",
-      "bytes": 189733,
+      "sha256": "ea184d00a41c7727cfaaf75f7d9e084542bceb4ed89aee907a05b21c74f38f47",
+      "bytes": 186358,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -6688,6 +6688,11 @@
           "date": "2026-11-15",
           "previousSha256": "18df604828f01a625589cd733d3d1aee84ffbeddf1e356414f3fb1ac4813c650",
           "change": "Audit 2026-11-15 fixes: interface text and translation updates, competition calendar timing and one renamed look-alike handle. Text and data only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-12-01",
+          "previousSha256": "5b86f5d53c972120b26d1a705f785cbba68c7ea4f2b417dd7e67c4cfb360308e",
+          "change": "Roster update 2026-12-01: stock club lineups follow the 30 Nov 2026 world ranking; moved players keep their IDs, stats and faces; new players get look-alike handles (same bend as refresh-identities.py), ratings from their club-mates and the shared pooled face. Data only: no real names in shipped files, no new media except one public-domain flag."
         }
       ]
     },
@@ -6992,8 +6997,31 @@
     },
     {
       "path": "data/player-portrait-identities.json",
-      "sha256": "dcfcfca1c2ae6ce86ad48d230cde153b85852978e89f290f84235f8c6c738168",
-      "bytes": 97025,
+      "sha256": "316efef5b9611073e15f74137210b27aae46b0b002f47199c18f049342fbfa18",
+      "bytes": 97103,
+      "kind": "database",
+      "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
+      "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
+      "license": "Project implementation and game-data compilation",
+      "permission": "Owner authorized distribution of this game and its fictionalized game database. Reviewed schema/loader/configuration, aliases, ratings and game text; media references checked separately against reviewed assets. This is not a license for original imported photography or logos.",
+      "attribution": null,
+      "allowedUse": "Include these exact reviewed project bytes in the game.",
+      "releaseDisposition": "include",
+      "basis": "project implementation and game-data review",
+      "reviewBasis": "project implementation and game-data review",
+      "derivativeEvidence": "docs/launch-readiness/evidence/2026-09-25-portrait-sync.json",
+      "reviewHistory": [
+        {
+          "date": "2026-12-01",
+          "previousSha256": "dcfcfca1c2ae6ce86ad48d230cde153b85852978e89f290f84235f8c6c738168",
+          "change": "Roster update 2026-12-01: stock club lineups follow the 30 Nov 2026 world ranking; moved players keep their IDs, stats and faces; new players get look-alike handles (same bend as refresh-identities.py), ratings from their club-mates and the shared pooled face. Data only: no real names in shipped files, no new media except one public-domain flag."
+        }
+      ]
+    },
+    {
+      "path": "data/player-portrait-pending.json",
+      "sha256": "a252b6e234b820692d0c3eb7c0f9f001707c24f3cf1c95f4b70621c7dedd9b1f",
+      "bytes": 315,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -15412,6 +15440,20 @@
       "bytes": 143318,
       "kind": "artwork-other",
       "source": "https://flagcdn.com/mx.svg",
+      "evidence": "docs/launch-readiness/evidence/L31-FLAG-SOURCE-MATCHES.json",
+      "license": "Public domain (Flagpedia vendor declaration)",
+      "permission": "Exact byte match to importer-declared Flagcdn source; Flagpedia permits commercial use.",
+      "attribution": "Flagpedia.net / Flagcdn.com",
+      "allowedUse": "Commercial game distribution",
+      "releaseDisposition": "include",
+      "reviewBasis": "exact-vendor-byte-match"
+    },
+    {
+      "path": "public/assets/flags/my.svg",
+      "sha256": "1d3284c77094859fb63c1880af4f8f9a3916935a12faae060678c6e3455e956d",
+      "bytes": 662,
+      "kind": "artwork-other",
+      "source": "https://flagcdn.com/my.svg",
       "evidence": "docs/launch-readiness/evidence/L31-FLAG-SOURCE-MATCHES.json",
       "license": "Public domain (Flagpedia vendor declaration)",
       "permission": "Exact byte match to importer-declared Flagcdn source; Flagpedia permits commercial use.",
@@ -91629,8 +91671,8 @@
     },
     {
       "path": "public/data/snapshot/players.json",
-      "sha256": "f03345c556ab38986046b297207f30d8aabe71e5966599d45f69c7b5c78012a0",
-      "bytes": 1095504,
+      "sha256": "202da327fdaa4bb2d25fc9ee18b22fb30763651dc744a534eb3fad26d838987f",
+      "bytes": 1127478,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -91647,6 +91689,11 @@
           "date": "2026-11-15",
           "previousSha256": "2254ec7444f136147b60bc4d31b031676f0ba6c81944b0c34457f8726d6e8154",
           "change": "Audit 2026-11-15 fixes: interface text and translation updates, competition calendar timing and one renamed look-alike handle. Text and data only: no names of real people added, no media, remote URLs or third-party content."
+        },
+        {
+          "date": "2026-12-01",
+          "previousSha256": "f03345c556ab38986046b297207f30d8aabe71e5966599d45f69c7b5c78012a0",
+          "change": "Roster update 2026-12-01: stock club lineups follow the 30 Nov 2026 world ranking; moved players keep their IDs, stats and faces; new players get look-alike handles (same bend as refresh-identities.py), ratings from their club-mates and the shared pooled face. Data only: no real names in shipped files, no new media except one public-domain flag."
         }
       ]
     },
@@ -91667,8 +91714,8 @@
     },
     {
       "path": "public/data/snapshot/teams.json",
-      "sha256": "a0bdcbf08ebe3f224cd98f46b630f1711ccd89a334c0f7490ea0213c42809bb5",
-      "bytes": 131962,
+      "sha256": "17206b87382a49f7e693229629f63290c3e13648569a16ac999208b0ee77ac18",
+      "bytes": 124879,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -91691,7 +91738,14 @@
         "releaseDisposition": "include",
         "basis": "project implementation and game-data review",
         "reviewBasis": "project implementation and game-data review"
-      }
+      },
+      "reviewHistory": [
+        {
+          "date": "2026-12-01",
+          "previousSha256": "a0bdcbf08ebe3f224cd98f46b630f1711ccd89a334c0f7490ea0213c42809bb5",
+          "change": "Roster update 2026-12-01: stock club lineups follow the 30 Nov 2026 world ranking; moved players keep their IDs, stats and faces; new players get look-alike handles (same bend as refresh-identities.py), ratings from their club-mates and the shared pooled face. Data only: no real names in shipped files, no new media except one public-domain flag."
+        }
+      ]
     },
     {
       "path": "public/data/snapshot/tournaments.json",

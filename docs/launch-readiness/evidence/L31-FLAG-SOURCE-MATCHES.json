@@ -250,6 +250,13 @@
       "matched": true
     },
     {
+      "path": "public/assets/flags/my.svg",
+      "source": "https://flagcdn.com/my.svg",
+      "sha256": "1d3284c77094859fb63c1880af4f8f9a3916935a12faae060678c6e3455e956d",
+      "remoteSha256": "1d3284c77094859fb63c1880af4f8f9a3916935a12faae060678c6e3455e956d",
+      "matched": true
+    },
+    {
       "path": "public/assets/flags/nl.svg",
       "source": "https://flagcdn.com/nl.svg",
       "sha256": "2f7463573cdc3a0f7760c18459a3280d9272d1e6b2060909f12b95644e4fd545",

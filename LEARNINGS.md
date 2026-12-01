@@ -385,3 +385,10 @@
 - A match MVP on a loss is usually the winner's player. Anything that speaks for the club's fans must pick from the club's own roster.
 - French locale: every space before : ! ? ; is a no-break space. Separators built in code (": ") need a locale key (`svd.p.colon`).
 - Smoke driver idea that worked: a jest file that calls `initializeNewGame`, answers every decision, sims own matches with `simulateInstantMatch`, and advances with `advanceDay`. Two seasons take about ten minutes. Renew contracts in the driver or the squad falls under five and forfeits.
+
+## 2026-12-01 roster update
+- raw-data/snapshot and public/data/snapshot must keep the same player rows in the same order; refresh-identities.py zips them. Append new players to both, remove from both.
+- The source data lists some people twice (one record per club). Match a handle together with nationality, and drop the free-agent copy once the person has a club.
+- Every stock club needs a player with leader and tactic above 75 and role IGL; random-world deals whole rosters inside a band and the IGL tests fail otherwise. Non-IGL players must stay at leader 75 or below (SQUAD-10).
+- HLTV and Liquipedia are blocked in the cloud container; Isac's Chrome reads HLTV fine (ranking page DOM: `.ranked-team`, `.rankingNicknames`, flag titles). Tool output truncates near 1,200 characters, so read it in slices.
+

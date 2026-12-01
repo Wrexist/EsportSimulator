@@ -6,6 +6,7 @@ import { playerPortraitSource } from "@/lib/player-portrait-source"
 import aliases from "@/data/portrait-asset-aliases.json"
 import identities from "@/data/player-portrait-identities.json"
 import reviewed from "@/data/player-portrait-reviewed.json"
+import pendingPortraits from "@/data/player-portrait-pending.json"
 import { refreshStockIdentities } from "@/lib/identity-refresh"
 import { PORTRAIT_POOL, pickPooledPortrait } from "@/lib/safe-branding/portrait-pool"
 import { PlayerPortrait } from "@/components/ui/asset-images"
@@ -26,8 +27,15 @@ describe("consistent generated-player portraits", () => {
         }
     })
     it('covers every roster member of the top 25 clubs with a distinct authored face', () => {
-        const topIds = stockTeams.slice().sort((a, b) => b.reputation - a.reputation).slice(0, 25).flatMap(t => t.rosterIds)
-        expect(Object.keys(identities).sort()).toEqual([...new Set([...topIds, ...reviewed.map(p => p.id)])].sort())
+        const topRoster = stockTeams.slice().sort((a, b) => b.reputation - a.reputation).slice(0, 25).flatMap(t => t.rosterIds)
+        // Newcomers from a roster update wait for their authored face; the list stays honest.
+        for (const pendingId of pendingPortraits.ids) {
+            expect(topRoster).toContain(pendingId)
+            expect(identities).not.toHaveProperty(pendingId)
+        }
+        const topIds = topRoster.filter(id => !pendingPortraits.ids.includes(id))
+        // A face, once authored, stays with its player after a move out of the top 25.
+        expect(Object.keys(identities)).toEqual(expect.arrayContaining([...new Set([...topIds, ...reviewed.map(p => p.id)])]))
         const historicalAliases = new Map(reviewed.filter(p => 'canonicalPortraitId' in p).map(p => [p.id, (p as typeof p & {canonicalPortraitId:string}).canonicalPortraitId]))
         const canonicalIds = Object.keys(identities).filter(id => !historicalAliases.has(id))
         expect(new Set(canonicalIds.map(id => (identities as Record<string,string>)[id])).size).toBe(canonicalIds.length)
