@@ -35,8 +35,13 @@ def read(p): return json.loads((ROOT / p).read_text(encoding="utf-8"))
 
 
 def write(p, value):
+    """Write JSON in the file's existing style (line endings, final newline)."""
     if DRY: return
-    (ROOT / p).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path = ROOT / p
+    before = path.read_bytes() if path.exists() else b"\n"
+    text = json.dumps(value, indent=2, ensure_ascii=False) + ("\n" if before.endswith(b"\n") else "")
+    if b"\r\n" in before: text = text.replace("\n", "\r\n")
+    path.write_bytes(text.encode("utf-8"))
 
 
 raw_players = read("raw-data/snapshot/players.json")
@@ -322,6 +327,19 @@ for t in teams:
     rt = raw_team_of[t["id"]]
     rt["rosterIds"] = [p2r[i] for i in t["rosterIds"]]
     rt["reputation"], rt["tier"] = t["reputation"], t["tier"]
+
+# Source records follow the player rows: drop the removed copies, add the newcomers.
+STAMP = "2026-12-01T00:00:00.000Z"
+for prefix, entry in (("raw-data", {"source": "HLTV.org", "license": "Public Data",
+                                    "modifications": ["Lineup from the world ranking", "Ratings from club-mates"]}),
+                      ("public/data", {"source": "Procedural (sanitized)", "license": "Generated",
+                                       "modifications": ["Sanitized identifiers", "Ratings from club-mates", "Pooled portrait"]})):
+    srcs = read(f"{prefix}/snapshot/sources.json")
+    keep_ids = {p["id"] for p in players} if prefix == "public/data" else {r["id"] for r in raw_players}
+    srcs = [x for x in srcs if x["playerId"] in keep_ids]
+    for n in new_players:
+        srcs.append({"playerId": n["id"], "retrievedAt": STAMP, **entry})
+    write(f"{prefix}/snapshot/sources.json", srcs)
 
 write("raw-data/snapshot/players.json", raw_players)
 write("public/data/snapshot/players.json", players)

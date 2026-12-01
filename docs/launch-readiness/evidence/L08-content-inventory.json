@@ -6658,8 +6658,8 @@
     },
     {
       "path": "data/identity-refresh.json",
-      "sha256": "ea184d00a41c7727cfaaf75f7d9e084542bceb4ed89aee907a05b21c74f38f47",
-      "bytes": 186358,
+      "sha256": "58685abc9f8636dba936422250a269a6332ff30cef7f55f0630f43a13d908f0b",
+      "bytes": 196462,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
@@ -91699,8 +91699,8 @@
     },
     {
       "path": "public/data/snapshot/sources.json",
-      "sha256": "3379950a9679b957982c982958bab32798203fd530fa93c0cb006fa4bbadbd81",
-      "bytes": 363936,
+      "sha256": "80b7f8223bbe70763a0145fa14bc0889ec43c1c755985c5ac93cc98ff11a533b",
+      "bytes": 376929,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/L31-PROJECT-CONTENT-REVIEW.json",
@@ -91710,12 +91710,19 @@
       "allowedUse": "Include these exact reviewed project bytes in the game.",
       "releaseDisposition": "include",
       "basis": "project implementation and game-data review",
-      "reviewBasis": "project implementation and game-data review"
+      "reviewBasis": "project implementation and game-data review",
+      "reviewHistory": [
+        {
+          "date": "2026-12-01",
+          "previousSha256": "3379950a9679b957982c982958bab32798203fd530fa93c0cb006fa4bbadbd81",
+          "change": "Roster update 2026-12-01: stock club lineups follow the 30 Nov 2026 world ranking; moved players keep their IDs, stats and faces; new players get look-alike handles (same bend as refresh-identities.py), ratings from their club-mates and the shared pooled face. Data only: no real names in shipped files, no new media except one public-domain flag."
+        }
+      ]
     },
     {
       "path": "public/data/snapshot/teams.json",
-      "sha256": "17206b87382a49f7e693229629f63290c3e13648569a16ac999208b0ee77ac18",
-      "bytes": 124879,
+      "sha256": "883e4b74302055dd721b5daf202462bf905c9c076ba4e1f250128ac77a76e4af",
+      "bytes": 129841,
       "kind": "database",
       "source": "Project implementation, sanitize-snapshot.ts, refresh-identities.py, portrait migration and identity catalog",
       "evidence": "docs/launch-readiness/evidence/phase5-7-owner-release-statement.json",
