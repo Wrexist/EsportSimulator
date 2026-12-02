@@ -108,24 +108,6 @@
     ]
   },
   {
-    "playerId": "player_72_33_kinqie",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.012Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_72_33_kiro",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.012Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_72_33_z1nny",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.013Z",
@@ -324,15 +306,6 @@
     ]
   },
   {
-    "playerId": "player_129_9boompro_shalfey",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.018Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_129_9boompro_zorte",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.018Z",
@@ -361,15 +334,6 @@
   },
   {
     "playerId": "player_41_9ine_kraghen",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.019Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_41_9ine_phzy",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.019Z",
     "license": "Public Data",
@@ -423,15 +387,6 @@
     ]
   },
   {
-    "playerId": "player_42_9z_luken",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.020Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_42_9z_max",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.020Z",
@@ -471,15 +426,6 @@
     "playerId": "player_109_aab_mol011",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.020Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_109_aab_n1xen",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.021Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -765,24 +711,6 @@
     ]
   },
   {
-    "playerId": "player_76_alliance_mail09",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.026Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_76_alliance_poiii",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.026Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_76_alliance_twist",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.026Z",
@@ -802,15 +730,6 @@
   },
   {
     "playerId": "player_174_allinners_buster",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.026Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_174_allinners_icy",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.026Z",
     "license": "Public Data",
@@ -1395,24 +1314,6 @@
     ]
   },
   {
-    "playerId": "player_192_bad_luck_alennncar",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.036Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_192_bad_luck_sakamoto",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.036Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_192_bad_luck_space",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.036Z",
@@ -1423,15 +1324,6 @@
   },
   {
     "playerId": "player_192_bad_luck_talkzyn",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.036Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_192_bad_luck_thuister",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.036Z",
     "license": "Public Data",
@@ -1504,24 +1396,6 @@
   },
   {
     "playerId": "player_26_bcgame_electronic",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.037Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_26_bcgame_krazy",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.037Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_26_bcgame_mutiris",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.037Z",
     "license": "Public Data",
@@ -1656,24 +1530,6 @@
     ]
   },
   {
-    "playerId": "player_80_bet-m_bluewh1te",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.040Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_80_bet-m_executor",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.040Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_80_bet-m_kinqie",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.040Z",
@@ -1684,15 +1540,6 @@
   },
   {
     "playerId": "player_80_bet-m_kiro",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.041Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_80_bet-m_z1nny",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.041Z",
     "license": "Public Data",
@@ -1873,15 +1720,6 @@
   },
   {
     "playerId": "player_63_big_jdc",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.045Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_63_big_prosus",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.045Z",
     "license": "Public Data",
@@ -2232,15 +2070,6 @@
     ]
   },
   {
-    "playerId": "player_122_calaoscornos_jayy2s",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.053Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_122_calaoscornos_kunana",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.053Z",
@@ -2296,15 +2125,6 @@
   },
   {
     "playerId": "player_102_change_the_game_vancekk",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.054Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_102_change_the_game_zero",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.054Z",
     "license": "Public Data",
@@ -2880,15 +2700,6 @@
     ]
   },
   {
-    "playerId": "player_50_ecstatic_sirah",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.065Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_50_ecstatic_tmb",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.065Z",
@@ -3252,24 +3063,6 @@
     "playerId": "player_161_eternal_fire_lugsen",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.070Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_161_eternal_fire_rigon",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.070Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_161_eternal_fire_woro2k",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.071Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -4005,15 +3798,6 @@
     ]
   },
   {
-    "playerId": "player_74_fire_flux_shield",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.085Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_142_fisher_college_aleks",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.085Z",
@@ -4053,15 +3837,6 @@
     "playerId": "player_142_fisher_college_th0r",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.085Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_66_fluxo_art",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.086Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -4149,15 +3924,6 @@
     ]
   },
   {
-    "playerId": "player_29_flyquest_story",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.087Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_29_flyquest_vexite",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.087Z",
@@ -4204,15 +3970,6 @@
   },
   {
     "playerId": "player_238_flyquest_red_vanessa",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.088Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_33_fnatic_blamef",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.088Z",
     "license": "Public Data",
@@ -4339,15 +4096,6 @@
   },
   {
     "playerId": "player_175_folha_amarela_mello",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.090Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_175_folha_amarela_xureba",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.090Z",
     "license": "Public Data",
@@ -4707,15 +4455,6 @@
     ]
   },
   {
-    "playerId": "player_84_g2_ares_fnk",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.098Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_84_g2_ares_hitori",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.098Z",
@@ -4924,15 +4663,6 @@
   },
   {
     "playerId": "player_124_gamehunters_bnc",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.102Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_124_gamehunters_bsd",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.102Z",
     "license": "Public Data",
@@ -6075,15 +5805,6 @@
     ]
   },
   {
-    "playerId": "player_54_kolesie_b1elany",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.125Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_54_kolesie_innocent",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.125Z",
@@ -6132,15 +5853,6 @@
     "playerId": "player_181_kono_burmylov",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.126Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_181_kono_cptkurtka023",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.127Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -6768,15 +6480,6 @@
     ]
   },
   {
-    "playerId": "player_207_magicos_snow",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.138Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_112_mana_ammar",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.138Z",
@@ -7120,15 +6823,6 @@
   },
   {
     "playerId": "player_28_mibr_brnz4n",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.144Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_28_mibr_exit",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.144Z",
     "license": "Public Data",
@@ -7482,15 +7176,6 @@
     "playerId": "player_31_monte_gizmy",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.149Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_31_monte_ryu",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.150Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -8022,15 +7707,6 @@
     "playerId": "player_74_nexvoid_zesta",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.157Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_21_ninjas_in_pyjamas_cairne",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.158Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -8703,15 +8379,6 @@
     ]
   },
   {
-    "playerId": "player_18_pain_piriajr",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.169Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_18_pain_snow",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.169Z",
@@ -9072,51 +8739,6 @@
     ]
   },
   {
-    "playerId": "player_145_prime_mané",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.177Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_145_prime_pr",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.177Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_145_prime_rafaxf",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.178Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_145_prime_slaxx",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.178Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_145_prime_stepa",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.178Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_189_prison_breakers_mallby",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.178Z",
@@ -9342,25 +8964,7 @@
     ]
   },
   {
-    "playerId": "player_111_rave_laxiee",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.182Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_111_rave_marke",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.182Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_111_rave_walco",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.182Z",
     "license": "Public Data",
@@ -9451,15 +9055,6 @@
   },
   {
     "playerId": "player_38_red_canids_kauez",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.184Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_38_red_canids_venomzera",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.184Z",
     "license": "Public Data",
@@ -9675,43 +9270,7 @@
     ]
   },
   {
-    "playerId": "player_91_ruby_fozil",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.189Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_91_ruby_h4san4tor",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.189Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_91_ruby_kaide",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.189Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_91_ruby_maquein",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.189Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_91_ruby_sh1nejezzz",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.189Z",
     "license": "Public Data",
@@ -9873,15 +9432,6 @@
     ]
   },
   {
-    "playerId": "player_78_sashi_acor",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.192Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_78_sashi_beccie",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.192Z",
@@ -9918,33 +9468,6 @@
     ]
   },
   {
-    "playerId": "player_129_saw_ag1l",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.193Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_129_saw_aragornn",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.193Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_129_saw_blaze",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.193Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_129_saw_jayy2s",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.193Z",
@@ -9954,25 +9477,7 @@
     ]
   },
   {
-    "playerId": "player_129_saw_jerk0z",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.193Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_129_saw_krazy",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.193Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_129_saw_moretz",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.193Z",
     "license": "Public Data",
@@ -9991,15 +9496,6 @@
   },
   {
     "playerId": "player_129_saw_story",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.193Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_129_saw_tuxa",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.193Z",
     "license": "Public Data",
@@ -10359,34 +9855,7 @@
     ]
   },
   {
-    "playerId": "player_108_skinrave_cryptic",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.200Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_108_skinrave_junior",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.200Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_108_skinrave_laxiee",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.200Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_108_skinrave_marke",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.200Z",
     "license": "Public Data",
@@ -10530,25 +9999,7 @@
     ]
   },
   {
-    "playerId": "player_110_spirit_academy_mokuj1n",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.203Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_110_spirit_academy_robo",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.203Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_110_spirit_academy_syph0",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.203Z",
     "license": "Public Data",
@@ -10576,15 +10027,6 @@
   },
   {
     "playerId": "player_134_sportsbetexpert_ogwizard",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.204Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_134_sportsbetexpert_reck",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.204Z",
     "license": "Public Data",
@@ -10623,33 +10065,6 @@
     "playerId": "player_110_state_kwezz",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.204Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_110_state_patti",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.204Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_110_state_sink",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.204Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_110_state_thamlike",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.205Z",
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
@@ -10710,15 +10125,6 @@
     ]
   },
   {
-    "playerId": "player_248_tdk_ax1le",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.207Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_248_tdk_nafany",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.207Z",
@@ -10737,34 +10143,7 @@
     ]
   },
   {
-    "playerId": "player_248_tdk_xant3r",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.207Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_248_tdk_zorte",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.207Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_67_the_huns_bart4k",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.208Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_67_the_huns_cobrazera",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.208Z",
     "license": "Public Data",
@@ -11394,33 +10773,6 @@
     ]
   },
   {
-    "playerId": "player_54_venom_innocent",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.221Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_54_venom_qlocuu",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.221Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_54_venom_sobol",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.222Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_22_virtus_pro_b1st",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.222Z",
@@ -11934,33 +11286,6 @@
     ]
   },
   {
-    "playerId": "player_135_wildcard_academy_doni",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.232Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_135_wildcard_academy_ssen",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.232Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_135_wildcard_academy_tripex17",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.232Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_232_winners_areokk",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.232Z",
@@ -12006,15 +11331,6 @@
     ]
   },
   {
-    "playerId": "player_117_wopa_kwezz",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.233Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
     "playerId": "player_117_wopa_patti",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.233Z",
@@ -12034,15 +11350,6 @@
   },
   {
     "playerId": "player_117_wopa_thamlike",
-    "source": "HLTV.org",
-    "retrievedAt": "2026-02-14T20:17:13.233Z",
-    "license": "Public Data",
-    "modifications": [
-      "Mapped stats to game format"
-    ]
-  },
-  {
-    "playerId": "player_117_wopa_zanto",
     "source": "HLTV.org",
     "retrievedAt": "2026-02-14T20:17:13.233Z",
     "license": "Public Data",
@@ -12309,6 +11616,766 @@
     "license": "Public Data",
     "modifications": [
       "Mapped stats to game format"
+    ]
+  },
+  {
+    "playerId": "player_21_novainvaders_stevn",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_21_novainvaders_krymbo",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_33_phanatic_mezay",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_13_3dmax_korsy",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_75_wildace_fr3ndx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_79_jijyahao_cecanito",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_26_bkkame_megisk",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_26_bkkame_senzuu",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_18_sting_seffee",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_18_sting_rkzynho",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_147_besimentbays_kr1vde",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_93_bitclic_brein47",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_43_nocliartijeres_trunic",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_22_virtusnova_myr",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_140_lpex_pencc",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_91_unidyor_dytur",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_91_unidyor_kwirtzz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_91_unidyor_2hygh",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_110_sdeteal_qoeenix",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_74_naxvaid_myq",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_72_33or_shgx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_129_sow_iwjerkz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_112_mone_liwis",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_112_mone_rusoneriii",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_110_spirytoracodemy_vylby",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_110_spirytoracodemy_nitrix",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_110_spirytoracodemy_s1nsyde",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_130_lia_drec",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_130_lia_lien",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_130_lia_nixt1me",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_130_lia_terkky",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_130_lia_eimy",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_84_k2erex_shyne",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_103_akend_shypz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_103_akend_ridstar",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_49_vuqa_dere",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_157_procyon_leser",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_53_morsborni_wombo",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_162_enphinite_scronk",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_162_enphinite_sl3ndx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_67_thahonz_cuzen",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_67_thahonz_derkmeister",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_67_thahonz_bixyz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_141_izyrus_rzkx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_141_izyrus_ryvo",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_69_muxenxd_isx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_69_muxenxd_myxer",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_73_jahnnyspieds_svidjehed",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_195_enceacodamy_jueski",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_31_argongra_mentuu",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_152_wetermelon_phurate",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_113_ww_inzero",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_72_rareelement_keze",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_148_raoxter_skoll",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_148_raoxter_rikonz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_125_jumboex_z1w0wx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_125_jumboex_str0nglx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_125_jumboex_yommy",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_143_nuveq_stretefly",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_182_lestbyllet_prukiller",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_182_lestbyllet_raynn",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_139_groondzaro_slyimey",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_168_exzod_biiranzz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_168_exzod_hkx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_171_justexswing_deniel",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_56_kinone_syxer",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_56_kinone_bl4siz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_149_prezdigeel_jilo",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_184_lilmix_wunder",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_184_lilmix_chocker",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_184_lilmix_tqizo",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_115_mekushort_jeyzar",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_115_mekushort_syz",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_115_mekushort_zin",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_62_vriendlycampirs_snxx",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
+    ]
+  },
+  {
+    "playerId": "player_82_marnengstar_chozhongt",
+    "retrievedAt": "2026-12-01T00:00:00.000Z",
+    "source": "HLTV.org",
+    "license": "Public Data",
+    "modifications": [
+      "Lineup from the world ranking",
+      "Ratings from club-mates"
     ]
   }
 ]

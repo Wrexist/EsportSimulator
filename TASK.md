@@ -1,3 +1,12 @@
+## 2026-12-01 roster update (branch claude/project-thread-j521rl)
+- Stock rosters follow the HLTV world ranking of 30 Nov 2026 (raw-data/hltv-ranking-2026-11-30.txt, real handles, not shipped). Script: `python3 scripts/update-rosters.py <ranking file>`. Run it on a clean checkout of the snapshot files; it is not idempotent.
+- 109 of 183 ranked clubs matched a stock club (by name, or by roster overlap when the roster moved to a new org; the stock name stays). 123 players moved, 76 new players (look-alike handles, ratings from club-mates, pooled face), 36 duplicate free-agent records of rostered people removed, unranked clubs topped up from free agents of their region.
+- Reputation and tier slots re-dealt in ranking order (unranked clubs after ranked ones). Every club has exactly one IGL (a second leader plays as a rifler); a club with two AWPers keeps the better one.
+- Review pass: one record per real person (77 leftover copies removed, kept copies keep their own faces; removed IDs keep their face entries for old saves), ranking flags win for handle-only matches (Norway, not North Macedonia), new look-alikes bend once more before taking a number (old number suffixes stay: old saves still hold both records), and six ranked clubs far below their ranking neighbours lifted with `python3 scripts/lift-ranked-clubs.py` (measures team OVR with the game's code, scripts/club-strength.ts).
+- Default new careers use "Randomised world" (on by design since NEWPLAYER-09); the real rosters show with it switched off.
+- New careers only: saved careers keep their own world (names and faces still refresh by ID).
+- Open: authored faces for three new players on top-25 clubs (data/player-portrait-pending.json). 74 ranked orgs have no stock club and were not added (list in the report).
+
 ## 2026-11-30 smoke test of merged main (after #117 #118 #119 #120)
 - Headless: low club two seasons, mid club 30 weeks, top club 60 weeks, old live-build save loaded and played on. No errors, no stuck weeks.
 - UI: fresh career to week 18 in English; six languages at 1280x720 and 1024x640; old and new saves imported. 0 console errors, no raw keys.
